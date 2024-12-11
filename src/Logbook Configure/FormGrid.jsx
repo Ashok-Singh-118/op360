@@ -590,7 +590,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
               );
             })
           )}
-          {/* {gridProperties?.occupiedGrid.map((row, rowIndex) =>
+          {gridProperties?.occupiedGrid.map((row, rowIndex) =>
             row.map((isOccupied, colIndex) => {
               if (!isOccupied) {
                 return (
@@ -618,7 +618,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
               }
               return null; // Return null for occupied spaces
             })
-          )} */}
+          )}
         </Box>
         <Dialog
           header={

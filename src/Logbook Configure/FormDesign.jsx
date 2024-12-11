@@ -40,11 +40,12 @@ const FormDesign = ({
   const [cellName, setCellName] = useState("");
   // const [fieldType, setFieldType] = useState("Text");
   const [isJsonValid, setIsJsonValid] = useState(false);
-  const [editable, setEditable] = useState(false);
+  const [editable, setEditable] = useState(true);
   const [required, setRequired] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(false);
   const options = ["SQL", "Expression"];
   const [disabledExpType, setDisabledExpType] = useState(options[0]);
+  const [buttonType, setButtonType] = useState(options[0]);
   const [depExpressionType, setDepExpressionType] = useState(options[0]);
   const [pollStopExpType, setPollStopExpType] = useState(options[0]);
   const [pollStartExpType, setPollStartExpType] = useState(options[0]);
@@ -55,6 +56,7 @@ const FormDesign = ({
   const [pollStartExpressionLogic, setPollStartExpressionLogic] = useState("");
   const [cellUpdateSQL, setCellUpdateSQL] = useState("");
   const [desableExp, setDesableExp] = useState("");
+  const [buttonLogic, setButtonLogic] = useState("");
   const [cellCSS, setCellCSS] = useState("");
   const [selectedFieldType, setSelectedFieldType] = useState(null);
   const [snackbarText, setSnackbarText] = useState("Data saved !"); // Text for the snackbar notification
@@ -89,7 +91,7 @@ const FormDesign = ({
     if (cell) {
       setCellName(cell.aliasId || "");
       setSelectedFieldType(cell.fieldType || null);
-      setEditable(cell.editable || false);
+      setEditable(cell.editable || true);
       setRequired(cell.requiredField || false);
       setColSpan(cell.colSpan || 1);
       setRowSpan(cell.rowSpan || 1);
@@ -172,12 +174,15 @@ const FormDesign = ({
     console.log("value : ", e.value);
     setDepExpressionType(e.value);
   };
-  const handleDisabledExpressionTypeChange = (e) => setDisabledExpType(e.value);
+  const handleDisabledExpressionTypeChange = (e) =>
+    setDepExpressionType(e.value);
+  const handleButtonExpressionTypeChange = (e) => setButtonType(e.value);
   const handleColSpanChange = (e) => setColSpan(e.value);
   const handleRowSpanChange = (e) => setRowSpan(e.value);
   const handleValueExpressionChange = (e) => setValueExpression(e.target.value);
   const handleCellUpdateSQLChange = (e) => setCellUpdateSQL(e.target.value);
   const handleDesableExpChange = (e) => setDesableExp(e.target.value);
+  const handlebuttonLogicChange = (e) => setButtonLogic(e.target.value);
   const handleCellCSSChange = (e) => setCellCSS(e.target.value);
   const handleFieldChange = (e) => {
     setSelectedFieldType(e.value);
@@ -929,159 +934,178 @@ const FormDesign = ({
           </div>
         </TabPanel>
         <TabPanel header="Advanced">
-          {/* Value Expression Section */}
-          {/* <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              // marginBottom: "2px",
-            }}
-          >
-            <div style={{ width: "25%", textAlign: "left" }}>
-              <h4>Configure Value Expression</h4>
-            </div>
-            <div>
-              <ToggleButton
-                id="autoRefresh"
-                checked={autoRefresh}
-                onChange={handleAutoRefreshChange}
-                onLabel="SQL"
-                offLabel="EXP"
-              />
-            </div>
-            <div className="p-field" style={{ width: "65%" }}>
-              <InputText
-                value={valueExpression}
-                onChange={handleValueExpressionChange}
-                placeholder="Please don't use newline in the query."
-              />
-            </div>
-          </div> */}
-
-          {/* All Cell Update SQL Section */}
-          {/* <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              // marginBottom: "10px",
-            }}
-          >
-            <div style={{ width: "25%", textAlign: "left" }}>
-              <h4>Configure All Cell Update SQL</h4>
-            </div>
-            <div>
-              <ToggleButton
-                id="autoRefresh"
-                checked={autoRefresh}
-                onChange={handleAutoRefreshChange}
-                onLabel="SQL"
-                offLabel="EXP"
-              />
-            </div>
-            <div className="p-field" style={{ width: "65%" }}>
-              <InputText
-                value={cellUpdateSQL}
-                onChange={handleCellUpdateSQLChange}
-                placeholder="Please don't use newline in the query."
-              />
-            </div>
-          </div> */}
-
-          {/* Disabled Condition Section */}
-          {/* <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              // marginBottom: "10px",
-            }}
-          >
-            <div style={{ width: "25%", textAlign: "left" }}>
-              <h4>Disabled Condition</h4>
-            </div>
-            <div>
-              <ToggleButton
-                id="autoRefresh"
-                checked={autoRefresh}
-                onChange={handleAutoRefreshChange}
-                onLabel="SQL"
-                offLabel="EXP"
-              />
-            </div>
-
-            <div className="p-field" style={{ width: "65%" }}>
-              <Fieldset legend={legendTemplate}>
-                <InputText
-                  value={desableExp}
-                  onChange={handleDesableExpChange}
-                  placeholder="Please don't use newline in the query."
-                />
-              </Fieldset>
-            </div>
-          </div> */}
-
           <div>
-            <Accordion className="custom-accordion" activeIndex={0}>
-              {/* Configure Value Expression */}
-              <AccordionTab
-                header={
-                  <div style={{ display: "flex", alignItems: "center" }}>
-                    {selectedFieldType === "Dropdown" ? (
-                      <>
-                        <i
-                          className="pi pi-list"
-                          style={{ marginRight: "10px" }}
-                        />
-                        Dropdown SQL
-                      </>
-                    ) : (
-                      <>
-                        <i
-                          className="pi pi-sliders-h"
-                          style={{ marginRight: "10px" }}
-                        />
-                        Configure Value Expression
-                      </>
-                    )}
-                  </div>
-                }
+            {/* {!selectedFieldType === "Image" && ( */}
+            <>
+              {/* {!selectedFieldType === "URL" && ( */}
+              <Accordion
+                className="custom-accordion"
+                // activeIndex={0}
               >
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "1rem",
-                    padding: "1rem",
-                    borderRadius: "8px",
-                    background: "#f9f9f9",
-                  }}
+                {/* Button Logic */}
+                {selectedFieldType === "Button" && (
+                  <AccordionTab
+                    header={
+                      <div style={{ display: "flex", alignItems: "center" }}>
+                        <i
+                          className="pi pi-lightbulb"
+                          style={{ marginRight: "10px" }}
+                        />
+                        Button Configuration
+                      </div>
+                    }
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "1rem",
+                        padding: "1rem",
+                        borderRadius: "8px",
+                        background: "#f9f9f9",
+                      }}
+                    >
+                      <div
+                        className="card flex justify-content-start"
+                        style={{
+                          display: "flex",
+                          justifyContent: "flex-end",
+                        }}
+                      >
+                        <SelectButton
+                          style={{
+                            width: "15rem", // Reduced width for a smaller area
+                            borderRadius: "4px",
+                          }}
+                          value={buttonType}
+                          onChange={handleButtonExpressionTypeChange}
+                          options={options}
+                          className="p-button-raised"
+                        />
+                      </div>
+                      <div className="p-field">
+                        <InputTextarea
+                          value={buttonLogic}
+                          onChange={handlebuttonLogicChange}
+                          placeholder="Write your button configuration logic here"
+                          rows={5}
+                          style={{
+                            borderRadius: "8px",
+                            border: "1px solid #ddd",
+                            boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </AccordionTab>
+                )}
+                {/* Configure Value Expression */}
+                <AccordionTab
+                  header={
+                    <div style={{ display: "flex", alignItems: "center" }}>
+                      {selectedFieldType === "Dropdown" ? (
+                        <>
+                          <i
+                            className="pi pi-list"
+                            style={{ marginRight: "10px" }}
+                          />
+                          Dropdown SQL
+                        </>
+                      ) : (
+                        <>
+                          <i
+                            className="pi pi-sliders-h"
+                            style={{ marginRight: "10px" }}
+                          />
+                          Configure Value Expression
+                        </>
+                      )}
+                    </div>
+                  }
                 >
                   <div
-                    className="card flex justify-content-start"
-                    style={{ display: "flex", justifyContent: "flex-end" }}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "1rem",
+                      padding: "1rem",
+                      borderRadius: "8px",
+                      background: "#f9f9f9",
+                    }}
                   >
-                    <SelectButton
-                      style={{
-                        width: "15rem", // Reduced width for a smaller area
-                        borderRadius: "4px",
-                      }}
-                      value={depExpressionType}
-                      onChange={(e) => {
-                        setDepExpressionType(e.value);
-                      }}
-                      options={options}
-                      className="p-button-raised"
-                    />
+                    {!selectedFieldType === "Dropdown" && (
+                      <div
+                        className="card flex justify-content-start"
+                        style={{
+                          display: "flex",
+                          justifyContent: "flex-end",
+                        }}
+                      >
+                        <SelectButton
+                          style={{
+                            width: "15rem", // Reduced width for a smaller area
+                            borderRadius: "4px",
+                          }}
+                          value={depExpressionType}
+                          onChange={(e) => {
+                            setDepExpressionType(e.value);
+                          }}
+                          options={options}
+                          className="p-button-raised"
+                        />
+                      </div>
+                    )}
+                    <div className="p-field">
+                      {(cell?.dependentFields?.length === 0 ||
+                        cell?.dependentFields === null) && (
+                        <InputTextarea
+                          value={valueExpression}
+                          onChange={handleValueExpressionChange}
+                          placeholder="Write your query here (avoid newlines)"
+                          rows={5}
+                          style={{
+                            borderRadius: "8px",
+                            border: "1px solid #ddd",
+                            boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
+                          }}
+                        />
+                      )}
+                      {cell?.dependentFields !== null &&
+                        cell?.dependentFields?.length !== 0 && (
+                          <PickListDemo
+                            depData={cell?.dependentFields}
+                            textAreaValue={valueExpression}
+                            setTextAreaValue={setValueExpression}
+                          ></PickListDemo>
+                        )}
+                    </div>
                   </div>
-                  <div className="p-field">
-                    {(cell?.dependentFields?.length === 0 ||
-                      cell?.dependentFields === null) && (
+                </AccordionTab>
+
+                {/* Configure All Cell Update SQL */}
+                <AccordionTab
+                  header={
+                    <div style={{ display: "flex", alignItems: "center" }}>
+                      <i
+                        className="pi pi-database"
+                        style={{ marginRight: "10px" }}
+                      />
+                      Configure All Cell Update SQL
+                    </div>
+                  }
+                >
+                  <div
+                    style={{
+                      padding: "1rem",
+                      background: "#f9f9f9",
+                      borderRadius: "8px",
+                    }}
+                  >
+                    <div className="p-field">
                       <InputTextarea
-                        value={valueExpression}
-                        onChange={handleValueExpressionChange}
-                        placeholder="Write your query here (avoid newlines)"
+                        value={cellUpdateSQL}
+                        onChange={handleCellUpdateSQLChange}
+                        placeholder="Write SQL query here"
                         rows={5}
                         style={{
                           borderRadius: "8px",
@@ -1089,104 +1113,69 @@ const FormDesign = ({
                           boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
                         }}
                       />
-                    )}
-                    {cell?.dependentFields !== null &&
-                      cell?.dependentFields?.length !== 0 && (
-                        <PickListDemo
-                          depData={cell?.dependentFields}
-                          textAreaValue={valueExpression}
-                          setTextAreaValue={setValueExpression}
-                        ></PickListDemo>
-                      )}
+                    </div>
                   </div>
-                </div>
-              </AccordionTab>
+                </AccordionTab>
 
-              {/* Configure All Cell Update SQL */}
-              <AccordionTab
-                header={
-                  <div style={{ display: "flex", alignItems: "center" }}>
-                    <i
-                      className="pi pi-database"
-                      style={{ marginRight: "10px" }}
-                    />
-                    Configure All Cell Update SQL
-                  </div>
-                }
-              >
-                <div
-                  style={{
-                    padding: "1rem",
-                    background: "#f9f9f9",
-                    borderRadius: "8px",
-                  }}
-                >
-                  <div className="p-field">
-                    <InputTextarea
-                      value={cellUpdateSQL}
-                      onChange={handleCellUpdateSQLChange}
-                      placeholder="Write SQL query here"
-                      rows={5}
-                      style={{
-                        borderRadius: "8px",
-                        border: "1px solid #ddd",
-                        boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
-                      }}
-                    />
-                  </div>
-                </div>
-              </AccordionTab>
-
-              {/* Disabled Condition */}
-              <AccordionTab
-                header={
-                  <div style={{ display: "flex", alignItems: "center" }}>
-                    <i className="pi pi-ban" style={{ marginRight: "10px" }} />
-                    Disabled Condition
-                  </div>
-                }
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "1rem",
-                    padding: "1rem",
-                    borderRadius: "8px",
-                    background: "#f9f9f9",
-                  }}
+                {/* Disabled Condition */}
+                <AccordionTab
+                  header={
+                    <div style={{ display: "flex", alignItems: "center" }}>
+                      <i
+                        className="pi pi-ban"
+                        style={{ marginRight: "10px" }}
+                      />
+                      Disabled Condition
+                    </div>
+                  }
                 >
                   <div
-                    className="card flex justify-content-start"
-                    style={{ display: "flex", justifyContent: "flex-end" }}
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "1rem",
+                      padding: "1rem",
+                      borderRadius: "8px",
+                      background: "#f9f9f9",
+                    }}
                   >
-                    <SelectButton
+                    <div
+                      className="card flex justify-content-start"
                       style={{
-                        width: "15rem", // Reduced width for a smaller area
-                        borderRadius: "4px",
+                        display: "flex",
+                        justifyContent: "flex-end",
                       }}
-                      value={disabledExpType}
-                      onChange={handleDisabledExpressionTypeChange}
-                      options={options}
-                      className="p-button-raised"
-                    />
+                    >
+                      <SelectButton
+                        style={{
+                          width: "15rem", // Reduced width for a smaller area
+                          borderRadius: "4px",
+                        }}
+                        value={disabledExpType}
+                        onChange={handleDisabledExpressionTypeChange}
+                        options={options}
+                        className="p-button-raised"
+                      />
+                    </div>
+                    <div className="p-field">
+                      <InputTextarea
+                        value={desableExp}
+                        onChange={handleDesableExpChange}
+                        placeholder="Write your disabled condition here"
+                        rows={5}
+                        style={{
+                          borderRadius: "8px",
+                          border: "1px solid #ddd",
+                          boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
+                        }}
+                      />
+                    </div>
                   </div>
-                  <div className="p-field">
-                    <InputTextarea
-                      value={desableExp}
-                      onChange={handleDesableExpChange}
-                      placeholder="Write your disabled condition here"
-                      rows={5}
-                      style={{
-                        borderRadius: "8px",
-                        border: "1px solid #ddd",
-                        boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
-                      }}
-                    />
-                  </div>
-                </div>
-              </AccordionTab>
-            </Accordion>
+                </AccordionTab>
+              </Accordion>
+              {/* )} */}
+            </>
+            {/* )} */}
           </div>
 
           {/* Auto Refresh Field Section */}

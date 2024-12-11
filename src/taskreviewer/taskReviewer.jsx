@@ -11,6 +11,7 @@ import { decryptTokenId } from "../helper/AuthService";
 import CustomNode from "../Task/CustomNode";
 import { getAllTaskByTenantId } from "../Task/TaskAPI";
 import TaskDetailsDialog from "./TaskDetailsDialog";
+import { formatDatetime } from "../JobAssign/helper";
 
 export default function TaskReviewer() {
   const [allTasks, setAllTasks] = useState([]);
@@ -116,18 +117,18 @@ export default function TaskReviewer() {
                 data: {
                   label:
                     activity.activityName + " (" + activity.duration + " mins)",
-                    // <>
-                    //   <p>{activity.activityName}</p>
-                    //   <p
-                    //     style={{
-                    //       width: "100%",
-                    //       background: "red",
-                    //       display: "flex",
-                    //     }}
-                    //   >
-                    //     {activity.duration} Min
-                    //   </p>
-                    // </>
+                  // <>
+                  //   <p>{activity.activityName}</p>
+                  //   <p
+                  //     style={{
+                  //       width: "100%",
+                  //       background: "red",
+                  //       display: "flex",
+                  //     }}
+                  //   >
+                  //     {activity.duration} Min
+                  //   </p>
+                  // </>
                 },
               };
             } else return null;
@@ -278,7 +279,11 @@ export default function TaskReviewer() {
 
           <Column field="taskId" header="Task ID"></Column>
           <Column field="taskName" header="Task Name"></Column>
-          <Column field="creationTime" header="Creation Time"></Column>
+          <Column
+            field="creationTime"
+            header="Creation Time"
+            body={(rowData) => formatDatetime(rowData.creationTime)}
+          ></Column>
           <Column field="creator" header="Creator"></Column>
           <Column
             field="hourMinutes"

@@ -10,14 +10,14 @@ import { Tag } from "primereact/tag";
 import { Ripple } from "primereact/ripple";
 // Importing Button component from PrimeReact for button UI elements
 import { Button } from "primereact/button";
-import { Button as MUIButton } from '@mui/material';
+import { Button as MUIButton } from "@mui/material";
 // Importing AddIcon from Material-UI for add button icon
 import AddIcon from "@mui/icons-material/Add";
 // Importing InfoOutlinedIcon from Material-UI for info icon
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 // Importing NoteAddIcon from Material-UI for note add icon
 import NoteAddIcon from "@mui/icons-material/NoteAdd";
-import GroupsIcon from '@mui/icons-material/Groups';
+import GroupsIcon from "@mui/icons-material/Groups";
 // Importing AppBar component from Material-UI for top app bar
 import {
   AppBar,
@@ -761,9 +761,9 @@ export default function TaskMaster() {
         className="p-button-danger disabledFocus" // Danger button styling
         rounded
         text
-        raised={isMobile?false:true}
+        raised={isMobile ? false : true}
         size="small"
-        label={isMobile?"Delete":""}
+        label={isMobile ? "Delete" : ""}
         onClick={() => {
           // Handle click to set task for deletion
           setTaskForDelete(rowData); // Set the task to be deleted
@@ -777,12 +777,12 @@ export default function TaskMaster() {
         className="p-button-info disabledFocus" // Info button styling
         rounded
         text
-        raised={isMobile?false:true}
+        raised={isMobile ? false : true}
         size="small"
-        label={isMobile?"View":""}
+        label={isMobile ? "View" : ""}
         onClick={() => {
           // Handle click to view task details
-          console.log("ActionButton eye")
+          console.log("ActionButton eye");
           setSelectedTask(rowData); // Set the selected task
           setTaskDetails(rowData); // Set task details for display
           setShowCreation(true); // Trigger display of creation form
@@ -1136,7 +1136,8 @@ export default function TaskMaster() {
               <Column
                 field="hourMinutes" // Field name for the column
                 sortable // Enable sorting for this column
-                header="Total Duration(Min)" // Set column header
+                // header="Total Duration(Min)" // Set column header
+                header="Benchmark Time"
                 body={formatDuration} // Set custom body for duration
               ></Column>
               <Column
@@ -1153,7 +1154,11 @@ export default function TaskMaster() {
               ></Column>
               <Column
                 body={(rowData) => (
-                  <Chip size="small" label={rowData.assetGroup} /> // Display asset group as a chip
+                  <>
+                    {rowData.assetGroup && (
+                      <Chip size="small" label={rowData.assetGroup} />
+                    )}{" "}
+                  </> // Display asset group as a chip
                 )}
                 header="Asset Group" // Set column header
               ></Column>
@@ -1174,413 +1179,426 @@ export default function TaskMaster() {
           <br />
           {isMobile && (
             <>
-            <Grid container spacing={2} sx={{marginBottom:"3.5rem"}}>
-              <Grid
-                container
-                xs={12}
-                justifyContent="center"
-                alignItems="center"
-                alignContent="center"
-              >
-                <Typography
-                  sx={{
-                    textAlign: "center",
-                    fontWeight: 600,
-                    color: "#455a64",
-                    marginTop: "0.7rem",
-                  }}
-                >
-                  Manage Tasks
-                </Typography>
-              </Grid>
-              {dataLoading ? (
+              <Grid container spacing={2} sx={{ marginBottom: "3.5rem" }}>
                 <Grid
-                  item
+                  container
                   xs={12}
-                  style={{ textAlign: "center", paddingTop: "1rem" }}
+                  justifyContent="center"
+                  alignItems="center"
+                  alignContent="center"
                 >
-                  <CircularProgress />
+                  <Typography
+                    sx={{
+                      textAlign: "center",
+                      fontWeight: 600,
+                      color: "#455a64",
+                      marginTop: "0.7rem",
+                    }}
+                  >
+                    Manage Tasks
+                  </Typography>
                 </Grid>
-              ) : values.length > 0 ? (
-                values.map((rowData) => (
-                  <>
-                    <Grid
-                      item
-                      xs={12}
-                      sm={6}
-                      md={4}
-                      lg={3}
-                      key={rowData.taskId}
-                    >
-                      <Card
-                        style={{
-                          borderRadius: "8px",
-                          height: "100%",
-                          background: "",
-                          boxShadow: 9,
-                        }}
+                {dataLoading ? (
+                  <Grid
+                    item
+                    xs={12}
+                    style={{ textAlign: "center", paddingTop: "1rem" }}
+                  >
+                    <CircularProgress />
+                  </Grid>
+                ) : values.length > 0 ? (
+                  values.map((rowData) => (
+                    <>
+                      <Grid
+                        item
+                        xs={12}
+                        sm={6}
+                        md={4}
+                        lg={3}
+                        key={rowData.taskId}
                       >
-                        <CardContent sx={{ padding: "0 !important" }}>
-                          <Grid container>
-                            <Grid
-                              container
-                              xs={12}
-                              sx={{ padding: "0.5rem", background: "#cfd8dc" }}
-                            >
-                              <Grid xs={8}>
-                                <div style={{ display: "grid" }}>
-                                  <Typography
-                                    variant="boby1"
-                                    sx={{
-                                      fontWeight: 600,
-                                      fontSize: "0.85rem",
-                                      color: "#424242",
-                                    }}
-                                  >
-                                    {rowData.taskName}
-                                  </Typography>
-                                  <Typography
-                                    variant="boby1"
-                                    sx={{
-                                      fontSize: "0.65rem",
-                                      color: "#616161",
-                                    }}
-                                  >
-                                    {rowData.taskId}
-                                  </Typography>
-                                </div>
-                              </Grid>
+                        <Card
+                          style={{
+                            borderRadius: "8px",
+                            height: "100%",
+                            background: "",
+                            boxShadow: 9,
+                          }}
+                        >
+                          <CardContent sx={{ padding: "0 !important" }}>
+                            <Grid container>
                               <Grid
-                                xs={4}
                                 container
+                                xs={12}
                                 sx={{
-                                  justifyContent: "center",
-                                  alignItems: "center",
+                                  padding: "0.5rem",
+                                  background: "#cfd8dc",
                                 }}
                               >
-                                <Chip
-                                  color={
-                                    // Conditional severity based on the task status
-                                    rowData.status === "Published"
-                                      ? "success"
-                                      : rowData.status === "Pending"
-                                      ? "info"
-                                      : rowData.status === "Not Ready" ||
-                                        rowData.status === "Rejected"
-                                      ? "error"
-                                      : ""
-                                  }
-                                  size="small"
-                                  label={rowData.status}
-                                />
-                              </Grid>
-                            </Grid>
-                            <Grid xs={12}>
-                              <Divider orientation="horizontal" />
-                            </Grid>
-                            <Grid container xs={8}>
-                              <Grid
-                                container
-                                xs={12}
-                                sx={{ padding: "0.5rem 0.5rem 0 0.5rem" }}
-                              >
-                                <Grid
-                                  xs={12}
-                                  container
-                                  sx={{
-                                    justifyContent: "flex-start",
-                                    alignItems: "center",
-                                  }}
-                                >
-                                  <Typography
-                                    variant="boby1"
-                                    sx={{
-                                      textAlign: "center",
-                                      fontSize: "0.75rem",
-                                      padding: "0.1rem 0",
-                                      fontWeight: 600,
-                                      color: "#616161",
-                                    }}
-                                  >
-                                    Creator Info :
-                                  </Typography>
-                                </Grid>
-                                <Grid
-                                  container
-                                  justifyContent="center"
-                                  alignItems="center"
-                                  xs={2}
-                                >
-                                  <Avatar
-                                    style={{
-                                      backgroundColor: "#2196F3", // Avatar background color
-                                      color: "#ffffff", // Avatar text color
-                                      width: 25, // Avatar width
-                                      height: 25, // Avatar height
-                                      fontSize: "0.7rem", // Avatar font size
-                                    }}
-                                    shape="circle" // Making avatar circular
-                                  >
-                                    {getInitials(rowData.creator)}{" "}
-                                    {/*Function to get initials from creatorName */}
-                                  </Avatar>
-                                </Grid>
-                                <Grid
-                                  xs={10}
-                                  container
-                                  sx={{
-                                    justifyContent: "flex-start",
-                                    alignItems: "center",
-                                  }}
-                                >
-                                  <div style={{ display: "grid",justifyItems:"start" }}>
-                                    <Typography
-                                      variant="boby1"
-                                      sx={{
-                                        textAlign: "center",
-                                        fontSize: "0.75rem",
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                        width: "-webkit-fill-available"
-                                      }}
-                                    >
-                                      {rowData.creator}
-                                    </Typography>
-                                    <Typography
-                                      variant="textSecondary"
-                                      sx={{
-                                        textAlign: "center",
-                                        fontSize: "0.65rem",
-                                        overflow: "hidden",
-                                        textOverflow: "ellipsis",
-                                      }}
-                                    >
-                                      {rowData.creationTime}
-                                    </Typography>
-                                  </div>
-                                </Grid>
-                              </Grid>
-                              <Grid
-                                container
-                                xs={12}
-                                sx={{ padding: "0 0.5rem 0.5rem 0.5rem" }}
-                              >
-                                <Grid
-                                  xs={12}
-                                  container
-                                  sx={{
-                                    justifyContent: "flex-start",
-                                    alignItems: "center",
-                                  }}
-                                >
-                                  <Typography
-                                    variant="boby1"
-                                    sx={{
-                                      textAlign: "center",
-                                      fontSize: "0.75rem",
-                                      padding: "0.1rem 0",
-                                      fontWeight: 600,
-                                      color: "#616161",
-                                    }}
-                                  >
-                                    Reviwer Info :
-                                  </Typography>
-                                </Grid>
-                                <Grid
-                                  container
-                                  justifyContent="center"
-                                  alignItems="center"
-                                  xs={2}
-                                >
-                                  <Avatar
-                                    style={{
-                                      backgroundColor: "#009688", // Avatar background color
-                                      color: "#ffffff", // Avatar text color
-                                      width: 25, // Avatar width
-                                      height: 25, // Avatar height
-                                      fontSize: "0.7rem", // Avatar font size
-                                      paddingTop: "1px",
-                                    }}
-                                    shape="circle" // Making avatar circular
-                                  >
-                                    {getInitials(rowData.reviewer)}{" "}
-                                    {/*Function to get initials from creatorName */}
-                                  </Avatar>
-                                </Grid>
-                                <Grid
-                                  xs={10}
-                                  container
-                                  sx={{
-                                    justifyContent: "flex-start",
-                                    alignItems: "center",
-                                  }}
-                                >
+                                <Grid xs={8}>
                                   <div style={{ display: "grid" }}>
                                     <Typography
                                       variant="boby1"
                                       sx={{
-                                        textAlign: "center",
-                                        fontSize: "0.75rem",
-                                        overflow:"hidden",textOverflow:"ellipsis"
+                                        fontWeight: 600,
+                                        fontSize: "0.85rem",
+                                        color: "#424242",
                                       }}
                                     >
-                                      {rowData.reviewer}
+                                      {rowData.taskName}
                                     </Typography>
                                     <Typography
-                                      variant="textSecondary"
+                                      variant="boby1"
                                       sx={{
-                                        textAlign: "center",
                                         fontSize: "0.65rem",
+                                        color: "#616161",
                                       }}
                                     >
-                                      {/* {rowData.creationTime} */}
+                                      {rowData.taskId}
                                     </Typography>
                                   </div>
                                 </Grid>
+                                <Grid
+                                  xs={4}
+                                  container
+                                  sx={{
+                                    justifyContent: "center",
+                                    alignItems: "center",
+                                  }}
+                                >
+                                  <Chip
+                                    color={
+                                      // Conditional severity based on the task status
+                                      rowData.status === "Published"
+                                        ? "success"
+                                        : rowData.status === "Pending"
+                                        ? "info"
+                                        : rowData.status === "Not Ready" ||
+                                          rowData.status === "Rejected"
+                                        ? "error"
+                                        : ""
+                                    }
+                                    size="small"
+                                    label={rowData.status}
+                                  />
+                                </Grid>
                               </Grid>
-                            </Grid>
+                              <Grid xs={12}>
+                                <Divider orientation="horizontal" />
+                              </Grid>
+                              <Grid container xs={8}>
+                                <Grid
+                                  container
+                                  xs={12}
+                                  sx={{ padding: "0.5rem 0.5rem 0 0.5rem" }}
+                                >
+                                  <Grid
+                                    xs={12}
+                                    container
+                                    sx={{
+                                      justifyContent: "flex-start",
+                                      alignItems: "center",
+                                    }}
+                                  >
+                                    <Typography
+                                      variant="boby1"
+                                      sx={{
+                                        textAlign: "center",
+                                        fontSize: "0.75rem",
+                                        padding: "0.1rem 0",
+                                        fontWeight: 600,
+                                        color: "#616161",
+                                      }}
+                                    >
+                                      Creator Info :
+                                    </Typography>
+                                  </Grid>
+                                  <Grid
+                                    container
+                                    justifyContent="center"
+                                    alignItems="center"
+                                    xs={2}
+                                  >
+                                    <Avatar
+                                      style={{
+                                        backgroundColor: "#2196F3", // Avatar background color
+                                        color: "#ffffff", // Avatar text color
+                                        width: 25, // Avatar width
+                                        height: 25, // Avatar height
+                                        fontSize: "0.7rem", // Avatar font size
+                                      }}
+                                      shape="circle" // Making avatar circular
+                                    >
+                                      {getInitials(rowData.creator)}{" "}
+                                      {/*Function to get initials from creatorName */}
+                                    </Avatar>
+                                  </Grid>
+                                  <Grid
+                                    xs={10}
+                                    container
+                                    sx={{
+                                      justifyContent: "flex-start",
+                                      alignItems: "center",
+                                    }}
+                                  >
+                                    <div
+                                      style={{
+                                        display: "grid",
+                                        justifyItems: "start",
+                                      }}
+                                    >
+                                      <Typography
+                                        variant="boby1"
+                                        sx={{
+                                          textAlign: "center",
+                                          fontSize: "0.75rem",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                          width: "-webkit-fill-available",
+                                        }}
+                                      >
+                                        {rowData.creator}
+                                      </Typography>
+                                      <Typography
+                                        variant="textSecondary"
+                                        sx={{
+                                          textAlign: "center",
+                                          fontSize: "0.65rem",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                        }}
+                                      >
+                                        {rowData.creationTime}
+                                      </Typography>
+                                    </div>
+                                  </Grid>
+                                </Grid>
+                                <Grid
+                                  container
+                                  xs={12}
+                                  sx={{ padding: "0 0.5rem 0.5rem 0.5rem" }}
+                                >
+                                  <Grid
+                                    xs={12}
+                                    container
+                                    sx={{
+                                      justifyContent: "flex-start",
+                                      alignItems: "center",
+                                    }}
+                                  >
+                                    <Typography
+                                      variant="boby1"
+                                      sx={{
+                                        textAlign: "center",
+                                        fontSize: "0.75rem",
+                                        padding: "0.1rem 0",
+                                        fontWeight: 600,
+                                        color: "#616161",
+                                      }}
+                                    >
+                                      Reviwer Info :
+                                    </Typography>
+                                  </Grid>
+                                  <Grid
+                                    container
+                                    justifyContent="center"
+                                    alignItems="center"
+                                    xs={2}
+                                  >
+                                    <Avatar
+                                      style={{
+                                        backgroundColor: "#009688", // Avatar background color
+                                        color: "#ffffff", // Avatar text color
+                                        width: 25, // Avatar width
+                                        height: 25, // Avatar height
+                                        fontSize: "0.7rem", // Avatar font size
+                                        paddingTop: "1px",
+                                      }}
+                                      shape="circle" // Making avatar circular
+                                    >
+                                      {getInitials(rowData.reviewer)}{" "}
+                                      {/*Function to get initials from creatorName */}
+                                    </Avatar>
+                                  </Grid>
+                                  <Grid
+                                    xs={10}
+                                    container
+                                    sx={{
+                                      justifyContent: "flex-start",
+                                      alignItems: "center",
+                                    }}
+                                  >
+                                    <div style={{ display: "grid" }}>
+                                      <Typography
+                                        variant="boby1"
+                                        sx={{
+                                          textAlign: "center",
+                                          fontSize: "0.75rem",
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                        }}
+                                      >
+                                        {rowData.reviewer}
+                                      </Typography>
+                                      <Typography
+                                        variant="textSecondary"
+                                        sx={{
+                                          textAlign: "center",
+                                          fontSize: "0.65rem",
+                                        }}
+                                      >
+                                        {/* {rowData.creationTime} */}
+                                      </Typography>
+                                    </div>
+                                  </Grid>
+                                </Grid>
+                              </Grid>
 
-                            <Grid
-                              xs={3}
-                              container
-                              justifyContent="center"
-                              alignItems="center"
-                              alignContent="center"
-                              sx={{ margin: "0.5rem", rowGap: "0.2rem" }}
-                            >
                               <Grid
+                                xs={3}
                                 container
                                 justifyContent="center"
                                 alignItems="center"
                                 alignContent="center"
-                                sx={{ rowGap: "0.2rem" }}
-                                xs={12}
+                                sx={{ margin: "0.5rem", rowGap: "0.2rem" }}
                               >
-                                <Typography
-                                  variant="body2"
-                                  color="textSecondary"
-                                  sx={{
-                                    textAlign: "center",
-                                    fontSize: "0.75rem",
-                                  }}
+                                <Grid
+                                  container
+                                  justifyContent="center"
+                                  alignItems="center"
+                                  alignContent="center"
+                                  sx={{ rowGap: "0.2rem" }}
+                                  xs={12}
                                 >
-                                  Total Duration
-                                </Typography>
-                                <div
-                                  style={{
-                                    display: "grid",
-                                    justifyItems: "center",
-                                  }}
-                                >
-                                  <Chip
-                                    size="small"
-                                    label={rowData.hourMinutes}
-                                  />
-                                </div>
-                              </Grid>
-                              <Grid
-                                container
-                                justifyContent="center"
-                                alignItems="center"
-                                alignContent="center"
-                                sx={{ rowGap: "0.2rem" }}
-                                xs={12}
-                              >
-                                <Typography
-                                  variant="body2"
-                                  color="textSecondary"
-                                  sx={{
-                                    textAlign: "center",
-                                    fontSize: "0.75rem",
-                                  }}
-                                >
-                                  No of Activites
-                                </Typography>
-                                <div
-                                  style={{
-                                    display: "grid",
-                                    justifyItems: "center",
-                                  }}
-                                >
-                                  <Chip
-                                    size="small"
-                                    label={rowData.noOfActivites}
-                                  />
-                                </div>
-                              </Grid>
-                              <Grid
-                                container
-                                justifyContent="center"
-                                alignItems="center"
-                                alignContent="center"
-                                sx={{ rowGap: "0.2rem", marginTop: "0.2rem" }}
-                                xs={12}
-                              >
-                                <Typography
-                                  variant="body2"
-                                  color="textSecondary"
-                                  sx={{
-                                    textAlign: "center",
-                                    fontSize: "0.75rem",
-                                  }}
-                                >
-                                  Asset Group
-                                </Typography>
-                                <div
-                                  style={{
-                                    display: "grid",
-                                    justifyItems: "center",
-                                  }}
-                                >
-                                  {rowData.assetGroup === "" ||
-                                  rowData.assetGroup === null ||
-                                  rowData.assetGroup === undefined ? (
+                                  <Typography
+                                    variant="body2"
+                                    color="textSecondary"
+                                    sx={{
+                                      textAlign: "center",
+                                      fontSize: "0.75rem",
+                                    }}
+                                  >
+                                    Total Duration
+                                  </Typography>
+                                  <div
+                                    style={{
+                                      display: "grid",
+                                      justifyItems: "center",
+                                    }}
+                                  >
                                     <Chip
-                                      label="NA"
                                       size="small"
-                                      //style={{ marginTop: "8px" }}
+                                      label={rowData.hourMinutes}
                                     />
-                                  ) : (
-                                    <Chip sx={{overflow:"hidden",textOverflow:"ellipsis"}}
-                                      label={rowData.assetGroup}
+                                  </div>
+                                </Grid>
+                                <Grid
+                                  container
+                                  justifyContent="center"
+                                  alignItems="center"
+                                  alignContent="center"
+                                  sx={{ rowGap: "0.2rem" }}
+                                  xs={12}
+                                >
+                                  <Typography
+                                    variant="body2"
+                                    color="textSecondary"
+                                    sx={{
+                                      textAlign: "center",
+                                      fontSize: "0.75rem",
+                                    }}
+                                  >
+                                    No of Activites
+                                  </Typography>
+                                  <div
+                                    style={{
+                                      display: "grid",
+                                      justifyItems: "center",
+                                    }}
+                                  >
+                                    <Chip
                                       size="small"
-                                      icon={<GroupsIcon />}
-                                      // style={{ marginTop: "8px" }}
+                                      label={rowData.noOfActivites}
                                     />
-                                  )}
-                                </div>
+                                  </div>
+                                </Grid>
+                                <Grid
+                                  container
+                                  justifyContent="center"
+                                  alignItems="center"
+                                  alignContent="center"
+                                  sx={{ rowGap: "0.2rem", marginTop: "0.2rem" }}
+                                  xs={12}
+                                >
+                                  <Typography
+                                    variant="body2"
+                                    color="textSecondary"
+                                    sx={{
+                                      textAlign: "center",
+                                      fontSize: "0.75rem",
+                                    }}
+                                  >
+                                    Asset Group
+                                  </Typography>
+                                  <div
+                                    style={{
+                                      display: "grid",
+                                      justifyItems: "center",
+                                    }}
+                                  >
+                                    {rowData.assetGroup === "" ||
+                                    rowData.assetGroup === null ||
+                                    rowData.assetGroup === undefined ? (
+                                      <Chip
+                                        label="NA"
+                                        size="small"
+                                        //style={{ marginTop: "8px" }}
+                                      />
+                                    ) : (
+                                      <Chip
+                                        sx={{
+                                          overflow: "hidden",
+                                          textOverflow: "ellipsis",
+                                        }}
+                                        label={rowData.assetGroup}
+                                        size="small"
+                                        icon={<GroupsIcon />}
+                                        // style={{ marginTop: "8px" }}
+                                      />
+                                    )}
+                                  </div>
+                                </Grid>
+                              </Grid>
+
+                              <Grid xs={12}>
+                                <Divider orientation="horizontal" />
+                              </Grid>
+                              <Grid
+                                container
+                                sx={{ padding: "0.15rem 1rem" }}
+                                xs={12}
+                                justifyContent="center"
+                                alignItems="center"
+                              >
+                                <ActionButton rowData={rowData} />
                               </Grid>
                             </Grid>
-
-                            <Grid xs={12}>
-                              <Divider orientation="horizontal" />
-                            </Grid>
-                            <Grid
-                              container
-                              sx={{ padding: "0.15rem 1rem" }}
-                              xs={12}
-                              justifyContent="center"
-                              alignItems="center"
-                            >
-                              <ActionButton rowData={rowData} />
-                            </Grid>
-                          </Grid>
-                        </CardContent>
-                      </Card>
-                    </Grid>
-                  </>
-                ))
-              ) : (
-                <Grid
-                  item
-                  xs={12}
-                  style={{ textAlign: "center", padding: "1rem" }}
-                >
-                  <Typography variant="body2">No Data Available</Typography>
-                </Grid>
-              )}
-            </Grid>
-            <ScrollTop style={{marginBottom:"3rem"}}/>
+                          </CardContent>
+                        </Card>
+                      </Grid>
+                    </>
+                  ))
+                ) : (
+                  <Grid
+                    item
+                    xs={12}
+                    style={{ textAlign: "center", padding: "1rem" }}
+                  >
+                    <Typography variant="body2">No Data Available</Typography>
+                  </Grid>
+                )}
+              </Grid>
+              <ScrollTop style={{ marginBottom: "3rem" }} />
             </>
           )}
           {isMobile && ( // Check if on mobile device

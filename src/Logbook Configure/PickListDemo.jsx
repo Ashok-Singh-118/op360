@@ -63,7 +63,7 @@ const PickListDemo = ({ data, textAreaValue, setTextAreaValue, depData }) => {
           filter // Enable filtering
           filterPlaceholder="Search..."
           className="ListBoxStyle"
-          onChange={(e) => handleLabelClick(e.value)}
+          // onChange={(e) => handleLabelClick(e.value)}
           itemTemplate={(option) => (
             <div
               style={{

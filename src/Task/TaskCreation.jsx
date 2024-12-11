@@ -2272,7 +2272,8 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 xs={6} // Half width
                               >
                                 <Typography sx={{ ml: isMobile ? 0 : 7 }}>
-                                  Total Duration{" "}
+                                  {/* Total Duration{" "} */}
+                                  {"Total Benchmark Time"}
                                   {/* Label for total duration */}
                                 </Typography>
                               </Grid>
@@ -2340,7 +2341,11 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 />
                                 <Column
                                   field="duration"
-                                  header="Duration(Minutes)"
+                                  // header="Duration(Minutes)"
+                                  header="Benchmark Time"
+                                  body={(rowData) =>
+                                    formatDuration(rowData.duration)
+                                  }
                                   sortable
                                 />
                                 <Column
