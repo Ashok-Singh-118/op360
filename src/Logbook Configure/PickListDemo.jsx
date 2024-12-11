@@ -53,7 +53,7 @@ const PickListDemo = ({ data, textAreaValue, setTextAreaValue, depData }) => {
   return (
     <div style={{ display: "flex", gap: "20px" }}>
       <div>
-        <h4>Click on available cell to add in the SQL</h4>
+        <h4>Click on cell to add in the SQL</h4>
         <ListBox
           style={{
             height: "400px", // Set the height to match the ListBox
@@ -63,7 +63,7 @@ const PickListDemo = ({ data, textAreaValue, setTextAreaValue, depData }) => {
           filter // Enable filtering
           filterPlaceholder="Search..."
           className="ListBoxStyle"
-          // onChange={(e) => handleLabelClick(e.value)}
+          onChange={(e) => handleLabelClick(e.value)}
           itemTemplate={(option) => (
             <div
               style={{

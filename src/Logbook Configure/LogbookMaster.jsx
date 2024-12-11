@@ -286,7 +286,7 @@ const LogbookMaster = () => {
               stripedRows
               globalFilter={globalFilter}
               header={header}
-              rows={Math.min(5, allForms.length)} // Default rows per page
+              rows={Math.min(10, allForms.length)} // Default rows per page
               rowsPerPageOptions={rowsPerPageOptions} // Adjusted dynamically
               responsiveLayout="scroll"
               currentPageReportTemplate="Showing {first} to {last} of {totalRecords} records"
