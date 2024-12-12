@@ -685,6 +685,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
                   // setEditMode(false)
                   handleSaveNewUserName();
                 }}
+                disabled={newUserName.length===0}
               >
                 <SaveIcon color="success" fontSize="small" />
               </IconButton>
@@ -695,6 +696,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
                   setEditMode(false);
                   setNewUserName(user.userName);
                 }}
+                // disabled={ newUserName.length===0}
               >
                 <CancelIcon color="error" fontSize="small" />
               </IconButton>
