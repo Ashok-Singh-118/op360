@@ -685,7 +685,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
                   // setEditMode(false)
                   handleSaveNewUserName();
                 }}
-                disabled={newUserName.length===0}
+                disabled={newUserName.trim().length===0}
               >
                 <SaveIcon color="success" fontSize="small" />
               </IconButton>
