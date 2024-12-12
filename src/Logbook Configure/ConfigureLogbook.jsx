@@ -25,7 +25,7 @@ import { getFormDetailbyFormName, saveLogbook } from "./ConfigureLogbookAPI";
 import { getAllCellInfoByFormNameAndVersion } from "../Logbook/LogbookApi";
 import PickListAPI from "./PickListAPI";
 
-const ConfigureLogbook = ({ tableForm }) => {
+const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   console.log("tableForm : ", tableForm);
   const [isFileUploaded, setIsFileUploaded] = useState(false);
   const toast = useRef(null);
@@ -120,10 +120,12 @@ const ConfigureLogbook = ({ tableForm }) => {
         tableForm.versionNumber
       );
       console.log("inital Table sheet data : ", AllCellData);
-      if (AllCellData.length === 0) {
+      if (AllCellData === null || AllCellData.length === 0) {
         setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
         setSnackbarText("No Cell Found"); // Set success message for snackbar
         setSnackbarOpen(true);
+
+        return;
       }
       const updatedData = AllCellData.map((entry) => {
         const { cellData, ...rest } = entry;
@@ -283,16 +285,17 @@ const ConfigureLogbook = ({ tableForm }) => {
 
     console.log("Final Form Object versionchange:", formObject);
 
-    // const response = await saveLogbook(formObject, false);
-    // if (response?.status === 200) {
-    //   setsnackbarSeverity(); // Clear any previous snackbar severity (might need a value)
-    //   setSnackbarText("Logbook Saved Successfully"); // Set success message for snackbar
-    //   setSnackbarOpen(true); // Open the snackbar to show the message
-    // } else {
-    //   setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
-    //   setSnackbarText("Database Error"); // Set success message for snackbar
-    //   setSnackbarOpen(true);
-    // }
+    const response = await saveLogbook(formObject, false);
+    if (response?.status === 200) {
+      setsnackbarSeverity(); // Clear any previous snackbar severity (might need a value)
+      setSnackbarText("Logbook Saved Successfully"); // Set success message for snackbar
+      setSnackbarOpen(true); // Open the snackbar to show the message
+      setExistingForm(formObject);
+    } else {
+      setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
+      setSnackbarText("Database Error"); // Set success message for snackbar
+      setSnackbarOpen(true);
+    }
   };
   const handleDontChangeVersion = async () => {
     // Reset states
@@ -327,6 +330,7 @@ const ConfigureLogbook = ({ tableForm }) => {
       setsnackbarSeverity(); // Clear any previous snackbar severity (might need a value)
       setSnackbarText("Logbook Saved Successfully"); // Set success message for snackbar
       setSnackbarOpen(true); // Open the snackbar to show the message
+      setExistingForm(formObject);
     } else {
       setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
       setSnackbarText("Database Error"); // Set success message for snackbar
@@ -421,7 +425,7 @@ const ConfigureLogbook = ({ tableForm }) => {
 
         <div>
           {/* Red delete icon */}
-          <Button
+          {/* <Button
             label="Export" // Button label
             icon="pi pi-download" // PrimeIcons download icon
             className="p-button p-link mr-4" // Use PrimeReact's built-in class for default styling
@@ -434,7 +438,7 @@ const ConfigureLogbook = ({ tableForm }) => {
               cursor: "pointer", // Pointer cursor on hover
             }}
             // onClick={handleViewLogbook} // Uncomment and implement your click handler
-          />
+          /> */}
 
           {/* Existing toggler element */}
           {options.togglerElement}
@@ -567,7 +571,7 @@ const ConfigureLogbook = ({ tableForm }) => {
                 label="Save" // Button label
                 icon="pi pi-save"
                 disabled={
-                  !department || !documentId || !group.length > 0 || !formatID
+                  !department || !documentId || !group?.length > 0 || !formatID
                 }
                 className="p-button p-link mr-4" // Use PrimeReact's built-in class for default styling
                 style={{

@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import CardDataView from "./CardDataView";
+import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi";
 
 const AssetOrUserTableContainer = ({ jsonData, groupType }) => {
   // Log the incoming JSON data for debugging purposes
@@ -9,25 +10,85 @@ const AssetOrUserTableContainer = ({ jsonData, groupType }) => {
   console.log("GroupType A : ", groupType);
 
   const result = {}; // Object to hold grouped data
+  const [userData, setUserData] = useState([]);
+  const getAllUsers = async () => {
+    const data = await fetchAllUsers();
+    setUserData(data);
+  };
+  useEffect(() => {
+    getAllUsers();
+  }, []);
 
   // Loop through each item in jsonData
   jsonData.forEach((item) => {
     let groupKey = ""; // Variable to determine the grouping key
-
+    let userType = "";
     // Determine the grouping key based on groupType
     if (groupType === "Task") {
       groupKey = item.task.taskName; // Group by task name
+      if (!result[groupKey]) {
+        result[groupKey] = [];
+      }
+      result[groupKey].push(item); // Push item to the respective group
     } else if (groupType === "Tag") {
-      groupKey = item.groupId; // Group by group ID
-    }
+      groupKey = item.groupId === null ? "NA" : item.groupId; // Group by group ID
+      if (!result[groupKey]) {
+        result[groupKey] = [];
+      }
+      result[groupKey].push(item); // Push item to the respective group
+    } else if (groupType === "User") {
+      console.log("userData : ", userData);
+      // Group by each performer in the activityList
+      item.task.activityList.forEach((activity) => {
+        userData.forEach((user) => {
+          if (
+            activity?.performer?.trim().toLowerCase() ===
+            user?.userID?.trim().toLowerCase()
+          ) {
+            // console.log(user.userName)
+            groupKey = user.userName;
+            userType = "single";
+          }
+          if (!activity?.performer?.includes("@")) {
+            groupKey = `${activity.performer} (group)`;
+            userType = "group";
+          }
+        });
+        // groupKey = activity.performer; // Group by performer
 
-    // Initialize an array for this group key if it doesn't exist
-    if (!result[groupKey]) {
-      result[groupKey] = [];
-    }
+        if (!result[groupKey]) {
+          result[groupKey] = [];
+        }
 
-    // Push the current item into the corresponding group
-    result[groupKey].push(item);
+        // Push the current item into the corresponding group for this performer
+        result[groupKey].push(item);
+      });
+    } else if (groupType === "Asset") {
+      console.log("userData : ", userData);
+      // Group by each performer in the activityList
+      item.task.activityList.forEach((activity) => {
+        // userData.forEach((user) => {
+        //   if (
+        //     activity?.performer?.trim().toLowerCase() ===
+        //     user?.userID?.trim().toLowerCase()
+        //   ) {
+        //     // console.log(user.userName)
+        //     groupKey = user.userName;
+        //   }
+        //   if (!activity?.performer?.includes("@")) {
+        groupKey = activity.assetName === "" ? "NA" : activity.assetName;
+        //   }
+        // });
+        // groupKey = activity.performer; // Group by performer
+
+        if (!result[groupKey]) {
+          result[groupKey] = [];
+        }
+
+        // Push the current item into the corresponding group for this performer
+        result[groupKey].push(item);
+      });
+    }
   });
 
   // Log the final grouped result for verification

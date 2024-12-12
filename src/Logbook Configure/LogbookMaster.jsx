@@ -392,7 +392,7 @@ const LogbookMaster = () => {
               ></Column>
             </DataTable>
           </Paper>
-          <Tooltip title="Add Asset" placement="left">
+          <Tooltip title="Add Logbook" placement="left">
             {/* Tooltip for the button */}
             <Fab
               color="primary" // Button color
@@ -425,7 +425,7 @@ const LogbookMaster = () => {
         </Container>
       ) : (
         <div>
-          <ConfigureLogbook tableForm={tableForm} />
+          <ConfigureLogbook tableForm={tableForm} setTableForm={setTableForm} />
         </div>
       )}
     </>

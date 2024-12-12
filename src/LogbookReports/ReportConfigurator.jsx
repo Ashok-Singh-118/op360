@@ -34,8 +34,8 @@ import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService"; /
 import { ProgressBar } from "primereact/progressbar"; // Importing ProgressBar component from PrimeReact for displaying progress indicators.
 import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi"; // Importing API function for fetching a list of all users.
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
-import HomeIcon from '@mui/icons-material/Home';
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
+import HomeIcon from "@mui/icons-material/Home";
 import { FloatLabel } from "primereact/floatlabel";
 // This page helps user to create a coutomized repport using or selecting specific cells of a logbook and also shows tables of reports which the user created erlier.
 
@@ -450,6 +450,7 @@ export default function ReportConfigurator() {
         cellId: cell.cellId, // Get the cell ID.
         reportAliasId: cell.reportAliasId, // Get the report alias ID.
         aliasId: cell.formAliasId, // Get the form alias ID.
+        fieldType: cell.fieldType,
       }));
 
       // Set the report name to the state.
@@ -457,7 +458,18 @@ export default function ReportConfigurator() {
       console.log("initialSelectedCells : : ", initialSelectedCells); // Log the selected cells.
 
       // Set the initial selected cells to the state.
-      setSelectedCells(initialSelectedCells);
+      setSelectedCells(
+        // [
+        // {
+        //   cellId: "timestamp", // Adding timestamp object
+        //   reportAliasId: "Timestamp",
+        //   aliasId: "timestamp",
+        //   fieldType: "timeStamp",
+        // },
+        // ...
+        initialSelectedCells
+        // ]
+      );
     } catch (error) {
       console.error("Error fetching report info: ", error); // Log the error
 
@@ -671,109 +683,118 @@ export default function ReportConfigurator() {
                   display: "flex", // Arrange items in a flexible layout
                   justifyContent: "space-between", // Evenly space the items
                   alignItems: "center", // Center the items vertically
-                  alignContent:"center",
+                  alignContent: "center",
                   //flexDirection: "column", // Stack items vertically
                   padding: "0.5rem 0.5rem", // Add some space inside the box
-                 // background:"red"
+                  // background:"red"
                 }}
               >
-              <div style={{
-                  display: "flex", // Arrange items in a flexible layout
-                  //justifyContent: "space-evenly", // Evenly space the items
-                  alignItems: "center", // Center the items vertically
-              }}>
-                {/* Home button */}
-                <IconButton
-                  aria-label="home"
-                  onClick={() => {
-                    setShowReportConfig(false); // Hide report configuration
-                    fetchUserWiseReport(); // Fetch the user-wise report
-                    resetAllStates(); // Reset all states
+                <div
+                  style={{
+                    display: "flex", // Arrange items in a flexible layout
+                    //justifyContent: "space-evenly", // Evenly space the items
+                    alignItems: "center", // Center the items vertically
                   }}
                 >
-                  <HomeIcon color="primary" />
-                </IconButton>
-                {/* Title for selecting an active logbook */}
-                <Typography
-                  sx={{ padding: "0.2rem 0.2rem", fontWeight: "600",fontSize:"0.9rem" }}
-                >
-                  Select Active Logbook
-                </Typography>
-                {/* A line that separates sections */}
+                  {/* Home button */}
+                  <IconButton
+                    aria-label="home"
+                    onClick={() => {
+                      setShowReportConfig(false); // Hide report configuration
+                      fetchUserWiseReport(); // Fetch the user-wise report
+                      resetAllStates(); // Reset all states
+                    }}
+                  >
+                    <HomeIcon color="primary" />
+                  </IconButton>
+                  {/* Title for selecting an active logbook */}
+                  <Typography
+                    sx={{
+                      padding: "0.2rem 0.2rem",
+                      fontWeight: "600",
+                      fontSize: "0.9rem",
+                    }}
+                  >
+                    Select Active Logbook
+                  </Typography>
+                  {/* A line that separates sections */}
                 </div>
                 <div>
-                <div
-                  style={{
-                    display: "flex", // Arrange items in a flexible layout
-                    justifyContent: "space-evenly", // Evenly space the items
-                    alignItems: "center", // Center the items vertically
-                   
-                  }}
-                >
-                  {/* If a logbook is selected, display its name and version */}
-                  {!showReportConfigWithData && (
-                  <Dropdown
-                  variant="filled"
-                    value={selectedLogbookInfo} // Current selected logbook
-                    filter // Allow users to filter options
-                    onChange={(e) => {
-                      // When the selected logbook changes
-                      setSelectedCells([]); // Clear any selected cells
-                      setSelectedLogbookInfo(e.value); // Set the new selected logbook
-                      setReportConfig({
-                        // Update report configuration with selected logbook details
-                        ...reportConfig,
-                        formId: e.value.formID,
-                        formName: e.value.formName,
-                        versionNumber: e.value.versionNumber,
-                        creator: creator,
-                      });
-                      console.log("e.value : ", e.value); // Log the selected logbook details
+                  <div
+                    style={{
+                      display: "flex", // Arrange items in a flexible layout
+                      justifyContent: "space-evenly", // Evenly space the items
+                      alignItems: "center", // Center the items vertically
                     }}
-                    options={form} // Options to choose from
-                    optionLabel="formName" // What to display for each option
-                    placeholder="Select Active Logbook" // Placeholder text when no selection is made
-                  />
-                )}
-                 
-                </div>
-                </div>
-                </div>
-                <Divider />
-                <div
-                  style={{
-                    display: "flex", // Arrange items in a flexible layout
-                    justifyContent: "space-between", // Evenly space the items
-                    alignItems: "center", // Center the items vertically
-                   padding:"0.5rem 0.7rem"
-                  }}
-                >
-                {selectedLogbookInfo && (
-                    <>
-                      <Chip // A small box that displays information
-                        sx={{ marginRight: "0.7rem" }}
-                        //size="medium"
-                        
-                        label={`Logbook Name: ${selectedLogbookInfo.formName}`} // Show logbook name
+                  >
+                    {/* If a logbook is selected, display its name and version */}
+                    {!showReportConfigWithData && (
+                      <Dropdown
+                        variant="filled"
+                        value={selectedLogbookInfo} // Current selected logbook
+                        filter // Allow users to filter options
+                        onChange={(e) => {
+                          // When the selected logbook changes
+                          setSelectedCells([]); // Clear any selected cells
+                          setSelectedLogbookInfo(e.value); // Set the new selected logbook
+                          setReportConfig({
+                            // Update report configuration with selected logbook details
+                            ...reportConfig,
+                            formId: e.value.formID,
+                            formName: e.value.formName,
+                            versionNumber: e.value.versionNumber,
+                            creator: creator,
+                          });
+                          console.log("e.value : ", e.value); // Log the selected logbook details
+                        }}
+                        options={form} // Options to choose from
+                        optionLabel="formName" // What to display for each option
+                        placeholder="Select Active Logbook" // Placeholder text when no selection is made
                       />
-                      <Chip  size="medium"
-                        label={`Logbook Version: ${selectedLogbookInfo.versionNumber}`} // Show logbook version
-                      />
-                    </>
-                  )}
+                    )}
                   </div>
-                {/* If there's no report configuration data, show a dropdown to select a logbook */}
-               
-                
-              
+                </div>
+              </div>
+              <Divider />
+              <div
+                style={{
+                  display: "flex", // Arrange items in a flexible layout
+                  justifyContent: "space-between", // Evenly space the items
+                  alignItems: "center", // Center the items vertically
+                  padding: "0.5rem 0.7rem",
+                }}
+              >
+                {selectedLogbookInfo && (
+                  <>
+                    <Chip // A small box that displays information
+                      sx={{ marginRight: "0.7rem" }}
+                      //size="medium"
+
+                      label={`Logbook Name: ${selectedLogbookInfo.formName}`} // Show logbook name
+                    />
+                    <Chip
+                      size="medium"
+                      label={`Logbook Version: ${selectedLogbookInfo.versionNumber}`} // Show logbook version
+                    />
+                  </>
+                )}
+              </div>
+              {/* If there's no report configuration data, show a dropdown to select a logbook */}
+
               <div>
                 {/* Section for selecting columns */}
                 <Accordion defaultExpanded disableGutters>
                   <AccordionSummary
-                    expandIcon={<ArrowDownwardIcon sx={{background: '#7f939c',
-  borderRadius: '50%',
-  padding: '3px',
-  color: 'white',}}/>}
+                    expandIcon={
+                      <ArrowDownwardIcon
+                        sx={{
+                          background: "#7f939c",
+                          borderRadius: "50%",
+                          padding: "3px",
+                          color: "white",
+                        }}
+                      />
+                    }
                     aria-controls="panel1-content"
                     id="panel1-header"
                     sx={{
@@ -786,7 +807,7 @@ export default function ReportConfigurator() {
                       Select Columns
                     </Typography>
                   </AccordionSummary>
-                  <AccordionDetails sx={{padding:0}}>
+                  <AccordionDetails sx={{ padding: 0 }}>
                     {/* Show a loading indicator if data is being loaded */}
                     {columnLoading ? (
                       <ProgressBar
@@ -821,7 +842,15 @@ export default function ReportConfigurator() {
                                 checked={selectedCells.includes(cell)} // Check if this cell is selected
                                 onChange={(e) => {
                                   // When the checkbox is changed
-                                  const checkedCells = [...selectedCells]; // Copy selected cells
+                                  const checkedCells = [
+                                    // {
+                                    //   cellId: "timestamp", // Adding timestamp object
+                                    //   reportAliasId: "Timestamp",
+                                    //   aliasId: "timestamp",
+                                    //   fieldType: "timeStamp",
+                                    // },
+                                    ...selectedCells,
+                                  ]; // Copy selected cells
                                   if (e.checked) {
                                     checkedCells.push(cell); // Add cell if checked
                                   } else {
@@ -867,10 +896,16 @@ export default function ReportConfigurator() {
                 <>
                   <Accordion defaultExpanded disableGutters>
                     <AccordionSummary
-                      expandIcon={<ArrowDownwardIcon sx={{background: '#7f939c',
-  borderRadius: '50%',
-  padding: '3px',
-  color: 'white',}}/>}
+                      expandIcon={
+                        <ArrowDownwardIcon
+                          sx={{
+                            background: "#7f939c",
+                            borderRadius: "50%",
+                            padding: "3px",
+                            color: "white",
+                          }}
+                        />
+                      }
                       aria-controls="panel1-content"
                       id="panel1-header"
                       sx={{
@@ -885,7 +920,7 @@ export default function ReportConfigurator() {
                     </AccordionSummary>
 
                     {/* Display selected cells in a table */}
-                    <AccordionDetails sx={{padding:0}}>
+                    <AccordionDetails sx={{ padding: 0 }}>
                       <DataTable
                         value={selectedCells} // Data for the table
                         tableStyle={{ fontSize: "0.8rem" }} // Style for the table
@@ -975,225 +1010,300 @@ export default function ReportConfigurator() {
                   </Accordion>
                 </>
               )}
-              
-                {/* This is a container for our report preview section */}
-                <Accordion defaultExpanded disableGutters>
-                    <AccordionSummary
-                      expandIcon={<ArrowDownwardIcon sx={{background: '#7f939c',
-  borderRadius: '50%',
-  padding: '3px',
-  color: 'white',}}/>}
-                      aria-controls="panel1-content"
-                      id="panel1-header"
+
+              {/* This is a container for our report preview section */}
+              <Accordion defaultExpanded disableGutters>
+                <AccordionSummary
+                  expandIcon={
+                    <ArrowDownwardIcon
                       sx={{
-                        background: "#DBE0E9",
-                        margin: "0 !important",
-                        boxShadow: 0,
+                        background: "#7f939c",
+                        borderRadius: "50%",
+                        padding: "3px",
+                        color: "white",
                       }}
-                    >
+                    />
+                  }
+                  aria-controls="panel1-content"
+                  id="panel1-header"
+                  sx={{
+                    background: "#DBE0E9",
+                    margin: "0 !important",
+                    boxShadow: 0,
+                  }}
+                >
                   {/* This shows the title of the section */}
                   <Typography
-                    sx={{  fontWeight: "600" }} // Padding and bold text
+                    sx={{ fontWeight: "600" }} // Padding and bold text
                   >
                     Report Preview
                   </Typography>
-                  </AccordionSummary>
-                  {/* This part lets the user enter the report name */}
-                
+                </AccordionSummary>
+                {/* This part lets the user enter the report name */}
+
                 {/* If we have report data to show, display the detailed DataTable */}
-                <AccordionDetails sx={{padding:0}}>
-                {showReportConfigWithData ? (
-                  <DataTable
-                    value={selectedCells} // Data to show in the table
-                    tableStyle={{ fontSize: "0.8rem" }} // Small font for the table
-                    className="UserInfoTableStyle " // Custom styles for the table
-                  >
-                    {/* This column shows the field name */}
-                    <Column
-                      header="Field" // Column header
-                      body={(rowData) => {
-                        return rowData.reportAliasId
-                          ? rowData.reportAliasId
-                          : rowData.aliasId; // Show the report alias or regular alias
-                      }}
-                    />
-                    {/* This column shows the type of data */}
-                    <Column
-                      header="Type" // Column header
-                      body={(rowData) => {
-                        // Here, we check what type of data it is and display a sample
-                        console.log("rowData.fieldType : ", rowData.fieldType); // Log the field type for debugging
-                        console.log("rowData : ", rowData); // Log the entire row data
+                <AccordionDetails sx={{ padding: 0 }}>
+                  {showReportConfigWithData ? (
+                    <DataTable
+                      value={[selectedCells]}
+                      tableStyle={{ fontSize: "0.8rem" }}
+                      className="UserInfoTableStyle"
+                    >
+                      {selectedCells.length > 0 &&
+                        selectedCells.map((key, index) => (
+                          <Column
+                            key={index}
+                            field={key.aliasId}
+                            // header={key.aliasId}
+                            header={key.reportAliasId}
+                            body={(rowData) => {
+                              //   console.log(
+                              //     "rowData.fieldType : ",
+                              //     rowData[index].fieldType
+                              //   );
+                              //   console.log("rowData : ", rowData);
+                              //   return rowData[index].fieldType === "timeStamp"
+                              //     ? new Date()
+                              //         .toISOString()
+                              //         .slice(0, 19)
+                              //         .replace("T", " ") // Format current datetime as "YYYY-MM-DD HH:MM:SS"
+                              //     : rowData[index].fieldType === "DateTime"
+                              //     ? "2023-01-01 00:00:00"
+                              //     : rowData[index].fieldType === "Date"
+                              //     ? "2023-01-01"
+                              //     : rowData[index].fieldType === "Text"
+                              //     ? "abc xyz"
+                              //     : rowData[index].fieldType === "Boolean"
+                              //     ? "true"
+                              //     : rowData[index].fieldType === "API"
+                              //     ? "api"
+                              //     : rowData[index].fieldType === "Number"
+                              //     ? Math.random()
+                              //     : "abc xyz";
+                              // }}
+                              const renderCellValue = () => {
+                                return rowData[index].fieldType === "timeStamp"
+                                  ? new Date()
+                                      .toISOString()
+                                      .slice(0, 19)
+                                      .replace("T", " ") // Format current datetime as "YYYY-MM-DD HH:MM:SS"
+                                  : rowData[index].fieldType === "DateTime"
+                                  ? "2023-01-01 00:00:00"
+                                  : rowData[index].fieldType === "Date"
+                                  ? "2023-01-01"
+                                  : rowData[index].fieldType === "Text"
+                                  ? "abc xyz"
+                                  : rowData[index].fieldType === "Boolean"
+                                  ? "true"
+                                  : rowData[index].fieldType === "API"
+                                  ? "api"
+                                  : rowData[index].fieldType === "Number"
+                                  ? Math.random()
+                                  : "abc xyz";
+                              };
 
-                        // Return a sample value based on the type
-                        return rowData.fieldType === "DateTime"
-                          ? "2023-01-01 00:00:00" // Show a date and time
-                          : rowData.fieldType === "Date"
-                          ? "2023-01-01" // Show just a date
-                          : rowData.fieldType === "Text"
-                          ? "abc xyz" // Show some text
-                          : rowData.fieldType === "Boolean"
-                          ? "true" // Show a boolean value
-                          : rowData.fieldType === "API"
-                          ? "api" // Indicate an API type
-                          : rowData.fieldType === "Number"
-                          ? Math.random() // Show a random number
-                          : rowData.fieldType === "Button"
-                          ? "button" // Indicate a button type
-                          : "abc xyz"; // Default text if none of the types match
-                      }}
-                    />
-                  </DataTable>
-                ) : (
-                  // If there's no report data, show a different table
-                  <DataTable
-                    value={selectedCells} // Data to show in the table
-                    tableStyle={{ fontSize: "0.8rem" }} // Small font for the table
-                    className="UserInfoTableStyle" // Custom styles for the table
-                  >
-                    {/* Column for field names */}
-                    <Column
-                      header="Field" // Column header
-                      body={(rowData) => {
-                        return rowData.aliasId; // Show the regular alias
-                      }}
-                    />
-                    {/* Column for type of data */}
-                    <Column
-                      header="Type" // Column header
-                      body={(rowData) => {
-                        console.log("rowData.fieldType : ", rowData.fieldType); // Log the field type for debugging
-                        console.log("rowData : ", rowData); // Log the entire row data
-
-                        // Return a sample value based on the type
-                        return rowData.fieldType === "DateTime"
-                          ? "2023-01-01 00:00:00" // Show a date and time
-                          : rowData.fieldType === "Date"
-                          ? "2023-01-01" // Show just a date
-                          : rowData.fieldType === "Text"
-                          ? "abc xyz" // Show some text
-                          : rowData.fieldType === "Boolean"
-                          ? "true" // Show a boolean value
-                          : rowData.fieldType === "API"
-                          ? "api" // Indicate an API type
-                          : rowData.fieldType === "Number"
-                          ? Math.random() // Show a random number
-                          : rowData.fieldType === "Button"
-                          ? "button" // Indicate a button type
-                          : "abc xyz"; // Default text if none of the types match
-                      }}
-                    />
-                  </DataTable>
-                )}
-                </AccordionDetails>
-                </Accordion>
-                {/* This dialog box shows user information */}
-                <Dialog
-                  header="User Information" // Title of the dialog
-                  visible={dialogVisible} // Show or hide the dialog
-                  // style={{ width: "45vw" }} // Width of the dialog
-                  maximizable // Allow maximizing the dialog
-                  modal // Make it modal
-                  // contentStyle={{ height: "300px" }} // Height of the content inside
-                  onHide={() => setDialogVisible(false)} // Function to close the dialog
-                  footer={() => {
-                    return (
-                      <div style={{ alignItems: "center" }}>
-                        <Button
-                          label="Ok" // Button label
-                          size="small"
-                          raised
-                          rounded
-                          icon="pi pi-check" // Check icon for the button
-                          onClick={() => {
-                            // When button is clicked, check if any user is selected
-                            if (selectedUsers && selectedUsers.length > 0) {
-                              setDialogVisible(false); // Close the dialog
-                              const emailSet = new Set(); // Create a set to store unique emails
-                              emailSet.add(creator); // Add the creator's email
-                              selectedUsers.forEach((user) => {
-                                emailSet.add(user.userID); // Add selected users' emails
-                              });
-                              const selectedUserEmails =
-                                Array.from(emailSet).join(","); // Join emails into a single string
-                              updateSharedUsers(reportName, selectedUserEmails); // Update shared users with the report
-                              console.error(
-                                "selectedUserEmails : : ===>> ",
-                                selectedUserEmails
+                              // Repeat the body rendering 5 times
+                              return (
+                                <>
+                                  {Array.from({ length: 5 }).map(
+                                    (_, repeatIndex) => (
+                                      <div key={repeatIndex}>
+                                        {renderCellValue(rowData, repeatIndex)}
+                                      </div>
+                                    )
+                                  )}
+                                </>
                               );
-                            } else {
-                              // If no user is selected, show an alert
-                              console.log("No userID selected"); // Log no selection
-                              handleClick(); // Trigger some alert function
-                              setSnackbarText("No user selected"); // Set the message for the alert
-                              setsnackbarSeverity("error"); // Set the alert type to error
-                              updateSharedUsers(reportName, creator); // Update with just the creator
-                              setDialogVisible(false); // Close the dialog
-                            }
-                          }}
-                        />
-                      </div>
-                    );
-                  }}
-                >
-                  {/* DataTable inside the dialog for selecting users */}
-                  <DataTable
-                    value={user} // Data for users
-                    selectionMode={"checkbox"} // Allow checkbox selection
-                    selection={selectedUsers} // Keep track of selected users
-                    onSelectionChange={(e) => {
-                      setSelectedUsers(e.value); // Update selected users
-                      console.log("creator : ", creator); // Log the creator
-                    }}
-                    dataKey="userID" // Key for user identification
-                    tableStyle={{ fontSize: "0.8rem" }} // Small font for the table
-                    stripedRows
-                    className="UserInfoTableStyle HeaderColor" // Custom styles for the table
-                    defaultValue={selectedAvailableReportSharedUser} // Default selected users
-                    // disabled // Disable user interaction
-                  >
-                    {/* This column is for selecting users with checkboxes */}
-                    <Column
-                      key="selectionColumn"
-                      selectionMode="multiple" // Allow multiple selections
-                      headerStyle={{ width: "3rem" }} // Set width for the header
-                    ></Column>
-                    {/* Column for searching users by name */}
-                    <Column
-                      filter // Enable filtering
-                      filterPlaceholder="Search by name" // Placeholder for the search box
-                      style={{ minWidth: "12rem" }} // Minimum width for the column
-                      //field="userID" // Field to display
-                      body={(rowData) => (
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyItems: "start",
-                            columnGap: "0.5rem",
-                            alignItems: "center",
-                          }}
-                        >
-                          <Avatar
-                            style={{
-                              backgroundColor: "#546e7a", // Avatar background color
-                              color: "#ffffff", // Avatar text color
-                              width: 30, // Avatar width
-                              height: 30, // Avatar height
-                              fontSize: "0.7rem", // Avatar font size
                             }}
-                            shape="circle" // Making avatar circular
-                          >
-                            {getInitials(rowData.userID)}{" "}
-                            {/*Function to get initials from creatorName */}
-                          </Avatar>
-                          {rowData.userID}
-                        </div>
-                      )}
-                      header="User ID" // Column header
-                    />
-                  </DataTable>
-                </Dialog>
-              
+                          />
+                        ))}
+                    </DataTable>
+                  ) : (
+                    <DataTable
+                      value={[selectedCells]}
+                      tableStyle={{ fontSize: "0.8rem" }}
+                      className="UserInfoTableStyle"
+                    >
+                      {selectedCells.length > 0 &&
+                        selectedCells.map((key, index) => (
+                          <Column
+                            key={index}
+                            field={key.aliasId}
+                            // header={key.aliasId}
+                            header={
+                              editedReportAliasIds[key.cellId] || key.aliasId
+                            }
+                            body={(rowData) => {
+                              //   console.log(
+                              //     "rowData.fieldType : ",
+                              //     rowData[index].fieldType
+                              //   );
+                              //   console.log("rowData : ", rowData);
+                              //   return rowData[index].fieldType === "timeStamp"
+                              //     ? new Date()
+                              //         .toISOString()
+                              //         .slice(0, 19)
+                              //         .replace("T", " ") // Format current datetime as "YYYY-MM-DD HH:MM:SS"
+                              //     : rowData[index].fieldType === "DateTime"
+                              //     ? "2023-01-01 00:00:00"
+                              //     : rowData[index].fieldType === "Date"
+                              //     ? "2023-01-01"
+                              //     : rowData[index].fieldType === "Text"
+                              //     ? "abc xyz"
+                              //     : rowData[index].fieldType === "Boolean"
+                              //     ? "true"
+                              //     : rowData[index].fieldType === "API"
+                              //     ? "api"
+                              //     : rowData[index].fieldType === "Number"
+                              //     ? Math.random()
+                              //     : "abc xyz";
+                              // }}
+                              const renderCellValue = () => {
+                                return rowData[index].fieldType === "timeStamp"
+                                  ? new Date()
+                                      .toISOString()
+                                      .slice(0, 19)
+                                      .replace("T", " ") // Format current datetime as "YYYY-MM-DD HH:MM:SS"
+                                  : rowData[index].fieldType === "DateTime"
+                                  ? "2023-01-01 00:00:00"
+                                  : rowData[index].fieldType === "Date"
+                                  ? "2023-01-01"
+                                  : rowData[index].fieldType === "Text"
+                                  ? "abc xyz"
+                                  : rowData[index].fieldType === "Boolean"
+                                  ? "true"
+                                  : rowData[index].fieldType === "API"
+                                  ? "api"
+                                  : rowData[index].fieldType === "Number"
+                                  ? Math.random()
+                                  : "abc xyz";
+                              };
+
+                              // Repeat the body rendering 5 times
+                              return (
+                                <>
+                                  {Array.from({ length: 5 }).map(
+                                    (_, repeatIndex) => (
+                                      <div key={repeatIndex}>
+                                        {renderCellValue(rowData, repeatIndex)}
+                                      </div>
+                                    )
+                                  )}
+                                </>
+                              );
+                            }}
+                          />
+                        ))}
+                    </DataTable>
+                  )}
+                </AccordionDetails>
+              </Accordion>
+              {/* This dialog box shows user information */}
+              <Dialog
+                header="User Information" // Title of the dialog
+                visible={dialogVisible} // Show or hide the dialog
+                // style={{ width: "45vw" }} // Width of the dialog
+                maximizable // Allow maximizing the dialog
+                modal // Make it modal
+                // contentStyle={{ height: "300px" }} // Height of the content inside
+                onHide={() => setDialogVisible(false)} // Function to close the dialog
+                footer={() => {
+                  return (
+                    <div style={{ alignItems: "center" }}>
+                      <Button
+                        label="Ok" // Button label
+                        size="small"
+                        raised
+                        rounded
+                        icon="pi pi-check" // Check icon for the button
+                        onClick={() => {
+                          // When button is clicked, check if any user is selected
+                          if (selectedUsers && selectedUsers.length > 0) {
+                            setDialogVisible(false); // Close the dialog
+                            const emailSet = new Set(); // Create a set to store unique emails
+                            emailSet.add(creator); // Add the creator's email
+                            selectedUsers.forEach((user) => {
+                              emailSet.add(user.userID); // Add selected users' emails
+                            });
+                            const selectedUserEmails =
+                              Array.from(emailSet).join(","); // Join emails into a single string
+                            updateSharedUsers(reportName, selectedUserEmails); // Update shared users with the report
+                            console.error(
+                              "selectedUserEmails : : ===>> ",
+                              selectedUserEmails
+                            );
+                          } else {
+                            // If no user is selected, show an alert
+                            console.log("No userID selected"); // Log no selection
+                            handleClick(); // Trigger some alert function
+                            setSnackbarText("No user selected"); // Set the message for the alert
+                            setsnackbarSeverity("error"); // Set the alert type to error
+                            updateSharedUsers(reportName, creator); // Update with just the creator
+                            setDialogVisible(false); // Close the dialog
+                          }
+                        }}
+                      />
+                    </div>
+                  );
+                }}
+              >
+                {/* DataTable inside the dialog for selecting users */}
+                <DataTable
+                  value={user} // Data for users
+                  selectionMode={"checkbox"} // Allow checkbox selection
+                  selection={selectedUsers} // Keep track of selected users
+                  onSelectionChange={(e) => {
+                    setSelectedUsers(e.value); // Update selected users
+                    console.log("creator : ", creator); // Log the creator
+                  }}
+                  dataKey="userID" // Key for user identification
+                  tableStyle={{ fontSize: "0.8rem" }} // Small font for the table
+                  stripedRows
+                  className="UserInfoTableStyle HeaderColor" // Custom styles for the table
+                  defaultValue={selectedAvailableReportSharedUser} // Default selected users
+                  // disabled // Disable user interaction
+                >
+                  {/* This column is for selecting users with checkboxes */}
+                  <Column
+                    key="selectionColumn"
+                    selectionMode="multiple" // Allow multiple selections
+                    headerStyle={{ width: "3rem" }} // Set width for the header
+                  ></Column>
+                  {/* Column for searching users by name */}
+                  <Column
+                    filter // Enable filtering
+                    filterPlaceholder="Search by name" // Placeholder for the search box
+                    style={{ minWidth: "12rem" }} // Minimum width for the column
+                    //field="userID" // Field to display
+                    body={(rowData) => (
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyItems: "start",
+                          columnGap: "0.5rem",
+                          alignItems: "center",
+                        }}
+                      >
+                        <Avatar
+                          style={{
+                            backgroundColor: "#546e7a", // Avatar background color
+                            color: "#ffffff", // Avatar text color
+                            width: 30, // Avatar width
+                            height: 30, // Avatar height
+                            fontSize: "0.7rem", // Avatar font size
+                          }}
+                          shape="circle" // Making avatar circular
+                        >
+                          {getInitials(rowData.userID)}{" "}
+                          {/*Function to get initials from creatorName */}
+                        </Avatar>
+                        {rowData.userID}
+                      </div>
+                    )}
+                    header="User ID" // Column header
+                  />
+                </DataTable>
+              </Dialog>
 
               {/* This section contains buttons for actions */}
               <div
@@ -1202,74 +1312,73 @@ export default function ReportConfigurator() {
                   display: "flex", // Arrange items in a row
                   //alignItems: "stretch", // Center and stretch items vertically
                   justifyContent: "space-between", // Space items evenly
-                  columnGap:"0.5rem",
-                  alignItems:"center",
-                  marginTop:"1rem"
+                  columnGap: "0.5rem",
+                  alignItems: "center",
+                  marginTop: "1rem",
                 }}
               >
                 {/* Share button */}
-                
+
                 {/* Save Report button, only shows if there's no report data */}
-                <div style={{
-                  padding: "0.5rem", // Padding around this section
-                  display: "flex", // Arrange items in a row
-                  //alignItems: "stretch", // Center and stretch items vertically
-                  //justifyContent: "space-between", // Space items evenly
-                  columnGap:"0.5rem",
-                }}>
-                <FloatLabel>
-                  
-                  <InputText
-                   className="p-inputtext-sm"
-                    id="reportName" // Unique ID for this input
-                    disabled={showReportConfigWithData} // Disable if there's existing report data
-                    value={reportName} // Current value of the report name
-                   // placeholder="Report Name"
-                    onChange={(e) => {
-                      const newValue = e.target.value; // Get the new value from the input
-                      setReportName(newValue); // Update the report name in state
-                      setReportConfig({
-                        ...reportConfig, // Keep the previous config values
-                        reportName: newValue, // Update the report name in the config
-                      });
-                    }}
-                  />
-                  <label htmlFor="reportName">Report Name</label>
-                  </FloatLabel>
-                  <Button
-                  id="reportName"
-                  label="Share" // Button label
-                  aria-label="Share" // Accessibility label
-                  size="small" // Small button size
-                  // style={{ margin: "0 1rem" }} // Margin for spacing
-                  rounded // Round the button edges
-                  icon="pi pi-share-alt" // Share icon
-                  onClick={() => {
-                    setDialogVisible(true); // Show the dialog for sharing
+                <div
+                  style={{
+                    padding: "0.5rem", // Padding around this section
+                    display: "flex", // Arrange items in a row
+                    //alignItems: "stretch", // Center and stretch items vertically
+                    //justifyContent: "space-between", // Space items evenly
+                    columnGap: "0.5rem",
                   }}
-                />
-                
-                </div>
-                
-                <div>
-                {!showReportConfigWithData && (
-                  <div >
-                    <Button
-                      label="Save Report" // Button label
-                      aria-label="Save Report" // Accessibility label
-                      size="small" // Small button size
-                      severity="success" // Color of the button
-                      rounded // Round the button edges
-                      icon="pi pi-save" // Send icon
-                      onClick={() => {
-                        saveLogbookConfig(); // Function to save the report configuration
+                >
+                  <FloatLabel>
+                    <InputText
+                      className="p-inputtext-sm"
+                      id="reportName" // Unique ID for this input
+                      disabled={showReportConfigWithData} // Disable if there's existing report data
+                      value={reportName} // Current value of the report name
+                      // placeholder="Report Name"
+                      onChange={(e) => {
+                        const newValue = e.target.value; // Get the new value from the input
+                        setReportName(newValue); // Update the report name in state
+                        setReportConfig({
+                          ...reportConfig, // Keep the previous config values
+                          reportName: newValue, // Update the report name in the config
+                        });
                       }}
                     />
-                  </div>
-                )}
+                    <label htmlFor="reportName">Report Name</label>
+                  </FloatLabel>
+                  <Button
+                    id="reportName"
+                    label="Share" // Button label
+                    aria-label="Share" // Accessibility label
+                    size="small" // Small button size
+                    // style={{ margin: "0 1rem" }} // Margin for spacing
+                    rounded // Round the button edges
+                    icon="pi pi-share-alt" // Share icon
+                    onClick={() => {
+                      setDialogVisible(true); // Show the dialog for sharing
+                    }}
+                  />
                 </div>
+
+                <div>
+                  {!showReportConfigWithData && (
+                    <div>
+                      <Button
+                        label="Save Report" // Button label
+                        aria-label="Save Report" // Accessibility label
+                        size="small" // Small button size
+                        severity="success" // Color of the button
+                        rounded // Round the button edges
+                        icon="pi pi-save" // Send icon
+                        onClick={() => {
+                          saveLogbookConfig(); // Function to save the report configuration
+                        }}
+                      />
+                    </div>
+                  )}
                 </div>
-               
+              </div>
             </Container>
           )}
           {/* Snackbar for showing error messages */}
