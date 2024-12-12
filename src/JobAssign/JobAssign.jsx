@@ -1371,7 +1371,7 @@ const JobAssign = () => {
       "toMailList in sendEmailNotificationsForAssignedJobs",
       toMailList
     );
-    const homePage = process.env.REACT_APP_LOGS_ENV==='production' ? process.env.REACT_APP_PROD  : process.env.REACT_APP_DEV;
+    const homePage = process.env.REACT_APP_HOME;
 
     // toMailList.push("Suraj.Shaw@greenwave.co.in")
 
@@ -1386,8 +1386,9 @@ const JobAssign = () => {
             // console.log("HTML : ", finalMailHtml);
             const mailObject = {
               toMailIds: toMailList,
-              messageSubject: "Job",
+              messageSubject: "You have been assigned to a Job",
               htmlPage: finalMailHtml,
+              emailCc:[...approver]
             };
             const success = await sendEmail(mailObject);
             if (success?.status === 200) {
