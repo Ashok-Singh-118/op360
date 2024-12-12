@@ -1388,7 +1388,7 @@ const JobAssign = () => {
               toMailIds: toMailList,
               messageSubject: "You have been assigned to a Job",
               htmlPage: finalMailHtml,
-              emailCc:[...approver]
+              emailCc:[approver]
             };
             const success = await sendEmail(mailObject);
             if (success?.status === 200) {
