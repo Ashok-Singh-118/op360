@@ -530,7 +530,7 @@ export default function EmailActivityReview({data}) {
                                     <div align="left" class="alignment">
                                       <div>
                                         <a
-                                          href=${process.env.REACT_APP_HOME}
+                                          href=${process.env.REACT_APP_HOME+"/workflow/activityReviewer"}
                                           target="_blank"
                                           class="btn" style="text-decoration: none;
                                           -webkit-text-size-adjust: none;
@@ -550,7 +550,7 @@ export default function EmailActivityReview({data}) {
                                           width: auto;
                                           text-align: center;
                                           text-decoration: none !important"
-                                          >Click Me
+                                          >Operations360
                                         </a>
                                         <!-- btn css  -->
                                         <style>

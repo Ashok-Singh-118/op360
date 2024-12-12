@@ -531,7 +531,7 @@ export default function EmailJobReview({data}) {
                                     <div align="left" class="alignment">
                                       <div>
                                         <a
-                                          href="${process.env.REACT_APP_HOME}"
+                                          href=${process.env.REACT_APP_HOME+"/workflow/jobreviewer"}
                                           target="_blank"
                                           class="btn" style="text-decoration: none;
                                           -webkit-text-size-adjust: none;
