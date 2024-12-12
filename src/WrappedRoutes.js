@@ -64,6 +64,7 @@ import BasicDemo from "./Test Ground/BasicDemo";
 import FileUploadComponent from "./Logbook Configure/FileUploadComponent";
 import LogbookMaster from "./Logbook Configure/LogbookMaster";
 import GridPlayGround from "./Logbook Configure/GridPlayGround";
+import DynamicTbale from "./Logbook Configure/DynamicTable";
 
 
 export default function WrappedRoutes() {
@@ -146,7 +147,7 @@ export default function WrappedRoutes() {
               <Route path="/ConfigureLogbook" element={<LogbookMaster />} />
               <Route path="/GridPlayGround" element={<GridPlayGround />} />
               <Route path="/FileUploadComponent" element={<FileUploadComponent />} />
-              {/* <Route path="/snap" element={<BasicDemo />} /> */}
+              <Route path="/snap" element={<DynamicTbale />} />
               <Route path="/LogbookMaster" element={<LogbookMaster />} />
 
             </Routes>

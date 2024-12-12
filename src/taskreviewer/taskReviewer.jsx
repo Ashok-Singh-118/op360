@@ -1,18 +1,17 @@
+import { Container, Divider, Typography } from "@mui/material";
 import { Button } from "primereact/button";
 import { Column } from "primereact/column";
 import { DataTable } from "primereact/datatable";
-import { Tag } from "primereact/tag";
-import { useEffect, useRef, useState } from "react";
-import ActivityDetails from "../taskmaster/ActivityDetails";
-import { Accordion, AccordionTab } from "primereact/accordion";
-import { Toast } from "primereact/toast";
-import { InputText } from "primereact/inputtext";
-import { Container, Divider, Grid, Paper, Typography } from "@mui/material";
-import TaskDetailsDialog from "./TaskDetailsDialog";
-import ReactFlow, { Background, Controls, MiniMap } from "reactflow";
 import { ProgressBar } from "primereact/progressbar";
+import { Tag } from "primereact/tag";
+import { Toast } from "primereact/toast";
+import { useEffect, useRef, useState } from "react";
+import ReactFlow, { Background, Controls, MiniMap } from "reactflow";
 import { decryptTokenId } from "../helper/AuthService";
+import CustomNode from "../Task/CustomNode";
 import { getAllTaskByTenantId } from "../Task/TaskAPI";
+import TaskDetailsDialog from "./TaskDetailsDialog";
+import { formatDatetime } from "../JobAssign/helper";
 
 export default function TaskReviewer() {
   const [allTasks, setAllTasks] = useState([]);
@@ -31,13 +30,15 @@ export default function TaskReviewer() {
   const [activityNodePositions, setActivityNodePositions] = useState([]);
   const [nodes, setNodes] = useState([]);
   const [edges, setEdges] = useState([]);
-  const [dataLoading, setDataLoading] = useState(false);
-
+  const [dataLoading, setDataLoading] = useState(true);
+  const nodeTypes = {
+    customNode: CustomNode,
+  };
   const toast = useRef(null);
 
   useEffect(() => {
     const fetchAllTasks = async () => {
-      setDataLoading(true);
+      // setDataLoading(true);
 
       const userId = localStorage.getItem(process.env.REACT_APP_USERID);
       console.log("Current User : ", decryptTokenId(userId));
@@ -57,15 +58,16 @@ export default function TaskReviewer() {
       setDataLoading(false);
     };
 
-    // const intervalId = setInterval(() => {
-    //   fetchAllTasks();
-    // }, 1000); // 3000 milliseconds = 5 seconds
+    const intervalId = setInterval(() => {
+      fetchAllTasks();
+    }, 1000); // 3000 milliseconds = 5 seconds
 
-    // // Cleanup function to clear the interval
-    // return () => clearInterval(intervalId);
+    // Cleanup function to clear the interval
+    return () => clearInterval(intervalId);
 
-    fetchAllTasks();
-  }, [taskDialogVisible]);
+    // fetchAllTasks();
+  }, []);
+
   const getTenantID = () => {
     const env_tenant = process.env.REACT_APP_TENANTID;
     const encryptedTenant = localStorage.getItem(env_tenant);
@@ -107,12 +109,26 @@ export default function TaskReviewer() {
             if (activity) {
               return {
                 id: activity.activityId,
+                type: "customNode",
                 position: {
                   x: Number(activity.xPos),
                   y: Number(activity.yPos),
                 },
                 data: {
-                  label: activity.activityName + " (" + activity.duration + " mins)",
+                  label:
+                    activity.activityName + " (" + activity.duration + " mins)",
+                  // <>
+                  //   <p>{activity.activityName}</p>
+                  //   <p
+                  //     style={{
+                  //       width: "100%",
+                  //       background: "red",
+                  //       display: "flex",
+                  //     }}
+                  //   >
+                  //     {activity.duration} Min
+                  //   </p>
+                  // </>
                 },
               };
             } else return null;
@@ -263,7 +279,11 @@ export default function TaskReviewer() {
 
           <Column field="taskId" header="Task ID"></Column>
           <Column field="taskName" header="Task Name"></Column>
-          <Column field="creationTime" header="Creation Time"></Column>
+          <Column
+            field="creationTime"
+            header="Creation Time"
+            body={(rowData) => formatDatetime(rowData.creationTime)}
+          ></Column>
           <Column field="creator" header="Creator"></Column>
           <Column
             field="hourMinutes"
@@ -348,6 +368,7 @@ export default function TaskReviewer() {
           <ReactFlow
             nodes={nodes}
             edges={edges}
+            nodeTypes={nodeTypes}
             // onNodesChange={onNodesChange}
             // onEdgesChange={onEdgesChange}
             // onConnect={onConnect}

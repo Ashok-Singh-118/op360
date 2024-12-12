@@ -268,7 +268,9 @@ const LogbookMaster = () => {
       </span>
     </Box>
   );
-
+  const rowsPerPageOptions = [5, 10, 20, allForms?.length].filter(
+    (option) => option <= allForms?.length
+  );
   return (
     <>
       {!showCreation ? (
@@ -279,12 +281,16 @@ const LogbookMaster = () => {
               className="UserInfoTableStyle HeaderColor dataTableStyle"
               value={allForms}
               paginator
-              rows={10}
+              // rows={10}
               removableSort
               stripedRows
               globalFilter={globalFilter}
               header={header}
+              rows={Math.min(10, allForms.length)} // Default rows per page
+              rowsPerPageOptions={rowsPerPageOptions} // Adjusted dynamically
               responsiveLayout="scroll"
+              currentPageReportTemplate="Showing {first} to {last} of {totalRecords} records"
+              paginatorTemplate="RowsPerPageDropdown CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink"
               emptyMessage={
                 loader ? (
                   <>
