@@ -342,24 +342,26 @@ const handleAssetChange = (event, row, index) => {
   setIsLoading(true)
   const updatedList = [...currentActivityDetailsObject];
   const updatedObject = { ...updatedList[index] };
-  const selectedAsset = event.target.value;
-  updatedObject.assetName = selectedAsset;
-  let assetId=null;
-  if (updatedObject.assetNameList) {
-      const findIndex = updatedObject.assetNameList.findIndex(asset => asset === selectedAsset);//* find the index of the selected asset
-      if (findIndex !== -1) {
-          if (updatedObject.assetIDList) {//* then select the assetId for the corresponding assetname
-              updatedObject.assetId = updatedObject.assetIDList[findIndex];
-              assetId=updatedObject.assetIDList[findIndex];
-          }
-      }
-  }
-  let start = dayjs(updatedObject.scheduledActivityStartTime).format(
-    "YYYY-MM-DD HH:mm:ss.SSS"
-  );
-  let stop = dayjs(updatedObject.scheduledActivityEndTime).format(
-    "YYYY-MM-DD HH:mm:ss.SSS"
-  );
+  const selectedAssetId = event.target.value;
+  console.log('Selected Asset ID : ',selectedAssetId , ' Index : ',index)
+  updatedObject.assetId = selectedAssetId
+  updatedObject.assetName =updatedObject.assetNameList[updatedObject.assetIDList.findIndex(asset => asset === selectedAssetId)]??'';
+  // let assetId=null;
+  // if (updatedObject.assetNameList) {
+  //     const findIndex = updatedObject.assetNameList.findIndex(asset => asset === selectedAsset);//* find the index of the selected asset
+  //     if (findIndex !== -1) {
+  //         if (updatedObject.assetIDList) {//* then select the assetId for the corresponding assetname
+  //             updatedObject.assetId = updatedObject.assetIDList[findIndex];
+  //             // assetId=updatedObject.assetIDList[findIndex];
+  //         }
+  //     }
+  // }
+  // let start = dayjs(updatedObject.scheduledActivityStartTime).format(
+  //   "YYYY-MM-DD HH:mm:ss.SSS"
+  // );
+  // let stop = dayjs(updatedObject.scheduledActivityEndTime).format(
+  //   "YYYY-MM-DD HH:mm:ss.SSS"
+  // );
 // console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
 // console.log('Current Asset Id : ',assetId)
   // if (assetId) {
@@ -388,7 +390,7 @@ const handleAssetChange = (event, row, index) => {
   // }
   updatedList[index] = updatedObject;
   setCurrentActivityDetailsObject(updatedList);
-// console.log("Current updated List : ",updatedList)
+console.log("Current updated List : ",updatedList)
 // console.log("Current Asset name list : ",row.assetNameList)
   // setUserEditedActivityDetails(true);
   setIsLoading(false)
@@ -1419,7 +1421,7 @@ const handleFilterChange=(row,index,radioValue)=>
                     {/* Asset selection */}
                     <PrimeReactDropdown
                       className="w-full"
-                      value={row.assetName}
+                      value={row.assetId}
                       onChange={(event) => handleAssetChange(event, row, index)}
                       placeholder="Select Asset"
                       filter
