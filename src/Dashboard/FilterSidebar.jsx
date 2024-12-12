@@ -53,8 +53,8 @@ export default function Dashboard() {
 
   const [loading, setLoading] = useState(false); // State to control loading indicator visibility
   const [cardData, setCardData] = useState(""); // State to store card data
-  const [isTabularClick, setIsTebularClick] = useState(true); // State to control whether the tabular view is selected
-  const [isCardClick, setIsCardClick] = useState(false); // State to control whether the card view is selected
+  const [isTabularClick, setIsTebularClick] = useState(false); // State to control whether the tabular view is selected
+  const [isCardClick, setIsCardClick] = useState(true); // State to control whether the card view is selected
   const [isTimelineClick, setIsTimelineClick] = useState(false); // State to control whether the timeline view is selected
 
   const [containerSize, setContainerSize] = useState("lg"); // State to set the container size (default: "large")

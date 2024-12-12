@@ -42,7 +42,9 @@ import React, { useState } from "react"; // Importing React and useState hook fo
 import LViewWithProps from "../Logbook/View/LViewWithProps"; // Importing a custom component (LViewWithProps) from another module
 
 // Component for displaying data in a card-like view with optional grid and list layout
-export default function CardDataView({ products, header }) {
+export default function CardDataView({ products, header, userType }) {
+  console.log("Products : ", products);
+  console.log("Header : ", header);
   const [layout, setLayout] = useState("grid"); // State for managing the layout (grid or list)
   const theme = useTheme(); // Using theme hook to access current theme
   const [selectedActivity, setSelectedActivity] = useState(null); // State for storing the currently selected activity
@@ -283,11 +285,11 @@ export default function CardDataView({ products, header }) {
                     justifyContent="center"
                     alignItems="center"
                     xs={6}
-                   // sx={{ marginBottom: "0.5rem" }}
-                   sx={{
-                                paddingBottom: "0.5rem", // Set bottom padding
-                                borderRight: "1px solid #e5e7eb", // Set right border
-                              }}
+                    // sx={{ marginBottom: "0.5rem" }}
+                    sx={{
+                      paddingBottom: "0.5rem", // Set bottom padding
+                      borderRight: "1px solid #e5e7eb", // Set right border
+                    }}
                   >
                     {/* Create a Grid container for the "Schedule" label */}
                     <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
@@ -314,11 +316,11 @@ export default function CardDataView({ products, header }) {
                     justifyContent="center"
                     alignItems="center"
                     xs={6}
-                   // sx={{ marginBottom: "0.5rem" }}
-                   sx={{
-                                paddingBottom: "0.5rem", // Set bottom padding
-                                borderRight: "1px solid #e5e7eb", // Set right border
-                              }}
+                    // sx={{ marginBottom: "0.5rem" }}
+                    sx={{
+                      paddingBottom: "0.5rem", // Set bottom padding
+                      borderRight: "1px solid #e5e7eb", // Set right border
+                    }}
                   >
                     {/* Create a Grid container for the "Actual" label */}
                     <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
@@ -369,9 +371,9 @@ export default function CardDataView({ products, header }) {
                     xs={6}
                     //sx={{ marginBottom: "0.5rem" }}
                     sx={{
-                                paddingBottom: "0.5rem", // Set bottom padding
-                                borderRight: "1px solid #e5e7eb", // Set right border
-                              }}
+                      paddingBottom: "0.5rem", // Set bottom padding
+                      borderRight: "1px solid #e5e7eb", // Set right border
+                    }}
                   >
                     {/* Create a Grid container for the "Benchmark" label */}
                     <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
@@ -400,11 +402,11 @@ export default function CardDataView({ products, header }) {
                     justifyContent="center"
                     alignItems="center"
                     xs={6}
-                   // sx={{ marginBottom: "0.5rem", borderRight: "1px solid #e5e7eb" }}
-                   sx={{
-                                paddingBottom: "0.5rem", // Set bottom padding
-                                borderRight: "1px solid #e5e7eb", // Set right border
-                              }}
+                    // sx={{ marginBottom: "0.5rem", borderRight: "1px solid #e5e7eb" }}
+                    sx={{
+                      paddingBottom: "0.5rem", // Set bottom padding
+                      borderRight: "1px solid #e5e7eb", // Set right border
+                    }}
                   >
                     {/* Create a Grid container for the "Actual" label */}
                     <Typography sx={{ fontSize: "0.75rem", fontWeight: "500" }}>
@@ -754,11 +756,11 @@ export default function CardDataView({ products, header }) {
                       justifyContent="center" // Center the content horizontally
                       alignItems="center" // Center the content vertically
                       xs={6} // Half width of the parent container
-                     // sx={{ marginBottom: "0.5rem" }} // Bottom margin for spacing
+                      // sx={{ marginBottom: "0.5rem" }} // Bottom margin for spacing
                       sx={{
-                                paddingBottom: "0.5rem", // Set bottom padding
-                                borderRight: "1px solid #e5e7eb", // Set right border
-                              }}
+                        paddingBottom: "0.5rem", // Set bottom padding
+                        borderRight: "1px solid #e5e7eb", // Set right border
+                      }}
                     >
                       <Typography
                         sx={{ fontSize: "0.75rem", fontWeight: "500" }} // Font size and weight for the label
@@ -791,9 +793,9 @@ export default function CardDataView({ products, header }) {
                       alignItems="center" // Center the content vertically
                       xs={6} // Half width of the parent container
                       sx={{
-                                paddingBottom: "0.5rem", // Set bottom padding
-                                borderRight: "1px solid #e5e7eb", // Set right border
-                              }}
+                        paddingBottom: "0.5rem", // Set bottom padding
+                        borderRight: "1px solid #e5e7eb", // Set right border
+                      }}
                     >
                       <Typography
                         sx={{ fontSize: "0.75rem", fontWeight: "500" }} // Font size and weight for the label
@@ -849,9 +851,9 @@ export default function CardDataView({ products, header }) {
                       xs={6} // Half width of the parent container
                       //sx={{ marginBottom: "0.5rem" }} // Bottom margin for spacing
                       sx={{
-                                paddingBottom: "0.5rem", // Set bottom padding
-                                borderRight: "1px solid #e5e7eb", // Set right border
-                              }}
+                        paddingBottom: "0.5rem", // Set bottom padding
+                        borderRight: "1px solid #e5e7eb", // Set right border
+                      }}
                     >
                       <Typography
                         sx={{ fontSize: "0.75rem", fontWeight: "500" }} // Font size and weight for the label
@@ -885,11 +887,11 @@ export default function CardDataView({ products, header }) {
                       justifyContent="center" // Center the content horizontally
                       alignItems="center" // Center the content vertically
                       xs={6} // Half width of the parent container
-                     // sx={{ marginBottom: "0.5rem" }} // Bottom margin for spacing
-                     sx={{
-                                paddingBottom: "0.5rem", // Set bottom padding
-                                borderRight: "1px solid #e5e7eb", // Set right border
-                              }}
+                      // sx={{ marginBottom: "0.5rem" }} // Bottom margin for spacing
+                      sx={{
+                        paddingBottom: "0.5rem", // Set bottom padding
+                        borderRight: "1px solid #e5e7eb", // Set right border
+                      }}
                     >
                       <Typography
                         sx={{ fontSize: "0.75rem", fontWeight: "500" }} // Font size and weight for the label
@@ -1519,7 +1521,7 @@ export default function CardDataView({ products, header }) {
                               textAlign: "center", // Center text
                             }}
                           >
-                            Job Information 
+                            Job Information
                             {/* Header text for job information  */}
                           </Typography>
                         </div>
@@ -1725,113 +1727,109 @@ export default function CardDataView({ products, header }) {
                         </Grid>
                         {/* Spacer grid item  */}
                       </Grid>
-                      
-                        <Grid
-                          container
-                          direction="column"
-                          justifyContent="center" // Center items vertically
-                          alignItems="center" // Center items horizontally
-                          xs={4} // Occupy 4 out of 12 columns
-                          //sx={{background:"green"}}
+                      <Grid
+                        container
+                        direction="column"
+                        justifyContent="center" // Center items vertically
+                        alignItems="center" // Center items horizontally
+                        xs={4} // Occupy 4 out of 12 columns
+                        //sx={{background:"green"}}
+                      >
+                        <div
+                          style={{
+                            position: "relative", // Set relative positioning for inner elements
+                            width: "150", // Set width for the gauge container
+                            height: "150", // Set height for the gauge container
+                            marginLeft: "-7rem", // Set left margin
+                            marginTop: "-8rem", // Set top margin
+                          }}
                         >
+                          {/* Gauge for past activities percentage */}
                           <div
                             style={{
-                              position: "relative", // Set relative positioning for inner elements
-                              width: "150", // Set width for the gauge container
-                              height: "150", // Set height for the gauge container
-                              marginLeft: "-7rem", // Set left margin
-                              marginTop: "-8rem", // Set top margin
-                              
+                              position: "absolute", // Set absolute positioning for the gauge
+                              top: "0", // Align to the top
+                              left: "0", // Align to the left
+                              zIndex: 2, // Set z-index to place above other elements
                             }}
                           >
-                            {/* Gauge for past activities percentage */}
-                            <div
-                              style={{
-                                position: "absolute", // Set absolute positioning for the gauge
-                                top: "0", // Align to the top
-                                left: "0", // Align to the left
-                                zIndex: 2, // Set z-index to place above other elements
-                              }}
-                            >
-                              <Gauge
-                                width={150} // Set width for the gauge
-                                height={150} // Set height for the gauge
-                                innerRadius="90%" // Set inner radius to create a donut effect
-                                value={pastActivitiesPercent} // Set the value to display
-                                startAngle={0} // Set start angle for the gauge
-                                endAngle={180} // Set end angle for the gauge
-                                sx={(theme) => ({
-                                  [`& .${gaugeClasses.valueArc}`]: {
-                                    fill: "#ff5722", // Set fill color for the gauge
-                                  },
-                                  "& .MuiGauge-valueText": {
-                                    display: "none", // Hide the value text
-                                  },
-                                })}
-                              />
-                            </div>
-
-                            {/* Gauge for completed percentage */}
-                            <div
-                              style={{
-                                position: "absolute", // Set absolute positioning for the gauge
-                                top: "20px", // Align to the top
-                                left: "10px", // Align to the left
-                                zIndex: 2, // Set z-index to place above other elements
-                              }}
-                            >
-                              <Gauge
-                                width={110} // Set width for the gauge
-                                height={110} // Set height for the gauge
-                                innerRadius="90%" // Set inner radius to create a donut effect
-                                value={completedPercent} // Set the value to display
-                                startAngle={0} // Set start angle for the gauge
-                                endAngle={180} // Set end angle for the gauge
-                                sx={(theme) => ({
-                                  [`& .${gaugeClasses.valueArc}`]: {
-                                    fill: "#40c4ff", // Set fill color for the gauge
-                                  },
-                                  "& .MuiGauge-valueText": {
-                                    display: "none", // Hide the value text
-                                  },
-                                })}
-                              />
-                            </div>
-
-                            {/* Displaying the comparison of completed vs past activities */}
-                            <div
-                              style={{
-                                position: "absolute", // Set absolute positioning for the text
-                                top: "44px", // Align to the middle
-                                left: "25px", // Align to the left
-                                zIndex: 2, // Set z-index to place above other elements
-                              }}
-                            >
-                              <Typography
-                                sx={{
-                                  fontSize: "0.85rem", // Set font size for the comparison text
-                                  marginBottom: "0.5rem", // Set bottom margin
-                                }}
-                              >
-                                {completedPercent} vs {pastActivitiesPercent}{" "}
-                                {/* Show completed vs past activities percentage  */}
-                              </Typography>
-                            </div>
+                            <Gauge
+                              width={150} // Set width for the gauge
+                              height={150} // Set height for the gauge
+                              innerRadius="90%" // Set inner radius to create a donut effect
+                              value={pastActivitiesPercent} // Set the value to display
+                              startAngle={0} // Set start angle for the gauge
+                              endAngle={180} // Set end angle for the gauge
+                              sx={(theme) => ({
+                                [`& .${gaugeClasses.valueArc}`]: {
+                                  fill: "#ff5722", // Set fill color for the gauge
+                                },
+                                "& .MuiGauge-valueText": {
+                                  display: "none", // Hide the value text
+                                },
+                              })}
+                            />
                           </div>
-                          
-                        </Grid>
-                        <Grid sx={{ padding: "0.57rem", }} container xs={12} >
+
+                          {/* Gauge for completed percentage */}
+                          <div
+                            style={{
+                              position: "absolute", // Set absolute positioning for the gauge
+                              top: "20px", // Align to the top
+                              left: "10px", // Align to the left
+                              zIndex: 2, // Set z-index to place above other elements
+                            }}
+                          >
+                            <Gauge
+                              width={110} // Set width for the gauge
+                              height={110} // Set height for the gauge
+                              innerRadius="90%" // Set inner radius to create a donut effect
+                              value={completedPercent} // Set the value to display
+                              startAngle={0} // Set start angle for the gauge
+                              endAngle={180} // Set end angle for the gauge
+                              sx={(theme) => ({
+                                [`& .${gaugeClasses.valueArc}`]: {
+                                  fill: "#40c4ff", // Set fill color for the gauge
+                                },
+                                "& .MuiGauge-valueText": {
+                                  display: "none", // Hide the value text
+                                },
+                              })}
+                            />
+                          </div>
+
+                          {/* Displaying the comparison of completed vs past activities */}
+                          <div
+                            style={{
+                              position: "absolute", // Set absolute positioning for the text
+                              top: "44px", // Align to the middle
+                              left: "25px", // Align to the left
+                              zIndex: 2, // Set z-index to place above other elements
+                            }}
+                          >
+                            <Typography
+                              sx={{
+                                fontSize: "0.85rem", // Set font size for the comparison text
+                                marginBottom: "0.5rem", // Set bottom margin
+                              }}
+                            >
+                              {completedPercent} vs {pastActivitiesPercent}{" "}
+                              {/* Show completed vs past activities percentage  */}
+                            </Typography>
+                          </div>
+                        </div>
+                      </Grid>
+                      <Grid sx={{ padding: "0.57rem" }} container xs={12}>
                         <Grid item xs={8}></Grid>
                         <Grid item xs={4}>
                           <Typography
-                            sx={{ fontSize: "0.75rem",textAlign:"center" }} 
+                            sx={{ fontSize: "0.75rem", textAlign: "center" }}
                           >
-                            Actual vs Plan 
+                            Actual vs Plan
                           </Typography>
-                          </Grid> 
-                          </Grid>
-                          <Grid sx={{ padding: "0.57rem" }} item xs={12}></Grid>
-                       
+                        </Grid>
+                      </Grid>
+                      <Grid sx={{ padding: "0.57rem" }} item xs={12}></Grid>
                     </Grid>
                   </div>
                 </div>
@@ -1987,8 +1985,8 @@ export default function CardDataView({ products, header }) {
             border: "1px solid #f0ebeb",
             borderRadius: "8px",
             padding: "0.5em",
-            
-            width:isMobile? "100%": "",
+
+            width: isMobile ? "100%" : "",
           }}
         >
           <div
@@ -2132,7 +2130,7 @@ export default function CardDataView({ products, header }) {
               {/* This component displays job-related information, including a carousel of activities and a summary of job details.
  It uses Material-UI Grid, Carousel, and Typography components for layout and styling. */}
 
-              <Grid item  xs={12} sm={12} md={6} lg={6} xl={6} >
+              <Grid item xs={12} sm={12} md={6} lg={6} xl={6}>
                 {" "}
                 {/* Take up 6 columns in the grid layout*/}
                 <div
@@ -2173,7 +2171,7 @@ export default function CardDataView({ products, header }) {
                 </div>
               </Grid>
 
-              <Grid item  xs={12} sm={12} md={6} lg={6} xl={6}>
+              <Grid item xs={12} sm={12} md={6} lg={6} xl={6}>
                 {" "}
                 {/* Take up 6 columns in the grid layout */}
                 <div
