@@ -458,18 +458,15 @@ export default function ReportConfigurator() {
       console.log("initialSelectedCells : : ", initialSelectedCells); // Log the selected cells.
 
       // Set the initial selected cells to the state.
-      setSelectedCells(
-        // [
-        // {
-        //   cellId: "timestamp", // Adding timestamp object
-        //   reportAliasId: "Timestamp",
-        //   aliasId: "timestamp",
-        //   fieldType: "timeStamp",
-        // },
-        // ...
-        initialSelectedCells
-        // ]
-      );
+      setSelectedCells([
+        {
+          cellId: "timestamp", // Adding timestamp object
+          reportAliasId: "Timestamp",
+          aliasId: "timestamp",
+          fieldType: "timeStamp",
+        },
+        ...initialSelectedCells,
+      ]);
     } catch (error) {
       console.error("Error fetching report info: ", error); // Log the error
 
@@ -841,36 +838,84 @@ export default function ReportConfigurator() {
                                 inputId={cell.cellId} // Unique identifier for the checkbox
                                 checked={selectedCells.includes(cell)} // Check if this cell is selected
                                 onChange={(e) => {
-                                  // When the checkbox is changed
-                                  const checkedCells = [
-                                    // {
-                                    //   cellId: "timestamp", // Adding timestamp object
-                                    //   reportAliasId: "Timestamp",
-                                    //   aliasId: "timestamp",
-                                    //   fieldType: "timeStamp",
-                                    // },
-                                    ...selectedCells,
-                                  ]; // Copy selected cells
+                                  // // When the checkbox is changed
+                                  // const checkedCells = [
+                                  //   // {
+                                  //   //   cellId: "timestamp", // Adding timestamp object
+                                  //   //   reportAliasId: "Timestamp",
+                                  //   //   aliasId: "timestamp",
+                                  //   //   fieldType: "timeStamp",
+                                  //   // },
+                                  //   ...selectedCells,
+                                  // ]; // Copy selected cells
+                                  // if (e.checked) {
+                                  //   checkedCells.push(cell); // Add cell if checked
+                                  // } else {
+                                  //   const index = checkedCells.indexOf(cell);
+                                  //   if (index !== -1) {
+                                  //     checkedCells.splice(index, 1); // Remove cell if unchecked
+                                  //   }
+                                  // }
+                                  // let checkedCellsWithTimeStamp = [
+                                  //   {
+                                  //     cellId: "timestamp", // Adding timestamp object
+                                  //     reportAliasId: "Timestamp",
+                                  //     aliasId: "timestamp",
+                                  //     fieldType: "timeStamp",
+                                  //   },
+                                  //   ...checkedCells,
+                                  // ];
+
+                                  // Timestamp object
+                                  const timestampObject = {
+                                    cellId: "timestamp", // Adding timestamp object
+                                    reportAliasId: "Timestamp",
+                                    aliasId: "timestamp",
+                                    fieldType: "timeStamp",
+                                  };
+
+                                  // Start with the selected cells
+                                  let updatedCells = [...selectedCells];
+
                                   if (e.checked) {
-                                    checkedCells.push(cell); // Add cell if checked
+                                    // Add cell to the updated list if checked
+                                    updatedCells.push(cell);
                                   } else {
-                                    const index = checkedCells.indexOf(cell);
-                                    if (index !== -1) {
-                                      checkedCells.splice(index, 1); // Remove cell if unchecked
-                                    }
+                                    // Remove cell from the updated list if unchecked
+                                    updatedCells = updatedCells.filter(
+                                      (selectedCell) =>
+                                        selectedCell.cellId !== cell.cellId
+                                    );
                                   }
-                                  setSelectedCells(checkedCells); // Update selected cells
-                                  console.log("checkedCells : ", checkedCells); // Log the updated list
-                                  const reportDataList = checkedCells.map(
-                                    (cell) => ({
+
+                                  // Ensure the timestamp object is only included once
+                                  const checkedCellsWithTimeStamp = [
+                                    timestampObject,
+                                    ...updatedCells.filter(
+                                      (selectedCell) =>
+                                        selectedCell.cellId !== "timestamp"
+                                    ),
+                                  ];
+
+                                  // Update selected cells
+                                  if (checkedCellsWithTimeStamp.length > 1) {
+                                    setSelectedCells(checkedCellsWithTimeStamp); // Update selected cells
+                                  } else {
+                                    setSelectedCells([]); // Reset selected cells
+                                  }
+                                  console.log(
+                                    "checkedCells : ",
+                                    checkedCellsWithTimeStamp
+                                  ); // Log the updated list
+                                  const reportDataList =
+                                    checkedCellsWithTimeStamp.map((cell) => ({
                                       cellId: cell.cellId,
                                       reportAliasId:
                                         editedReportAliasIds[cell.cellId] ||
                                         cell.aliasId, // Use edited alias if available
                                       formAliasId: cell.aliasId,
                                       fieldType: cell.fieldType,
-                                    })
-                                  );
+                                    }));
                                   console.log(
                                     "reportDataList2 : ",
                                     reportDataList
@@ -922,7 +967,9 @@ export default function ReportConfigurator() {
                     {/* Display selected cells in a table */}
                     <AccordionDetails sx={{ padding: 0 }}>
                       <DataTable
-                        value={selectedCells} // Data for the table
+                        value={selectedCells.filter(
+                          (selectedCell) => selectedCell.cellId !== "timestamp"
+                        )} // Data for the table
                         tableStyle={{ fontSize: "0.8rem" }} // Style for the table
                         className="UserInfoTableStyle" // Custom style class
                       >

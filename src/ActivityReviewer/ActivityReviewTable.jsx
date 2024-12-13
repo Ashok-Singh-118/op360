@@ -40,7 +40,7 @@ import ReactDOMServer from "react-dom/server"; // For server-side rendering of R
 import { Button as PrimeReactButton } from "primereact/button"; // Button component from PrimeReact
 
 // Importing React and hooks
-import React, { useRef, useState } from "react"; // React library and hooks for state and refs
+import React, { useEffect, useRef, useState } from "react"; // React library and hooks for state and refs
 import { useNavigate } from "react-router-dom"; // Hook for navigation in React Router
 
 // Importing utility functions for job handling
@@ -106,7 +106,7 @@ export default function ActivityReviewTable({
   isDisabled, //prop to disable button for a few rows
   setDisabled, //prop to change the list of disabled rows
   renderTrigger, //prop to call useEffect on change
-  setRenderTrigger, //prop to change render trigger
+  setRenderTrigger, //prop to change render trigger,
 }) {
   const [remarks, setRemarks] = useState(null); //State to store remarks of a given activity
   const [openDialog, setOpenDialog] = useState(false); //State to open popup
@@ -115,10 +115,10 @@ export default function ActivityReviewTable({
   const [valueHandleConfirm, setValueHandleConfirm] = useState(null); //state to hold the approved or rejected status of an activity
   const [confirmLabel, setConfirmLabel] = useState(null); //state to hold the label of the confirmation popup
   const [modalInfo, setModalInfo] = useState(null);
+
   const op = useRef(null);
   const navigate = useNavigate(); //React hook to navigate to a given page
-
-  //function to fetch decrypted tenant from session storage
+  //function to fetch decrypted tenant from local storage
   const getTenantID = () => {
     const env_tenant = process.env.REACT_APP_TENANTID;
     const encryptedTenant = localStorage.getItem(env_tenant);
@@ -165,6 +165,26 @@ export default function ActivityReviewTable({
   };
   //Function to navigate to logbook form
   async function handleLinkClick(row, activity) {
+    // Retrieve the item from localStorage and parse it into an object
+    let notDisabledApprovedReject = JSON.parse(
+      localStorage.getItem("notDisabledApprovedReject")
+    ) || { notDisabledApprovedReject: [] };
+
+    // Ensure the array is initialized properly
+    notDisabledApprovedReject =
+      notDisabledApprovedReject?.length > 0 ? notDisabledApprovedReject : [];
+
+    // Add the new object to the array
+    notDisabledApprovedReject = [
+      ...notDisabledApprovedReject,
+      { jobId: row.jobID, activityId: activity.activityId },
+    ];
+
+    // Update localStorage with the modified object
+    localStorage.setItem(
+      "notDisabledApprovedReject",
+      JSON.stringify(notDisabledApprovedReject)
+    );
     if (activity.logbook === null || activity.logbook === "") return;
     const activeForms = await getAllActiveFormInfo(); //fetches all active forms
     let version = 0;
@@ -181,7 +201,7 @@ export default function ActivityReviewTable({
 
     // localStorage.setItem(process.env.REACT_APP_ACTIVITYID, activity.activityId); //Store the activity id into the local storage
     // localStorage.setItem(process.env.REACT_APP_FORMNAME, activity.logbook); //store the logbook into the local storage
-    // localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version); //store the version of the logbook into the session storage
+    // localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version); //store the version of the logbook into the local storage
 
     const jobdetails = await getJobDetailsBasedOnJobId(
       row.jobID,
@@ -592,8 +612,18 @@ export default function ActivityReviewTable({
                 return (
                   <React.Fragment key={index}>
                     {/* iterate through each activity in the row to display it in the table row */}
-                    {row.task.activityList.map((activity, activityIndex) => (
-                      <TableRow key={activityIndex}>
+                    {row.task.activityList.map((activity, activityIndex) => {
+                      const notDisabledApprovedReject =
+                      JSON.parse(
+                        localStorage.getItem(
+                          "notDisabledApprovedReject"
+                        )
+                      );
+
+                      const isApprovedReject = notDisabledApprovedReject?.some(
+                        (obj) => obj.jobId === row.jobID && obj.activityId === activity.activityId
+                      );
+                      return <TableRow key={activityIndex}>
                         <TableCell align="center">
                           <Tooltip title={row.jobID} placement="right">
                             <Typography
@@ -784,9 +814,8 @@ export default function ActivityReviewTable({
                                   }}
                                 />
                               </MuiTooltip>
-                              //If the activity status is Sent For Approval display one type of icon in activity status
-                            ) : activity.actvityStatus ===
-                              "Sent For Approval" ? (
+                            ) : //If the activity status is Sent For Approval display one type of icon in activity status
+                            activity.actvityStatus === "Sent For Approval" ? (
                               <MuiTooltip
                                 title="Sent For Approval"
                                 placement="right"
@@ -825,9 +854,9 @@ export default function ActivityReviewTable({
                                   }}
                                 />
                               </MuiTooltip>
-                              //If the activity status is Review Started display one type of icon in activity status
-                           
-                            ) : activity.actvityStatus === "Review Started" ? (
+                            ) : //If the activity status is Review Started display one type of icon in activity status
+
+                            activity.actvityStatus === "Review Started" ? (
                               <MuiTooltip
                                 title="Review Started"
                                 placement="right"
@@ -848,9 +877,9 @@ export default function ActivityReviewTable({
                                   }}
                                 />
                               </MuiTooltip>
-                              //If the activity status is Not Started display one type of icon in activity status
-                           
-                            ) : activity.actvityStatus === "Not Started" ? (
+                            ) : //If the activity status is Not Started display one type of icon in activity status
+
+                            activity.actvityStatus === "Not Started" ? (
                               <MuiTooltip title="Not Started" placement="right">
                                 <PrimeReactButton
                                   icon="pi pi-stopwatch"
@@ -934,15 +963,21 @@ export default function ActivityReviewTable({
                                 <IconButton
                                   variant="contained"
                                   color="success"
-                                  onClick={
-                                    () =>
-                                      handleDialogOpen(
-                                        row,
-                                        activity,
-                                        "Completed"
-                                      ) // function to open dialog to confirm acceptance
-                                  }
-                                  disabled={isDisabled.includes(activity)}
+                                  onClick={() => {
+                                    handleDialogOpen(
+                                      row,
+                                      activity,
+                                      "Completed"
+                                    ); // function to open dialog to confirm acceptance
+                                  }}
+                                  disabled={
+                                      isDisabled.includes(activity) ||   (!isApprovedReject &&
+                                        !(activity.logbook === null || 
+                                          activity.logbook === undefined || 
+                                          activity.logbook.length === 0))
+                                    
+                                      
+                                    }
                                 >
                                   <DoneIcon />
                                 </IconButton>
@@ -951,14 +986,22 @@ export default function ActivityReviewTable({
                                 <IconButton
                                   color="error"
                                   onClick={
-                                    () =>
+                                    () =>{
+                                     
                                       handleDialogOpen(
                                         row,
                                         activity,
                                         "Rejected"
                                       ) // function to open dialog to confirm rejection
-                                  }
-                                  disabled={isDisabled.includes(activity)}
+                                    }
+                                    }
+                                  disabled={
+                                    isDisabled.includes(activity) ||  (!isApprovedReject &&
+                                      !(activity.logbook === null || 
+                                        activity.logbook === undefined || 
+                                        activity.logbook.length === 0))
+                                  
+                                    }
                                 >
                                   <CloseIcon />
                                 </IconButton>
@@ -967,7 +1010,7 @@ export default function ActivityReviewTable({
                           )}
                         </TableCell>
                       </TableRow>
-                    ))}
+              })}
                   </React.Fragment>
                 );
               })}
