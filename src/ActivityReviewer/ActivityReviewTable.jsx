@@ -79,6 +79,7 @@ import RemarksDialog from "./RemarksDialog"; // Component for displaying remarks
 import { geAllJobsByTenant } from "../JobAssign/JobAssignAPI";
 import { OverlayPanel } from "primereact/overlaypanel";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 
 // Defining styles for various components
 const styles = {
@@ -115,6 +116,7 @@ export default function ActivityReviewTable({
   const [valueHandleConfirm, setValueHandleConfirm] = useState(null); //state to hold the approved or rejected status of an activity
   const [confirmLabel, setConfirmLabel] = useState(null); //state to hold the label of the confirmation popup
   const [modalInfo, setModalInfo] = useState(null);
+  const [openSnackbar,setOpenSnackbar]=useState(false)
 
   const op = useRef(null);
   const navigate = useNavigate(); //React hook to navigate to a given page
@@ -141,6 +143,25 @@ export default function ActivityReviewTable({
 
   //Function called when activities to be reviewed is confirmed
   const handleConfirm = () => {
+    const notDisabledApprovedReject =
+                      JSON.parse(
+                        localStorage.getItem(
+                          "notDisabledApprovedReject"
+                        )
+                      );
+
+    const isApprovedReject = notDisabledApprovedReject?.some(
+      (obj) => obj.jobId === jobHandleConfirm.jobID && obj.activityId === activityHandleConfirm.activityId
+    );
+    
+    if(!isApprovedReject &&
+      !(activityHandleConfirm.logbook === null || 
+        activityHandleConfirm.logbook === undefined || 
+        activityHandleConfirm.logbook.length === 0))
+        {
+          setOpenSnackbar(true)
+        return
+        }
     handleApproveReject(
       jobHandleConfirm,
       activityHandleConfirm,
@@ -613,16 +634,7 @@ export default function ActivityReviewTable({
                   <React.Fragment key={index}>
                     {/* iterate through each activity in the row to display it in the table row */}
                     {row.task.activityList.map((activity, activityIndex) => {
-                      const notDisabledApprovedReject =
-                      JSON.parse(
-                        localStorage.getItem(
-                          "notDisabledApprovedReject"
-                        )
-                      );
-
-                      const isApprovedReject = notDisabledApprovedReject?.some(
-                        (obj) => obj.jobId === row.jobID && obj.activityId === activity.activityId
-                      );
+                      
                       return <TableRow key={activityIndex}>
                         <TableCell align="center">
                           <Tooltip title={row.jobID} placement="right">
@@ -971,10 +983,11 @@ export default function ActivityReviewTable({
                                     ); // function to open dialog to confirm acceptance
                                   }}
                                   disabled={
-                                      isDisabled.includes(activity) ||   (!isApprovedReject &&
-                                        !(activity.logbook === null || 
-                                          activity.logbook === undefined || 
-                                          activity.logbook.length === 0))
+                                      isDisabled.includes(activity)   
+                                      // ||(!isApprovedReject &&
+                                      //   !(activity.logbook === null || 
+                                      //     activity.logbook === undefined || 
+                                      //     activity.logbook.length === 0))
                                     
                                       
                                     }
@@ -996,10 +1009,11 @@ export default function ActivityReviewTable({
                                     }
                                     }
                                   disabled={
-                                    isDisabled.includes(activity) ||  (!isApprovedReject &&
-                                      !(activity.logbook === null || 
-                                        activity.logbook === undefined || 
-                                        activity.logbook.length === 0))
+                                    isDisabled.includes(activity)   
+                                    //|| (!isApprovedReject &&
+                                    //   !(activity.logbook === null || 
+                                    //     activity.logbook === undefined || 
+                                    //     activity.logbook.length === 0))
                                   
                                     }
                                 >
@@ -1030,6 +1044,7 @@ export default function ActivityReviewTable({
       </Panel>
       {/* Panel to display information on hover or on click */}
       <OverlayPanel ref={op}>{modalInfo?.content}</OverlayPanel>
+      <SnackbarComponent openPopup={openSnackbar} setOpenPopup={setOpenSnackbar}snackbarSeverity={'error'} dialogMessage={"Logbook review is still pending"} />
     </Box>
   );
 }
