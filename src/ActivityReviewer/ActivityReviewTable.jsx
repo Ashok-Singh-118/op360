@@ -143,25 +143,7 @@ export default function ActivityReviewTable({
 
   //Function called when activities to be reviewed is confirmed
   const handleConfirm = () => {
-    const notDisabledApprovedReject =
-                      JSON.parse(
-                        localStorage.getItem(
-                          "notDisabledApprovedReject"
-                        )
-                      );
-
-    const isApprovedReject = notDisabledApprovedReject?.some(
-      (obj) => obj.jobId === jobHandleConfirm.jobID && obj.activityId === activityHandleConfirm.activityId
-    );
     
-    if(!isApprovedReject &&
-      !(activityHandleConfirm.logbook === null || 
-        activityHandleConfirm.logbook === undefined || 
-        activityHandleConfirm.logbook.length === 0))
-        {
-          setOpenSnackbar(true)
-        return
-        }
     handleApproveReject(
       jobHandleConfirm,
       activityHandleConfirm,
@@ -249,6 +231,26 @@ export default function ActivityReviewTable({
    */
 
   const handleDialogOpen = (job, activity, value) => {
+    const notDisabledApprovedReject =
+                      JSON.parse(
+                        localStorage.getItem(
+                          "notDisabledApprovedReject"
+                        )
+                      );
+
+    const isApprovedReject = notDisabledApprovedReject?.some(
+      (obj) => obj.jobId === job.jobID && obj.activityId === activity.activityId
+    );
+    
+    if(!isApprovedReject &&
+      !(activity.logbook === null || 
+        activity.logbook === undefined || 
+        activity.logbook.length === 0))
+        {
+          setOpenSnackbar(true)
+        return
+        }
+    
     setOpenDialog(true); //set the state to open the dialog box
     setJobHandleConfirm(job); //set the state which holds the job whose activity is to be updated
     setActivityHandleConfirm(activity); //set the state which holds the activities whose  status is to be updated
