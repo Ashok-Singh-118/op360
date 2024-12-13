@@ -97,7 +97,7 @@ const formattedTimeRemaining = `${hoursRemaining} hours ${minutesRemaining} minu
 
 console.log(`Time remaining: ${formattedTimeRemaining}`);
 
-            if (timeRemaining <= 60000) { // If less than or equal to 60 seconds remaining
+            if (timeRemaining <= 120000) { // If less than or equal to 60 seconds remaining
                 setVisible(true); // Show warning or prompt
                 clearInterval(intervalId);
             } else {

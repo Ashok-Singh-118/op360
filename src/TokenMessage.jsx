@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { extendTokenExpiration } from './helper/AuthService';
 import { Button } from 'primereact/button';
  import { useNavigate } from 'react-router-dom';
+ import { motion } from 'framer-motion';
 
 function TokenMessage({  toastRef, ...props }) {
     const [countDown, setCountDown] = useState(30); // Initialize countdown with 30 seconds
@@ -14,12 +15,16 @@ function TokenMessage({  toastRef, ...props }) {
         const interval = setInterval(() => {
             setCountDown(prevCount => {
                 if (prevCount > 0) {
-                    if(prevCount === 1){
-
+                    
+                    return prevCount - 1; // Decrease countdown by 1 each second
+                }
+                else
+                {
+                    console.log('Final Count for Exit: ',prevCount)
+                   
                      window.location.href = `/`;
                        localStorage.clear();
-                    }
-                    return prevCount - 1; // Decrease countdown by 1 each second
+                   
                 }
                 clearInterval(interval); // Clear the interval when countdown reaches 0
                
@@ -35,7 +40,7 @@ function TokenMessage({  toastRef, ...props }) {
     <div>
           <div
                     className="flex flex-column align-items-start gap-2 p-2"
-                    style={{ flex: '1', fontSize: '0.875rem', lineHeight: '1.25rem', color: '#333' }}
+                    style={{ flex: '1', fontSize: '0.875rem', lineHeight: '1.25rem', color: '#333',boxShadow:1 }}
                 >
                     {/* Warning Message */}
                     <div
@@ -48,8 +53,21 @@ function TokenMessage({  toastRef, ...props }) {
                             padding: '0.5rem',
                         }}
                     >
-                        <i className="pi pi-exclamation-triangle" style={{ fontSize: '1rem' }}></i>
-                        <span>Your session will end in the next {countDown} seconds.</span>
+                       <i className="pi pi-exclamation-triangle" style={{ fontSize: '1rem' }}></i>
+                       <span>
+    Your session will end in the next{' '}
+    <motion.span
+    key={countDown} // A unique key to trigger animation when the countdown changes
+    initial={{ opacity: 0, y: 50 }} // Start hidden with the element below the view
+    animate={{ opacity: 1, y: 0, transition: { type: 'spring', stiffness: 100 } }} // Animate to visible and its final position using a spring effect
+    // exit={{ opacity: 0, y: -50, transition: { type: 'spring', stiffness: 100 } }} // Exit animation upwards with reduced opacity
+    style={{ fontWeight: 'bold', color: 'red' }} // Styling for bold red text
+>
+        {countDown}
+    </motion.span>{' '}
+    seconds.
+</span>
+
                     </div>
                 
                     {/* Message Summary */}
