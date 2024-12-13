@@ -1,10 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Toast } from 'primereact/toast';
 
-export default function CustomToast({setVisible,visible,toastRef,toastContent}) {
+export default function CustomToast({toastRef}) {
     const clear = () => {
         toastRef.current.clear();
-        setVisible(false);
     };
 
    

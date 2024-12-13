@@ -251,7 +251,7 @@ toastRef?.current?.clear();//clear toast
           </TabView>
         </Container>
       )}
-      <CustomToast  toastRef={toastRef} toastContent={toastContent}/>
+      <CustomToast  toastRef={toastRef} />
       {/* <Snackbar open={openSnackbar} onClose={handleClose}  message={<div>If a logbook is present for a given activity the reviewer needs to view the logbook at least once in a session to approve or reject the activity.</div>} anchorOrigin={{ vertical: 'top', horizontal: 'right'} } color="#29b6f6" autoHideDuration={40000} sx={{width:'1px'}}/> */}
     </Container>
   );
