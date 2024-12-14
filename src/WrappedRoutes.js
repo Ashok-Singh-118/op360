@@ -97,13 +97,13 @@ const formattedTimeRemaining = `${hoursRemaining} hours ${minutesRemaining} minu
 
 console.log(`Time remaining: ${formattedTimeRemaining}`);
 
-            if (timeRemaining <= 120000) { // If less than or equal to 60 seconds remaining
+            if (timeRemaining <= 120000) { // If less than or equal to 120 seconds remaining
                 setVisible(true); // Show warning or prompt
                 clearInterval(intervalId);
             } else {
                 setVisible(false); // Hide warning if token is still valid
             }
-        }, 30000); // Check every 30 seconds
+        }, 10000); // Check every 10 seconds
 
         // Cleanup interval on component unmount
         return () => clearInterval(intervalId);

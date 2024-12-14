@@ -41,7 +41,7 @@ export default function UserProfile() {
 
   useEffect(() => {
     // console.log("UseEffect() called for UserHomeDashboard  ");
-    extendTokenExpiration();
+    // extendTokenExpiration();
     userHasPageAccess();
     fetchUserDetails();
   }, []);

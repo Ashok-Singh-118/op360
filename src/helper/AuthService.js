@@ -92,15 +92,18 @@ export const isAuthenticated = () => {
 
 // Function to extend the token expiration time
 export const extendTokenExpiration = async () => {
+console.log('extendTokenExpiration');
   const tenantId = getTenantID(); //get Tenant Id information
   try {
     const token = localStorage.getItem("token"); // Get the token from session storage
 
     // If there's no token, clear session storage and redirect to home
-    if (!token) {
-      if (tenantId) window.location.href = `/`;
-      else window.location.href = "/";
-
+    if (!token || !tenantId) {
+      // console.log('No token found ','tenantId',tenantId);
+     
+      // if (tenantId) window.location.href = `/`;
+      // else window.location.href = "/";
+      window.location.href = "/";
       localStorage.clear();
       return;
     }

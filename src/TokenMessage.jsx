@@ -11,31 +11,38 @@ function TokenMessage({  toastRef, ...props }) {
 
 
     useEffect(() => {
-        // Create an interval to decrease the countdown every second
         const interval = setInterval(() => {
-            setCountDown(prevCount => {
+            setCountDown((prevCount) => {
+                console.log("Prev Count: ", prevCount);
                 if (prevCount > 0) {
-                    
                     return prevCount - 1; // Decrease countdown by 1 each second
                 }
-                else
-                {
-                    console.log('Final Count for Exit: ',prevCount)
-                   
-                     window.location.href = `/`;
-                       localStorage.clear();
-                   
+                 else {
+                    // toastRef.current.clear();
+                    console.log("Final Count for Exit: ", prevCount);
+    
+                    // Handle localStorage cleanup
+                    const savedTenant = localStorage.getItem("savedTenant"); // Get the savedTenant value
+                    localStorage.clear(); // Clear all items in localStorage
+    
+                    if (savedTenant) {
+                        localStorage.setItem("savedTenant", savedTenant); // Restore savedTenant if it exists
+                    }
+    
+                    // window.location.href = `/`; // Redirect to the home page
+                     navigate('/');
+                     clearInterval(interval);
+                    return 0; // Ensure the countdown is set to 0
                 }
-                clearInterval(interval); // Clear the interval when countdown reaches 0
-               
-                return 0; // Ensure the countdown doesn't go below 0
             });
-           
         }, 1000);
-
-        // Cleanup the interval when the component is unmounted or countdown reaches 0
-        return () => clearInterval(interval);
+    
+        // Cleanup the interval when the component is unmounted
+        return () => {
+            clearInterval(interval);
+        };
     }, []); 
+    
   return (
     <div>
           <div
@@ -55,7 +62,7 @@ function TokenMessage({  toastRef, ...props }) {
                     >
                        <i className="pi pi-exclamation-triangle" style={{ fontSize: '1rem' }}></i>
                        <span>
-    Your session will end in the next{' '}
+    Your session will expire in the next{' '}
     <motion.span
     key={countDown} // A unique key to trigger animation when the countdown changes
     initial={{ opacity: 0, y: 50 }} // Start hidden with the element below the view
@@ -90,6 +97,7 @@ function TokenMessage({  toastRef, ...props }) {
                             height: '2rem',
                             padding: '0.5rem 1rem',
                         }}
+                        disabled={countDown===0}
                         onClick={() => {
                             extendTokenExpiration();
                             // setTokenExtended(true);
