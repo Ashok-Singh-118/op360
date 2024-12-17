@@ -14,7 +14,7 @@ function TokenMessage({  toastRef, ...props }) {
         const interval = setInterval(() => {
             setCountDown((prevCount) => {
                 console.log("Prev Count: ", prevCount);
-                if (prevCount > 0) {
+                if (prevCount > 1) {
                     return prevCount - 1; // Decrease countdown by 1 each second
                 }
                  else {
@@ -97,7 +97,7 @@ function TokenMessage({  toastRef, ...props }) {
                             height: '2rem',
                             padding: '0.5rem 1rem',
                         }}
-                        disabled={countDown===0}
+                        // disabled={countDown===1}
                         onClick={() => {
                             extendTokenExpiration();
                             // setTokenExtended(true);
