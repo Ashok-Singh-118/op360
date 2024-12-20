@@ -157,7 +157,10 @@ export default function ReportConfigurator() {
 
   useEffect(() => {
     // This runs when we change the users we want to share the report with.
-    if (selectedAvailableReportSharedUser.length > 0) {
+    if (
+      selectedAvailableReportSharedUser &&
+      selectedAvailableReportSharedUser.length > 0
+    ) {
       setSelectedUsers(
         selectedAvailableReportSharedUser.map((user) => ({ userID: user })) // Make an array of user objects.
       );
@@ -429,7 +432,7 @@ export default function ReportConfigurator() {
       // Call the API to get information about the selected report.
       const data = await getUserWiseReportInfoApi(reportName);
 
-      if (!data) {
+      if (!data && data.length > 0) {
         setsnackbarSeverity("error");
         setSnackbarText("No data found for the specified report.");
         setErrorOpen(true); // Show Snackbar
