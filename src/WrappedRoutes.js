@@ -1,5 +1,5 @@
 import "./App.css";
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes, useNavigate } from "react-router-dom";
 import Admin from "./Admin/Admin";
 import NotFound from "./NotFound.component";
 import UserHomeDashboard from "./userhome/UserHomeDashboard.component";
@@ -71,6 +71,7 @@ import TokenComponent from "./TokenComponent";
 export default function WrappedRoutes() {
   const [isNotFound, setIsNotFound] = useState(false);
   const [visible, setVisible] = useState(false);
+  const navigate = useNavigate();
 
     // Function to decode JWT token and get expiration time (exp)
     const getTokenExpirationTime = (token) => {
@@ -80,22 +81,35 @@ export default function WrappedRoutes() {
   };
   useEffect(() => {
     console.log("WrappedRoutes mounted");
+   
 
     const token = localStorage.getItem("token"); // Or from any other storage you're using for the token
     const expirationTime = getTokenExpirationTime(token);
 
     if (expirationTime) {
-        // Check every 30 seconds to see if the token is about to expire
-        const intervalId = setInterval(() => {
-            const currentTime = Date.now();
-            const timeRemaining = expirationTime - currentTime;
-            const hoursRemaining = Math.floor(timeRemaining / 3600000); // Divide by 3600000 to get hours
+      const currentTime = Date.now();
+      const timeRemaining = expirationTime - currentTime;
+      const hoursRemaining = Math.floor(timeRemaining / 3600000); // Divide by 3600000 to get hours
 const minutesRemaining = Math.floor((timeRemaining % 3600000) / 60000); // Remainder divided by 60000 to get minutes
 
 // Optionally, format it nicely
 const formattedTimeRemaining = `${hoursRemaining} hours ${minutesRemaining} minutes`;
 
 console.log(`Time remaining: ${formattedTimeRemaining}`);
+const handleVisibilityChange = () => {
+  if (!document.hidden) {
+    console.log("Doc alive");
+    if (timeRemaining < 0) {
+      navigate("/");
+    }
+  }
+};
+
+// Add the visibilitychange event listener
+document.addEventListener("visibilitychange", handleVisibilityChange);
+        // Check every 30 seconds to see if the token is about to expire
+        const intervalId = setInterval(() => {
+           
 
             if (timeRemaining <= 120000) { // If less than or equal to 120 seconds remaining
                 setVisible(true); // Show warning or prompt
@@ -106,7 +120,8 @@ console.log(`Time remaining: ${formattedTimeRemaining}`);
         }, 10000); // Check every 10 seconds
 
         // Cleanup interval on component unmount
-        return () => clearInterval(intervalId);
+        return () =>{ clearInterval(intervalId);
+          document.removeEventListener("visibilitychange", handleVisibilityChange);}
     }
 }, [visible]); // Empty dependency array means it runs once when the component mounts
 
