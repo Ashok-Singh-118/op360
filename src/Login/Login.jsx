@@ -21,8 +21,11 @@ import {
   FormControlLabel,
   Checkbox,
   Tooltip,
+  InputAdornment,
+  IconButton,
 } from "@mui/material";
 import { motion } from "framer-motion";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
 // Importing various Material UI components:
 // - Button: Material UI button component for clickable actions.
 // - Container: A wrapper to manage the layout and spacing of child components.
@@ -100,6 +103,7 @@ function Login() {
 
   // States for tenant selection dialog
   const [tenantDialogOpen, setTenantDialogOpen] = useState(false);
+  const [showPassword,setShowPassword]=useState(false)
 
   // States for tenent and multiple tenants(if present)
   const [tenant, setTenant] = useState(
@@ -729,22 +733,32 @@ function Login() {
                   <TextField
                     fullWidth
                     label="Password" // The label above the input
-                    type="password" // Hides the text as it's typed
+                    type={showPassword ? "text" : "password"} // Toggles between text and password types
                     variant="outlined"
                     margin="normal"
                     size="small"
                     value={password} // Binds to the password state
                     onChange={(e) => setPassword(e.target.value)} // Updates password when typing
                     InputLabelProps={{ shrink: true }} // Forces the label to stay above
+                    InputProps={{
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <IconButton
+                          size="small"
+                            aria-label="toggle password visibility"
+                            onMouseDown={() => setShowPassword(true)} // Show password when holding
+                            onMouseUp={() => setShowPassword(false)} // Hide password when released
+                            onMouseLeave={() => setShowPassword(false)} // Hide password if the mouse leaves the button
+                          >
+                            {showPassword ? <Visibility /> : <VisibilityOff />}{" "}
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         // When "Enter" is pressed, it triggers login
-                        handleLogin(
-                          username,
-                          password,
-                          tenant
-                          // urlParams.get("tenant")
-                        );
+                        handleLogin(username, password, tenant);
                       }
                     }}
                   />
