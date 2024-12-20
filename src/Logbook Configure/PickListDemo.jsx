@@ -4,7 +4,13 @@ import { ListBox } from "primereact/listbox";
 import { Divider } from "primereact/divider";
 
 // CustomComponent that accepts a list of data objects
-const PickListDemo = ({ data, textAreaValue, setTextAreaValue, depData }) => {
+const PickListDemo = ({
+  data,
+  textAreaValue,
+  setTextAreaValue,
+  depData,
+  disabledArea,
+}) => {
   // State to manage the text area value
 
   const textAreaRef = useRef(null);
@@ -53,7 +59,7 @@ const PickListDemo = ({ data, textAreaValue, setTextAreaValue, depData }) => {
   return (
     <div style={{ display: "flex", gap: "20px" }}>
       <div>
-        <h4>Click on cell to add in the SQL</h4>
+        <h4>Click on dependent fields to add in the SQL</h4>
         <ListBox
           style={{
             height: "400px", // Set the height to match the ListBox
@@ -90,7 +96,13 @@ const PickListDemo = ({ data, textAreaValue, setTextAreaValue, depData }) => {
       </div>
       <Divider layout="vertical" />
       <div style={{ width: "100%" }}>
-        <h3>Sql Area</h3>
+        <h4>
+          {disabledArea === true ? (
+            <>{`Logic Editor (return true or false)`}</>
+          ) : (
+            <>{`Logic Editor`}</>
+          )}
+        </h4>
         <InputTextarea
           ref={textAreaRef}
           value={textAreaValue}
@@ -98,7 +110,7 @@ const PickListDemo = ({ data, textAreaValue, setTextAreaValue, depData }) => {
           onChange={(e) => setTextAreaValue(e.target.value)}
           onKeyDown={handleKeyDown} // Add event listener to block the Enter key
           rows={28}
-          cols={30}
+          // cols={30}
           style={{
             minWidth: "100%",
             resize: "none",

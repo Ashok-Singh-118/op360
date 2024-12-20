@@ -1,44 +1,128 @@
-import React, { useState } from "react";
-import { FileUpload } from "primereact/fileupload";
-import { Button } from "primereact/button";
-import axios from "axios";
+import React, { useState, useEffect } from "react";
+import PropTypes from "prop-types";
 
-const FileUploadComponent = () => {
+const FileUploadComponent = ({ byteArray, onFileUpload }) => {
   const [file, setFile] = useState(null);
-  const [showUpload, setShowUpload] = useState(true); // State to control the visibility of the upload component
+  const [showUpload, setShowUpload] = useState(true);
+
+  useEffect(() => {
+    if (byteArray) {
+      let mimeType = "application/octet-stream"; // Default MIME type
+
+      // Check for PDF magic number (0x25 0x50 = %PDF)
+      if (byteArray[0] === 0x25 && byteArray[1] === 0x50) {
+        mimeType = "application/pdf";
+      }
+      // Check for ZIP file magic number (0x50 0x4b = PK)
+      else if (byteArray[0] === 0x50 && byteArray[1] === 0x4b) {
+        // Further check for Excel by checking the magic number and content
+        if (byteArray[2] === 0x03 && byteArray[3] === 0x04) {
+          mimeType =
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"; // .xlsx MIME type
+        } else {
+          mimeType = "application/zip"; // Default ZIP MIME type
+        }
+      }
+      // Handle image formats (e.g., .jpg, .png, .gif)
+      else if (byteArray[0] === 0xff && byteArray[1] === 0xd8) {
+        mimeType = "image/jpeg";
+      } else if (byteArray[0] === 0x89 && byteArray[1] === 0x50) {
+        mimeType = "image/png";
+      } else if (byteArray[0] === 0x47 && byteArray[1] === 0x49) {
+        mimeType = "image/gif";
+      }
+
+      // Create a Blob and File object using `let` for mutable variables
+      const blob = new Blob([new Uint8Array(byteArray)], { type: mimeType });
+      let fileName = "uploaded-file"; // Use 'let' for the file name
+
+      // Handle the file extension based on MIME type
+      if (mimeType === "application/pdf") {
+        fileName += ".pdf";
+      } else if (
+        mimeType ===
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      ) {
+        fileName += ".xlsx";
+      } else if (mimeType === "application/zip") {
+        fileName += ".zip";
+      }
+
+      const fileFromProps = new File([blob], fileName, { type: mimeType });
+      setFile(fileFromProps);
+      setShowUpload(false);
+    }
+  }, [byteArray]);
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (selectedFile) {
       setFile(selectedFile);
-      console.log(selectedFile.name); // Print file name to console
+      setShowUpload(false);
 
-      // Read the file as a byte array (ArrayBuffer)
       const reader = new FileReader();
-      reader.onload = function (event) {
-        const arrayBuffer = event.target.result;
-        const byteArray = new Uint8Array(arrayBuffer); // Convert ArrayBuffer to Uint8Array (byte array)
-        console.log(byteArray); // Print the byte array to console
+      reader.onload = (e) => {
+        const arrayBuffer = e.target.result; // File content as ArrayBuffer
+        const byteArray = Array.from(new Uint8Array(arrayBuffer)); // Convert to plain byte array
+
+        if (onFileUpload) {
+          // Pass byte array and the File object to the parent
+          onFileUpload(byteArray, selectedFile);
+        }
       };
-      reader.readAsArrayBuffer(selectedFile); // Read the file as an array buffer
-      setShowUpload(false); // Hide the upload component after file is selected
+      reader.readAsArrayBuffer(selectedFile); // Read the file as ArrayBuffer
     }
   };
 
   const handleDownload = () => {
     if (file) {
-      const url = URL.createObjectURL(file); // Create a URL for the file
-      const a = document.createElement("a"); // Create a temporary anchor tag
+      console.log("File for download:", file); // Debugging to check the file object
+
+      // Create a Blob with the correct MIME type
+      const blob = new Blob([file], { type: file.type });
+
+      let fileName = file.name; // Declare fileName with 'let' since we might modify it
+
+      // Handle extension based on MIME type if the file doesn't already have one
+      if (!fileName.includes(".")) {
+        if (file.type === "application/pdf") {
+          fileName += ".pdf";
+        } else if (file.type === "application/vnd.ms-excel") {
+          fileName += ".xls"; // For older Excel files (.xls)
+        } else if (
+          file.type ===
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        ) {
+          fileName += ".xlsx"; // For newer Excel files (.xlsx)
+        } else if (file.type === "image/jpeg") {
+          fileName += ".jpg"; // For JPEG images
+        } else if (file.type === "image/png") {
+          fileName += ".png"; // For PNG images
+        } else if (file.type === "image/gif") {
+          fileName += ".gif"; // For GIF images
+        } else if (file.type === "application/zip") {
+          fileName += ".zip"; // For ZIP files
+        } else {
+          fileName += ".bin"; // Fallback for binary files
+        }
+      }
+
+      // Create an object URL and trigger the download
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
       a.href = url;
-      a.download = file.name; // Set the filename for download
-      a.click(); // Programmatically click the anchor tag to trigger download
-      URL.revokeObjectURL(url); // Clean up the URL object
+      a.download = fileName; // Set the download filename
+      a.click();
+      URL.revokeObjectURL(url); // Cleanup
     }
   };
 
   const handleRemoveFile = () => {
-    setFile(null); // Remove the file from state
-    setShowUpload(true); // Show the upload component again
+    setFile(null);
+    setShowUpload(true);
+    if (onFileUpload) {
+      onFileUpload(null, null); // Notify parent that the file has been removed
+    }
   };
 
   const styles = {
@@ -47,9 +131,9 @@ const FileUploadComponent = () => {
       flexDirection: "column",
       alignItems: "center",
       padding: "20px",
-      border: "2px solid #f0f0f0",
-      borderRadius: "8px",
-      boxShadow: "0 4px 10px rgba(0, 0, 0, 0.1)",
+      // border: "2px solid #f0f0f0",
+      // borderRadius: "8px",
+      // boxShadow: "0 4px 10px rgba(0, 0, 0, 0.1)",
       maxWidth: "300px",
       margin: "0 auto",
     },
@@ -153,13 +237,22 @@ const FileUploadComponent = () => {
               (e.target.style.color = styles.removeButton.color)
             }
           >
-            <i className="fas fa-times-circle"></i>{" "}
-            {/* Font Awesome cross icon */}
+            <i className="fas fa-times-circle"></i>
           </button>
         </div>
       )}
     </div>
   );
+};
+
+FileUploadComponent.propTypes = {
+  byteArray: PropTypes.arrayOf(PropTypes.number), // Byte array to prepopulate a file
+  onFileUpload: PropTypes.func, // Callback function when a file is uploaded
+};
+
+FileUploadComponent.defaultProps = {
+  byteArray: null,
+  onFileUpload: null,
 };
 
 export default FileUploadComponent;

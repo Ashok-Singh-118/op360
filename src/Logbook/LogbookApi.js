@@ -293,7 +293,9 @@ export const getRestData = async (url) => {
         Authorization: "Basic " + encoded,
       },
     });
-    return Object.values(response.data)[0];
+    console.log("response for api : ",response.data)
+    // return Object.values(response.data)[0];
+    return response.data;
   } catch (error) {
     console.error("Error fetching Rest Data", error);
     return null;

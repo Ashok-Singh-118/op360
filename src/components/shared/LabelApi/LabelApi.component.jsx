@@ -34,6 +34,7 @@ function LabelApi({
   findSQL,
   getQueryResultForGlobalCellUpdate,
 }) {
+  console.log("cell for API : ", elem);
   let cellObj = pollObj.find((item) => {
     return elem.cellId === item.cell.cellId;
   });
@@ -43,17 +44,28 @@ function LabelApi({
       pollInterval: null,
       cell: null,
     };
+
   // console.log("cellObj", cellObj);
 
   useInterval(
     async () => {
       // let sql = await findSQL(cellObj.cell.depSql, cellObj.cell, gridDataTest);
       // let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
-      const api = await findSQL(
-        cellObj.cell.apiUrl,
-        cellObj.cell,
-        gridDataTest
-      );
+      let api = "";
+
+      // const api = await findSQL(
+      //   cellObj.cell.apiUrl,
+      //   cellObj.cell,
+      //   gridDataTest
+      // );
+      console.log("cellObj : ", cellObj);
+      if (cellObj.cell !== null) {
+        api = await findSQL(cellObj.cell.apiUrl, cellObj.cell, gridDataTest);
+      } else {
+        console.log("esle call");
+        api = await findSQL(elem.apiUrl, elem.cell, gridDataTest);
+      }
+      console.log("API : ", api);
       // const restData = await getRestData(
       //   "http://localhost:8080/api/randomdata"
       // );
@@ -78,6 +90,36 @@ function LabelApi({
     // Passing in the delay parameter. null stops the counter.
     cellObj.autoRefresh ? cellObj.pollInterval * 1000 : null
   );
+  useEffectCallback(async () => {
+    let api = "";
+
+    if (cellObj.cell !== null) {
+      api = await findSQL(cellObj.cell.apiUrl, cellObj.cell, gridDataTest);
+    } else {
+      console.log("else call");
+      api = await findSQL(elem.apiUrl, elem.cell, gridDataTest);
+    }
+    console.log("API : ", api);
+
+    const restData = await getRestData(api);
+
+    console.log("rest data : ", restData);
+    setGridDataTest((prevArray) =>
+      prevArray.map((item) => ({
+        ...item,
+        cellData: item.cellData.map((cell) => {
+          if (cell.cellId === elem.cellId) {
+            return {
+              ...cell,
+              value: Object.values(restData),
+            };
+          }
+          return cell;
+        }),
+      }))
+    );
+  }, [cellObj.cell, gridDataTest]); // Dependencies
+
   return (
     <>
       <Typography title={elem.aliasId} variant="h6">
@@ -88,3 +130,9 @@ function LabelApi({
 }
 
 export default LabelApi;
+
+function useEffectCallback(callback, dependencies) {
+  useEffect(() => {
+    callback();
+  }, dependencies); // Run the callback whenever dependencies change
+}

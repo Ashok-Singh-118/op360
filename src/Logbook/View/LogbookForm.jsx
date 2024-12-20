@@ -59,6 +59,7 @@ import {
   getRestData,
 } from "../LogbookApi";
 import LogbookSkeleton from "./LogbookSkeleton";
+import FileDownloadComponent from "../../Logbook Configure/FileDownloadComponent";
 
 /**
  * LogbookForm Component
@@ -83,6 +84,7 @@ import LogbookSkeleton from "./LogbookSkeleton";
  * entry system, where tracking changes and maintaining a history of transactions is essential.
  */
 function LogbookForm({ logData }) {
+  console.log("Hii i am Logbook Form");
   console.log("logdata : ", logData);
   const navigate = useNavigate();
   // const { state } = useLocation();
@@ -121,7 +123,7 @@ function LogbookForm({ logData }) {
     maxColNum: 0,
     occupiedGrid: [],
   });
-
+  const [selectedFileContent, setSelectedFileContent] = useState(null);
   // const [pollObj, setPollObj] = useState([
   // {
   //   autoRefresh: false,
@@ -453,6 +455,8 @@ function LogbookForm({ logData }) {
       });
     }
 
+    console.log("my elem : ", elem);
+
     if (
       elem.disableExpressionLogic &&
       elem.disableExpressionLogic.trim().length > 0
@@ -481,6 +485,10 @@ function LogbookForm({ logData }) {
         // elem.disabled = expop ? true : false;
       } else {
         let disableSql = elem.disableExpressionLogic.trim();
+        console.log(
+          "elem.disableExpressionLogic.trim() : ",
+          elem.disableExpressionLogic.trim()
+        );
         if (disableSql.length) {
           let sql = await findSQL(
             elem.depExpressionLogic,
@@ -534,6 +542,7 @@ function LogbookForm({ logData }) {
     pollObj,
     setPollObj
   ) => {
+    console.log("inside the text change ");
     // await setGridDataTest((prevArray) => {
     //   return prevArray.map((item) => ({
     //     ...item,
@@ -554,6 +563,7 @@ function LogbookForm({ logData }) {
       ...item,
       cellData: item.cellData.map((cell) => {
         if (cell.cellId === elem.cellId) {
+          console.log("text value : ", e.target.value);
           return {
             ...cell,
             value: e.target.value,
@@ -562,7 +572,24 @@ function LogbookForm({ logData }) {
         return cell;
       }),
     }));
+    console.log("Updated grid data for text _3_2 : ", updatedGridDataTest);
     await setGridDataTest(updatedGridDataTest);
+
+    // console.log("before calling the passive value change");
+    // await updatedGridDataTest.forEach((item) => ({
+    //   ...item,
+    //   cellData: item.cellData.forEach(async (cell) => {
+    //     await onPassiveFieldChange(
+    //       cell,
+    //       updatedGridDataTest,
+    //       setGridDataTest,
+    //       pollObj,
+    //       setPollObj
+    //     );
+    //   }),
+    // }));
+
+    console.log("my elim : ", elem);
 
     if (elem.globalExpressionLogic) {
       // Get SQL query result
@@ -595,7 +622,7 @@ function LogbookForm({ logData }) {
         }),
       }));
       await setGridDataTest(updatedGridDataTest);
-
+      console.log("before calling the passive value change");
       await updatedGridDataTest.forEach((item) => ({
         ...item,
         cellData: item.cellData.forEach(async (cell) => {
@@ -656,6 +683,19 @@ function LogbookForm({ logData }) {
       });
     }
 
+    if (elem.dependentFields) {
+      console.log("dependent Persent ");
+      elem.dependentFields.forEach(
+        async (itm, idx) =>
+          await onDepenedentCellUpdate(
+            //cell,
+            itm,
+            updatedGridDataTest,
+            setGridDataTest
+          )
+      );
+    }
+
     if (
       elem.disableExpressionLogic &&
       elem.disableExpressionLogic.trim().length > 0
@@ -684,6 +724,7 @@ function LogbookForm({ logData }) {
         // elem.disabled = expop ? true : false;
       } else {
         let disableSql = elem.disableExpressionLogic.trim();
+
         if (disableSql.length) {
           let sql = await findSQL(
             elem.depExpressionLogic,
@@ -1070,21 +1111,25 @@ function LogbookForm({ logData }) {
    * @returns {String} The modified SQL string.
    */
   async function findSQL(sql, elem, gridData) {
+    console.log("Sql is : ", sql);
     try {
       while (sql?.includes("{{")) {
         let firstIndex = sql.indexOf("{{") + 2;
         let lastIndex = sql.indexOf("}}");
-        //console.log(sql,'--',firstIndex,lastIndex);
+        console.log(sql, "--", firstIndex, lastIndex);
         let cellId = sql.substring(firstIndex, lastIndex);
-        // console.log('cellId => ', cellId)
+        console.log("cellId => ", cellId);
         let cellValue = await findCellValue(cellId, elem, gridData);
-        // console.log("cellValue", cellValue);
+        console.log("cellValue", cellValue);
+        if (!cellValue) {
+          return;
+        }
         sql = sql
           .replace(cellId, cellValue === "'" + null + "'" ? "''" : cellValue)
           .replace("{{", "")
           .replace("}}", "");
       }
-      // console.log(elem.cellId + " final sql is:" + sql);
+      console.log(" final sql is:" + sql);
       return sql;
     } catch (error) {
       console.error("Error fetching SQL:", error);
@@ -1112,10 +1157,12 @@ function LogbookForm({ logData }) {
 
       for (let colNum = 0; colNum < rowData.cellData.length; colNum++) {
         let cid = rowData.cellData[colNum].cellId;
-        // console.log("cid => ", cid);
-        // console.log("cellId => ", cellId);
-        if (cid === cellId) {
+        console.log("cid in find cel velue=> ", cid);
+        console.log("cellId => ", cellId, cid.trim() === cellId.trim());
+        if (cid.trim() === cellId.trim()) {
+          console.log("col num : ", rowData.cellData[colNum]);
           const val = rowData.cellData[colNum].value;
+          console.log("final va : ", val);
           if (rowData.cellData[colNum].fieldType === "Number") {
             // console.log("Number => ", Number(val));
             return Number(val);
@@ -1567,11 +1614,11 @@ function LogbookForm({ logData }) {
     console.log(status);
     if (status === 200) {
       const formInfo = await getFormInfoByFormName(formName);
-      // console.log("formInfo", formInfo);
+      console.log("formInfo", formInfo);
       const activeForm = formInfo.filter(
         (form) => form.isActiveForm === true
       )[0];
-      // console.log("activeForm", activeForm.saveSQL);
+      console.log("activeForm : ", activeForm);
       const executableSQL = await findSQL(
         activeForm.saveSQL,
         null,
@@ -1647,6 +1694,7 @@ function LogbookForm({ logData }) {
     updatedGridDataTest,
     setGridDataTest
   ) => {
+    console.log("onDepenedentCellUpdate call");
     for (const item of updatedGridDataTest) {
       for (const element of item.cellData) {
         if (element.cellId === itm.cellId) {
@@ -1721,11 +1769,12 @@ function LogbookForm({ logData }) {
                 }
               }
             }
-
+            console.log("my cell Dep : ", element);
             if (
               element.disableExpressionLogic &&
               element.disableExpressionLogic.trim().length > 0
             ) {
+              console.log("Statement is true");
               if (element.disabledExpType === "Expression") {
                 let exp = await findSQL(
                   element.disableExpressionLogic,
@@ -1733,21 +1782,114 @@ function LogbookForm({ logData }) {
                   updatedGridDataTest
                 );
                 let expop = eval(exp);
-                element.disabled = expop ? true : false;
+
+                console.log("my expop : ", expop);
+                console.log("my expop status : ", expop === "1" ? true : false);
+                element.disabled = expop === "1" ? true : false;
+                const updatedData = updatedGridDataTest?.map((form) => ({
+                  ...form,
+                  cellData: form.cellData.map(
+                    (c) =>
+                      c.cellId === element.cellId
+                        ? { ...c, disabled: expop === "1" ? true : false } // Update the object with the new cellName
+                        : c // Keep the original object if condition is not met
+                  ),
+                }));
+                console.log("final updated data : ", updatedData);
+
+                setGridDataTest(updatedData);
               } else {
                 let disableSql = element.disableExpressionLogic.trim();
+                console.log("disable sql : ", disableSql);
                 if (disableSql.length) {
                   let sql = await findSQL(
-                    element.depExpressionLogic,
+                    element.disableExpressionLogic,
                     element,
                     updatedGridDataTest
                   );
+                  console.log("outer final sql is : ", sql);
                   let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+                  console.log("my new sqlRes : ", sqlRes);
                   let disabled = sqlRes ? Object.values(sqlRes)[0] : 0;
-                  element.disabled = disabled === 1 ? true : false;
+                  console.log("disabled : ", disabled);
+                  element.disabled = disabled === "1" ? true : false;
+                  console.log(
+                    "disabeled status : ",
+                    disabled === "1" ? true : false
+                  );
+                  console.log("final element : ", element);
+                  const updatedData = updatedGridDataTest?.map((form) => ({
+                    ...form,
+                    cellData: form.cellData.map(
+                      (c) =>
+                        c.cellId === element.cellId
+                          ? { ...c, disabled: disabled === "1" ? true : false } // Update the object with the new cellName
+                          : c // Keep the original object if condition is not met
+                    ),
+                  }));
+                  console.log("final updated data : ", updatedData);
+
+                  setGridDataTest(updatedData);
                 }
               }
             }
+
+            console.log("my dep cell : ", element);
+            let restDataForApi = null;
+            if (element.globalCellExpType !== "SQL" && element.apiUrl) {
+              console.log("Element in condition:", element);
+
+              const api = await findSQL(
+                element.apiUrl,
+                element,
+                updatedGridDataTest
+              );
+              console.log(
+                "API URL for global cell:",
+                api.replace(/'([^']*)'/g, "$1")
+              );
+              if (api)
+                restDataForApi = await getRestData(
+                  api.replace(/'([^']*)'/g, "$1")
+                );
+              console.log("API response:", restDataForApi);
+
+              // gridDataTest.forEach((item) => {
+              //   item.cellData.forEach((element) => {
+              //     // console.log("cell testing : ", cell);
+              //     // cell.aliasId = "Ashok";
+              //     if (restDataForApi) {
+              //       if (restDataForApi[element.cellId]) {
+              //         // return {
+              //         //   ...cell,
+              //         //   value: restData[cell.cellId], // Set the value to the corresponding value from restData
+              //         // };
+              //         console.log("element present in api : ", element);
+              //         element.aliasId = restDataForApi[element.cellId];
+              //         element.value = restDataForApi[element.cellId];
+              //       }
+              //     }
+              //   });
+              // });
+            }
+            const updatedData = updatedGridDataTest?.map((form) => ({
+              ...form,
+              cellData: form.cellData.map((cell) => {
+                if (restDataForApi && restDataForApi[cell.cellId]) {
+                  console.log("Element present in API:", cell);
+                  return {
+                    ...cell,
+                    aliasId: restDataForApi[cell.cellId], // Update aliasId
+                    value: restDataForApi[cell.cellId], // Update value
+                  };
+                }
+                return cell; // Return the cell unchanged if no match is found
+              }),
+            }));
+            console.log("my gridDatates for test : ", updatedData);
+
+            console.log("my gridDatates api: ", restDataForApi);
+            setGridDataTest(updatedData);
           }
         }
       }
@@ -1780,12 +1922,14 @@ function LogbookForm({ logData }) {
     pollObj,
     setPollObj
   ) => {
+    console.log("Inside the passive value");
+    console.log("passive value cell  : ", cell);
     if (cell.dependentFields) {
       cell.dependentFields.forEach(
         async (itm, idx) =>
           await onDepenedentCellUpdate(
-            // cell,
-            itm,
+            cell,
+            //itm,
             updatedGridDataTest,
             setGridDataTest
           )
@@ -2206,9 +2350,7 @@ function LogbookForm({ logData }) {
       }
       if (data) {
         const maxCol = Math.max(
-          ...data?.map((item) =>
-            item.cellData?.reduce((sum, cell) => sum + cell.colSpan, 0)
-          )
+          ...data?.flatMap((item) => item.cellData.map((cell) => cell.colNum))
         );
 
         // console.log("maxCol", maxCol);
@@ -2364,15 +2506,19 @@ function LogbookForm({ logData }) {
 
         console.log("Current Form Details : ", data, formName, versionNumber);
         // Create an array of promises
+        let restData = null;
         if (data) {
           const promises = data?.map(async (item) => {
             await Promise.all(
               item.cellData.map(async (element) => {
+                console.log("Element in useEffect : ", element);
                 if (
                   element.dependent ||
                   (element.depExpressionLogic !== null &&
-                    element.depExpressionLogic?.trim() !== "")
+                    element.depExpressionLogic?.trim() !== "") ||
+                  element.disableExpressionLogic !== ""
                 ) {
+                  console.log("I am In", element);
                   if (element.fieldType !== "API") {
                     // console.log("element.depSql", element.depSql);
                     let sql = await findSQL(
@@ -2447,13 +2593,13 @@ function LogbookForm({ logData }) {
                       element.value = restData;
                     }
                   }
-
+                  console.log("element in transaction : ", element);
                   if (
                     element.disableExpressionLogic &&
                     element.disableExpressionLogic.trim().length > 0
                   ) {
                     if (element.disabledExpType === "Expression") {
-                      // console.log("disabledExpType Test", element.cellId);
+                      console.log("disabledExpType Test", element.cellId);
                       let exp = await findSQL(
                         element.disableExpressionLogic,
                         element,
@@ -2464,18 +2610,25 @@ function LogbookForm({ logData }) {
                       element.disabled = expop ? true : false;
                     } else {
                       let disableSql = element.disableExpressionLogic.trim();
-                      // console.log("disableSQL Test", element.cellId);
+                      console.log("disableSQL Test", element);
+                      console.log(
+                        "disableSQL ",
+                        element.disableExpressionLogic
+                      );
                       if (disableSql.length) {
                         let sql = await findSQL(
-                          element.depExpressionLogic,
+                          element.disableExpressionLogic,
                           element,
                           data
                         );
+                        console.log("disbale sql : ", sql);
                         let sqlRes = await getQueryResultForGlobalCellUpdate(
                           sql
                         );
+                        console.log("disable sqlRes : ", sqlRes);
                         let disabled = sqlRes ? Object.values(sqlRes)[0] : 0;
                         element.disabled = disabled === 1 ? true : false;
+                        console.log("final disable status : ", disabled);
                       }
                     }
                   }
@@ -2501,6 +2654,29 @@ function LogbookForm({ logData }) {
                     //   cell: element,
                     // }));
                   }
+                }
+
+                if (element.globalCellExpType !== "SQL" && element.apiUrl) {
+                  console.log("Element in condition:", element);
+
+                  const api = await findSQL(
+                    element.apiUrl,
+                    element,
+                    gridDataTest
+                  );
+                  console.log("API URL for global cell:", api);
+                  if (api) restData = await getRestData(api);
+                  console.log("API response:", restData);
+                  // if(restData){
+
+                  // }
+                  // console.log("each cell Id : ", element.cellId);
+                  // console.log("cehcking : ", restData[element.cellId]);
+
+                  // if (restData[element.cellId]) {
+                  //   console.log("Element present in API:", element);
+                  //   element.aliasId = restData[element.cellId];
+                  // }
                 }
               })
             );
@@ -2554,7 +2730,25 @@ function LogbookForm({ logData }) {
           //     }
           //   });
           // });
-          // console.log("Data for the gridDataTest => ", data);
+
+          data.forEach((item) => {
+            item.cellData.forEach((element) => {
+              // console.log("cell testing : ", cell);
+              // cell.aliasId = "Ashok";
+              if (restData) {
+                if (restData[element.cellId]) {
+                  // return {
+                  //   ...cell,
+                  //   value: restData[cell.cellId], // Set the value to the corresponding value from restData
+                  // };
+                  console.log("element present in api : ", element);
+                  element.aliasId = restData[element.cellId];
+                  element.value = restData[element.cellId];
+                }
+              }
+            });
+          });
+          console.log("Data for the gridDataTest => ", data);
           setGridDataTest(data);
           // setGridDataCopy(data);
           // const maxCol = Math.max(
@@ -2566,7 +2760,7 @@ function LogbookForm({ logData }) {
           // setColTot(() =>
           //   data[0].cellData.reduce((sum, elem) => sum + elem.colSpan, 0)
           // );
-          fillCell(logData);
+          fillCell(data);
         }
       } else {
         console.log("Logbook not found ! ");
@@ -2640,7 +2834,9 @@ function LogbookForm({ logData }) {
   // );
 
   console.log(gridDataTest);
-
+  const handleDownloadButton1 = (fileContent) => {
+    setSelectedFileContent(fileContent);
+  };
   const containerStyle = {
     display: "grid",
     gridTemplateColumns: `repeat(${colTot}, 1fr)`,
@@ -2676,6 +2872,110 @@ function LogbookForm({ logData }) {
 
   // // Now muiStyles contains the converted styles
   // console.log(muiStyles);
+  const createFile = (byteArray) => {
+    let parsedByteArray;
+
+    if (typeof byteArray === "string") {
+      // Decode base64 string into a byte array
+      const binaryString = atob(byteArray);
+      parsedByteArray = new Uint8Array(binaryString.length);
+      for (let i = 0; i < binaryString.length; i++) {
+        parsedByteArray[i] = binaryString.charCodeAt(i);
+      }
+    } else if (Array.isArray(byteArray)) {
+      // If byteArray is already an array of numbers
+      parsedByteArray = new Uint8Array(byteArray);
+    }
+
+    if (parsedByteArray) {
+      let mimeType = "application/octet-stream"; // Default MIME type
+
+      // Check for PDF magic number (0x25 0x50 = %PDF)
+      if (parsedByteArray[0] === 0x25 && parsedByteArray[1] === 0x50) {
+        mimeType = "application/pdf";
+      }
+      // Check for ZIP file magic number (0x50 0x4b = PK)
+      else if (parsedByteArray[0] === 0x50 && parsedByteArray[1] === 0x4b) {
+        // Further check for Excel by checking the magic number and content
+        if (parsedByteArray[2] === 0x03 && parsedByteArray[3] === 0x04) {
+          mimeType =
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"; // .xlsx MIME type
+        } else {
+          mimeType = "application/zip"; // Default ZIP MIME type
+        }
+      }
+      // Handle image formats (e.g., .jpg, .png, .gif)
+      else if (parsedByteArray[0] === 0xff && parsedByteArray[1] === 0xd8) {
+        mimeType = "image/jpeg";
+      } else if (parsedByteArray[0] === 0x89 && parsedByteArray[1] === 0x50) {
+        mimeType = "image/png";
+      } else if (parsedByteArray[0] === 0x47 && parsedByteArray[1] === 0x49) {
+        mimeType = "image/gif";
+      }
+
+      // Create a Blob and File object
+      const blob = new Blob([parsedByteArray], { type: mimeType });
+      let fileName = "downloaded-file";
+
+      // Handle the file extension based on MIME type
+      if (mimeType === "application/pdf") {
+        fileName += ".pdf";
+      } else if (
+        mimeType ===
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      ) {
+        fileName += ".xlsx";
+      } else if (mimeType === "application/zip") {
+        fileName += ".zip";
+      } else if (mimeType === "image/jpeg") {
+        fileName += ".jpg";
+      } else if (mimeType === "image/png") {
+        fileName += ".png";
+      } else if (mimeType === "image/gif") {
+        fileName += ".gif";
+      }
+
+      const fileFromProps = new File([blob], fileName, { type: mimeType });
+      return fileFromProps;
+    }
+  };
+
+  const handleDownloadTest = async (elem, gridDataTest, setGridDataTest) => {
+    if (elem.depExpressionLogic) {
+      let sql = await findSQL(elem.depExpressionLogic, elem, gridDataTest);
+      console.log("file SQL : ", sql);
+      let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+      console.log("file sql Reslut", sqlRes);
+
+      if (sqlRes) {
+        const file = createFile(Object.values(sqlRes)[0]);
+        if (file) {
+          // Create a Blob with the correct MIME type
+          const blob = new Blob([file], { type: file.type });
+
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = file.name; // Set the download filename
+          a.click();
+          URL.revokeObjectURL(url); // Cleanup
+        }
+      }
+    } else {
+      const file = createFile(elem?.fileContent);
+      if (file) {
+        // Create a Blob with the correct MIME type
+        const blob = new Blob([file], { type: file.type });
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = file.name; // Set the download filename
+        a.click();
+        URL.revokeObjectURL(url); // Cleanup
+      }
+    }
+  };
 
   return gridDataTest?.length > 0 ? (
     <>
@@ -2722,25 +3022,32 @@ function LogbookForm({ logData }) {
                     />
                   )}
                   {elem.fieldType === "File" && (
+                    // <FileDownloadComponent byteArray={elem?.fileContent} />
                     <Button
                       variant="contained"
                       color="primary"
                       startIcon={<DownloadForOfflineIcon />}
                       // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
-                      onClick={(e) =>
-                        handleDownloadButton(
-                          e,
-                          elem,
-                          gridDataTest,
-                          setGridDataTest,
-                          pollObj,
-                          setPollObj
-                        )
+                      // onClick={(e) =>
+                      //   handleDownloadButton(
+                      //     e,
+                      //     elem,
+                      //     gridDataTest,
+                      //     setGridDataTest,
+                      //     pollObj,
+                      //     setPollObj
+                      //   )
+                      // }
+                      onClick={() =>
+                        handleDownloadTest(elem, gridDataTest, setGridDataTest)
                       }
                     >
                       Download
                     </Button>
                   )}
+                  {/* {selectedFileContent && (
+                    <FileDownloadComponent byteArray={selectedFileContent} />
+                  )} */}
                   {elem.fieldType === "Button" && (
                     <Button
                       variant="contained"

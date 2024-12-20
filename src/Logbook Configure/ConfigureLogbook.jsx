@@ -3,11 +3,10 @@ import { FileUpload } from "primereact/fileupload";
 import { Toast } from "primereact/toast";
 import React, { useEffect, useRef, useState } from "react";
 
-import { Container } from "@mui/material";
+import { Avatar, Container, Tooltip } from "@mui/material";
 import axios from "axios";
 import { Panel } from "primereact/panel";
 import FormGrid from "./FormGrid";
-import { Avatar } from "primereact/avatar";
 import DocumentForm from "./DocumentForm";
 import { Button } from "primereact/button";
 import { InputTextarea } from "primereact/inputtextarea";
@@ -100,7 +99,48 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
 
   useEffect(() => {
     if (allSheet && selectedSheet != null && allSheet[selectedSheet]) {
-      setSheetDetails(allSheet[selectedSheet]);
+      const qwerty = allSheet[selectedSheet].flatMap((form) =>
+        form.cellInfo.map((cell) => cell.cellId)
+      );
+      // Log the result
+      console.error("qwerty ::: ", qwerty);
+
+      const parsedCells = qwerty.map((cell) => {
+        const [_, row, col] = cell.split("_").map(Number); // Extract row and column as numbers
+        console.log("{ row, col } ::: ", { row, col });
+        return { row, col };
+      });
+      console.log("parsedCells ::: ", parsedCells);
+      // Calculate the first row number and the minimum column number
+      const firstRow = parsedCells[0].row; // Row number of the first element
+      console.log("firstRow ::: ", firstRow);
+      const firstCol = Math.min(...parsedCells.map((cell) => cell.col)); // Minimum column value
+      console.log("firstCol ::: ", firstCol);
+      // Transform the cell array based on new logic
+      const transformedArray = parsedCells.map((cell) => {
+        const newRow = cell.row + 1 - firstRow; // Subtract first row number
+        const newCol = cell.col + 1 - firstCol; // Subtract minimum column value
+        console.log("cell.row ::: ", cell.row, " ::: newRow ::: ", newRow);
+        console.log("cell.col ::: ", cell.col, " ::: newCol ::: ", newCol);
+        console.log("---------------------------------------");
+        return `_${newRow}_${newCol}`; // Rebuild the cellId
+      });
+
+      console.log("transformedArray : : ", transformedArray);
+      compactArray(transformedArray);
+
+      let tempSheetDetails = allSheet[selectedSheet];
+
+      let transformedIndex = 0; // To track the transformed cellIds
+      tempSheetDetails.forEach((form) => {
+        form.cellInfo.forEach((cell) => {
+          cell.rowNum = getRowNumFromCellId(transformedArray[transformedIndex]);
+          cell.colNum = getColNumFromCellId(transformedArray[transformedIndex]);
+          cell.cellId = transformedArray[transformedIndex];
+          transformedIndex++;
+        });
+      });
+      setSheetDetails(tempSheetDetails);
       console.log("Sheet Name : ", selectedSheet);
       console.log("Sheet Details initalis : ", allSheet[selectedSheet]);
       setDepartment();
@@ -112,6 +152,48 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       getFormdetailsByFormName(selectedSheet);
     }
   }, [selectedSheet, allSheet]);
+  function compactArray(inputArray) {
+    // Parse the input to extract row and column numbers
+    const parsedArray = inputArray.map((item) => {
+      const [row, col] = item.slice(1).split("_").map(Number);
+      return { row, col };
+    });
+
+    // Extract unique rows and columns
+    const uniqueRows = [...new Set(parsedArray.map((item) => item.row))].sort(
+      (a, b) => a - b
+    );
+    const uniqueCols = [...new Set(parsedArray.map((item) => item.col))].sort(
+      (a, b) => a - b
+    );
+
+    // Create maps to normalize rows and columns
+    const rowMap = new Map(
+      uniqueRows.map((value, index) => [value, index + 1])
+    );
+    const colMap = new Map(
+      uniqueCols.map((value, index) => [value, index + 1])
+    );
+
+    // Update the input array in place
+    inputArray.forEach((item, index) => {
+      const [row, col] = item.slice(1).split("_").map(Number);
+      const newRow = rowMap.get(row);
+      const newCol = colMap.get(col);
+      inputArray[index] = `_${newRow}_${newCol}`;
+    });
+  }
+  function getRowNumFromCellId(inputString) {
+    const parts = inputString.split("_"); // Split the string by "_"
+    console.error("Number(parts[1]) ::: ", Number(parts[1]));
+    return Number(parts[1]); // Convert the second part to a number and return
+  }
+
+  function getColNumFromCellId(inputString) {
+    const parts = inputString.split("_"); // Split the string by "_"
+    // console.error("Number(parts[2]) ::: ", Number(parts[2]));
+    return Number(parts[2]); // Convert the second part to a number and return
+  }
 
   const getCellDetailsByFormNameandVersion = async () => {
     if (tableForm !== null) {
@@ -344,13 +426,32 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     return (
       <div className={className}>
         <div className="flex align-items-center gap-2">
-          <Avatar
-            size="small"
-            shape="circle"
-            label={existingForm?.versionNumber || 1}
-            style={{ backgroundColor: "#3f51b5", color: "white" }} // Indigo background with white text
-          />
-
+          <Tooltip
+            title={"Version Number"}
+            slotProps={{
+              popper: {
+                modifiers: [
+                  {
+                    name: "offset",
+                    options: {
+                      offset: [0, -14],
+                    },
+                  },
+                ],
+              },
+            }}
+          >
+            <Avatar
+              size="small"
+              shape="circle"
+              style={{
+                backgroundColor: "#3f51b5",
+                color: "white",
+              }}
+            >
+              {existingForm?.versionNumber || 1}
+            </Avatar>
+          </Tooltip>
           <span className="font-bold">{selectedSheet}</span>
         </div>
 
@@ -397,7 +498,8 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
             }}
             // onClick={handleViewLogbook}
           >
-            View Logbook
+            <i className="pi pi-eye" style={{ marginRight: "8px" }}></i> View
+            Logbook
           </button>
 
           {/* Existing toggler element */}

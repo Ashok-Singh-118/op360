@@ -23,6 +23,8 @@ import { Accordion, AccordionTab } from "primereact/accordion";
 import "./FormDesign.css";
 import PickListDemo from "./PickListDemo";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
+import PickListAPI from "./PickListAPI";
+import ApiRequestForm from "./ApiRequestForm";
 
 const FormDesign = ({
   cell,
@@ -34,7 +36,9 @@ const FormDesign = ({
   setSwitchStates,
   setToggledCell,
   setSelectedCells,
+  depDataList,
 }) => {
+  console.log("result array : ", depDataList);
   const fileUploadRef = useRef(null);
   // States and their setters
   const [cellName, setCellName] = useState("");
@@ -44,7 +48,10 @@ const FormDesign = ({
   const [required, setRequired] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(false);
   const options = ["SQL", "Expression"];
+  const buttonOptions = ["SQL", "Expression", "Rest API"];
+  const globalCellOptions = ["SQL", "Rest API"];
   const [disabledExpType, setDisabledExpType] = useState(options[0]);
+  const [globalCellExpType, setGlobalCellExpType] = useState(options[0]);
   const [buttonType, setButtonType] = useState(options[0]);
   const [depExpressionType, setDepExpressionType] = useState(options[0]);
   const [pollStopExpType, setPollStopExpType] = useState(options[0]);
@@ -106,7 +113,9 @@ const FormDesign = ({
       setPollStartExpressionLogic(cell.pollStartExpressionLogic || "");
       setPollStopExpressionLogic(cell.pollStopExpressionLogic || "");
       setAutoRefresh(cell.autoRefresh || false);
-
+      setGlobalCellExpType(cell.globalCellExpType || "SQL"); //added for global cell exp type
+      setButtonType(cell.buttonType || "SQL");
+      setButtonLogic(cell.buttonLogic || "");
       setFormValues({
         value: cell.value || "",
         minVal: cell.minVal !== null ? cell.minVal : -999,
@@ -151,10 +160,10 @@ const FormDesign = ({
       });
 
       // Convert fileContent to Base64 if it exists and set as imagePreview
-      if (cell.fileContent) {
+      if (cell.fileContent && cell.fieldType === "Image") {
         // Convert Base64 string back to a usable format for image preview
         setImagePreview(`data:image/*;base64,${cell.fileContent}`);
-      } else if (cell.imagePath) {
+      } else if (cell.imagePath && cell.fieldType === "Image") {
         // Fallback to imagePath if available (assume it's a valid image URL or path)
         setImagePreview(cell.imagePath);
       } else {
@@ -174,8 +183,8 @@ const FormDesign = ({
     console.log("value : ", e.value);
     setDepExpressionType(e.value);
   };
-  const handleDisabledExpressionTypeChange = (e) =>
-    setDepExpressionType(e.value);
+  const handleDisabledExpressionTypeChange = (e) => setDisabledExpType(e.value);
+  const handleGlobalExpressionTypeChange = (e) => setGlobalCellExpType(e.value);
   const handleButtonExpressionTypeChange = (e) => setButtonType(e.value);
   const handleColSpanChange = (e) => setColSpan(e.value);
   const handleRowSpanChange = (e) => setRowSpan(e.value);
@@ -209,21 +218,21 @@ const FormDesign = ({
   const updateDropdownItems = (newItems) => {
     setFormValues({ ...formValues, dropDownFields: newItems });
   };
-  const validateJson = () => {
-    try {
-      JSON.parse(formValues.apiBody);
-      setIsJsonValid(true);
-      setsnackbarSeverity(); // Clear any previous snackbar severity (might need a value)
-      setSnackbarText("Valid JSON"); // Set success message for snackbar
-      setSnackbarOpen(true);
-      console.log("JSON Valid");
-    } catch (error) {
-      setIsJsonValid(false);
-      setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
-      setSnackbarText("Invalid JSON"); // Set success message for snackbar
-      setSnackbarOpen(true);
-    }
-  };
+  // const validateJson = () => {
+  //   try {
+  //     JSON.parse(formValues.apiBody);
+  //     setIsJsonValid(true);
+  //     setsnackbarSeverity(); // Clear any previous snackbar severity (might need a value)
+  //     setSnackbarText("Valid JSON"); // Set success message for snackbar
+  //     setSnackbarOpen(true);
+  //     console.log("JSON Valid");
+  //   } catch (error) {
+  //     setIsJsonValid(false);
+  //     setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
+  //     setSnackbarText("Invalid JSON"); // Set success message for snackbar
+  //     setSnackbarOpen(true);
+  //   }
+  // };
   // const handleImageUpload = (e) => {
   //   const file = e.files[0];
   //   const reader = new FileReader();
@@ -299,9 +308,12 @@ const FormDesign = ({
       imgHeight: formValues.imgHeight, // Save imgHeight
       imgWidth: formValues.imgWidth, // Save imgWidth
       fileContent: formValues.fileContent, // Save image as byte array
-      globalExpressionLogic: cellUpdateSQL,
+      globalExpressionLogic: globalCellExpType === "SQL" ? cellUpdateSQL : "",
+      buttonLogic: buttonType !== "Rest API" ? buttonLogic : "",
       depExpressionLogic: valueExpression,
       disableExpressionLogic: desableExp,
+      buttonType: buttonType || "SQL", //added for button type
+      globalCellExpType: globalCellExpType || "SQL", //added for global cell exp type in pojo or DB
       depExpressionType: depExpressionType || "SQL",
       disabledExpType: disabledExpType || "SQL",
       pollStartExpType: pollStartExpType || "SQL",
@@ -317,13 +329,21 @@ const FormDesign = ({
     console.log("Updated Cell : ", updatedCell);
     setVisible(false);
     // setClickedCell(null);
-    // setToggledCell(null);
+    setToggledCell(null);
     setSwitchStates({});
     setShowCheckbox(false);
     setSelectedCells(new Set());
     // setClickedCell(null);
   };
-
+  const handleFileUpload = (byteArray, fileName) => {
+    console.log("byte Array : ", byteArray);
+    console.log("My file Name : ", fileName);
+    setFormValues({
+      ...formValues,
+      fileContent: byteArray, // Save byte array to state
+      // imagePath: fileName, // Save file name
+    });
+  };
   const renderDynamicField = () => {
     switch (selectedFieldType) {
       case "Text":
@@ -633,112 +653,28 @@ const FormDesign = ({
         );
       case "File":
         return (
-          // <FileUpload
-          //   mode="basic"
-          //   onUpload={(e) => setFormValues({ ...formValues, file: e.files[0] })}
-          // />
-          <FileUploadComponent></FileUploadComponent>
+          <>
+            {valueExpression.trim() === "" && (
+              <FileUploadComponent
+                byteArray={
+                  selectedFieldType === "File" ? formValues.fileContent : null
+                }
+                // fileName={formValues.imagePath}
+                onFileUpload={handleFileUpload}
+              />
+            )}
+          </>
         );
       case "API":
         return (
           <>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginBottom: "10px",
-              }}
-            >
-              <div
-                className="p-field"
-                style={{ width: "25%", textAlign: "left" }}
-              >
-                <label htmlFor="select Request Type">select Request Type</label>
-              </div>
-              <div style={{ width: "65%" }}>
-                <Dropdown
-                  options={[
-                    { label: "GET", value: "GET" },
-                    { label: "POST", value: "POST" },
-                    { label: "PUT", value: "PUT" },
-                    { label: "DELETE", value: "DELETE" },
-                  ]}
-                  value={formValues.apiMethod}
-                  onChange={(e) =>
-                    setFormValues({ ...formValues, apiMethod: e.value })
-                  }
-                  showClear
-                  placeholder="Request Type"
-                />
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginBottom: "10px",
-              }}
-            >
-              <div
-                className="p-field"
-                style={{ width: "25%", textAlign: "left" }}
-              >
-                <label htmlFor="API URL">API URL</label>
-              </div>
-              <div style={{ width: "65%" }}>
-                <InputTextarea
-                  value={formValues.apiUrl}
-                  onChange={(e) =>
-                    setFormValues({ ...formValues, apiUrl: e.target.value })
-                  }
-                  placeholder="API URL"
-                />
-              </div>
-            </div>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                marginBottom: "10px",
-              }}
-            >
-              <div
-                className="p-field"
-                style={{ width: "25%", textAlign: "left" }}
-              >
-                <label htmlFor="API Body">API Body</label>
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  width: "65%",
-                }}
-              >
-                <div>
-                  <InputTextarea
-                    value={formValues.apiBody}
-                    onChange={(e) =>
-                      setFormValues({ ...formValues, apiBody: e.target.value })
-                    }
-                    placeholder="API Body"
-                  />
-                </div>
-                <div>
-                  <Button
-                    icon="pi pi-check"
-                    label="Check JSON"
-                    onClick={validateJson}
-                    className="p-button-success"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Corrected */}
+            <ApiRequestForm
+              formValues={formValues}
+              setFormValues={setFormValues}
+              // validateJson={validateJson}
+              depDataList={depDataList}
+              cell={cell}
+            ></ApiRequestForm>
           </>
         );
       case "Button":
@@ -976,28 +912,50 @@ const FormDesign = ({
                           >
                             <SelectButton
                               style={{
-                                width: "15rem", // Reduced width for a smaller area
+                                width: "25rem", // Reduced width for a smaller area
                                 borderRadius: "4px",
                               }}
                               value={buttonType}
                               onChange={handleButtonExpressionTypeChange}
-                              options={options}
+                              options={buttonOptions}
                               className="p-button-raised"
                             />
                           </div>
-                          <div className="p-field">
-                            <InputTextarea
-                              value={buttonLogic}
-                              onChange={handlebuttonLogicChange}
-                              placeholder="Write your button configuration logic here"
-                              rows={5}
-                              style={{
-                                borderRadius: "8px",
-                                border: "1px solid #ddd",
-                                boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
-                              }}
-                            />
-                          </div>
+                          {buttonType !== "Rest API" && (
+                            <div className="p-field">
+                              {cell?.dependent === true && (
+                                <PickListDemo
+                                  depData={depDataList}
+                                  textAreaValue={buttonLogic}
+                                  setTextAreaValue={setButtonLogic}
+                                ></PickListDemo>
+                              )}
+                              {cell?.dependent === false && (
+                                <InputTextarea
+                                  value={buttonLogic}
+                                  onChange={handlebuttonLogicChange}
+                                  placeholder="Write your button configuration logic here"
+                                  rows={5}
+                                  style={{
+                                    borderRadius: "8px",
+                                    border: "1px solid #ddd",
+                                    boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
+                                  }}
+                                />
+                              )}
+                            </div>
+                          )}
+                          {buttonType === "Rest API" && (
+                            <>
+                              <ApiRequestForm
+                                formValues={formValues}
+                                setFormValues={setFormValues}
+                                // validateJson={validateJson}
+                                cell={cell}
+                                depDataList={depDataList}
+                              ></ApiRequestForm>
+                            </>
+                          )}
                         </div>
                       </AccordionTab>
                     )}
@@ -1019,7 +977,7 @@ const FormDesign = ({
                                 className="pi pi-sliders-h"
                                 style={{ marginRight: "10px" }}
                               />
-                              Configure Value Expression
+                              Configure Value
                             </>
                           )}
                         </div>
@@ -1058,8 +1016,7 @@ const FormDesign = ({
                           </div>
                         )}
                         <div className="p-field">
-                          {(cell?.dependentFields?.length === 0 ||
-                            cell?.dependentFields === null) && (
+                          {cell?.dependent === false && (
                             <InputTextarea
                               value={valueExpression}
                               onChange={handleValueExpressionChange}
@@ -1072,14 +1029,13 @@ const FormDesign = ({
                               }}
                             />
                           )}
-                          {cell?.dependentFields !== null &&
-                            cell?.dependentFields?.length !== 0 && (
-                              <PickListDemo
-                                depData={cell?.dependentFields}
-                                textAreaValue={valueExpression}
-                                setTextAreaValue={setValueExpression}
-                              ></PickListDemo>
-                            )}
+                          {cell?.dependent === true && (
+                            <PickListDemo
+                              depData={depDataList}
+                              textAreaValue={valueExpression}
+                              setTextAreaValue={setValueExpression}
+                            ></PickListDemo>
+                          )}
                         </div>
                       </div>
                     </AccordionTab>
@@ -1092,7 +1048,8 @@ const FormDesign = ({
                             className="pi pi-database"
                             style={{ marginRight: "10px" }}
                           />
-                          Configure All Cell Update SQL
+                          {`Global cell update (logic configuration for 'onChange' event to update
+                          other cells)`}
                         </div>
                       }
                     >
@@ -1103,19 +1060,60 @@ const FormDesign = ({
                           borderRadius: "8px",
                         }}
                       >
-                        <div className="p-field">
-                          <InputTextarea
-                            value={cellUpdateSQL}
-                            onChange={handleCellUpdateSQLChange}
-                            placeholder="Write SQL query here"
-                            rows={5}
+                        <div
+                          className="card flex justify-content-start"
+                          style={{
+                            display: "flex",
+                            justifyContent: "flex-end",
+                            marginBottom: "10px",
+                          }}
+                        >
+                          <SelectButton
                             style={{
-                              borderRadius: "8px",
-                              border: "1px solid #ddd",
-                              boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
+                              width: "15rem", // Reduced width for a smaller area
+                              borderRadius: "4px",
                             }}
+                            value={globalCellExpType}
+                            onChange={handleGlobalExpressionTypeChange}
+                            options={globalCellOptions}
+                            className="p-button-raised"
                           />
                         </div>
+                        {globalCellExpType === "SQL" && (
+                          <div className="p-field">
+                            {cell?.dependent === false && (
+                              <InputTextarea
+                                value={cellUpdateSQL}
+                                onChange={handleCellUpdateSQLChange}
+                                placeholder="Write SQL query here"
+                                rows={5}
+                                style={{
+                                  borderRadius: "8px",
+                                  border: "1px solid #ddd",
+                                  boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
+                                }}
+                              />
+                            )}
+                            {cell?.dependent === true && (
+                              <PickListDemo
+                                depData={depDataList}
+                                textAreaValue={cellUpdateSQL}
+                                setTextAreaValue={setCellUpdateSQL}
+                              ></PickListDemo>
+                            )}
+                          </div>
+                        )}
+                        {globalCellExpType === "Rest API" && (
+                          <>
+                            <ApiRequestForm
+                              formValues={formValues}
+                              setFormValues={setFormValues}
+                              // validateJson={validateJson}
+                              cell={cell}
+                              depDataList={depDataList}
+                            ></ApiRequestForm>
+                          </>
+                        )}
                       </div>
                     </AccordionTab>
 
@@ -1159,19 +1157,29 @@ const FormDesign = ({
                             className="p-button-raised"
                           />
                         </div>
-                        <div className="p-field">
-                          <InputTextarea
-                            value={desableExp}
-                            onChange={handleDesableExpChange}
-                            placeholder="Write your disabled condition here"
-                            rows={5}
-                            style={{
-                              borderRadius: "8px",
-                              border: "1px solid #ddd",
-                              boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
-                            }}
-                          />
-                        </div>
+                        {cell?.dependent === false && (
+                          <div className="p-field">
+                            <InputTextarea
+                              value={desableExp}
+                              onChange={handleDesableExpChange}
+                              placeholder="Write your disabled condition here"
+                              rows={5}
+                              style={{
+                                borderRadius: "8px",
+                                border: "1px solid #ddd",
+                                boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
+                              }}
+                            />
+                          </div>
+                        )}
+                        {cell?.dependent === true && (
+                          <PickListDemo
+                            depData={depDataList}
+                            textAreaValue={desableExp}
+                            setTextAreaValue={setDesableExp}
+                            disabledArea={true}
+                          ></PickListDemo>
+                        )}
                       </div>
                     </AccordionTab>
                   </Accordion>

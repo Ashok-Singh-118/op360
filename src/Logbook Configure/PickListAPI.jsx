@@ -3,12 +3,21 @@ import { InputTextarea } from "primereact/inputtextarea";
 import { ListBox } from "primereact/listbox";
 import { Divider } from "primereact/divider";
 
-const PickListAPI = ({ data, textAreaValue, setTextAreaValue, depData }) => {
-  const [textAreaValue2, setTextAreaValue2] = useState(""); // State for the second text area
+const PickListAPI = ({
+  data,
+  textAreaValue,
+  setTextAreaValue,
+  textAreaValue2,
+  setTextAreaValue2,
+  depData,
+  apiType,
+}) => {
+  // const [textAreaValue2, setTextAreaValue2] = useState(""); // State for the second text area
   const [activeTextArea, setActiveTextArea] = useState(""); // Track which text area is active
 
   const textAreaRef1 = useRef(null);
   const textAreaRef2 = useRef(null);
+  // const apiType = "GET";
 
   // Extracting cellInfo from the data and formatting it for ListBox
   let listBoxData = [];
@@ -72,7 +81,7 @@ const PickListAPI = ({ data, textAreaValue, setTextAreaValue, depData }) => {
     <div style={{ display: "flex", gap: "20px" }}>
       {/* ListBox Section */}
       <div>
-        <h4>Click on available cell to add in the SQL</h4>
+        <h4>Click on cell to add in the text fields </h4>
         <ListBox
           style={{
             height: "400px",
@@ -111,48 +120,54 @@ const PickListAPI = ({ data, textAreaValue, setTextAreaValue, depData }) => {
           flex: 1,
           display: "flex",
           flexDirection: "column",
-          gap: "20px",
+          gap: "10px",
         }}
       >
         {/* First Text Area */}
         <div>
-          <h3>SQL Area 1</h3>
+          <h3>API URL</h3>
           <InputTextarea
             ref={textAreaRef1}
             value={textAreaValue}
-            placeholder="Please don't use newline in the query. Make sure the query is in a single line."
+            placeholder="http://example.com/api"
             onFocus={() => setActiveTextArea("textArea1")} // Set active text area
             onChange={(e) => setTextAreaValue(e.target.value)}
             onKeyDown={handleKeyDown} // Add event listener to block the Enter key
             rows={14}
             cols={30}
             style={{
-              width: "100%",
+              // width: "100%",
               resize: "none",
-              height: "200px",
+              height: "150px",
             }}
           />
         </div>
 
         {/* Second Text Area */}
-        <div>
-          <h3>SQL Area 2</h3>
-          <InputTextarea
-            ref={textAreaRef2}
-            value={textAreaValue2}
-            placeholder="Please don't use newline in the query. Make sure the query is in a single line."
-            onFocus={() => setActiveTextArea("textArea2")} // Set active text area
-            onChange={(e) => setTextAreaValue2(e.target.value)}
-            onKeyDown={handleKeyDown} // Add event listener to block the Enter key
-            rows={14}
-            cols={30}
-            style={{
-              width: "100%",
-              resize: "none",
-              height: "200px",
-            }}
-          />
-        </div>
+        {apiType !== "GET" && (
+          <div>
+            <h3>API Body</h3>
+            <InputTextarea
+              ref={textAreaRef2}
+              value={textAreaValue2}
+              placeholder={`{
+  "username": "alice123",
+  "password": "mypassword"
+}
+`}
+              onFocus={() => setActiveTextArea("textArea2")} // Set active text area
+              onChange={(e) => setTextAreaValue2(e.target.value)}
+              onKeyDown={handleKeyDown} // Add event listener to block the Enter key
+              rows={14}
+              cols={30}
+              style={{
+                width: "100%",
+                resize: "none",
+                height: "150px",
+              }}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

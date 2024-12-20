@@ -373,7 +373,7 @@ const LogbookMaster = () => {
 
               <Column
                 body={viewBodyTemplate}
-                header="View"
+                header="Edit"
                 headerStyle={{ textAlign: "center" }}
                 bodyStyle={{
                   minWidth: "5rem", // Set minimum width for the column
