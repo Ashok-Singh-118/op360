@@ -96,7 +96,7 @@ const handleVisibilityChange = () => {
     console.log("Expiry Time : ", expirationTime);
     const timeRemaining = expirationTime - currentTime;
     console.log("Time remaining : ", timeRemaining);
-    if (timeRemaining < 0) {
+    if (timeRemaining <= 30000) {
       navigate("/");
     }
   }
