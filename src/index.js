@@ -24,16 +24,11 @@ const Loading = () => (
       justifyContent: 'center',
       alignItems: 'center',
       height: '100vh',
-      backgroundColor: '#f0f0f0', // Optional: Add a background color
+      // backgroundColor: '#f0f0f0', // Optional: Add a background color
     }}
   >
-    <ThreeDots
-      visible={true}
-      height="80"
-      width="80"
-      color="#4fa94d"
-      ariaLabel="rotating-triangles-loading"
-    />
+    <span style={{ paddingRight: '5px'}}>Loading...</span>
+   <i className="pi pi-spin pi-spinner-dotted"></i>
   </div>
 );
 
