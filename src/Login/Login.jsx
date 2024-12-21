@@ -743,15 +743,20 @@ function Login() {
                     InputProps={{
                       endAdornment: (
                         <InputAdornment position="end">
-                          <IconButton
-                          size="small"
-                            aria-label="toggle password visibility"
-                            onMouseDown={() => setShowPassword(true)} // Show password when holding
-                            onMouseUp={() => setShowPassword(false)} // Hide password when released
-                            onMouseLeave={() => setShowPassword(false)} // Hide password if the mouse leaves the button
-                          >
-                            {showPassword ? <Visibility /> : <VisibilityOff />}{" "}
-                          </IconButton>
+                        <IconButton
+  size="small"
+  aria-label="toggle password visibility"
+  style={{
+    padding: 2, // Reduce padding to make the button more compact
+    fontSize: '0.8rem', // Adjust icon size
+  }}
+  onMouseDown={() => setShowPassword(true)} // Show password when holding
+  onMouseUp={() => setShowPassword(false)} // Hide password when released
+  onMouseLeave={() => setShowPassword(false)} // Hide password if the mouse leaves the button
+>
+  {showPassword ? <Visibility fontSize="small" /> : <VisibilityOff fontSize="small" />}
+</IconButton>
+
                         </InputAdornment>
                       ),
                     }}
@@ -795,12 +800,13 @@ function Login() {
                     {/* Button text */}
                     {/* A loading spinner inside the button when loading is true */}
                     {loading && (
-                      <RotatingLines
-                        visible={true} // Shows the spinner
-                        height="20" // Spinner height
-                        width="20" // Spinner width
-                        strokeWidth="5" // Thickness of the spinner lines
-                      />
+                      // <RotatingLines
+                      //   visible={true} // Shows the spinner
+                      //   height="20" // Spinner height
+                      //   width="20" // Spinner width
+                      //   strokeWidth="5" // Thickness of the spinner lines
+                      // />
+                      <i className="pi pi-spin pi-spinner-dotted"></i>
                     )}
                   </Button>
                 </form>
