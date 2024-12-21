@@ -28,7 +28,7 @@ export default function TokenComponent({ visible, setVisible }) {
                 severity: 'warn',
                 summary: 'Do you want to continue the session?',
                 // sticky: true,
-                life: 30000,
+                life: 31000,
                 closable:false,
                 content: (props) => (
                   

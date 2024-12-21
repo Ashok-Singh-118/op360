@@ -66,39 +66,36 @@ import LogbookMaster from "./Logbook Configure/LogbookMaster";
 import GridPlayGround from "./Logbook Configure/GridPlayGround";
 import DynamicTbale from "./Logbook Configure/DynamicTable";
 import TokenComponent from "./TokenComponent";
+import { getTokenExpirationTime, hastokenExpired } from "./helper";
 
 
 export default function WrappedRoutes() {
   const [isNotFound, setIsNotFound] = useState(false);
   const [visible, setVisible] = useState(false);
   const navigate = useNavigate();
+  const token=localStorage.getItem("token");
 
     // Function to decode JWT token and get expiration time (exp)
-    const getTokenExpirationTime = (token) => {
-      if (!token) return null;
-      const payload = JSON.parse(atob(token.split('.')[1])); // Decode JWT payload
-      return payload.exp * 1000; // Expiration time in milliseconds
-  };
+  //   const getTokenExpirationTime = (token) => {
+  //     if (!token) return null;
+  //     const payload = JSON.parse(atob(token.split('.')[1])); // Decode JWT payload
+  //     return payload.exp * 1000; // Expiration time in milliseconds
+  // };
   useEffect(() => {
     console.log("WrappedRoutes mounted");
    
 
-    const token = localStorage.getItem("token"); // Or from any other storage you're using for the token
-    const expirationTime = getTokenExpirationTime(token);
-
-    if (expirationTime) {
-      const currentTime = Date.now();
-      const timeRemaining = expirationTime - currentTime;
-      const hoursRemaining = Math.floor(timeRemaining / 3600000); // Divide by 3600000 to get hours
-const minutesRemaining = Math.floor((timeRemaining % 3600000) / 60000); // Remainder divided by 60000 to get minutes
-
-// Optionally, format it nicely
-const formattedTimeRemaining = `${hoursRemaining} hours ${minutesRemaining} minutes`;
-
-console.log(`Time remaining: ${formattedTimeRemaining}`);
+   
 const handleVisibilityChange = () => {
   if (!document.hidden) {
     console.log("Doc alive");
+    const currentTime = Date.now();
+    const expirationTime = getTokenExpirationTime(
+     token
+    );
+    console.log("Expiry Time : ", expirationTime);
+    const timeRemaining = expirationTime - currentTime;
+    console.log("Time remaining : ", timeRemaining);
     if (timeRemaining < 0) {
       navigate("/");
     }
@@ -107,11 +104,11 @@ const handleVisibilityChange = () => {
 
 // Add the visibilitychange event listener
 document.addEventListener("visibilitychange", handleVisibilityChange);
-        // Check every 30 seconds to see if the token is about to expire
+        // Check every 10 seconds to see if the token is about to expire
         const intervalId = setInterval(() => {
            
-
-            if (timeRemaining <= 120000) { // If less than or equal to 120 seconds remaining
+            const tokenExpiired=hastokenExpired();
+            if (tokenExpiired) { // If less than or equal to 120 seconds remaining
                 setVisible(true); // Show warning or prompt
                 clearInterval(intervalId);
             } else {
@@ -122,7 +119,7 @@ document.addEventListener("visibilitychange", handleVisibilityChange);
         // Cleanup interval on component unmount
         return () =>{ clearInterval(intervalId);
           document.removeEventListener("visibilitychange", handleVisibilityChange);}
-    }
+    
 }, [visible]); // Empty dependency array means it runs once when the component mounts
 
   const CustomNotFound = ({ setIsNotFoundComonent }) => {

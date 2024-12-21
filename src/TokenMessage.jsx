@@ -14,7 +14,7 @@ function TokenMessage({  toastRef, ...props }) {
         const interval = setInterval(() => {
             setCountDown((prevCount) => {
                 console.log("Prev Count: ", prevCount);
-                if (prevCount > 1) {
+                if (prevCount > 0) {
                     return prevCount - 1; // Decrease countdown by 1 each second
                 }
                  else {
