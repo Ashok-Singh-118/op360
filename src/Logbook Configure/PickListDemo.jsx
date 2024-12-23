@@ -33,7 +33,7 @@ const PickListDemo = ({
 
   // Function to handle clicking a data label
   const handleLabelClick = (value) => {
-    value = " {{" + value + " }} ";
+    value = `{{${value}}}`;
     const { selectionStart, selectionEnd } = textAreaRef?.current;
     const newValue =
       textAreaValue.slice(0, selectionStart) +
