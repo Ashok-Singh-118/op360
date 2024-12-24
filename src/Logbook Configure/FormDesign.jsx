@@ -37,6 +37,7 @@ const FormDesign = ({
   setToggledCell,
   setSelectedCells,
   depDataList,
+  setResultArray,
 }) => {
   console.log("result array : ", depDataList);
   const fileUploadRef = useRef(null);
@@ -333,6 +334,7 @@ const FormDesign = ({
     setSwitchStates({});
     setShowCheckbox(false);
     setSelectedCells(new Set());
+    // setResultArray([]);
     // setClickedCell(null);
   };
   const handleFileUpload = (byteArray, fileName) => {

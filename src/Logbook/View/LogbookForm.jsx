@@ -188,7 +188,7 @@ function LogbookForm({ logData }) {
    * @param {Array} gridDataTest - The current grid data array containing cell information.
    * @param {Function} setGridDataTest - The state updater function to update the grid data.
    */
-  const onDateChange = (e, elem, gridDataTest, setGridDataTest) => {
+  const onDateChange = async (e, elem, gridDataTest, setGridDataTest) => {
     console.log("date picker event - ", e);
     // console.log("date picker event - ", e["$D"], e["$M"], e["$y"]);
 
@@ -206,22 +206,52 @@ function LogbookForm({ logData }) {
       // Format the components into 'yyyy-MM-dd' format
       // formattedDate = `${year}-${month}-${day}`;
       formattedDate = dayjs(new Date(e.value)).format("YYYY-MM-DD");
+      console.log("formattedDate : ", formattedDate);
     }
 
-    setGridDataTest((prevArray) => {
-      return prevArray.map((item) => ({
-        ...item,
-        cellData: item.cellData.map((cell) => {
-          if (cell.cellId === elem.cellId) {
-            return {
-              ...cell,
-              value: formattedDate,
-            };
-          }
-          return cell;
-        }),
-      }));
-    });
+    let updatedGridDataTest = gridDataTest.map((item) => ({
+      ...item,
+      cellData: item.cellData.map((cell) => {
+        if (cell.cellId === elem.cellId) {
+          console.log("text value : ", e.target.value);
+          return {
+            ...cell,
+            value: formattedDate,
+          };
+        }
+        return cell;
+      }),
+    }));
+    console.log("Updated grid data for text _3_2 : ", updatedGridDataTest);
+    await setGridDataTest(updatedGridDataTest);
+
+    // setGridDataTest((prevArray) => {
+    //   return prevArray.map((item) => ({
+    //     ...item,
+    //     cellData: item.cellData.map((cell) => {
+    //       if (cell.cellId === elem.cellId) {
+    //         return {
+    //           ...cell,
+    //           value: formattedDate,
+    //         };
+    //       }
+    //       return cell;
+    //     }),
+    //   }));
+    // });
+
+    console.log("date element : ", elem);
+    if (elem.dependentFields) {
+      elem.dependentFields.forEach(
+        async (itm, idx) =>
+          await onDepenedentCellUpdate(
+            //cell,
+            itm,
+            updatedGridDataTest,
+            setGridDataTest
+          )
+      );
+    }
   };
 
   /**
@@ -461,12 +491,14 @@ function LogbookForm({ logData }) {
       elem.disableExpressionLogic &&
       elem.disableExpressionLogic.trim().length > 0
     ) {
+      console.log("disabledExpType : ", elem.disabledExpType);
       if (elem.disabledExpType === "Expression") {
         let exp = await findSQL(
           elem.disableExpressionLogic,
           elem,
           updatedGridDataTest
         );
+        console.log("My disable exp : ", exp);
         let expop = eval(exp);
         await setGridDataTest((prevArray) => {
           return prevArray.map((item) => ({
@@ -700,12 +732,14 @@ function LogbookForm({ logData }) {
       elem.disableExpressionLogic &&
       elem.disableExpressionLogic.trim().length > 0
     ) {
+      console.log("disable Exp logic type : ", elem.disabledExpType);
       if (elem.disabledExpType === "Expression") {
         let exp = await findSQL(
           elem.disableExpressionLogic,
           elem,
           updatedGridDataTest
         );
+        console.log("disable Exp : ", exp);
         let expop = eval(exp);
         await setGridDataTest((prevArray) => {
           return prevArray.map((item) => ({
@@ -1728,6 +1762,7 @@ function LogbookForm({ logData }) {
                 element,
                 updatedGridDataTest
               );
+              console.log("New SQL : ", sql);
               if (sql) {
                 if (element.fieldType === "Dropdown") {
                   // console.log("cellId", element.cellId);
@@ -1746,6 +1781,11 @@ function LogbookForm({ logData }) {
                   // }
                 } else {
                   let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+                  console.log("New SQL RS : ", sqlRes);
+                  console.log(
+                    "element.depExpressionType",
+                    element.depExpressionType
+                  );
                   if (element.depExpressionType === "Expression") {
                     console.log("element", element);
                     // change the logic later.
@@ -1756,8 +1796,31 @@ function LogbookForm({ logData }) {
                     );
                     element.value = eval(val);
                   } else {
+                    console.log("else call ");
                     if (sqlRes) {
+                      console.log(
+                        "Object.values(sqlRes)[0]; : ",
+                        Object.values(sqlRes)[0]
+                      );
+
                       element.value = Object.values(sqlRes)[0];
+
+                      const updatedData = updatedGridDataTest?.map((form) => ({
+                        ...form,
+                        cellData: form.cellData.map(
+                          (c) =>
+                            c.cellId === element.cellId
+                              ? {
+                                  ...c,
+                                  value: Object.values(sqlRes)[0],
+                                  // aliasId: Object.values(sqlRes)[0],
+                                } // Update the object with the new cellName
+                              : c // Keep the original object if condition is not met
+                        ),
+                      }));
+                      console.log("final updated data : ", updatedData);
+
+                      setGridDataTest(updatedData);
                     } else {
                       element.value = "please debug";
                     }
@@ -1992,7 +2055,9 @@ function LogbookForm({ logData }) {
       const sql = await findSQL(elem.buttonLogic, elem, gridDataTest);
 
       if (elem.buttonType === "SQL") {
+        console.log("Sql for button : ", sql);
         const sqltest = await getQueryResultForGlobalCellUpdate(sql);
+        console.log("my sqlTest : ", sqltest);
         let updatedGridDataTest;
         if (sqltest) {
           updatedGridDataTest = gridDataTest.map((item) => ({
@@ -2742,7 +2807,7 @@ function LogbookForm({ logData }) {
                   //   value: restData[cell.cellId], // Set the value to the corresponding value from restData
                   // };
                   console.log("element present in api : ", element);
-                  element.aliasId = restData[element.cellId];
+                  // element.aliasId = restData[element.cellId];
                   element.value = restData[element.cellId];
                 }
               }
@@ -3280,6 +3345,8 @@ function LogbookForm({ logData }) {
                       onDateChange={(e) =>
                         onDateChange(e, elem, gridDataTest, setGridDataTest)
                       }
+                      setGridDataTest={setGridDataTest}
+                      gridDataTest={gridDataTest}
                     />
                   )}
                   {elem.editable && elem.fieldType === "DateTime" && (

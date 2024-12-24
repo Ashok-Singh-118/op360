@@ -703,7 +703,9 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
           header={selectedSheet}
           visible={isViewLogbook}
           maximizable
-          style={{ width: "50vw" }}
+          maskClassName="zindexforDailog"
+          maskStyle={{ zIndex: "310 !important" }}
+          style={{ width: "90%", height: "90%", margin: "auto" }}
           onHide={() => {
             if (!isViewLogbook) return;
             setIsViewLogbook(false);

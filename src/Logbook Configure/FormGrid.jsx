@@ -353,10 +353,11 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                 return cell.cellId?.trim() === value?.trim();
               });
 
+              // Update dependentFields if the cell is selected
               if (isCellSelected) {
                 console.log("Updating cell with dependentFields:", cell.cellId);
 
-                return {
+                cell = {
                   ...cell,
                   dependentFields: [
                     ...(cell.dependentFields || []), // Preserve existing data
@@ -370,15 +371,35 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                 };
               }
 
+              // Remove selectedCellObjects if the cell is not selected
+              if (!isCellSelected) {
+                console.log(
+                  "Removing selectedCellObjects from dependentFields:",
+                  cell.cellId
+                );
+
+                cell = {
+                  ...cell,
+                  dependentFields: (cell.dependentFields || []).filter(
+                    (item) =>
+                      !selectedCellObjects.some(
+                        (selected) => selected.cellId === item.cellId
+                      )
+                  ), // Remove selectedCellObjects if not selected
+                };
+              }
+
+              console.log("I am Here");
+              // Update dependent if the cell matches the toggledCellId
               if (cell.cellId?.trim() === switchStates.toggledCellId.trim()) {
                 console.log("Updating cell with dependent: true:", cell.cellId);
-                return {
+                cell = {
                   ...cell,
                   dependent: true, // Add dependent: true for matching depCellId
                 };
               }
 
-              return cell; // Return the original cell if no condition matches
+              return cell; // Return the updated or original cell
             }),
           };
         }
@@ -507,13 +528,135 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                     ...(isPasted ? { backgroundColor: "#c8e6c9" } : {}),
                   }}
                 >
-                  {`${cell.aliasId}(${cell.cellId})`}
-                  {!copyMode && (
-                    <>
-                      {!showCheckbox && (
-                        <i
-                          className="pi pi-clone"
+                  <div>{`${cell.aliasId}(${cell.cellId})`}</div>
+                  <br></br>
+                  <br></br>
+                  <div>
+                    {!copyMode && (
+                      <>
+                        {!showCheckbox && (
+                          <i
+                            className="pi pi-clone"
+                            style={{
+                              position: "absolute",
+                              top: "5px",
+                              right: "5px",
+                              cursor: "pointer",
+                              background: "white",
+                              borderRadius: "9px",
+                              boxShadow: "0px 4px 8px rgba(0, 0, 0, 0.3)", // Add shadow for depth
+                              transform: "translateZ(0)", // Maintain sharp rendering
+                              // border: "1px solid #e0e0e0", // Subtle border for definition
+                              padding: "3px", // Ensure spacing around icon
+                              transition: "all 0.2s ease", // Smooth transitions
+                              color: "black",
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCopyCell(cell);
+                            }}
+                          ></i>
+                        )}
+                        {!showCheckbox && (
+                          <i
+                            className="pi pi-cog"
+                            onClick={() => {
+                              if (copyMode) {
+                                // handlePasteCell(cell);
+                              } else {
+                                setClickedCell(cell);
+                                // setClickedCellForIcon(cell);
+                                setVisible(true);
+                                console.log("Clicked Cell : ", cell);
+                              }
+                            }}
+                            style={{
+                              position: "absolute",
+                              top: "45px",
+                              right: "5px",
+                              cursor: "pointer",
+                              background: "white",
+                              borderRadius: "9px",
+                              boxShadow: "0px 4px 8px rgba(0, 0, 0, 0.3)", // Add shadow for depth
+                              transform: "translateZ(0)", // Maintain sharp rendering
+                              // border: "1px solid #e0e0e0", // Subtle border for definition
+                              padding: "3px", // Ensure spacing around icon
+                              transition: "all 0.2s ease", // Smooth transitions
+                              color: "black",
+                            }}
+                            // onClick={(e) => {
+                            //   e.stopPropagation();
+                            //   handleCopyCell(cell);
+                            // }}
+                          ></i>
+                        )}
+
+                        <InputSwitch
+                          checked={switchStates[cell.cellId] || false} // Default to false if not set
+                          size="small"
+                          disabled={
+                            showCheckbox && cell.cellId !== toggledCell?.cellId
+                          }
                           style={{
+                            position: "absolute",
+                            top: "2px",
+                            left: "5px",
+                            cursor: "pointer",
+                          }}
+                          onChange={(e) => {
+                            const newSwitchStates = {
+                              ...switchStates,
+                              [cell.cellId]: e.value, // Update state for this specific cell
+                              toggledCellId: cell.cellId,
+                            };
+                            setSwitchStates(newSwitchStates);
+                            setToggledCell(cell);
+                            // Check if any switch is on, update showCheckbox accordingly
+                            // const updatedSelectedCells = new Set(selectedCells); // Make a copy of selectedCells
+                            // console.log(
+                            //   "resultArray in function : ",
+                            //   resultArray
+                            // );
+                            // if (resultArray && Array.isArray(resultArray)) {
+                            //   resultArray.forEach((field) => {
+                            //     if (field.cellId) {
+                            //       updatedSelectedCells.add(field.cellId); // Add dependent field's cellId to the set
+                            //     }
+                            //   });
+                            // }
+                            // setSelectedCells(updatedSelectedCells);
+                            // console.log(
+                            //   "cell for check box fill : ",
+                            //   updatedSelectedCells
+                            // );
+                            setShowCheckbox(
+                              checkIfAnySwitchIsOn(newSwitchStates)
+                            );
+
+                            console.log(
+                              `CellId: ${cell.cellId}, Switch is now: ${
+                                e.value ? "On" : "Off"
+                              }`
+                            );
+
+                            // If switch is turned off, handle the selected cells logic
+                            if (!e.value) {
+                              // handleSwitchOff();
+                              setSwitchStates({});
+                              setSelectedCells(new Set());
+                              setToggledCell(null);
+                            }
+                          }}
+                        />
+                      </>
+                    )}
+
+                    {copyMode &&
+                      copiedCell?.cellId !== cell.cellId &&
+                      !isPasted && (
+                        <ContentPasteIcon
+                          fontSize=""
+                          sx={{
                             position: "absolute",
                             top: "5px",
                             right: "5px",
@@ -521,309 +664,222 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                           }}
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleCopyCell(cell);
+                            handlePasteCell(cell);
+                            // setClickedCell(cell)
+                            setClickedCellForIcon(cell);
                           }}
-                        ></i>
-                      )}
-                      {!showCheckbox && (
-                        <i
-                          className="pi pi-cog"
-                          onClick={() => {
-                            if (copyMode) {
-                              // handlePasteCell(cell);
-                            } else {
-                              setClickedCell(cell);
-                              // setClickedCellForIcon(cell);
-                              setVisible(true);
-                              console.log("Clicked Cell : ", cell);
-                            }
-                          }}
-                          style={{
-                            position: "absolute",
-                            top: "30px",
-                            right: "5px",
-                            cursor: "pointer",
-                          }}
-                          // onClick={(e) => {
-                          //   e.stopPropagation();
-                          //   handleCopyCell(cell);
-                          // }}
-                        ></i>
+                        />
                       )}
 
-                      <InputSwitch
-                        checked={switchStates[cell.cellId] || false} // Default to false if not set
-                        size="small"
-                        disabled={
-                          showCheckbox && cell.cellId !== toggledCell?.cellId
-                        }
+                    {showCheckbox && cell.cellId === toggledCell?.cellId && (
+                      <i
+                        className="pi pi-cog"
+                        onClick={() => {
+                          if (copyMode) {
+                            // handlePasteCell(cell);
+                          } else {
+                            setClickedCell(cell);
+                            // setClickedCellForIcon(cell);
+                            setVisible(true);
+                            console.log("Clicked Cell : ", cell);
+                            setToggledCell(null);
+                            // handleSwitchOff();
+                          }
+                        }}
                         style={{
                           position: "absolute",
-                          top: "2px",
+                          top: "45px",
+                          right: "5px",
+                          cursor: "pointer",
+                          background: "white",
+                          borderRadius: "9px",
+                          boxShadow: "0px 4px 8px rgba(0, 0, 0, 0.3)", // Add shadow for depth
+                          transform: "translateZ(0)", // Maintain sharp rendering
+                          // border: "1px solid #e0e0e0", // Subtle border for definition
+                          padding: "3px", // Ensure spacing around icon
+                          transition: "all 0.2s ease", // Smooth transitions
+                          color: "black",
+                        }}
+                        // onClick={(e) => {
+                        //   e.stopPropagation();
+                        //   handleCopyCell(cell);
+                        // }}
+                      ></i>
+                    )}
+
+                    {showCheckbox && cell.cellId !== toggledCell?.cellId && (
+                      <Checkbox
+                        checked={selectedCells.has(cell.cellId)} // Check if cell is selected
+                        style={{
+                          position: "absolute",
+                          bottom: "5px",
                           left: "5px",
                           cursor: "pointer",
                         }}
-                        onChange={(e) => {
-                          const newSwitchStates = {
-                            ...switchStates,
-                            [cell.cellId]: e.value, // Update state for this specific cell
-                            toggledCellId: cell.cellId,
-                          };
-                          setSwitchStates(newSwitchStates);
-                          setToggledCell(cell);
-                          // Check if any switch is on, update showCheckbox accordingly
-                          // const updatedSelectedCells = new Set(selectedCells); // Make a copy of selectedCells
-                          // console.log(
-                          //   "resultArray in function : ",
-                          //   resultArray
-                          // );
-                          // if (resultArray && Array.isArray(resultArray)) {
-                          //   resultArray.forEach((field) => {
-                          //     if (field.cellId) {
-                          //       updatedSelectedCells.add(field.cellId); // Add dependent field's cellId to the set
-                          //     }
-                          //   });
-                          // }
-                          // setSelectedCells(updatedSelectedCells);
-                          // console.log(
-                          //   "cell for check box fill : ",
-                          //   updatedSelectedCells
-                          // );
-                          setShowCheckbox(
-                            checkIfAnySwitchIsOn(newSwitchStates)
-                          );
-
-                          console.log(
-                            `CellId: ${cell.cellId}, Switch is now: ${
-                              e.value ? "On" : "Off"
-                            }`
-                          );
-
-                          // If switch is turned off, handle the selected cells logic
-                          if (!e.value) {
-                            // handleSwitchOff();
-                            setSwitchStates({});
-                            setSelectedCells(new Set());
-                            setToggledCell(null);
-                          }
-                        }}
+                        onChange={(e) => handleCheckboxChange(e, cell)} // Handle checkbox change
                       />
-                    </>
-                  )}
+                    )}
 
-                  {copyMode &&
-                    copiedCell?.cellId !== cell.cellId &&
-                    !isPasted && (
-                      <ContentPasteIcon
+                    {/* Display Completed Icon if the cell has been clicked */}
+                    {/* {(isPasted || isClicked) && ( */}
+                    {(isPasted || isClicked) && (
+                      <CheckCircleIcon
                         fontSize=""
                         sx={{
                           position: "absolute",
                           top: "5px",
-                          right: "5px",
-                          cursor: "pointer",
-                        }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handlePasteCell(cell);
-                          // setClickedCell(cell)
-                          setClickedCellForIcon(cell);
+                          left: "5px",
+                          color: "green",
+                          background: "white",
+                          borderRadius: "9px",
+                          boxShadow: "0px 4px 8px rgba(0, 0, 0, 0.3)", // Add shadow for depth
+                          transform: "translateZ(0)", // Maintain sharp rendering
+                          // border: "1px solid #e0e0e0", // Subtle border for definition
+                          padding: "3px", // Ensure spacing around icon
+                          transition: "all 0.2s ease", // Smooth transitions
                         }}
                       />
                     )}
 
-                  {showCheckbox && cell.cellId === toggledCell?.cellId && (
-                    <i
-                      className="pi pi-cog"
-                      onClick={() => {
-                        if (copyMode) {
-                          // handlePasteCell(cell);
-                        } else {
-                          setClickedCell(cell);
-                          // setClickedCellForIcon(cell);
-                          setVisible(true);
-                          console.log("Clicked Cell : ", cell);
-                          setToggledCell(null);
-                          // handleSwitchOff();
-                        }
-                      }}
-                      style={{
-                        position: "absolute",
-                        top: "30px",
-                        right: "5px",
-                        cursor: "pointer",
-                      }}
-                      // onClick={(e) => {
-                      //   e.stopPropagation();
-                      //   handleCopyCell(cell);
-                      // }}
-                    ></i>
-                  )}
-
-                  {showCheckbox && cell.cellId !== toggledCell?.cellId && (
-                    <Checkbox
-                      checked={selectedCells.has(cell.cellId)} // Check if cell is selected
-                      style={{
-                        position: "absolute",
-                        bottom: "5px",
-                        left: "5px",
-                        cursor: "pointer",
-                      }}
-                      onChange={(e) => handleCheckboxChange(e, cell)} // Handle checkbox change
-                    />
-                  )}
-
-                  {/* Display Completed Icon if the cell has been clicked */}
-                  {/* {(isPasted || isClicked) && ( */}
-                  {(isPasted || isClicked) && (
-                    <CheckCircleIcon
-                      fontSize=""
-                      sx={{
-                        position: "absolute",
-                        top: "5px",
-                        left: "5px",
-                        color: "green",
-                      }}
-                    />
-                  )}
-
-                  {cell.fieldType === "Date" && (
-                    <>
-                      <DateField
+                    {cell.fieldType === "Date" && (
+                      <>
+                        <DateField
+                          elem={cell}
+                          // onDateChange={(e) =>
+                          //   onDateChange(e, elem, gridDataTest, setGridDataTest)
+                          // }
+                        />
+                      </>
+                    )}
+                    {cell.editable && cell.fieldType === "Number" && (
+                      <NumberBox
+                        label={cell.aliasId}
+                        value={cell.value}
+                        disabled={cell.disabled}
+                        // onNumberChange={(e) =>
+                        //   onNumberChange(e, elem, gridDataTest, setGridDataTest)
+                        // }
+                        required={cell.requiredfield}
+                        max={cell.maxVal}
+                        min={cell.minVal}
+                      />
+                    )}
+                    {cell.editable && cell.fieldType === "CommentBox" && (
+                      <CommentBox
+                        label={cell.aliasId}
+                        value={cell.value}
+                        // onCommentChange={(e) =>
+                        //   onCommentChange(e, cell, gridDataTest, setGridDataTest)
+                        // }
+                        required={cell.requiredfield}
+                      />
+                    )}
+                    {cell.editable && cell.fieldType === "Text" && (
+                      <InputTextBox
+                        // label={elem.aliasId}
+                        // value={elem.value}
+                        // disabled={elem.disabled}
+                        // required={elem.requiredfield}
                         elem={cell}
-                        // onDateChange={(e) =>
-                        //   onDateChange(e, elem, gridDataTest, setGridDataTest)
+                        // onTextChange={(e) =>
+                        //   onTextChange(
+                        //     e,
+                        //     elem,
+                        //     gridDataTest,
+                        //     setGridDataTest,
+                        //     pollObj,
+                        //     setPollObj
+                        //   )
                         // }
                       />
-                    </>
-                  )}
-                  {cell.editable && cell.fieldType === "Number" && (
-                    <NumberBox
-                      label={cell.aliasId}
-                      value={cell.value}
-                      disabled={cell.disabled}
-                      // onNumberChange={(e) =>
-                      //   onNumberChange(e, elem, gridDataTest, setGridDataTest)
-                      // }
-                      required={cell.requiredfield}
-                      max={cell.maxVal}
-                      min={cell.minVal}
-                    />
-                  )}
-                  {cell.editable && cell.fieldType === "CommentBox" && (
-                    <CommentBox
-                      label={cell.aliasId}
-                      value={cell.value}
-                      // onCommentChange={(e) =>
-                      //   onCommentChange(e, cell, gridDataTest, setGridDataTest)
-                      // }
-                      required={cell.requiredfield}
-                    />
-                  )}
-                  {cell.editable && cell.fieldType === "Text" && (
-                    <InputTextBox
-                      // label={elem.aliasId}
-                      // value={elem.value}
-                      // disabled={elem.disabled}
-                      // required={elem.requiredfield}
-                      elem={cell}
-                      // onTextChange={(e) =>
-                      //   onTextChange(
-                      //     e,
-                      //     elem,
-                      //     gridDataTest,
-                      //     setGridDataTest,
-                      //     pollObj,
-                      //     setPollObj
-                      //   )
-                      // }
-                    />
-                  )}
-                  {cell.fieldType === "Button" && (
-                    <Button
-                      variant="contained"
-                      color="primary"
-                      // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
-                      // onClick={(e) =>
-                      //   handleButtonClick(
-                      //     e,
-                      //     elem,
-                      //     gridDataTest,
-                      //     setGridDataTest,
-                      //     pollObj,
-                      //     setPollObj
-                      //   )
-                      // }
-                    >
-                      {cell.buttonKeyValue}
-                    </Button>
-                  )}
-                  {cell.fieldType === "Image" && (
-                    <Image
-                      elem={cell}
-                      height={30}
-                      // width={elem.imgWidth}
-                      width={30}
-                    />
-                  )}
-                  {cell.editable && cell.fieldType === "Dropdown" && (
-                    <Dropdown
-                      elem={cell}
-                      //  onCellValueChange={(e) =>
-                      //    onCellValueChange(
-                      //      e,
-                      //      elem,
-                      //      gridDataTest,
-                      //      setGridDataTest,
-                      //      pollObj,
-                      //      setPollObj
-                      //    )
-                      //  }
-                    />
-                  )}
-                  {cell.editable && cell.fieldType === "DateTime" && (
-                    <DateTimeField
-                      elem={cell}
-                      // onDateTimeChange={(e) =>
-                      //   onDateTimeChange(e, elem, gridDataTest, setGridDataTest)
-                      // }
-                    />
-                  )}
-                  {cell.fieldType === "Time" && <TimeField elem={cell} />}
+                    )}
+                    {cell.fieldType === "Button" && (
+                      <Button
+                        variant="contained"
+                        color="primary"
+                        // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
+                        // onClick={(e) =>
+                        //   handleButtonClick(
+                        //     e,
+                        //     elem,
+                        //     gridDataTest,
+                        //     setGridDataTest,
+                        //     pollObj,
+                        //     setPollObj
+                        //   )
+                        // }
+                      >
+                        {cell.buttonKeyValue}
+                      </Button>
+                    )}
+                    {cell.fieldType === "Image" && (
+                      <Image
+                        elem={cell}
+                        height={30}
+                        // width={elem.imgWidth}
+                        width={30}
+                      />
+                    )}
+                    {cell.editable && cell.fieldType === "Dropdown" && (
+                      <Dropdown
+                        elem={cell}
+                        //  onCellValueChange={(e) =>
+                        //    onCellValueChange(
+                        //      e,
+                        //      elem,
+                        //      gridDataTest,
+                        //      setGridDataTest,
+                        //      pollObj,
+                        //      setPollObj
+                        //    )
+                        //  }
+                      />
+                    )}
+                    {cell.editable && cell.fieldType === "DateTime" && (
+                      <DateTimeField
+                        elem={cell}
+                        // onDateTimeChange={(e) =>
+                        //   onDateTimeChange(e, elem, gridDataTest, setGridDataTest)
+                        // }
+                      />
+                    )}
+                    {cell.fieldType === "Time" && <TimeField elem={cell} />}
 
-                  {cell.editable && cell.fieldType === "Boolean" && (
-                    <Checkbox
-                      title={cell.aliasId}
-                      checked={cell.tickVal || false}
-                      // onChange={(e) =>
-                      //   onBooleanChange(e, elem, gridDataTest, setGridDataTest)
-                      // }
-                      required={cell.requiredfield}
-                      // disabled={!elem.editable || elem.disabled}
-                    />
-                  )}
-                  {cell.fieldType === "URL" && (
-                    <Button
-                      iconPos="right"
-                      icon={"pi pi-external-link"}
-                      label={cell.url}
-                      link
-                      onClick={() =>
-                        window.open(`http://${cell.url}`, "_blank")
-                      }
-                    />
-                  )}
-                  {cell.fieldType === "File" && (
-                    // <Button
-                    //   iconPos="right"
-                    //   icon={"pi pi-external-link"}
-                    //   label={cell.url}
-                    //   link
-                    //   onClick={() =>
-                    //     window.open(`http://${cell.url}`, "_blank")
-                    //   }
-                    // />
-                    <FileDownloadComponent byteArray={cell.fileContent} />
-                  )}
+                    {cell.editable && cell.fieldType === "Boolean" && (
+                      <Checkbox
+                        title={cell.aliasId}
+                        checked={cell.tickVal || false}
+                        // onChange={(e) =>
+                        //   onBooleanChange(e, elem, gridDataTest, setGridDataTest)
+                        // }
+                        required={cell.requiredfield}
+                        // disabled={!elem.editable || elem.disabled}
+                      />
+                    )}
+                    {cell.fieldType === "URL" && (
+                      <Button
+                        iconPos="right"
+                        icon={"pi pi-external-link"}
+                        label={cell.url}
+                        link
+                        onClick={() =>
+                          window.open(`http://${cell.url}`, "_blank")
+                        }
+                      />
+                    )}
+                    {cell.fieldType === "File" && (
+                      // <Button
+                      //   iconPos="right"
+                      //   icon={"pi pi-external-link"}
+                      //   label={cell.url}
+                      //   link
+                      //   onClick={() =>
+                      //     window.open(`http://${cell.url}`, "_blank")
+                      //   }
+                      // />
+                      <FileDownloadComponent byteArray={cell.fileContent} />
+                    )}
+                  </div>
                 </Paper>
               );
             })
@@ -878,6 +934,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
             setShowCheckbox(false);
             handleCancelCopyMode();
             setSelectedCells(new Set());
+            setResultArray([]);
           }}
         >
           <FormDesign
@@ -891,6 +948,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
             setToggledCell={setToggledCell}
             setSelectedCells={setSelectedCells}
             depDataList={resultArray}
+            setResultArray={setResultArray}
           />
         </Dialog>
       </div>
