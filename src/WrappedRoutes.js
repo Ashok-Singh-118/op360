@@ -67,6 +67,8 @@ import GridPlayGround from "./Logbook Configure/GridPlayGround";
 import DynamicTbale from "./Logbook Configure/DynamicTable";
 import TokenComponent from "./TokenComponent";
 import { getTokenExpirationTime, hastokenExpired } from "./helper";
+import { extendTokenExpiration } from "./helper/AuthService";
+import { extend } from "dayjs";
 
 
 export default function WrappedRoutes() {
@@ -83,6 +85,7 @@ export default function WrappedRoutes() {
   // };
   useEffect(() => {
     console.log("WrappedRoutes mounted");
+    
    
 
    
@@ -120,7 +123,14 @@ document.addEventListener("visibilitychange", handleVisibilityChange);
         return () =>{ clearInterval(intervalId);
           document.removeEventListener("visibilitychange", handleVisibilityChange);}
     
-}, [visible]); // Empty dependency array means it runs once when the component mounts
+}, [visible]); 
+
+
+useEffect(() => {
+  extendTokenExpiration();
+},[])
+
+
 
   const CustomNotFound = ({ setIsNotFoundComonent }) => {
     useEffect(() => {

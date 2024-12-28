@@ -43,7 +43,7 @@ import * as React from "react"; // Importing React library
 import { Container } from "react-bootstrap"; // Container component from React Bootstrap
 import { useLocation, useNavigate } from "react-router-dom"; // Hooks for routing
 import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI"; // API call for activities
-import { decryptTokenId, logout } from "../helper/AuthService"; // Authentication helper functions
+import { decryptTokenId, extendTokenExpiration, logout } from "../helper/AuthService"; // Authentication helper functions
 import { fetchJobs } from "../JobPerformer/JobPerformerAPI"; // API call for fetching jobs
 import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI"; // API call for jobs to review
 import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi"; // API call for logbook reports
@@ -380,6 +380,7 @@ export default function MiniDrawer({ children }) {
       setMenuShow(true);
       setOpenMenu(false); //Closes the menu which opens on username click
       setOpen(false); //closes the sidebar
+      extendTokenExpiration();
     } else {
       //Else it will render the reports of the current user
       const allreports = await allLogbookReportsApi(userid); //Function to fetch all logbook reports
