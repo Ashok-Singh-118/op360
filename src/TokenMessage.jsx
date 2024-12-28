@@ -8,11 +8,20 @@ function TokenMessage({  toastRef, ...props }) {
     const [countDown, setCountDown] = useState(30); // Initialize countdown with 30 seconds
     // const [tokenExtended, setTokenExtended] = useState(false);
     const navigate = useNavigate();
-
+    const flagCountdown=()=>
+    {
+        return(
+        <div>
+            <i className="pi pi-flag-fill" style={{ color: 'slateblue' }}></i>
+        </div>
+        );
+    };
 
     useEffect(() => {
+       
         const interval = setInterval(() => {
             setCountDown((prevCount) => {
+                 document.title = `⚠ Operations360`;
                 console.log("Prev Count: ", prevCount);
                 if (prevCount > 0) {
                     return prevCount - 1; // Decrease countdown by 1 each second
@@ -30,6 +39,7 @@ function TokenMessage({  toastRef, ...props }) {
                     }
     
                     // window.location.href = `/`; // Redirect to the home page
+                     
                      navigate('/');
                      clearInterval(interval);
                     return 0; // Ensure the countdown is set to 0
@@ -40,6 +50,7 @@ function TokenMessage({  toastRef, ...props }) {
         // Cleanup the interval when the component is unmounted
         return () => {
             clearInterval(interval);
+            document.title = `Operations360`
         };
     }, []); 
     
@@ -98,7 +109,9 @@ function TokenMessage({  toastRef, ...props }) {
                             padding: '0.5rem 1rem',
                         }}
                         // disabled={countDown===1}
+                       
                         onClick={() => {
+                             document.title = `Operations360`
                             extendTokenExpiration();
                             // setTokenExtended(true);
                             console.log('Yes clicked');
