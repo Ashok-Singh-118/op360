@@ -1237,11 +1237,13 @@ export default function AssetCreation({
               {/* Card Header */}
               <div
                 style={{
-                  display: "flex",
-                  alignItems: "center",
+                  display:isMobile?"grid": "flex",
+                  alignItems:isMobile?"":"center",
                   justifyContent: "space-between",
                   padding: "0.5rem 0.8rem",
                   background: "#eeeeee",
+                  justifyItems:isMobile?"center":"",
+                  rowGap:isMobile?"0.4rem":""
                   //background:"red"
                 }}
               >
@@ -1419,7 +1421,7 @@ export default function AssetCreation({
                             style={{
                               marginTop: "0.6rem",
                               marginLeft: "2%",
-                              width: "360px",
+                              width:isMobile?"90%":"360px",
                             }}
                             error={isAssetNameMatched}
                             helperText={
@@ -1433,7 +1435,7 @@ export default function AssetCreation({
                           <CustomButton
                             style={{
                               marginLeft: "2%",
-                              width: "360px",
+                              width:isMobile?"90%":"360px",
                               marginTop: "0.2rem",
                             }}
                             className="button"

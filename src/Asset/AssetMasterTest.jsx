@@ -4,12 +4,13 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined"; // Icon for sho
 
 // Importing Material-UI components
 import {
+  AppBar,
   Avatar,
-  Badge, // For showing a small count on a component
+  Badge, BottomNavigation, BottomNavigationAction, Card, CardContent, // For showing a small count on a component
   Chip, // For displaying a small piece of information
   Container, // For layout purposes
-  Fab, // Floating action button component
-  Tooltip, // For showing additional information on hover
+  Fab, Grid, // Floating action button component
+  Tooltip, Typography, // For showing additional information on hover
   useMediaQuery, // For responsive design handling
   useTheme, // For accessing the theme properties
 } from "@mui/material";
@@ -40,7 +41,7 @@ import AssetCreation from "./AssetCreation"; // Component for asset creation
 // Importing PrimeReact progress bar component
 import { ProgressBar } from "primereact/progressbar"; // Progress bar for showing loading state
 import "./assetStyle.css"; // CSS styles for the component
-
+import ControlPointIcon from '@mui/icons-material/ControlPoint';
 // Defining the AssetMasterTest functional component
 const AssetMasterTest = () => {
   // State hooks for managing different states in the component
@@ -165,6 +166,7 @@ const AssetMasterTest = () => {
       <Chip // Using the Chip component from Material-UI
         style={{ cursor: "pointer" }} // Set cursor to pointer for hover effect
         variant="outlined" // Outline variant for the Chip
+        size="small"
         color="info" // Color for the Chip
         onClick={() => {
           // Function to handle click event on the Chip
@@ -251,69 +253,75 @@ const AssetMasterTest = () => {
     <>
       {/* Check if the creation dialog is not shown */}
       {!showCreation ? (
-        <Container maxWidth="lg">
+        <Container
+          maxWidth="lg"
+          sx={{
+            padding: "0 !important",
+          }}
+        >
           {" "}
           {/* Main container for the data table */}
           <div>
-            <DataTable
-              removableSort // Allow sorting to be removed
-              stripedRows // Apply striped row styles
-              size="normal" // Set table size
-              emptyMessage={
-                // Message displayed when there are no rows
-                loader ? ( // Show loader if data is being fetched
-                  <ProgressBar
-                    mode="indeterminate" // Indeterminate loading mode
-                    style={{ height: "6px" }} // Set height of the progress bar
+            {!isMobile && (
+              <DataTable
+                removableSort // Allow sorting to be removed
+                stripedRows // Apply striped row styles
+                size="normal" // Set table size
+                emptyMessage={
+                  // Message displayed when there are no rows
+                  loader ? ( // Show loader if data is being fetched
+                    <ProgressBar
+                      mode="indeterminate" // Indeterminate loading mode
+                      style={{ height: "6px" }} // Set height of the progress bar
+                    />
+                  ) : (
+                    "No Data Available" // Message when no data is available
+                  )
+                }
+                value={groups} // Data source for the table
+                header={header} // Header for the table
+                footer={
+                  // Footer content for the table
+                  <Chip
+                    icon={<InfoOutlinedIcon />} // Icon for the Chip
+                    size="small" // Set Chip size
+                    label="Click on Group Name to View/Modify Asset" // Tooltip text
                   />
-                ) : (
-                  "No Data Available" // Message when no data is available
-                )
-              }
-              value={groups} // Data source for the table
-              header={header} // Header for the table
-              footer={
-                // Footer content for the table
-                <Chip
-                  icon={<InfoOutlinedIcon />} // Icon for the Chip
-                  size="small" // Set Chip size
-                  label="Click on Group Name to View/Modify Asset" // Tooltip text
-                />
-              }
-              className="UserInfoTableStyle dataTableStyle HeaderColor" // CSS classes for styling
-              globalFilter={globalFilter} // Global filter for searching
-              // paginator // Uncomment to enable pagination
-              rows={10} // Number of rows to display
-            >
-              {/* Column definitions for the DataTable */}
-              {/* <Column
+                }
+                className="UserInfoTableStyle dataTableStyle HeaderColor" // CSS classes for styling
+                globalFilter={globalFilter} // Global filter for searching
+                // paginator // Uncomment to enable pagination
+                rows={10} // Number of rows to display
+              >
+                {/* Column definitions for the DataTable */}
+                {/* <Column
                 field="groupName" // Data field for this column
                 header="Group Name" // Column header text
                 sortable // Enable sorting for this column
               /> */}
-              <Column
-                field="groupName" // Data field for this column
-                header="Group Name" // Column header text
-                body={groupIdTemplate} // Custom body rendering using groupIdTemplate
-                sortable // Enable sorting for this column
-              />
-              <Column
-                field="createdBy" // Data field for this column
-                header="Created By" // Column header text
-                sortable // Enable sorting for this column
-                body={(rowData) => (
-                  <>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyItems: "center",
-                        padding: "0.2rem",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        columnGap: "0.5rem",
-                      }}
-                    >
-                      {/* <Avatar
+                <Column
+                  field="groupName" // Data field for this column
+                  header="Group Name" // Column header text
+                  body={groupIdTemplate} // Custom body rendering using groupIdTemplate
+                  sortable // Enable sorting for this column
+                />
+                <Column
+                  field="createdBy" // Data field for this column
+                  header="Created By" // Column header text
+                  sortable // Enable sorting for this column
+                  body={(rowData) => (
+                    <>
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyItems: "center",
+                          padding: "0.2rem",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          columnGap: "0.5rem",
+                        }}
+                      >
+                        {/* <Avatar
                         style={{
                           backgroundColor: "#78909c",
                           color: "#ffffff",
@@ -326,46 +334,204 @@ const AssetMasterTest = () => {
                         
                         {getInitials(rowData.createdBy)}
                       </Avatar> */}
-                      {rowData.createdBy}
-                    </div>
-                  </>
-                )}
-              />
-              <Column
-                field="createdOn" // Data field for this column
-                header="Created On" // Column header text
-                sortable // Enable sorting for this column
-              />
-              <Column
-                field="Action" // Data field for this column
-                header="Action" // Column header text
-                body={(rowData) => <ActionButton rowData={rowData} />} // Custom body rendering using ActionButton
-              />
-            </DataTable>
+                        {rowData.createdBy}
+                      </div>
+                    </>
+                  )}
+                />
+                <Column
+                  field="createdOn" // Data field for this column
+                  header="Created On" // Column header text
+                  sortable // Enable sorting for this column
+                />
+                <Column
+                  field="Action" // Data field for this column
+                  header="Action" // Column header text
+                  body={(rowData) => <ActionButton rowData={rowData} />} // Custom body rendering using ActionButton
+                />
+              </DataTable>
+            )}
+            {isMobile && (
+              <div className="cards-wrapper">
+                <Grid
+                  container
+                  xs={12}
+                  justifyContent="center"
+                  alignItems="center"
+                  alignContent="center"
+                >
+                  <Typography
+                    sx={{
+                      textAlign: "center",
+                      fontWeight: 600,
+                      color: "#455a64",
+                      margin: "0.6rem",
+                      fontSize: "0.9rem",
+                    }}
+                  >
+                    Manage Asset Groups
+                  </Typography>
+                </Grid>
+                {groups.length > 0 ? (
+                  groups.map((group, index) => (
+                    <div key={index} className="card">
+                      <>
+                        <Grid
+                          container
+                          spacing={1}
+                          sx={{ marginBottom: "1rem" }}
+                        >
+                          <Grid item xs={12} sm={6} md={4} lg={3}>
+                            <Card
+                              style={{
+                                borderRadius: "10px",
+                                height: "100%",
+                                background: "",
+                                boxShadow: 9,
+                              }}
+                            >
+                              <CardContent sx={{ padding: "0 !important" }}>
+                                <>
+                                  <Grid
+                                    container
+                                    xs={12}
+                                    sx={{
+                                      padding: "0.5rem",
+                                      background: "#eceff1",
+                                    }}
+                                  >
+                                    <Grid xs={9} sx={{ display: "flex" }}>
+                                      <div
+                                        style={{
+                                          display: "flex",
+                                          alignItems: "center",
+                                          columnGap: "0.5rem",
+                                        }}
+                                      >
+                                        <Avatar
+                                          style={{
+                                            backgroundColor: "#2196F3", // Avatar background color
+                                            color: "#ffffff", // Avatar text color
+                                            width: 32, // Avatar width
+                                            height: 32, // Avatar height
+                                            fontSize: "0.9rem", // Avatar font size
+                                          }}
+                                          shape="circle" // Making avatar circular
+                                        >
+                                          {getInitials(group.createdBy)}
+                                          {/*Function to get initials from creatorName */}
+                                        </Avatar>
+                                        <div style={{ display: "grid" }}>
+                                          <Typography
+                                            variant="boby1"
+                                            sx={{
+                                              fontWeight: 600,
+                                              fontSize: "0.85rem",
+                                              color: "#424242",
+                                            }}
+                                          >
+                                            {groupIdTemplate(group)}
+                                          </Typography>
+                                          <Typography
+                                            variant="boby1"
+                                            sx={{
+                                              fontSize: "0.65rem",
+                                              color: "#616161",
+                                              marginLeft: "0.5rem",
+                                            }}
+                                          >
+                                            Group Name
+                                          </Typography>
+                                        </div>
+                                      </div>
+                                    </Grid>
+                                    <Grid
+                                      xs={3}
+                                      container
+                                      sx={{
+                                        justifyContent: "center",
+                                        alignItems: "center",
+                                      }}
+                                    >
+                                      <ActionButton rowData={group} />
+                                    </Grid>
+                                  </Grid>
 
+                                  <div
+                                    className="card-content"
+                                    style={{ padding: "0.5rem 1.2rem" }}
+                                  >
+                                    <div
+                                      className="card-field"
+                                      style={{ marginBottom: "0.4rem" }}
+                                    >
+                                      <strong>Created By:</strong>{" "}
+                                      {group.createdBy}
+                                    </div>
+                                    <div className="card-field">
+                                      <strong>Created On:</strong>{" "}
+                                      {group.createdOn}
+                                    </div>
+                                  </div>
+                                </>
+                              </CardContent>
+                            </Card>
+                          </Grid>
+                        </Grid>
+                      </>
+                    </div>
+                  ))
+                ) : (
+                  <Typography variant="body2">No Data Available</Typography>
+                )}
+              </div>
+            )}
             {/* Floating action button for adding assets */}
-            <Tooltip title="Add Asset" placement="left">
-              {/* Tooltip for the button */}
-              <Fab
-                color="primary" // Button color
-                aria-label="add" // Accessibility label
-                style={{
-                  // Inline styles for positioning
-                  position: "fixed", // Fixed position on the screen
-                  bottom: 50, // Distance from the bottom of the viewport
-                  right: 50, // Distance from the right of the viewport
-                  animation: "fadeIn 0.5s ease-in-out", // Animation effect for the button
-                }}
-                onClick={() => {
-                  // Function to handle button click
-                  // console.log("Suraj ", rowData.groupId); // (Optional) Log the group ID for debugging
-                  setAssetGroupId(null); // Reset asset group ID for new creation
-                  setShowCreation(true); // Show the asset creation dialog
-                }}
+            {!isMobile && (
+              <Tooltip title="Add Asset" placement="left">
+                {/* Tooltip for the button */}
+                <Fab
+                  color="primary" // Button color
+                  aria-label="add" // Accessibility label
+                  style={{
+                    // Inline styles for positioning
+                    position: "fixed", // Fixed position on the screen
+                    bottom: 50, // Distance from the bottom of the viewport
+                    right: 50, // Distance from the right of the viewport
+                    animation: "fadeIn 0.5s ease-in-out", // Animation effect for the button
+                  }}
+                  onClick={() => {
+                    // Function to handle button click
+                    // console.log("Suraj ", rowData.groupId); // (Optional) Log the group ID for debugging
+                    setAssetGroupId(null); // Reset asset group ID for new creation
+                    setShowCreation(true); // Show the asset creation dialog
+                  }}
+                >
+                  <AddIcon /> {/* Icon for the add button */}
+                </Fab>
+              </Tooltip>
+            )}
+            {/* For Mobile  */}
+            {isMobile && ( // Check if on mobile device
+              <AppBar
+                position="fixed" // Fix position at the bottom
+                color="primary" // Set color of the AppBar
+                sx={{ top: "auto", bottom: 0 }} // Position at the bottom
               >
-                <AddIcon /> {/* Icon for the add button */}
-              </Fab>
-            </Tooltip>
+                <BottomNavigation showLabels>
+                  <BottomNavigationAction
+                    label="Add Asset" // Label for the button
+                    icon={<ControlPointIcon size="small" color="primary" />} // Icon for the button
+                    onClick={() => {
+                      // Function to handle button click
+                      // console.log("Suraj ", rowData.groupId); // (Optional) Log the group ID for debugging
+                      setAssetGroupId(null); // Reset asset group ID for new creation
+                      setShowCreation(true); // Show the asset creation dialog
+                    }}
+                  />
+                </BottomNavigation>
+              </AppBar>
+            )}
 
             {/* Custom dialog for confirming deletion */}
             <CustomDialog
