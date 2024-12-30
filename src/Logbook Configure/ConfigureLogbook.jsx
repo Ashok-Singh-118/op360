@@ -3,7 +3,7 @@ import { FileUpload } from "primereact/fileupload";
 import { Toast } from "primereact/toast";
 import React, { useEffect, useRef, useState } from "react";
 
-import { Avatar, Container, Tooltip } from "@mui/material";
+import { Avatar, Container, IconButton, Tooltip } from "@mui/material";
 import axios from "axios";
 import { Panel } from "primereact/panel";
 import FormGrid from "./FormGrid";
@@ -23,6 +23,7 @@ import CustomDialog from "../components/shared/dialog/dialog.component";
 import { getFormDetailbyFormName, saveLogbook } from "./ConfigureLogbookAPI";
 import { getAllCellInfoByFormNameAndVersion } from "../Logbook/LogbookApi";
 import PickListAPI from "./PickListAPI";
+
 
 const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   console.log("tableForm : ", tableForm);
@@ -512,17 +513,11 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     const className = `${options.className} justify-content-space-between`;
 
     return (
-      <div className={className}>
+      <div className={className} style={{background:"#DBE0E9",padding:"0.4rem 1.25rem"}}>
         <div className="flex align-items-center gap-2">
-          {/* <Avatar
-            // image="https://primefaces.org/cdn/primereact/images/avatar/amyelsner.png"
-            size="small"
-            shape="circle"
-            label="1"
-            style={{ backgroundColor: "#3f51b5", color: "white" }} // Indigo background with white text
-          /> */}
+       
 
-          <span className="font-bold">{`Document Information for ${selectedSheet}`}</span>
+          <span className="font-bold text-sm">{`Document Information for ${selectedSheet}`}</span>
         </div>
 
         <div>
@@ -549,7 +544,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     );
   };
   return (
-    <Container maxWidth="xl" sx={{ marginLeft: "45px" }}>
+    <Container  sx={{ margin: "auto 70px",maxWidth:"95% !important" }}>
       {!isFileUploaded && tableForm === null ? (
         // Show file upload component if no file uploaded
         <FileUpload

@@ -376,7 +376,41 @@ background-color: rgb(255, 0, 0) !important;
   background: #f6faff;
   padding: 0.5rem 1rem;
 }
+/* Primereact MultiSelect */
+.mutiSelectStyle.p-multiselect .p-multiselect-label{
+  width: 7.8rem;
+  font-size: 0.875rem;
+  padding: 0.5rem;
+}
+.logbookInputSwitchbtn.p-inputswitch{
+  width: 2.35rem;
+  height: 1rem;
+}
+.logbookInputSwitchbtn.p-inputswitch .p-inputswitch-slider:before {
+  background: #ffffff;
+  width: 0.7rem;
+  height: 0.7rem;
+  left: 0.2rem;
+  /* right: 0rem; */
+  margin-top: -0.36rem;
+ 
+}
 
+/* fromStyel */
+.fromStyle{
+  display: flex;
+    align-items: center;
+}
+.fromLableStyle{
+  display: block;
+  width: 100px !important;
+  
+}
+.fromLableStyleNew{
+  display: block;
+  width: 80px !important;
+  
+}
 
 
 
@@ -396,6 +430,9 @@ background-color: rgb(255, 0, 0) !important;
     max-width: 11rem !important;
   }
   #asset-group-dropdown{
+    max-width: 11rem !important;
+  }
+  #department{
     max-width: 11rem !important;
   }
   #addLogbookAndAssetDropdown{
