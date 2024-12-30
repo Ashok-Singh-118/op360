@@ -113,8 +113,8 @@ const DocumentForm = ({
     <Grid container spacing={2}>
       {/* Department Dropdown */}
       <Grid item xs={6}>
-        <div className="p-field">
-          <label htmlFor="department">Department *</label>
+        <div className="p-field fromStyle">
+          <label htmlFor="department" className="text-sm fromLableStyle">Department *</label>
           <Dropdown
             id="department"
             value={department}
@@ -124,6 +124,7 @@ const DocumentForm = ({
             onChange={(e) => setDepartment(e.value)}
             placeholder="Select a Department"
             filter
+            className="w-11rem p-inputtext-sm"
             filterBy="label"
             showClear
           />
@@ -131,9 +132,9 @@ const DocumentForm = ({
       </Grid>
 
       {/* Groups MultiSelect */}
-      <Grid item xs={6}>
-        <div className="p-field">
-          <label htmlFor="group">Groups *</label>
+      <Grid item xs={6} >
+        <div className="p-field fromStyle">
+          <label htmlFor="group" className="text-sm fromLableStyleNew">Groups *</label>
           <MultiSelect // Use MultiSelect for multiple selections
             id="group"
             value={group}
@@ -145,36 +146,41 @@ const DocumentForm = ({
             filter
             filterBy="label"
             showClear
-            display="chip" // Display selected items as chips
-            maxSelectedLabels={2} // Show only 3 chips
+            display="comma" // Display selected items as chips
+            //maxSelectedLabels={2} // Show only 3 chip
+           //selectedItemsLabel="2"
+             className="mutiSelectStyle"
+            
           />
         </div>
       </Grid>
 
       {/* Document ID Input */}
       <Grid item xs={6}>
-        <div className="p-field">
-          <label htmlFor="documentId">Document ID *</label>
+        <div className="p-field fromStyle">
+          <label htmlFor="documentId" className="text-sm fromLableStyle">Document ID *</label>
           <InputText
             disabled={disable}
             id="documentId"
             value={documentId}
             onChange={(e) => setDocumentId(e.target.value)}
             placeholder="Enter Document ID"
+            className="w-11rem p-inputtext-sm"
           />
         </div>
       </Grid>
 
       {/* Format ID Input */}
       <Grid item xs={6}>
-        <div className="p-field">
-          <label htmlFor="formatID">Format ID *</label>
+        <div className="p-field fromStyle">
+          <label htmlFor="formatID" className="text-sm fromLableStyleNew">Format ID *</label>
           <InputText
             disabled={disable}
             id="formatID"
             value={formatID}
             onChange={(e) => setformatID(e.target.value)}
             placeholder="Enter Format ID"
+            className="w-11rem p-inputtext-sm"
           />
         </div>
       </Grid>
