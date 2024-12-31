@@ -1,3 +1,30 @@
+// import React from "react";
+// import { Dropdown as PrimeDropdown } from "primereact/dropdown";
+
+// function Dropdown({ elem, onCellValueChange }) {
+//   return (
+//     <PrimeDropdown
+//       value={elem.value || null}
+//       onChange={(e) => onCellValueChange(e.value)}
+//       placeholder={elem.displayEmpty ? elem.labelStr : undefined}
+//       disabled={elem.disabled}
+//       required={elem.requiredfield}
+//       options={
+//         elem.dropDownFields?.map((itm) => ({
+//           label: itm.itemLabel,
+//           value: itm.itemValue,
+//         })) || []
+//       }
+//       filter
+//       optionLabel="label"
+//       optionValue="value"
+//       appendTo="self"
+//     />
+//   );
+// }
+
+// export default Dropdown;
+
 import { FormControl, InputLabel, MenuItem, Select } from "@mui/material";
 import React from "react";
 

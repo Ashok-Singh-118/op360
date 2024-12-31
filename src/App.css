@@ -396,6 +396,11 @@ background-color: rgb(255, 0, 0) !important;
  
 }
 
+/* Primereact Dialog Style */
+.zindexforDailog{
+  z-index: +310 !important;
+}
+
 /* fromStyel */
 .fromStyle{
   display: flex;

@@ -110,7 +110,7 @@ const FormDesign = ({
       setDepExpressionType(cell.depExpressionType || "SQL");
       setDisabledExpType(cell.disabledExpType || "SQL");
       setPollStartExpType(cell.pollStartExpType || "SQL");
-      setPollStopExpType(cell.setPollStopExpType || "SQL");
+      setPollStopExpType(cell.pollStopExpType || "SQL");
       setPollStartExpressionLogic(cell.pollStartExpressionLogic || "");
       setPollStopExpressionLogic(cell.pollStopExpressionLogic || "");
       setAutoRefresh(cell.autoRefresh || false);
@@ -334,7 +334,7 @@ const FormDesign = ({
     setSwitchStates({});
     setShowCheckbox(false);
     setSelectedCells(new Set());
-    // setResultArray([]);
+    setResultArray([]);
     // setClickedCell(null);
   };
   const handleFileUpload = (byteArray, fileName) => {
@@ -925,14 +925,15 @@ const FormDesign = ({
                           </div>
                           {buttonType !== "Rest API" && (
                             <div className="p-field">
-                              {cell?.dependent === true && (
-                                <PickListDemo
-                                  depData={depDataList}
-                                  textAreaValue={buttonLogic}
-                                  setTextAreaValue={setButtonLogic}
-                                ></PickListDemo>
-                              )}
-                              {cell?.dependent === false && (
+                              {cell?.dependent === true &&
+                                depDataList?.length !== 0 && (
+                                  <PickListDemo
+                                    depData={depDataList}
+                                    textAreaValue={buttonLogic}
+                                    setTextAreaValue={setButtonLogic}
+                                  ></PickListDemo>
+                                )}
+                              {depDataList?.length === 0 && (
                                 <InputTextarea
                                   value={buttonLogic}
                                   onChange={handlebuttonLogicChange}
@@ -1018,7 +1019,7 @@ const FormDesign = ({
                           </div>
                         )}
                         <div className="p-field">
-                          {cell?.dependent === false && (
+                          {depDataList?.length === 0 && (
                             <InputTextarea
                               value={valueExpression}
                               onChange={handleValueExpressionChange}
@@ -1031,13 +1032,14 @@ const FormDesign = ({
                               }}
                             />
                           )}
-                          {cell?.dependent === true && (
-                            <PickListDemo
-                              depData={depDataList}
-                              textAreaValue={valueExpression}
-                              setTextAreaValue={setValueExpression}
-                            ></PickListDemo>
-                          )}
+                          {cell?.dependent === true &&
+                            depDataList?.length !== 0 && (
+                              <PickListDemo
+                                depData={depDataList}
+                                textAreaValue={valueExpression}
+                                setTextAreaValue={setValueExpression}
+                              ></PickListDemo>
+                            )}
                         </div>
                       </div>
                     </AccordionTab>
@@ -1083,7 +1085,7 @@ const FormDesign = ({
                         </div>
                         {globalCellExpType === "SQL" && (
                           <div className="p-field">
-                            {cell?.dependent === false && (
+                            {depDataList?.length === 0 && (
                               <InputTextarea
                                 value={cellUpdateSQL}
                                 onChange={handleCellUpdateSQLChange}
@@ -1096,13 +1098,14 @@ const FormDesign = ({
                                 }}
                               />
                             )}
-                            {cell?.dependent === true && (
-                              <PickListDemo
-                                depData={depDataList}
-                                textAreaValue={cellUpdateSQL}
-                                setTextAreaValue={setCellUpdateSQL}
-                              ></PickListDemo>
-                            )}
+                            {cell?.dependent === true &&
+                              depDataList?.length !== 0 && (
+                                <PickListDemo
+                                  depData={depDataList}
+                                  textAreaValue={cellUpdateSQL}
+                                  setTextAreaValue={setCellUpdateSQL}
+                                ></PickListDemo>
+                              )}
                           </div>
                         )}
                         {globalCellExpType === "Rest API" && (
@@ -1159,7 +1162,7 @@ const FormDesign = ({
                             className="p-button-raised"
                           />
                         </div>
-                        {cell?.dependent === false && (
+                        {depDataList?.length === 0 && (
                           <div className="p-field">
                             <InputTextarea
                               value={desableExp}
@@ -1174,14 +1177,15 @@ const FormDesign = ({
                             />
                           </div>
                         )}
-                        {cell?.dependent === true && (
-                          <PickListDemo
-                            depData={depDataList}
-                            textAreaValue={desableExp}
-                            setTextAreaValue={setDesableExp}
-                            disabledArea={true}
-                          ></PickListDemo>
-                        )}
+                        {cell?.dependent === true &&
+                          depDataList?.length !== 0 && (
+                            <PickListDemo
+                              depData={depDataList}
+                              textAreaValue={desableExp}
+                              setTextAreaValue={setDesableExp}
+                              disabledArea={true}
+                            ></PickListDemo>
+                          )}
                       </div>
                     </AccordionTab>
                   </Accordion>
