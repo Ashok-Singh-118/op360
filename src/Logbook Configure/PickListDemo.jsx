@@ -59,22 +59,24 @@ const PickListDemo = ({
   return (
     <div style={{ display: "flex", gap: "20px" }}>
       <div>
-        <h4>Click on dependent fields to add in the SQL</h4>
+        <span className="font-bold text-sm">Click on dependent fields to add in the SQL</span>
         <ListBox
+         listStyle={{ height: '398px',width:"300px" }}
           style={{
-            height: "400px", // Set the height to match the ListBox
-            overflow: "scroll",
+           //maxHeight: "400px", // Set the height to match the ListBox
+           //overflow: "scroll",
+          marginTop:"1rem"
           }}
           options={listBoxData} // Use the transformed data
           filter // Enable filtering
           filterPlaceholder="Search..."
-          className="ListBoxStyle"
+          className="ListBoxStyle newlistboxStyleforgap"
           onChange={(e) => handleLabelClick(e.value)}
           itemTemplate={(option) => (
             <div
               style={{
                 cursor: "pointer",
-                padding: "10px",
+                padding: "11px",
                 backgroundColor: "#e0f7fa", // Light blue background
                 display: "flex",
                 justifyContent: "space-between",
@@ -83,6 +85,7 @@ const PickListDemo = ({
                 marginBottom: "1px", // Add spacing between items
               }}
             >
+            
               <span>{option.label}</span>
               <i
                 className="pi pi-angle-right"
@@ -96,13 +99,13 @@ const PickListDemo = ({
       </div>
       <Divider layout="vertical" />
       <div style={{ width: "100%" }}>
-        <h4>
+        <span>
           {disabledArea === true ? (
-            <>{`Logic Editor (return true or false)`}</>
+            <span className="font-bold text-sm">{`Logic Editor (return true or false)`}</span>
           ) : (
-            <>{`Logic Editor`}</>
+            <span className="font-bold text-sm">{`Logic Editor`}</span>
           )}
-        </h4>
+        </span>
         <InputTextarea
           ref={textAreaRef}
           value={textAreaValue}
@@ -114,8 +117,9 @@ const PickListDemo = ({
           style={{
             minWidth: "100%",
             resize: "none",
-            height: "400px", // Set the height to match the ListBox
+            height: "470px", // Set the height to match the ListBox
             // backgroundColor: "red",
+            marginTop:"1rem"
           }}
         />
       </div>

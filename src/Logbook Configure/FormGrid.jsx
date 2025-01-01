@@ -535,8 +535,8 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                       style={{ display: "grid", alignItems: "center" }}
                     >
                       <div style={{ display: "grid" }}>
-                        <span style={{ fontWeight: 500 }}>{cell.aliasId}</span>
-                        <span>{cell.cellId}</span>
+                        <span style={{ fontWeight: 500 ,fontSize:"0.87rem"}}>{cell.aliasId}</span>
+                        <span style={{fontSize:"0.8rem"}}>{cell.cellId}</span>
                       </div>
                     </Grid>
                     <Grid container xs={6}>
@@ -600,6 +600,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                               <Button
                                 variant="contained"
                                 color="primary"
+                                size="small"
                                 // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
                                 // onClick={(e) =>
                                 //   handleButtonClick(

@@ -324,6 +324,17 @@ background-color: rgb(255, 0, 0) !important;
 }
 
 
+/* Primereact panel style */
+.LogbookGridStyle.p-panel.p-panel-toggleable .p-panel-header{
+   background: #DBE0E9;
+   padding: 0.4rem 1.25rem !important;
+}
+
+.newlistboxStyleforgap.p-listbox .p-listbox-list .p-listbox-item{
+  padding: 0.4rem 0.5rem;
+}
+
+
 /* carousel style */
 .p-carousel-prev{
   margin: 0 !important;

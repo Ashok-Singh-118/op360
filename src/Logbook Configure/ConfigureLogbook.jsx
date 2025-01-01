@@ -426,7 +426,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     const className = `${options.className} justify-content-space-between`;
 
     return (
-      <div className={className}>
+      <div className={className} style={{ background: "#DBE0E9", padding: "0.4rem 1.25rem" }}>
         <div className="flex align-items-center gap-2">
           <Tooltip
             title={"Version Number"}
@@ -449,27 +449,32 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
               style={{
                 backgroundColor: "#3f51b5",
                 color: "white",
+                width: "25px",
+                height: "25px",
+                fontSize: "15px",
               }}
             >
               {existingForm?.versionNumber || 1}
             </Avatar>
           </Tooltip>
-          <span className="font-bold">{selectedSheet}</span>
+          <span className="font-bold text-sm">{selectedSheet}</span>
         </div>
 
         <div>
           {/* Red delete icon */}
+          <Tooltip
+            title={"Delete Logbook"}>
           <button
             onClick={() => {
               setDelOpen(true);
             }}
-            className="p-panel-header-icon p-link mr-2"
-            style={{ color: "red" }}
+            className="p-panel-header-icon p-link mr-3"
+            style={{ color: "red",border:"1px solid #fa7979",borderRadius:"50%",padding:"5px" }}
             // onClick={handleDelete}
           >
             <span className="pi pi-trash"></span>
           </button>
-
+          </Tooltip>
           {/* Colorful rectangular View Logbook button */}
           <button
             className="p-button p-link mr-4"
@@ -493,10 +498,11 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
             style={{
               backgroundColor: "#28a745", // Green background (you can change the color)
               color: "white", // White text color
-              padding: "10px 20px", // Padding for the button
-              borderRadius: "5px", // Rectangular shape with slightly rounded corners
+              padding: "10px 15px", // Padding for the button
+              borderRadius: "2rem", // Rectangular shape with slightly rounded corners
               border: "none", // No border
               cursor: "pointer", // Pointer cursor on hover
+              fontSize:'15px'
             }}
             // onClick={handleViewLogbook}
           >
@@ -650,7 +656,9 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
               <Panel
                 toggleable={true}
                 collapsed={true}
-                header={"Logbook Save Query"}
+                header={
+                  <span className="font-bold text-sm">Logbook Save Query</span>}
+                className="LogbookGridStyle"
               >
                 <PickListDemo
                   data={sheetDetails}
