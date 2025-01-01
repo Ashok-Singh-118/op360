@@ -224,6 +224,10 @@ background-color: rgb(255, 0, 0) !important;
 {
   padding: 0rem;
 }
+.tabViewStyleWithPadding.p-tabview .p-tabview-panels
+{
+  padding: 0.5rem;
+}
 .noPadding.p-panel .p-panel-content {
   padding: 0 !important;
 }
@@ -238,6 +242,8 @@ background-color: rgb(255, 0, 0) !important;
   justify-content: flex-end;
   align-items: center;
 }
+
+
 
 
 /* React Fullcalendar Style */
@@ -308,6 +314,15 @@ background-color: rgb(255, 0, 0) !important;
   /* min-height: 10px !important; */
   /* display: none !important; */
 }
+
+/* Dialog Header Style */
+.dialogHeaderStyle.p-dialog .p-dialog-header {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+
+
+
 
 
 
