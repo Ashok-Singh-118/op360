@@ -24,6 +24,7 @@ import { getFormDetailbyFormName, saveLogbook } from "./ConfigureLogbookAPI";
 import { getAllCellInfoByFormNameAndVersion } from "../Logbook/LogbookApi";
 import PickListAPI from "./PickListAPI";
 import { extendTokenExpiration } from "../helper/AuthService";
+import SwitchButton from "./SwitchButton";
 
 const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   console.log("tableForm : ", tableForm);
@@ -426,7 +427,10 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     const className = `${options.className} justify-content-space-between`;
 
     return (
-      <div className={className} style={{ background: "#DBE0E9", padding: "0.4rem 1.25rem" }}>
+      <div
+        className={className}
+        style={{ background: "#DBE0E9", padding: "0.4rem 1.25rem" }}
+      >
         <div className="flex align-items-center gap-2">
           <Tooltip
             title={"Version Number"}
@@ -462,18 +466,22 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
 
         <div>
           {/* Red delete icon */}
-          <Tooltip
-            title={"Delete Logbook"}>
-          <button
-            onClick={() => {
-              setDelOpen(true);
-            }}
-            className="p-panel-header-icon p-link mr-3"
-            style={{ color: "red",border:"1px solid #fa7979",borderRadius:"50%",padding:"5px" }}
-            // onClick={handleDelete}
-          >
-            <span className="pi pi-trash"></span>
-          </button>
+          <Tooltip title={"Delete Logbook"}>
+            <button
+              onClick={() => {
+                setDelOpen(true);
+              }}
+              className="p-panel-header-icon p-link mr-3"
+              style={{
+                color: "red",
+                border: "1px solid #fa7979",
+                borderRadius: "50%",
+                padding: "5px",
+              }}
+              // onClick={handleDelete}
+            >
+              <span className="pi pi-trash"></span>
+            </button>
           </Tooltip>
           {/* Colorful rectangular View Logbook button */}
           <button
@@ -502,7 +510,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
               borderRadius: "2rem", // Rectangular shape with slightly rounded corners
               border: "none", // No border
               cursor: "pointer", // Pointer cursor on hover
-              fontSize:'15px'
+              fontSize: "15px",
             }}
             // onClick={handleViewLogbook}
           >
@@ -528,7 +536,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
           <span className="font-bold text-sm">{`Document Information for ${selectedSheet}`}</span>
         </div>
 
-        <div>
+        <div className="flex align-items-center gap-2">
           {/* Red delete icon */}
           {/* <Button
             label="Export" // Button label
@@ -544,6 +552,8 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
             }}
             // onClick={handleViewLogbook} // Uncomment and implement your click handler
           /> */}
+
+          <SwitchButton></SwitchButton>
 
           {/* Existing toggler element */}
           {options.togglerElement}
@@ -657,7 +667,8 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                 toggleable={true}
                 collapsed={true}
                 header={
-                  <span className="font-bold text-sm">Logbook Save Query</span>}
+                  <span className="font-bold text-sm">Logbook Save Query</span>
+                }
                 className="LogbookGridStyle"
               >
                 <PickListDemo
