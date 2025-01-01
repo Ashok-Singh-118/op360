@@ -1313,11 +1313,12 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
           )}
         </Box>
         <Dialog
+        className="dialogHeaderStyle"
           header={
             <>
-              <h3>
+              <span className="font-bold text-sm">
                 {clickedCell?.aliasId} ({clickedCell?.cellId})
-              </h3>
+              </span>
             </>
           }
           maximizable

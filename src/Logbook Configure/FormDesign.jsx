@@ -771,8 +771,14 @@ const FormDesign = ({
   return (
     <div className="p-fluid">
       {/* Basic Section */}
-      <TabView>
-        <TabPanel header="Basic">
+      <TabView className="tabViewStyleWithPadding">
+        <TabPanel header=
+        {
+         <>
+         <i className="pi pi-check-circle" style={{marginRight:"0.5rem",fontSize:"0.8rem"}}></i>
+        <span style={{fontSize:"0.9rem"}}>Basic</span>
+        </> }
+        >
           {/* <Divider>
             <Chip label="Basic" size="medium" />
           </Divider> */}
@@ -871,7 +877,12 @@ const FormDesign = ({
             </div>
           </div>
         </TabPanel>
-        <TabPanel header="Advanced">
+        <TabPanel header=
+        {
+         <>
+         <i className="pi pi-cog" style={{marginRight:"0.5rem",fontSize:"0.8rem"}}></i>
+        <span style={{fontSize:"0.9rem"}}>Advanced</span>
+        </> }>
           <div>
             {selectedFieldType !== "Image" && (
               <>
@@ -885,7 +896,7 @@ const FormDesign = ({
                       <AccordionTab
                         header={
                           <div
-                            style={{ display: "flex", alignItems: "center" }}
+                            style={{ display: "flex", alignItems: "center" ,fontSize:"0.9rem"}}
                           >
                             <i
                               className="pi pi-lightbulb"
@@ -920,7 +931,7 @@ const FormDesign = ({
                               value={buttonType}
                               onChange={handleButtonExpressionTypeChange}
                               options={buttonOptions}
-                              className="p-button-raised"
+                              className="p-button-raised SelectButtonStyle"
                             />
                           </div>
                           {buttonType !== "Rest API" && (
@@ -965,7 +976,7 @@ const FormDesign = ({
                     {/* Configure Value Expression */}
                     <AccordionTab
                       header={
-                        <div style={{ display: "flex", alignItems: "center" }}>
+                        <div style={{ display: "flex", alignItems: "center",fontSize:"0.9rem" }}>
                           {selectedFieldType === "Dropdown" ? (
                             <>
                               <i
@@ -1006,7 +1017,7 @@ const FormDesign = ({
                           >
                             <SelectButton
                               style={{
-                                width: "15rem", // Reduced width for a smaller area
+                                width: "12rem", // Reduced width for a smaller area
                                 borderRadius: "4px",
                               }}
                               value={depExpressionType}
@@ -1014,7 +1025,7 @@ const FormDesign = ({
                                 setDepExpressionType(e.value);
                               }}
                               options={options}
-                              className="p-button-raised"
+                              className="p-button-raised SelectButtonStyle"
                             />
                           </div>
                         )}
@@ -1047,7 +1058,7 @@ const FormDesign = ({
                     {/* Configure All Cell Update SQL */}
                     <AccordionTab
                       header={
-                        <div style={{ display: "flex", alignItems: "center" }}>
+                        <div style={{ display: "flex", alignItems: "center",fontSize:"0.9rem" }}>
                           <i
                             className="pi pi-database"
                             style={{ marginRight: "10px" }}
@@ -1074,13 +1085,13 @@ const FormDesign = ({
                         >
                           <SelectButton
                             style={{
-                              width: "15rem", // Reduced width for a smaller area
+                              width: "12rem", // Reduced width for a smaller area
                               borderRadius: "4px",
                             }}
                             value={globalCellExpType}
                             onChange={handleGlobalExpressionTypeChange}
                             options={globalCellOptions}
-                            className="p-button-raised"
+                            className="p-button-raised SelectButtonStyle"
                           />
                         </div>
                         {globalCellExpType === "SQL" && (
@@ -1124,8 +1135,9 @@ const FormDesign = ({
 
                     {/* Disabled Condition */}
                     <AccordionTab
+                    className="accordionTabStyle"
                       header={
-                        <div style={{ display: "flex", alignItems: "center" }}>
+                        <div style={{ display: "flex", alignItems: "center",fontSize:"0.9rem" }}>
                           <i
                             className="pi pi-ban"
                             style={{ marginRight: "10px" }}
@@ -1153,13 +1165,14 @@ const FormDesign = ({
                         >
                           <SelectButton
                             style={{
-                              width: "15rem", // Reduced width for a smaller area
+                              width: "12rem", // Reduced width for a smaller area
                               borderRadius: "4px",
+                              padding: "0.2rem",
                             }}
                             value={disabledExpType}
                             onChange={handleDisabledExpressionTypeChange}
                             options={options}
-                            className="p-button-raised"
+                            className="p-button-raised SelectButtonStyle"
                           />
                         </div>
                         {depDataList?.length === 0 && (
@@ -1208,6 +1221,7 @@ const FormDesign = ({
             </div>
             <div className="p-field" style={{ width: "65%" }}>
               <ToggleButton
+              className="SelectButtonStyle"
                 id="autoRefresh"
                 checked={autoRefresh}
                 onChange={handleAutoRefreshChange}
@@ -1395,7 +1409,7 @@ const FormDesign = ({
         </TabPanel>
       </TabView>
       <div className="p-field">
-        <Button label="OK" onClick={saveCellDetails} />
+        <Button size="small" label="OK" onClick={saveCellDetails} />
       </div>
       <div>
         <SnackbarComponent
