@@ -410,6 +410,7 @@ function LogbookForm({ logData }) {
             sqltest.hasOwnProperty(cell.aliasId)
           ) {
             await onPassiveFieldChange(
+              // await onPassiveFieldChangeDep(
               cell,
               updatedGridDataTest,
               setGridDataTest,
@@ -549,6 +550,17 @@ function LogbookForm({ logData }) {
     }
   };
 
+  const onValueNumberChange = (e, elem, gridDataTest, setGridDataTest) => {
+    const updatedGridDataTest = gridDataTest.map((item) => ({
+      ...item,
+      cellData: item.cellData.map((cell) =>
+        cell.cellId === elem.cellId ? { ...cell, value: e.target.value } : cell
+      ),
+    }));
+
+    setGridDataTest(updatedGridDataTest); // Immediate updates for real-time feedback
+  };
+
   /**
    * Handles the text change event for a specific cell in the grid data test.
    *
@@ -595,7 +607,7 @@ function LogbookForm({ logData }) {
       ...item,
       cellData: item.cellData.map((cell) => {
         if (cell.cellId === elem.cellId) {
-          console.log("text value : ", e.target.value);
+          // console.log("text value : ", e.target.value);
           return {
             ...cell,
             value: e.target.value,
@@ -653,6 +665,7 @@ function LogbookForm({ logData }) {
           return cell;
         }),
       }));
+
       await setGridDataTest(updatedGridDataTest);
       console.log("before calling the passive value change");
       await updatedGridDataTest.forEach((item) => ({
@@ -663,6 +676,7 @@ function LogbookForm({ logData }) {
             sqltest.hasOwnProperty(cell.aliasId)
           ) {
             await onPassiveFieldChange(
+              // await onPassiveFieldChangeDep
               cell,
               updatedGridDataTest,
               setGridDataTest,
@@ -840,6 +854,17 @@ function LogbookForm({ logData }) {
         }
       }
     });
+  };
+
+  const onValueTextChange = async (e, elem, gridDataTest, setGridDataTest) => {
+    const updatedGridDataTest = gridDataTest.map((item) => ({
+      ...item,
+      cellData: item.cellData.map((cell) =>
+        cell.cellId === elem.cellId ? { ...cell, value: e.target.value } : cell
+      ),
+    }));
+
+    await setGridDataTest(updatedGridDataTest); // Update state without async/await for real-time typing
   };
 
   const onCellValueChange2 = async (e, elem, gridDataTest, setGridDataTest) => {
@@ -1154,7 +1179,8 @@ function LogbookForm({ logData }) {
         let cellId = sql.substring(firstIndex, lastIndex);
         console.log("cellId => ", cellId);
         let cellValue = await findCellValue(cellId, elem, gridData);
-        console.log("cellValue", cellValue);
+        console.log("cell after cell finding : ", elem);
+        console.log("cellValue after cell finding : ", cellValue);
         if (!cellValue) {
           return;
         }
@@ -1163,6 +1189,7 @@ function LogbookForm({ logData }) {
           .replace("{{", "")
           .replace("}}", "");
       }
+      console.log("element before final sql : ", elem);
       console.log(" final sql is:" + sql);
       return sql;
     } catch (error) {
@@ -1191,7 +1218,7 @@ function LogbookForm({ logData }) {
 
       for (let colNum = 0; colNum < rowData.cellData.length; colNum++) {
         let cid = rowData.cellData[colNum].cellId;
-        console.log("cid in find cel velue=> ", cid);
+        // console.log("cid in find cel velue=> ", cid);
         console.log("cellId => ", cellId, cid.trim() === cellId.trim());
         if (cid.trim() === cellId.trim()) {
           console.log("col num : ", rowData.cellData[colNum]);
@@ -1839,22 +1866,31 @@ function LogbookForm({ logData }) {
             ) {
               console.log("Statement is true");
               if (element.disabledExpType === "Expression") {
+                console.log("Expression is true: ", element);
                 let exp = await findSQL(
                   element.disableExpressionLogic,
                   element,
                   updatedGridDataTest
                 );
+                console.log("final disable exp element : ", element);
+                console.log("final disable exp : ", exp);
                 let expop = eval(exp);
 
                 console.log("my expop : ", expop);
-                console.log("my expop status : ", expop === "1" ? true : false);
-                element.disabled = expop === "1" ? true : false;
+                console.log(
+                  "my expop status : ",
+                  expop === "1" || expop ? true : false
+                );
+                element.disabled = expop === "1" || expop ? true : false;
                 const updatedData = updatedGridDataTest?.map((form) => ({
                   ...form,
                   cellData: form.cellData.map(
                     (c) =>
                       c.cellId === element.cellId
-                        ? { ...c, disabled: expop === "1" ? true : false } // Update the object with the new cellName
+                        ? {
+                            ...c,
+                            disabled: expop === "1" || expop ? true : false,
+                          } // Update the object with the new cellName
                         : c // Keep the original object if condition is not met
                   ),
                 }));
@@ -1991,6 +2027,48 @@ function LogbookForm({ logData }) {
       cell.dependentFields.forEach(
         async (itm, idx) =>
           await onDepenedentCellUpdate(
+            // cell,
+            itm,
+            updatedGridDataTest,
+            setGridDataTest
+          )
+      );
+    }
+    // Update cell values based on SQL test result
+    // let updatedGridDataTest = updatedGridDataTest.map((item) => ({
+    //   ...item,
+    //   cellData: item.cellData.map((cell) => {
+    //     if (
+    //       sqltest.hasOwnProperty(cell.cellId) ||
+    //       sqltest.hasOwnProperty(cell.aliasId)
+    //     ) {
+    //       return {
+    //         ...cell,
+    //         value:
+    //           sqltest[cell.cellId] !== undefined
+    //             ? sqltest[cell.cellId]
+    //             : sqltest[cell.aliasId],
+    //       };
+    //     }
+    //     return cell;
+    //   }),
+    // }));
+    // setGridDataTest(updatedGridDataTest);
+  };
+
+  const onPassiveFieldChangeDep = async (
+    cell,
+    updatedGridDataTest,
+    setGridDataTest,
+    pollObj,
+    setPollObj
+  ) => {
+    console.log("Inside the passive value");
+    console.log("passive value cell  : ", cell);
+    if (cell.dependentFields) {
+      cell.dependentFields.forEach(
+        async (itm, idx) =>
+          await onDepenedentCellUpdate(
             cell,
             //itm,
             updatedGridDataTest,
@@ -2051,9 +2129,10 @@ function LogbookForm({ logData }) {
     pollObj,
     setPollObj
   ) => {
+    console.log("elemrnt for button click : ", elem);
     if (elem.buttonLogic) {
       const sql = await findSQL(elem.buttonLogic, elem, gridDataTest);
-
+      console.log("sql query for button click : ", sql);
       if (elem.buttonType === "SQL") {
         console.log("Sql for button : ", sql);
         const sqltest = await getQueryResultForGlobalCellUpdate(sql);
@@ -2078,6 +2157,7 @@ function LogbookForm({ logData }) {
               return cell;
             }),
           }));
+          // console.log(first)
           await setGridDataTest(updatedGridDataTest);
 
           await gridDataTest.forEach((item) => ({
@@ -2406,7 +2486,7 @@ function LogbookForm({ logData }) {
       extendTokenExpiration();
       let data = [];
       if (logData) {
-        data = logData;
+        data = JSON.parse(JSON.stringify(logData));
       } else {
         data = await getAllCellInfoByFormNameAndVersion(
           formName,
@@ -2579,6 +2659,7 @@ function LogbookForm({ logData }) {
                 console.log("Element in useEffect : ", element);
                 if (
                   element.dependent ||
+                  element.dependentFields ||
                   (element.depExpressionLogic !== null &&
                     element.depExpressionLogic?.trim() !== "") ||
                   element.disableExpressionLogic !== ""
@@ -3115,6 +3196,7 @@ function LogbookForm({ logData }) {
                   )} */}
                   {elem.fieldType === "Button" && (
                     <Button
+                      disabled={elem.disabled}
                       variant="contained"
                       color="primary"
                       // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
@@ -3185,11 +3267,35 @@ function LogbookForm({ logData }) {
                     // </Typography>
                   )}
                   {elem.editable && elem.fieldType === "Text" && (
+                    // <InputTextBox
+                    //   // label={elem.aliasId}
+                    //   // value={elem.value}
+                    //   // disabled={elem.disabled}
+                    //   // required={elem.requiredfield}
+                    //   elem={elem}
+                    //   onTextChange={(e) =>
+                    //     onTextChange(
+                    //       e,
+                    //       elem,
+                    //       gridDataTest,
+                    //       setGridDataTest,
+                    //       pollObj,
+                    //       setPollObj
+                    //     )
+                    //   }
+                    //   // onValueTextChange={(e) =>
+                    //   //   onValueTextChange(
+                    //   //     e,
+                    //   //     elem,
+                    //   //     gridDataTest,
+                    //   //     setGridDataTest,
+                    //   //     pollObj,
+                    //   //     setPollObj
+                    //   //   )
+                    //   // }
+                    // />
+
                     <InputTextBox
-                      // label={elem.aliasId}
-                      // value={elem.value}
-                      // disabled={elem.disabled}
-                      // required={elem.requiredfield}
                       elem={elem}
                       onTextChange={(e) =>
                         onTextChange(
@@ -3201,16 +3307,14 @@ function LogbookForm({ logData }) {
                           setPollObj
                         )
                       }
-                      // onValueTextChange={(e) =>
-                      //   onValueTextChange(
-                      //     e,
-                      //     elem,
-                      //     gridDataTest,
-                      //     setGridDataTest,
-                      //     pollObj,
-                      //     setPollObj
-                      //   )
-                      // }
+                      onValueTextChange={(e) =>
+                        onValueTextChange(
+                          e,
+                          elem,
+                          gridDataTest,
+                          setGridDataTest
+                        )
+                      }
                     />
                   )}
                   {elem.editable && elem.fieldType === "CommentBox" && (
@@ -3264,6 +3368,14 @@ function LogbookForm({ logData }) {
                       required={elem.requiredfield}
                       max={elem.maxVal}
                       min={elem.minVal}
+                      onValueNumberChange={(e) =>
+                        onValueNumberChange(
+                          e,
+                          elem,
+                          gridDataTest,
+                          setGridDataTest
+                        )
+                      }
                     />
                   )}
                   {elem.editable && elem.fieldType === "Dropdown" && (

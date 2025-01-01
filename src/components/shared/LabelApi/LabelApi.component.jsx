@@ -2,29 +2,63 @@ import { Typography } from "@mui/material";
 import React, { useEffect, useRef } from "react";
 import { getRestData } from "../../../Logbook/LogbookApi";
 
-// creating the custom useInterval hook
+// Custom hook: useInterval
 function useInterval(callback, delay) {
-  // Creating a ref
   const savedCallback = useRef();
+  const intervalRef = useRef();
 
-  // To remember the latest callback .
+  // Remember the latest callback
   useEffect(() => {
     savedCallback.current = callback;
   }, [callback]);
 
-  // combining the setInterval and
-  //clearInterval methods based on delay.
   useEffect(() => {
-    function func() {
-      savedCallback.current();
-    }
-    if (delay !== null) {
-      let id = setInterval(func, delay);
-      return () => clearInterval(id);
+    // Only set up the interval if the delay is greater than 0
+    if (delay !== null && delay > 0) {
+      console.log("Starting interval with delay:", delay);
+
+      // Clear existing interval if there's any
+      if (intervalRef.current) {
+        console.log("Clearing existing interval");
+        clearInterval(intervalRef.current);
+      }
+
+      // Set up the new interval
+      intervalRef.current = setInterval(() => {
+        console.log("Interval tick");
+        savedCallback.current();
+      }, delay);
+
+      // Cleanup the interval when component unmounts or when delay changes
+      return () => {
+        console.log("Cleaning up interval on unmount or delay change");
+        clearInterval(intervalRef.current);
+      };
+    } else {
+      console.log("Polling is disabled: no interval set");
+      return undefined;
     }
   }, [delay]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (intervalRef.current) {
+        console.log("Cleaning up interval on unmount");
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, []);
 }
 
+// Custom hook: useEffectCallback
+function useEffectCallback(callback, dependencies) {
+  useEffect(() => {
+    callback();
+  }, dependencies); // Run the callback whenever dependencies change
+}
+
+// LabelApi Component
 function LabelApi({
   elem,
   pollObj,
@@ -34,105 +68,127 @@ function LabelApi({
   findSQL,
   getQueryResultForGlobalCellUpdate,
 }) {
-  console.log("cell for API : ", elem);
-  let cellObj = pollObj.find((item) => {
-    return elem.cellId === item.cell.cellId;
-  });
-  if (cellObj === undefined)
-    cellObj = {
-      autoRefresh: false,
-      pollInterval: null,
-      cell: null,
-    };
+  console.log("Cell for API: ", elem);
+  console.log("Poll Object: ", pollObj);
 
-  // console.log("cellObj", cellObj);
+  // Find the current cell object in the polling configuration
+  const cellObj = pollObj.find((item) => elem.cellId === item.cell.cellId) || {
+    autoRefresh: false,
+    pollInterval: null,
+    cell: null,
+  };
 
+  console.log("Cell Object Retrieved: ", cellObj);
+
+  // Calculate the delay for the interval in milliseconds
+  const delay =
+    cellObj.autoRefresh && cellObj.pollInterval
+      ? cellObj.pollInterval * 1000
+      : null;
+
+  console.log("Calculated delay:", delay);
+
+  // Polling mechanism: Executes when pollInterval is set and autoRefresh is true
   useInterval(
     async () => {
-      // let sql = await findSQL(cellObj.cell.depSql, cellObj.cell, gridDataTest);
-      // let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+      if (!cellObj.autoRefresh || cellObj.pollInterval === null) {
+        console.log(
+          "Polling skipped due to autoRefresh being false or pollInterval being null."
+        );
+        return; // Skip polling if autoRefresh is false or pollInterval is null
+      }
+
       let api = "";
 
-      // const api = await findSQL(
-      //   cellObj.cell.apiUrl,
-      //   cellObj.cell,
-      //   gridDataTest
-      // );
-      console.log("cellObj : ", cellObj);
+      // Determine the API URL
       if (cellObj.cell !== null) {
         api = await findSQL(cellObj.cell.apiUrl, cellObj.cell, gridDataTest);
       } else {
-        console.log("esle call");
         api = await findSQL(elem.apiUrl, elem.cell, gridDataTest);
       }
-      console.log("API : ", api);
-      // const restData = await getRestData(
-      //   "http://localhost:8080/api/randomdata"
-      // );
+
+      try {
+        console.log("Calling API with URL:", api);
+        // Fetch data from the API
+        const restData = await getRestData(api);
+        console.log("API Response:", restData);
+
+        // Update grid data with the API response
+        setGridDataTest((prevArray) =>
+          prevArray.map((item) => ({
+            ...item,
+            cellData: item.cellData.map((cell) => {
+              if (cell.cellId === cellObj.cell.cellId) {
+                return {
+                  ...cell,
+                  value: Object.values(restData)[0], // Use the first value from the API response
+                };
+              }
+              return cell;
+            }),
+          }))
+        );
+      } catch (error) {
+        console.error("Error during API polling:", error);
+      }
+    },
+    delay // Only set the interval if delay is not null or 0
+  );
+
+  // Initial data fetching on component mount or dependencies change
+  useEffectCallback(async () => {
+    if (!cellObj.autoRefresh || cellObj.pollInterval === null) {
+      console.log("Initial fetch is skipped due to disabled polling.");
+      return;
+    }
+
+    let api = "";
+
+    // Determine the API URL
+    if (cellObj.cell !== null) {
+      api = await findSQL(cellObj.cell.apiUrl, cellObj.cell, gridDataTest);
+    } else {
+      api = await findSQL(elem.apiUrl, elem.cell, gridDataTest);
+    }
+
+    try {
+      console.log("Initial API call with URL:", api);
+      // Fetch data from the API
       const restData = await getRestData(api);
-      // console.log("rest", restData);
-      // console.log("api label ", api);
-      setGridDataTest((prevArray) => {
-        return prevArray.map((item) => ({
+      console.log("Initial API Response:", restData);
+
+      // Update grid data with the API response
+      setGridDataTest((prevArray) =>
+        prevArray.map((item) => ({
           ...item,
           cellData: item.cellData.map((cell) => {
-            if (cell.cellId === cellObj.cell.cellId) {
+            if (cell.cellId === elem.cellId) {
               return {
                 ...cell,
-                value: Object.values(restData)[0],
+                value: Object.values(restData)[0], // Assign the first value from the API response
               };
             }
             return cell;
           }),
-        }));
-      });
-    },
-    // Passing in the delay parameter. null stops the counter.
-    cellObj.autoRefresh ? cellObj.pollInterval * 1000 : null
-  );
-  useEffectCallback(async () => {
-    let api = "";
-
-    if (cellObj.cell !== null) {
-      api = await findSQL(cellObj.cell.apiUrl, cellObj.cell, gridDataTest);
-    } else {
-      console.log("else call");
-      api = await findSQL(elem.apiUrl, elem.cell, gridDataTest);
+        }))
+      );
+    } catch (error) {
+      console.error("Error during initial data fetch:", error);
     }
-    console.log("API : ", api);
+  }, [cellObj.cell]);
 
-    const restData = await getRestData(api);
-
-    console.log("rest data : ", restData);
-    setGridDataTest((prevArray) =>
-      prevArray.map((item) => ({
-        ...item,
-        cellData: item.cellData.map((cell) => {
-          if (cell.cellId === elem.cellId) {
-            return {
-              ...cell,
-              value: Object.values(restData),
-            };
-          }
-          return cell;
-        }),
-      }))
-    );
-  }, [cellObj.cell, gridDataTest]); // Dependencies
+  // Ensure we're rendering a string or number, not an object
+  // Ensure we're rendering a string or number, not an object
+  const renderValue =
+    elem.value && typeof elem.value === "object" && elem.value.result
+      ? elem.value.result
+      : elem.value || elem.aliasId; // If elem.value is null or undefined, show 'No result'
 
   return (
-    <>
-      <Typography title={elem.aliasId} variant="h6">
-        {elem.value}
-      </Typography>
-    </>
+    <Typography title={elem.aliasId} variant="h6">
+      {renderValue}
+    </Typography>
   );
 }
 
 export default LabelApi;
-
-function useEffectCallback(callback, dependencies) {
-  useEffect(() => {
-    callback();
-  }, dependencies); // Run the callback whenever dependencies change
-}

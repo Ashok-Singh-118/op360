@@ -23,7 +23,7 @@ import CustomDialog from "../components/shared/dialog/dialog.component";
 import { getFormDetailbyFormName, saveLogbook } from "./ConfigureLogbookAPI";
 import { getAllCellInfoByFormNameAndVersion } from "../Logbook/LogbookApi";
 import PickListAPI from "./PickListAPI";
-
+import { extendTokenExpiration } from "../helper/AuthService";
 
 const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   console.log("tableForm : ", tableForm);
@@ -91,6 +91,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   };
 
   useEffect(() => {
+    extendTokenExpiration();
     getCellDetailsByFormNameandVersion();
   }, []);
 
@@ -513,10 +514,11 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     const className = `${options.className} justify-content-space-between`;
 
     return (
-      <div className={className} style={{background:"#DBE0E9",padding:"0.4rem 1.25rem"}}>
+      <div
+        className={className}
+        style={{ background: "#DBE0E9", padding: "0.4rem 1.25rem" }}
+      >
         <div className="flex align-items-center gap-2">
-       
-
           <span className="font-bold text-sm">{`Document Information for ${selectedSheet}`}</span>
         </div>
 
@@ -544,7 +546,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     );
   };
   return (
-    <Container  sx={{ margin: "auto 70px",maxWidth:"95% !important" }}>
+    <Container sx={{ margin: "auto 70px", maxWidth: "95% !important" }}>
       {!isFileUploaded && tableForm === null ? (
         // Show file upload component if no file uploaded
         <FileUpload
