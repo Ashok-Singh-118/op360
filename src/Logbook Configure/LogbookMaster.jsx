@@ -106,14 +106,14 @@ const LogbookMaster = () => {
             overflow: "hidden",
             textOverflow: "ellipsis",
             maxWidth: "7rem",
-            backgroundColor: "#e5e7eb",
-            color: "#4b5563",
+            backgroundColor: "#e6ebed",
+            color: "#37474f",
           }}
           size="small"
           icon={
             <PeopleAltIcon
               sx={{
-                color: "#4b5563 !important",
+                color: "#37474f !important",
                 fontSize: "0.9rem !important",
               }}
             />
@@ -130,7 +130,7 @@ const LogbookMaster = () => {
         display: "flex",
         columnGap: "0.5rem",
         alignItems: "center",
-        marginLeft: "1rem",
+        marginLeft: "0rem",
         justifyContent: "center",
       }}
     >
@@ -254,8 +254,9 @@ const LogbookMaster = () => {
     <Button
       icon="pi pi-eye"
       rounded
+      
       text
-      style={{ background: "#e3f2fd" }}
+     // style={{ background: "#e3f2fd" }}
       className="p-button-rounded p-button-info"
       onClick={() => handleViewButtonClick(rowData)} // no need for async here
     />
@@ -421,8 +422,8 @@ const LogbookMaster = () => {
               rows={Math.min(10, allForms.length)} // Default rows per page
               rowsPerPageOptions={rowsPerPageOptions} // Adjusted dynamically
               responsiveLayout="scroll"
-              currentPageReportTemplate="Showing {first} to {last} of {totalRecords} records"
-              paginatorTemplate="RowsPerPageDropdown CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink"
+              //currentPageReportTemplate="Showing {first} to {last} of {totalRecords} records"
+              paginatorTemplate=" PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
               emptyMessage={
                 loader ? (
                   <>
@@ -439,7 +440,7 @@ const LogbookMaster = () => {
                 header="View"
                 headerStyle={{ textAlign: "center" }}
                 bodyStyle={{
-                  minWidth: "5rem", // Set minimum width for the column
+                  minWidth: "2rem", // Set minimum width for the column
                   textAlign: "center",
                 }}
               ></Column>
@@ -477,9 +478,20 @@ const LogbookMaster = () => {
                   <div>
                     {/* <span>{rowData.formName}</span> 
       <Badge value={rowData.versionNumber} style={{ marginLeft: '10px' }} /> */}
-                    <Badge badgeContent={rowData.versionNumber} color="primary">
-                      <span>{rowData.formName}</span>
-                    </Badge>
+                    <Tooltip title={rowData.formName} placement="top">
+                      <Badge
+                        badgeContent={rowData.versionNumber}
+                        color="primary"
+                      >
+                        <MuiChip
+                           //color={rowData.isActiveForm ? "success" : "error"}
+                          size="small"
+                          //variant="outlined"
+                          sx={{ maxWidth: "8rem" }}
+                          label={rowData.formName}
+                        />
+                      </Badge>
+                    </Tooltip>
                   </div>
                 )}
               ></Column>
@@ -492,12 +504,7 @@ const LogbookMaster = () => {
                   textAlign: "center",
                 }}
               ></Column> */}
-              <Column
-                field="department"
-                header="Department"
-                headerStyle={{ textAlign: "center" }}
-                body={departmentBodyTemplate}
-              ></Column>
+
               <Column
                 field="documentId"
                 header="Document ID"
@@ -508,6 +515,12 @@ const LogbookMaster = () => {
                 field="formatID"
                 header="Format ID"
                 headerStyle={{ textAlign: "center" }}
+              ></Column>
+              <Column
+                field="department"
+                header="Department"
+                headerStyle={{ textAlign: "center" }}
+                body={departmentBodyTemplate}
               ></Column>
               <Column
                 field="isActiveForm"
