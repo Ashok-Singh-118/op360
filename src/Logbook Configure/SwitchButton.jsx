@@ -3,11 +3,12 @@ import "./SwitchButton.css";
 import GroupIcon from "@mui/icons-material/Group";
 import PersonIcon from "@mui/icons-material/Person";
 
-const SwitchButton = () => {
+const SwitchButton = ({ isPublicAccess, setIsPublicAccess }) => {
   const [isDay, setIsDay] = useState(true);
 
   const toggleSwitch = () => {
     console.log("My toggle : ", isDay);
+    setIsPublicAccess(isDay);
     setIsDay(!isDay);
   };
 

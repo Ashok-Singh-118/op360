@@ -25,8 +25,10 @@ import PickListDemo from "./PickListDemo";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import PickListAPI from "./PickListAPI";
 import ApiRequestForm from "./ApiRequestForm";
+import { getCurrentUser } from "../UserModuleUpdated/helper";
 
 const FormDesign = ({
+  tableForm,
   cell,
   setClickedCell,
   setVisible,
@@ -70,7 +72,7 @@ const FormDesign = ({
   const [snackbarText, setSnackbarText] = useState("Data saved !"); // Text for the snackbar notification
   const [snackbarSeverity, setsnackbarSeverity] = useState("success"); // Severity level for the snackbar (success, error, etc.)
   const [snackbarOpen, setSnackbarOpen] = useState(false); // Boolean to control snackbar visibility
-
+  const loggedInUser = getCurrentUser();
   const [formValues, setFormValues] = useState({
     // minVal: cell.numMinVal || -999, // Default value for minVal
     // maxVal: cell.numMaxVal || 999,
@@ -772,12 +774,16 @@ const FormDesign = ({
     <div className="p-fluid">
       {/* Basic Section */}
       <TabView className="tabViewStyleWithPadding">
-        <TabPanel header=
-        {
-         <>
-         <i className="pi pi-check-circle" style={{marginRight:"0.5rem",fontSize:"0.8rem"}}></i>
-        <span style={{fontSize:"0.9rem"}}>Basic</span>
-        </> }
+        <TabPanel
+          header={
+            <>
+              <i
+                className="pi pi-check-circle"
+                style={{ marginRight: "0.5rem", fontSize: "0.8rem" }}
+              ></i>
+              <span style={{ fontSize: "0.9rem" }}>Basic</span>
+            </>
+          }
         >
           {/* <Divider>
             <Chip label="Basic" size="medium" />
@@ -877,12 +883,17 @@ const FormDesign = ({
             </div>
           </div>
         </TabPanel>
-        <TabPanel header=
-        {
-         <>
-         <i className="pi pi-cog" style={{marginRight:"0.5rem",fontSize:"0.8rem"}}></i>
-        <span style={{fontSize:"0.9rem"}}>Advanced</span>
-        </> }>
+        <TabPanel
+          header={
+            <>
+              <i
+                className="pi pi-cog"
+                style={{ marginRight: "0.5rem", fontSize: "0.8rem" }}
+              ></i>
+              <span style={{ fontSize: "0.9rem" }}>Advanced</span>
+            </>
+          }
+        >
           <div>
             {selectedFieldType !== "Image" && (
               <>
@@ -896,7 +907,11 @@ const FormDesign = ({
                       <AccordionTab
                         header={
                           <div
-                            style={{ display: "flex", alignItems: "center" ,fontSize:"0.9rem"}}
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              fontSize: "0.9rem",
+                            }}
                           >
                             <i
                               className="pi pi-lightbulb"
@@ -976,7 +991,13 @@ const FormDesign = ({
                     {/* Configure Value Expression */}
                     <AccordionTab
                       header={
-                        <div style={{ display: "flex", alignItems: "center",fontSize:"0.9rem" }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            fontSize: "0.9rem",
+                          }}
+                        >
                           {selectedFieldType === "Dropdown" ? (
                             <>
                               <i
@@ -1058,7 +1079,13 @@ const FormDesign = ({
                     {/* Configure All Cell Update SQL */}
                     <AccordionTab
                       header={
-                        <div style={{ display: "flex", alignItems: "center",fontSize:"0.9rem" }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            fontSize: "0.9rem",
+                          }}
+                        >
                           <i
                             className="pi pi-database"
                             style={{ marginRight: "10px" }}
@@ -1135,9 +1162,15 @@ const FormDesign = ({
 
                     {/* Disabled Condition */}
                     <AccordionTab
-                    className="accordionTabStyle"
+                      className="accordionTabStyle"
                       header={
-                        <div style={{ display: "flex", alignItems: "center",fontSize:"0.9rem" }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            fontSize: "0.9rem",
+                          }}
+                        >
                           <i
                             className="pi pi-ban"
                             style={{ marginRight: "10px" }}
@@ -1221,7 +1254,7 @@ const FormDesign = ({
             </div>
             <div className="p-field" style={{ width: "65%" }}>
               <ToggleButton
-              className="SelectButtonStyle"
+                className="SelectButtonStyle"
                 id="autoRefresh"
                 checked={autoRefresh}
                 onChange={handleAutoRefreshChange}
@@ -1409,7 +1442,12 @@ const FormDesign = ({
         </TabPanel>
       </TabView>
       <div className="p-field">
-        <Button size="small" label="OK" onClick={saveCellDetails} />
+        {(tableForm?.publicAccess === true ||
+          (tableForm?.publicAccess === false &&
+            loggedInUser?.trim() === tableForm?.userId?.trim()) ||
+          tableForm === null) && (
+          <Button size="small" label="OK" onClick={saveCellDetails} />
+        )}
       </div>
       <div>
         <SnackbarComponent

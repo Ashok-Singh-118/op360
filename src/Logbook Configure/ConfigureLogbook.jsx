@@ -51,6 +51,8 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   const [verChnageOpen, setVerChnageOpen] = useState(false);
   const [disable, setDisable] = useState(false);
   const [delOpen, setDelOpen] = useState(false); // Boolean to control delete confirmation dialog visibility
+  const [isPublicAccess, setIsPublicAccess] = useState(false);
+  const loggedInUser = getCurrentUser();
   const invoiceUploadHandler = ({ files }) => {
     const [file] = files;
     uploadInvoice(file);
@@ -229,6 +231,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       setExistingForm(tableForm);
       setSheetDetails(updatedData);
       setSelectedSheet(tableForm?.formName);
+      setIsPublicAccess(tableForm.isPublicAccess);
     }
   };
 
@@ -365,6 +368,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       versionNumber: existingForm?.versionNumber + 1 || 1,
       isActiveForm: false,
       tenantId: getTenantID(),
+      isPublicAccess: isPublicAccess,
       cellInfo: sheetDetails.flatMap((form) => form.cellInfo),
     };
 
@@ -404,6 +408,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       formatID: formatID,
       versionNumber: existingForm?.versionNumber,
       isActiveForm: existingForm?.isActiveForm || false,
+      isPublicAccess: isPublicAccess,
       tenantId: getTenantID(),
       cellInfo: sheetDetails.flatMap((form) => form.cellInfo),
     };
@@ -525,6 +530,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     );
   };
   const documentHeaderTemplate = (options) => {
+    console.log("My Current User : ", loggedInUser);
     const className = `${options.className} justify-content-space-between`;
 
     return (
@@ -553,7 +559,15 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
             // onClick={handleViewLogbook} // Uncomment and implement your click handler
           /> */}
 
-          <SwitchButton></SwitchButton>
+          {(tableForm?.publicAccess === true ||
+            (tableForm?.publicAccess === false &&
+              loggedInUser?.trim() === tableForm?.userId?.trim()) ||
+            tableForm === null) && (
+            <SwitchButton
+              isPublicAccess={isPublicAccess}
+              setIsPublicAccess={setIsPublicAccess}
+            />
+          )}
 
           {/* Existing toggler element */}
           {options.togglerElement}
@@ -617,6 +631,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
               <Panel toggleable headerTemplate={headerTemplate}>
                 <div className="LogbookGridStyle" style={{ overflow: "auto" }}>
                   <FormGrid
+                    tableForm={tableForm}
                     sheetDetails={sheetDetails}
                     setSheetDetails={setSheetDetails}
                   />
@@ -684,24 +699,32 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
               </Panel>
 
               <br></br>
-              <Button
-                onClick={handleSave}
-                label="Save" // Button label
-                icon="pi pi-save"
-                disabled={
-                  !department || !documentId || !group?.length > 0 || !formatID
-                }
-                className="p-button p-link mr-4" // Use PrimeReact's built-in class for default styling
-                style={{
-                  backgroundColor: "#4169e1", // Desired button color
-                  color: "white", // White text color
-                  padding: "10px 20px", // Padding for the button
-                  borderRadius: "5px", // Rectangular shape with slightly rounded corners
-                  border: "none", // No border
-                  cursor: "pointer", // Pointer cursor on hover
-                  alignSelf: "flex-start", // Align button to the left
-                }}
-              />
+              {(tableForm?.publicAccess === true ||
+                (tableForm?.publicAccess === false &&
+                  loggedInUser?.trim() === tableForm?.userId?.trim()) ||
+                tableForm === null) && (
+                <Button
+                  onClick={handleSave}
+                  label="Save" // Button label
+                  icon="pi pi-save"
+                  disabled={
+                    !department ||
+                    !documentId ||
+                    !group?.length > 0 ||
+                    !formatID
+                  }
+                  className="p-button p-link mr-4" // Use PrimeReact's built-in class for default styling
+                  style={{
+                    backgroundColor: "#4169e1", // Desired button color
+                    color: "white", // White text color
+                    padding: "10px 20px", // Padding for the button
+                    borderRadius: "5px", // Rectangular shape with slightly rounded corners
+                    border: "none", // No border
+                    cursor: "pointer", // Pointer cursor on hover
+                    alignSelf: "flex-start", // Align button to the left
+                  }}
+                />
+              )}
             </div>
           )}
         </div>

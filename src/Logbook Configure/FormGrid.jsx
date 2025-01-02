@@ -17,6 +17,7 @@ import DateTimeField from "../components/shared/DateField/DateTimeField.componen
 import TimeField from "../components/shared/DateField/TimeField.component";
 import Dropdown from "../components/shared/Dropdown/Dropdown.component";
 import FileDownloadComponent from "./FileDownloadComponent";
+import { getCurrentUser } from "../UserModuleUpdated/helper";
 
 const parseCssString = (cssString) => {
   return cssString
@@ -30,7 +31,7 @@ const parseCssString = (cssString) => {
     : {};
 };
 
-const FormGrid = ({ sheetDetails, setSheetDetails }) => {
+const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
   const [checked, setChecked] = useState(false);
 
   const [visible, setVisible] = useState(false);
@@ -50,7 +51,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
     occupiedGrid: [],
   });
   const [resultArray, setResultArray] = useState([]);
-
+  const loggedInUser = getCurrentUser();
   useEffect(() => {
     console.log("toggled cell in UseEffect : ", toggledCell);
     const filteredArray = [];
@@ -535,8 +536,12 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                       style={{ display: "grid", alignItems: "center" }}
                     >
                       <div style={{ display: "grid" }}>
-                        <span style={{ fontWeight: 500 ,fontSize:"0.87rem"}}>{cell.aliasId}</span>
-                        <span style={{fontSize:"0.8rem"}}>{cell.cellId}</span>
+                        <span style={{ fontWeight: 500, fontSize: "0.87rem" }}>
+                          {cell.aliasId}
+                        </span>
+                        <span style={{ fontSize: "0.8rem" }}>
+                          {cell.cellId}
+                        </span>
                       </div>
                     </Grid>
                     <Grid container xs={6}>
@@ -706,30 +711,33 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                             >
                               {!copyMode && (
                                 <>
-                                  {!showCheckbox && (
-                                    <i
-                                      className="pi pi-clone"
-                                      style={{
-                                        //position: "absolute",
-                                        // right: "9rem",
-                                        // bottom: "10px",
-                                        cursor: "pointer",
-                                        background:'white',
-                                        fontSize:"0.8rem",
-                                        borderRadius: "1rem",
-                                        border: "1px solid rgb(219, 219, 219)", // Subtle border for definition
-                                        transform: "translateZ(0)", // Maintain sharp rendering
-                                        // border: "1px solid #e0e0e0", // Subtle border for definition
-                                        padding: "4px", // Ensure spacing around icon
-                                        transition: "all 0.2s ease", // Smooth transitions
-                                        color: "#263238",
-                                      }}
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        handleCopyCell(cell);
-                                      }}
-                                    ></i>
-                                  )}
+                                  {!showCheckbox &&
+                                    (tableForm?.publicAccess === true ||
+                                      (tableForm?.publicAccess === false &&
+                                        loggedInUser?.trim() ===
+                                          tableForm?.userId?.trim()) ||
+                                      tableForm === null) && (
+                                      <i
+                                        className="pi pi-clone"
+                                        style={{
+                                          cursor: "pointer",
+                                          background: "white",
+                                          fontSize: "0.8rem",
+                                          borderRadius: "1rem",
+                                          border:
+                                            "1px solid rgb(219, 219, 219)", // Subtle border for definition
+                                          transform: "translateZ(0)", // Maintain sharp rendering
+                                          padding: "4px", // Ensure spacing around icon
+                                          transition: "all 0.2s ease", // Smooth transitions
+                                          color: "#263238",
+                                        }}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleCopyCell(cell); // Assuming handleCopyCell is a function to copy the cell's content
+                                        }}
+                                      />
+                                    )}
+
                                   {!showCheckbox && (
                                     <i
                                       className="pi pi-cog"
@@ -747,10 +755,10 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                                         cursor: "pointer",
                                         background: "white",
                                         borderRadius: "1rem",
-                                        fontSize:"0.8rem",
-                                       // boxShadow:"0px 4px 8px rgba(0, 0, 0, 0.3)", // Add shadow for depth
+                                        fontSize: "0.8rem",
+                                        // boxShadow:"0px 4px 8px rgba(0, 0, 0, 0.3)", // Add shadow for depth
                                         transform: "translateZ(0)", // Maintain sharp rendering
-                                         border: "1px solid rgb(185, 185, 185)", // Subtle border for definition
+                                        border: "1px solid rgb(185, 185, 185)", // Subtle border for definition
                                         padding: "4px", // Ensure spacing around icon
                                         transition: "all 0.2s ease", // Smooth transitions
                                         color: "#263238",
@@ -761,68 +769,75 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                                       // }}
                                     ></i>
                                   )}
-
-                                  <InputSwitch
-                                    checked={switchStates[cell.cellId] || false}
-                                    className="logbookInputSwitchbtn"
-                                    size="small"
-                                    disabled={
-                                      showCheckbox &&
-                                      cell.cellId !== toggledCell?.cellId
-                                    }
-                                    style={{
-                                      // position: "absolute",
-                                      // right: "4rem",
-                                      // bottom: "6px",
-                                      cursor: "pointer",
-                                    }}
-                                    onChange={(e) => {
-                                      const newSwitchStates = {
-                                        ...switchStates,
-                                        [cell.cellId]: e.value, // Update state for this specific cell
-                                        toggledCellId: cell.cellId,
-                                      };
-                                      setSwitchStates(newSwitchStates);
-                                      setToggledCell(cell);
-                                      // Check if any switch is on, update showCheckbox accordingly
-                                      // const updatedSelectedCells = new Set(selectedCells); // Make a copy of selectedCells
-                                      // console.log(
-                                      //   "resultArray in function : ",
-                                      //   resultArray
-                                      // );
-                                      // if (resultArray && Array.isArray(resultArray)) {
-                                      //   resultArray.forEach((field) => {
-                                      //     if (field.cellId) {
-                                      //       updatedSelectedCells.add(field.cellId); // Add dependent field's cellId to the set
-                                      //     }
-                                      //   });
-                                      // }
-                                      // setSelectedCells(updatedSelectedCells);
-                                      // console.log(
-                                      //   "cell for check box fill : ",
-                                      //   updatedSelectedCells
-                                      // );
-                                      setShowCheckbox(
-                                        checkIfAnySwitchIsOn(newSwitchStates)
-                                      );
-
-                                      console.log(
-                                        `CellId: ${
-                                          cell.cellId
-                                        }, Switch is now: ${
-                                          e.value ? "On" : "Off"
-                                        }`
-                                      );
-
-                                      // If switch is turned off, handle the selected cells logic
-                                      if (!e.value) {
-                                        // handleSwitchOff();
-                                        setSwitchStates({});
-                                        setSelectedCells(new Set());
-                                        setToggledCell(null);
+                                  {(tableForm?.publicAccess === true ||
+                                    (tableForm?.publicAccess === false &&
+                                      loggedInUser?.trim() ===
+                                        tableForm?.userId?.trim()) ||
+                                    tableForm === null) && (
+                                    <InputSwitch
+                                      checked={
+                                        switchStates[cell.cellId] || false
                                       }
-                                    }}
-                                  />
+                                      className="logbookInputSwitchbtn"
+                                      size="small"
+                                      disabled={
+                                        showCheckbox &&
+                                        cell.cellId !== toggledCell?.cellId
+                                      }
+                                      style={{
+                                        // position: "absolute",
+                                        // right: "4rem",
+                                        // bottom: "6px",
+                                        cursor: "pointer",
+                                      }}
+                                      onChange={(e) => {
+                                        const newSwitchStates = {
+                                          ...switchStates,
+                                          [cell.cellId]: e.value, // Update state for this specific cell
+                                          toggledCellId: cell.cellId,
+                                        };
+                                        setSwitchStates(newSwitchStates);
+                                        setToggledCell(cell);
+                                        // Check if any switch is on, update showCheckbox accordingly
+                                        // const updatedSelectedCells = new Set(selectedCells); // Make a copy of selectedCells
+                                        // console.log(
+                                        //   "resultArray in function : ",
+                                        //   resultArray
+                                        // );
+                                        // if (resultArray && Array.isArray(resultArray)) {
+                                        //   resultArray.forEach((field) => {
+                                        //     if (field.cellId) {
+                                        //       updatedSelectedCells.add(field.cellId); // Add dependent field's cellId to the set
+                                        //     }
+                                        //   });
+                                        // }
+                                        // setSelectedCells(updatedSelectedCells);
+                                        // console.log(
+                                        //   "cell for check box fill : ",
+                                        //   updatedSelectedCells
+                                        // );
+                                        setShowCheckbox(
+                                          checkIfAnySwitchIsOn(newSwitchStates)
+                                        );
+
+                                        console.log(
+                                          `CellId: ${
+                                            cell.cellId
+                                          }, Switch is now: ${
+                                            e.value ? "On" : "Off"
+                                          }`
+                                        );
+
+                                        // If switch is turned off, handle the selected cells logic
+                                        if (!e.value) {
+                                          // handleSwitchOff();
+                                          setSwitchStates({});
+                                          setSelectedCells(new Set());
+                                          setToggledCell(null);
+                                        }
+                                      }}
+                                    />
+                                  )}
                                 </>
                               )}
                             </div>
@@ -863,16 +878,16 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                                     }
                                   }}
                                   style={{
-                                   // position: "absolute",
+                                    // position: "absolute",
                                     // top: "45px",
                                     // right: "5px",
-                                    marginTop:"2px",
+                                    marginTop: "2px",
                                     cursor: "pointer",
                                     background: "white",
                                     borderRadius: "1rem",
                                     //boxShadow: "0px 4px 8px rgba(0, 0, 0, 0.3)", // Add shadow for depth
                                     transform: "translateZ(0)", // Maintain sharp rendering
-                                     border: "1px solid rgb(201, 200, 200)", // Subtle border for definition
+                                    border: "1px solid rgb(201, 200, 200)", // Subtle border for definition
                                     padding: "4px", // Ensure spacing around icon
                                     transition: "all 0.2s ease", // Smooth transitions
                                     color: "black",
@@ -926,7 +941,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
                     </Grid>
                   </Grid>
                   {/* <div>{`${cell.aliasId}(${cell.cellId})`}</div> */}
-                  
+
                   <div>
                     {/* <div>
                     {!copyMode && (
@@ -1313,7 +1328,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
           )}
         </Box>
         <Dialog
-        className="dialogHeaderStyle"
+          className="dialogHeaderStyle"
           header={
             <>
               <span className="font-bold text-sm">
@@ -1337,6 +1352,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails }) => {
           }}
         >
           <FormDesign
+            tableForm={tableForm}
             cell={clickedCell}
             setClickedCell={setClickedCell}
             setVisible={setVisible}
