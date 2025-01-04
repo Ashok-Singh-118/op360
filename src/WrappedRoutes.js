@@ -83,15 +83,8 @@ export default function WrappedRoutes() {
   //     const payload = JSON.parse(atob(token.split('.')[1])); // Decode JWT payload
   //     return payload.exp * 1000; // Expiration time in milliseconds
   // };
-  useEffect(() => {
-    console.log("WrappedRoutes mounted");
-    
-   
 
-   
-const handleVisibilityChange = () => {
-  if (!document.hidden) {
-    console.log("Doc alive");
+  const navigateToLogin = () => {
     const currentTime = Date.now();
     const expirationTime = getTokenExpirationTime(
      token
@@ -102,6 +95,18 @@ const handleVisibilityChange = () => {
     if (timeRemaining <= 30000) {
       navigate("/");
     }
+  }
+  useEffect(() => {
+    console.log("WrappedRoutes mounted");
+    navigateToLogin();
+    
+   
+
+   
+const handleVisibilityChange = () => {
+  if (!document.hidden) {
+    console.log("Doc alive");
+    navigateToLogin();
   }
 };
 
