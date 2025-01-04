@@ -27,7 +27,7 @@ const Loading = () => (
       // backgroundColor: '#f0f0f0', // Optional: Add a background color
     }}
   >
-    <span style={{ paddingRight: '5px'}}>Loading...</span>
+    <span style={{ paddingRight: '5px'}}>Welcome...</span>
    <i className="pi pi-spin pi-spinner-dotted"></i>
   </div>
 );
