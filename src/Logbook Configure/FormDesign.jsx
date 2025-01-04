@@ -894,6 +894,33 @@ const FormDesign = ({
             </>
           }
         >
+          {/* <div className="p-field">
+            <label htmlFor="colSpan">ColSpan</label>
+            <InputNumber
+              // disabled={true}
+              id="colSpan"
+              value={colSpan}
+              onValueChange={handleColSpanChange}
+              min={1}
+              mode="decimal"
+              showButtons
+              max={100}
+            />
+          </div>
+          <div className="p-field">
+            <label htmlFor="rowSpan">RowSpan</label>
+            <InputNumber
+              // disabled={true}
+              id="rowSpan"
+              value={rowSpan}
+              onValueChange={handleRowSpanChange}
+              min={1}
+              mode="decimal"
+              showButtons
+              max={100}
+            />
+          </div> */}
+
           <div>
             {selectedFieldType !== "Image" && (
               <>

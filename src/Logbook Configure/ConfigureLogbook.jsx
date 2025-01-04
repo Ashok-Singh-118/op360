@@ -2,6 +2,8 @@ import { Dropdown } from "primereact/dropdown"; // Import Dropdown
 import { FileUpload } from "primereact/fileupload";
 import { Toast } from "primereact/toast";
 import React, { useEffect, useRef, useState } from "react";
+import GroupIcon from "@mui/icons-material/Group";
+import PersonIcon from "@mui/icons-material/Person";
 
 import { Avatar, Container, IconButton, Tooltip } from "@mui/material";
 import axios from "axios";
@@ -25,7 +27,8 @@ import { getAllCellInfoByFormNameAndVersion } from "../Logbook/LogbookApi";
 import PickListAPI from "./PickListAPI";
 import { extendTokenExpiration } from "../helper/AuthService";
 import SwitchButton from "./SwitchButton";
-
+import HomeIcon from "@mui/icons-material/Home"; // Import home icon
+import LogbookMaster from "./LogbookMaster";
 const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   console.log("tableForm : ", tableForm);
   const [isFileUploaded, setIsFileUploaded] = useState(false);
@@ -33,7 +36,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   const [snackbarText, setSnackbarText] = useState("Data saved !"); // Text for the snackbar notification
   const [snackbarSeverity, setsnackbarSeverity] = useState("success"); // Severity level for the snackbar (success, error, etc.)
   const [snackbarOpen, setSnackbarOpen] = useState(false); // Boolean to control snackbar visibility
-
+  const [showCreation, setShowCreation] = useState(false); // State to control visibility of creation form
   const [sheetList, setSheetList] = useState([]); // State for storing sheet list
   const [selectedSheet, setSelectedSheet] = useState(null); // State for selected sheet
   const [allSheet, setAllSheet] = useState(null);
@@ -231,7 +234,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       setExistingForm(tableForm);
       setSheetDetails(updatedData);
       setSelectedSheet(tableForm?.formName);
-      setIsPublicAccess(tableForm.isPublicAccess);
+      setIsPublicAccess(tableForm?.publicAccess);
     }
   };
 
@@ -368,7 +371,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       versionNumber: existingForm?.versionNumber + 1 || 1,
       isActiveForm: false,
       tenantId: getTenantID(),
-      isPublicAccess: isPublicAccess,
+      publicAccess: isPublicAccess,
       cellInfo: sheetDetails.flatMap((form) => form.cellInfo),
     };
 
@@ -408,7 +411,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       formatID: formatID,
       versionNumber: existingForm?.versionNumber,
       isActiveForm: existingForm?.isActiveForm || false,
-      isPublicAccess: isPublicAccess,
+      publicAccess: isPublicAccess,
       tenantId: getTenantID(),
       cellInfo: sheetDetails.flatMap((form) => form.cellInfo),
     };
@@ -539,6 +542,14 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
         style={{ background: "#DBE0E9", padding: "0.4rem 1.25rem" }}
       >
         <div className="flex align-items-center gap-2">
+          <HomeIcon
+            style={{ cursor: "pointer" }}
+            color="primary"
+            onClick={() => {
+              // The 'onClick' event handler sets the 'showCreation' state to true when clicked.
+              setShowCreation(true);
+            }}
+          />
           <span className="font-bold text-sm">{`Document Information for ${selectedSheet}`}</span>
         </div>
 
@@ -566,6 +577,10 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
             <SwitchButton
               isPublicAccess={isPublicAccess}
               setIsPublicAccess={setIsPublicAccess}
+              offLabel="Only Me"
+              onLabel="Public"
+              OffIcon={PersonIcon}
+              OnIcon={GroupIcon}
             />
           )}
 
@@ -576,69 +591,74 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     );
   };
   return (
-    <Container sx={{ margin: "auto 70px", maxWidth: "95% !important" }}>
-      {!isFileUploaded && tableForm === null ? (
-        // Show file upload component if no file uploaded
-        <FileUpload
-          name="invoice"
-          accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          customUpload={true}
-          uploadHandler={invoiceUploadHandler}
-          mode="basic"
-          auto={true}
-          chooseLabel="Upload Excel"
-        />
-      ) : (
-        // Show the main content after file upload
-        <div>
-          {/* Dropdown for selecting sheet */}
-          {sheetList.length > 0 && isFileUploaded && (
-            <div className="mt-3">
-              <Dropdown
-                id="sheetDropdown"
-                value={selectedSheet}
-                options={sheetList.map((sheet) => ({
-                  label: sheet,
-                  value: sheet,
-                }))}
-                onChange={(e) => setSelectedSheet(e.value)}
-                placeholder="Select a Sheet"
-              />
-            </div>
-          )}
-
-          <br></br>
-          {sheetDetails.length > 0 && (
+    <>
+      {!showCreation ? (
+        <Container sx={{ margin: "auto 70px", maxWidth: "95% !important" }}>
+          {!isFileUploaded && tableForm === null ? (
+            // Show file upload component if no file uploaded
+            <FileUpload
+              name="invoice"
+              accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              customUpload={true}
+              uploadHandler={invoiceUploadHandler}
+              mode="basic"
+              auto={true}
+              chooseLabel="Upload Excel"
+            />
+          ) : (
+            // Show the main content after file upload
             <div>
-              <Panel
-                toggleable
-                // header={`Document Information for ${selectedSheet}`}
-                headerTemplate={documentHeaderTemplate}
-              >
-                <DocumentForm
-                  department={department}
-                  setDepartment={setDepartment}
-                  group={group}
-                  setGroup={setGroup}
-                  documentId={documentId}
-                  setDocumentId={setDocumentId}
-                  formatID={formatID}
-                  setformatID={setformatID}
-                  disable={disable}
-                ></DocumentForm>
-              </Panel>
-              <br></br>
-              <Panel toggleable headerTemplate={headerTemplate}>
-                <div className="LogbookGridStyle" style={{ overflow: "auto" }}>
-                  <FormGrid
-                    tableForm={tableForm}
-                    sheetDetails={sheetDetails}
-                    setSheetDetails={setSheetDetails}
+              {/* Dropdown for selecting sheet */}
+              {sheetList.length > 0 && isFileUploaded && (
+                <div className="mt-3">
+                  <Dropdown
+                    id="sheetDropdown"
+                    value={selectedSheet}
+                    options={sheetList.map((sheet) => ({
+                      label: sheet,
+                      value: sheet,
+                    }))}
+                    onChange={(e) => setSelectedSheet(e.value)}
+                    placeholder="Select a Sheet"
                   />
                 </div>
-              </Panel>
+              )}
+
               <br></br>
-              {/* <Panel
+              {sheetDetails.length > 0 && (
+                <div>
+                  <Panel
+                    toggleable
+                    // header={`Document Information for ${selectedSheet}`}
+                    headerTemplate={documentHeaderTemplate}
+                  >
+                    <DocumentForm
+                      department={department}
+                      setDepartment={setDepartment}
+                      group={group}
+                      setGroup={setGroup}
+                      documentId={documentId}
+                      setDocumentId={setDocumentId}
+                      formatID={formatID}
+                      setformatID={setformatID}
+                      disable={disable}
+                    ></DocumentForm>
+                  </Panel>
+                  <br></br>
+                  <Panel toggleable headerTemplate={headerTemplate}>
+                    <div
+                      className="LogbookGridStyle"
+                      style={{ overflow: "auto" }}
+                    >
+                      <FormGrid
+                        tableForm={tableForm}
+                        sheetDetails={sheetDetails}
+                        setSheetDetails={setSheetDetails}
+                      />
+                    </div>
+                  </Panel>
+                  <br></br>
+                  {/* <Panel
                 toggleable={true}
                 collapsed={true}
                 header={`Logbook Table Query`}
@@ -678,103 +698,112 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                 </div>
               </Panel>
               <br></br> */}
-              <Panel
-                toggleable={true}
-                collapsed={true}
-                header={
-                  <span className="font-bold text-sm">Logbook Save Query</span>
-                }
-                className="LogbookGridStyle"
-              >
-                <PickListDemo
-                  data={sheetDetails}
-                  textAreaValue={textAreaValue}
-                  setTextAreaValue={setTextAreaValue}
-                ></PickListDemo>
-                {/* <PickListAPI
+                  <Panel
+                    toggleable={true}
+                    collapsed={true}
+                    header={
+                      <span className="font-bold text-sm">
+                        Logbook Save Query
+                      </span>
+                    }
+                    className="LogbookGridStyle"
+                  >
+                    <PickListDemo
+                      data={sheetDetails}
+                      textAreaValue={textAreaValue}
+                      setTextAreaValue={setTextAreaValue}
+                    ></PickListDemo>
+                    {/* <PickListAPI
                   data={sheetDetails}
                   textAreaValue={textAreaValue}
                   setTextAreaValue={setTextAreaValue}
                 ></PickListAPI> */}
-              </Panel>
+                  </Panel>
 
-              <br></br>
-              {(tableForm?.publicAccess === true ||
-                (tableForm?.publicAccess === false &&
-                  loggedInUser?.trim() === tableForm?.userId?.trim()) ||
-                tableForm === null) && (
-                <Button
-                  onClick={handleSave}
-                  label="Save" // Button label
-                  icon="pi pi-save"
-                  disabled={
-                    !department ||
-                    !documentId ||
-                    !group?.length > 0 ||
-                    !formatID
-                  }
-                  className="p-button p-link mr-4" // Use PrimeReact's built-in class for default styling
-                  style={{
-                    backgroundColor: "#4169e1", // Desired button color
-                    color: "white", // White text color
-                    padding: "10px 20px", // Padding for the button
-                    borderRadius: "5px", // Rectangular shape with slightly rounded corners
-                    border: "none", // No border
-                    cursor: "pointer", // Pointer cursor on hover
-                    alignSelf: "flex-start", // Align button to the left
-                  }}
-                />
+                  <br></br>
+                  {(tableForm?.publicAccess === true ||
+                    (tableForm?.publicAccess === false &&
+                      loggedInUser?.trim() === tableForm?.userId?.trim()) ||
+                    tableForm === null) && (
+                    <Button
+                      onClick={handleSave}
+                      label="Save" // Button label
+                      icon="pi pi-save"
+                      disabled={
+                        !department ||
+                        !documentId ||
+                        !group?.length > 0 ||
+                        !formatID
+                      }
+                      className="p-button p-link mr-4" // Use PrimeReact's built-in class for default styling
+                      style={{
+                        backgroundColor: "#4169e1", // Desired button color
+                        color: "white", // White text color
+                        padding: "10px 20px", // Padding for the button
+                        borderRadius: "5px", // Rectangular shape with slightly rounded corners
+                        border: "none", // No border
+                        cursor: "pointer", // Pointer cursor on hover
+                        alignSelf: "flex-start", // Align button to the left
+                      }}
+                    />
+                  )}
+                </div>
               )}
             </div>
           )}
+          <div>
+            <SnackbarComponent
+              openPopup={snackbarOpen} // State to control snackbar open/close
+              setOpenPopup={setSnackbarOpen} // Function to update snackbar state
+              dialogMessage={snackbarText} // Message to display in the snackbar
+              snackbarSeverity={snackbarSeverity} // Severity level of the snackbar (e.g., success, error)
+            />
+          </div>
+          <div>
+            <Dialog
+              header={selectedSheet}
+              visible={isViewLogbook}
+              maximizable
+              maskClassName="zindexforDailog"
+              maskStyle={{ zIndex: "310 !important" }}
+              style={{ width: "90%", height: "90%", margin: "auto" }}
+              onHide={() => {
+                if (!isViewLogbook) return;
+                setIsViewLogbook(false);
+              }}
+            >
+              <br></br>
+              <LogbookForm logData={logData}></LogbookForm>
+              <br></br>
+            </Dialog>
+            {/* {logData?.length > 0 && <LogbookForm logData={logData}></LogbookForm>} */}
+
+            <CustomDialog
+              open={delOpen} // State to control dialog open/close
+              setOpen={setDelOpen} // Function to update dialog state
+              proceedButtonText={"YES"} // Text for the proceed button
+              proceedButtonClick={handleDelete} // Function to call on proceed
+              cancelButtonText={"NO"} // Text for the cancel button
+              // content={"Do you want to chnage the version number ?"}
+            />
+            <CustomDialog
+              open={verChnageOpen} // State to control dialog open/close
+              setOpen={setVerChnageOpen} // Function to update dialog state
+              proceedButtonText={"YES"} // Text for the proceed button
+              proceedButtonClick={handleChangeVersion} // Function to call on proceed
+              cancelButtonText={"NO"} // Text for the cancel button
+              notProceedButtonClick={handleDontChangeVersion}
+              content={"Do you want to chnage the version number ?"}
+            />
+          </div>
+        </Container>
+      ) : (
+        // If 'showCreation' is true, render the following componet (AssetMasterTest).
+        <div>
+          <LogbookMaster></LogbookMaster>
         </div>
       )}
-      <div>
-        <SnackbarComponent
-          openPopup={snackbarOpen} // State to control snackbar open/close
-          setOpenPopup={setSnackbarOpen} // Function to update snackbar state
-          dialogMessage={snackbarText} // Message to display in the snackbar
-          snackbarSeverity={snackbarSeverity} // Severity level of the snackbar (e.g., success, error)
-        />
-      </div>
-      <div>
-        <Dialog
-          header={selectedSheet}
-          visible={isViewLogbook}
-          maximizable
-          maskClassName="zindexforDailog"
-          maskStyle={{ zIndex: "310 !important" }}
-          style={{ width: "90%", height: "90%", margin: "auto" }}
-          onHide={() => {
-            if (!isViewLogbook) return;
-            setIsViewLogbook(false);
-          }}
-        >
-          <br></br>
-          <LogbookForm logData={logData}></LogbookForm>
-          <br></br>
-        </Dialog>
-        {/* {logData?.length > 0 && <LogbookForm logData={logData}></LogbookForm>} */}
-
-        <CustomDialog
-          open={delOpen} // State to control dialog open/close
-          setOpen={setDelOpen} // Function to update dialog state
-          proceedButtonText={"YES"} // Text for the proceed button
-          proceedButtonClick={handleDelete} // Function to call on proceed
-          cancelButtonText={"NO"} // Text for the cancel button
-          // content={"Do you want to chnage the version number ?"}
-        />
-        <CustomDialog
-          open={verChnageOpen} // State to control dialog open/close
-          setOpen={setVerChnageOpen} // Function to update dialog state
-          proceedButtonText={"YES"} // Text for the proceed button
-          proceedButtonClick={handleChangeVersion} // Function to call on proceed
-          cancelButtonText={"NO"} // Text for the cancel button
-          notProceedButtonClick={handleDontChangeVersion}
-          content={"Do you want to chnage the version number ?"}
-        />
-      </div>
-    </Container>
+    </>
   );
 };
 

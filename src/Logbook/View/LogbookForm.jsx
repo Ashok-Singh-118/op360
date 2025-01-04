@@ -60,7 +60,10 @@ import {
 } from "../LogbookApi";
 import LogbookSkeleton from "./LogbookSkeleton";
 import FileDownloadComponent from "../../Logbook Configure/FileDownloadComponent";
-
+import SwitchButton from "../../Logbook Configure/SwitchButton";
+import MicOffIcon from "@mui/icons-material/MicOff";
+import MicIcon from "@mui/icons-material/Mic";
+import SwitchMicButton from "../../Logbook Configure/SwitchMicButton";
 /**
  * LogbookForm Component
  *
@@ -124,6 +127,7 @@ function LogbookForm({ logData }) {
     occupiedGrid: [],
   });
   const [selectedFileContent, setSelectedFileContent] = useState(null);
+  const [isPublicAccess, setIsPublicAccess] = useState(false);
   // const [pollObj, setPollObj] = useState([
   // {
   //   autoRefresh: false,
@@ -132,6 +136,26 @@ function LogbookForm({ logData }) {
   // },
   // ]);
   const [pollObj, setPollObj] = useState([]);
+
+  function cellIdToExcelReference(cellId) {
+    // Split the cellId into row and column parts
+    const parts = cellId.split("_"); // Assuming the format is '_row_column'
+
+    // Extract the row and column numbers from the parts
+    const row = parts[1]; // Row number
+    let col = parseInt(parts[2]); // Column number (convert to integer)
+
+    // Convert column number to Excel letter
+    let columnLetter = "";
+    while (col > 0) {
+      col--; // Adjusting to 0-based index
+      columnLetter = String.fromCharCode((col % 26) + 65) + columnLetter; // Insert the letter at the beginning
+      col = Math.floor(col / 26); // Reassign col to handle cases like AA, AB, etc.
+    }
+
+    // Return the Excel-style cell reference
+    return columnLetter + row;
+  }
 
   /**
    * Retrieves the tenant ID from session storage, decrypts it, and returns it along
@@ -3128,6 +3152,17 @@ function LogbookForm({ logData }) {
       <div style={{ marginLeft: "3rem" }}>
         {/* Above the div section is used for improved visibility */}
         <Container maxWidth="xl" sx={{ padding: "0" }}>
+          <SwitchMicButton
+            isPublicAccess={isPublicAccess}
+            setIsPublicAccess={setIsPublicAccess}
+            offLabel="Mic OFF"
+            onLabel="Mic ON"
+            OffIcon={MicOffIcon}
+            OnIcon={MicIcon}
+            updatedGridDataTest={gridDataTest}
+            setGridDataTest={setGridDataTest}
+          />
+          <br></br>
           <Grid style={containerStyle}>
             {gridDataTest.map((item, index) =>
               item.cellData.map((elem, ind) => (
@@ -3159,6 +3194,21 @@ function LogbookForm({ logData }) {
                           )
                         }
                       />
+                    )}
+
+                  {elem.editable &&
+                    elem.fieldType !== "Image" &&
+                    elem.fieldType !== "Button" &&
+                    isPublicAccess && (
+                      <span
+                        style={{
+                          color: "red",
+                          fontSize: "15px",
+                          fontWeight: "bold",
+                        }}
+                      >
+                        {cellIdToExcelReference(elem.cellId)}
+                      </span>
                     )}
                   {elem.fieldType === "Image" && (
                     <Image

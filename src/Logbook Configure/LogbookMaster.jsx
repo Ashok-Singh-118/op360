@@ -33,6 +33,7 @@ import { ProgressBar } from "primereact/progressbar";
 import { Dialog } from "primereact/dialog";
 import LogbookForm from "../Logbook/View/LogbookForm";
 import SwitchButton from "./SwitchButton";
+import MicToggle from "./MicToggle";
 const LogbookMaster = () => {
   const [globalFilter, setGlobalFilter] = useState("");
   const isMobile = useMediaQuery("(max-width:600px)");
@@ -254,9 +255,8 @@ const LogbookMaster = () => {
     <Button
       icon="pi pi-eye"
       rounded
-      
       text
-     // style={{ background: "#e3f2fd" }}
+      // style={{ background: "#e3f2fd" }}
       className="p-button-rounded p-button-info"
       onClick={() => handleViewButtonClick(rowData)} // no need for async here
     />
@@ -484,7 +484,7 @@ const LogbookMaster = () => {
                         color="primary"
                       >
                         <MuiChip
-                           //color={rowData.isActiveForm ? "success" : "error"}
+                          //color={rowData.isActiveForm ? "success" : "error"}
                           size="small"
                           //variant="outlined"
                           sx={{ maxWidth: "8rem" }}
