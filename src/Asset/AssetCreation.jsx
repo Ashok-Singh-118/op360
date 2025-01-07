@@ -37,7 +37,8 @@ import SnackbarComponent from "../components/shared/snackbar/customSnackbar"; //
 import Textfield from "../components/shared/textfield/textfield.component"; // Import custom text field component
 import CustomTreeView from "../components/shared/tree/tree.component"; // Import custom tree view component
 import { MultiSelect } from "primereact/multiselect"; // Import MultiSelect component from PrimeReact
-import QRCode from "react-qr-code"; // Import QR code component
+// import QRCode from "react-qr-code"; // Import QR code component
+import { QRCodeSVG } from "qrcode.react";
 import PeopleIcon from "@mui/icons-material/People";
 import {
   CheckAssetGroupExists, // Import function to check if asset group exists
@@ -1163,36 +1164,57 @@ export default function AssetCreation({
     }
   };
 
+  // const QRcodeGenerator = ({ value, size = 100 }) => {
+  //   // QRcodeGenerator is a functional component that generates a QR code based on a provided value.
+  //   // The 'value' is the text or data you want to encode into the QR code.
+  //   // The 'size' is an optional parameter that sets the size of the QR code (default is 100).
+  //   console.log("Value : ", value);
+
+  //   return (
+  //     // The return statement renders the QRCode component that generates the actual QR code.
+
+  //     // <QRCode
+  //     //   title={1234}
+  //     //   // The 'title' attribute is set to the 'value', which provides context or a description of the QR code.
+
+  //     //   size={size}
+  //     //   // The 'size' property defines the size of the QR code. It defaults to 100 but can be overridden by passing a custom value.
+
+  //     //   style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+  //     //   // The 'style' ensures that the QR code will be responsive.
+  //     //   // 'height: auto' allows the height to adjust automatically to preserve the aspect ratio.
+  //     //   // 'maxWidth: 100%' ensures the QR code won't exceed the width of its container.
+  //     //   // 'width: 100%' allows it to fill the width of its container for better scalability.
+
+  //     //   value={String(1234)}
+  //     //   // The 'value' property is the actual data or text that will be encoded in the QR code.
+
+  //     //   viewBox={`0 0 256 256`}
+  //     //   // The 'viewBox' is set to a 256x256 canvas, which is the default canvas size for many QR codes.
+
+  //     //   errorCorrectLevel="H"
+  //     // />
+  //   );
+  // };
   const QRcodeGenerator = ({ value, size = 100 }) => {
-    // QRcodeGenerator is a functional component that generates a QR code based on a provided value.
-    // The 'value' is the text or data you want to encode into the QR code.
-    // The 'size' is an optional parameter that sets the size of the QR code (default is 100).
+    console.log("Value : ", value);
 
     return (
-      // The return statement renders the QRCode component that generates the actual QR code.
-
-      <QRCode
-        title={value}
-        // The 'title' attribute is set to the 'value', which provides context or a description of the QR code.
-
-        size={size}
-        // The 'size' property defines the size of the QR code. It defaults to 100 but can be overridden by passing a custom value.
-
-        style={{ height: "auto", maxWidth: "100%", width: "100%" }}
-        // The 'style' ensures that the QR code will be responsive.
-        // 'height: auto' allows the height to adjust automatically to preserve the aspect ratio.
-        // 'maxWidth: 100%' ensures the QR code won't exceed the width of its container.
-        // 'width: 100%' allows it to fill the width of its container for better scalability.
-
-        value={value}
-        // The 'value' property is the actual data or text that will be encoded in the QR code.
-
-        viewBox={`0 0 256 256`}
-        // The 'viewBox' is set to a 256x256 canvas, which is the default canvas size for many QR codes.
-      />
+      <div style={{ height: "10px", maxWidth: "100%", width: "100%" }}>
+        <QRCodeSVG
+          title={String(value)} // Use dynamic value passed as prop
+          size={size}
+          // style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+          value={String(value)} // Ensure the value is a string
+          // viewBox={`0 0 256 256`}
+          // Set the error correction level and ensure typeNumber is handled correctly
+          level="H" // Set error correction level to 'H' (highest)
+          style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+        />
+        <br />
+      </div>
     );
   };
-
   return (
     <>
       {/* The Fragment allows grouping multiple elements without adding extra nodes to the DOM. */}
@@ -1537,11 +1559,13 @@ export default function AssetCreation({
                                   <div
                                     style={{ height: "100px", width: "100px" }}
                                   >
-                                    {/* <QRcodeGenerator value={childNodeId} /> */}
+                                    <QRcodeGenerator value={childNodeId} />
+                                    <br />
                                     {/* The QRcodeGenerator component is called with the value of 'childNodeId' 
                       to generate a QR code. */}
                                   </div>
                                 )}
+                                <br />
                                 <br />
                                 <div style={{ display: "flex" }}>
                                   <Textfield
@@ -1893,9 +1917,11 @@ export default function AssetCreation({
                                           width: "80px", // Fixed width for QR code container
                                         }}
                                       >
-                                        {/* <QRcodeGenerator
+                                        <QRcodeGenerator
                                           value={selectedNode.id} // Pass the selected node's ID to the QR code generator
-                                        /> */}
+                                        />
+                                        <br />
+                                        <br />
                                       </div>
                                       {/* <Typography
                                       style={{
