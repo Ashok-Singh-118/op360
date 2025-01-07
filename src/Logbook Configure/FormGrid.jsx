@@ -53,41 +53,40 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
   const [resultArray, setResultArray] = useState([]);
   const loggedInUser = getCurrentUser();
   useEffect(() => {
+    // setSelectedCells(new Set());
     console.log("toggled cell in UseEffect : ", toggledCell);
     const filteredArray = [];
     console.log("selected cells in useEffect  : ", selectedCells);
     setResultArray([]);
 
-    setSelectedCells(new Set());
     // Iterate through the JSON array to filter cells
     if (toggledCell) {
       sheetDetails.forEach((form) => {
         form.cellInfo.forEach((cell) => {
-          // Check if dependentFields array exists and contains depCellId
-          if (cell.dependentFields) {
-            const isDependent = cell.dependentFields.some(
-              (depField) => depField.cellId === toggledCell.cellId
-            );
-            if (isDependent) {
+          // Loop through each selected cell and match the cellId
+          selectedCells.forEach((selectedCellId) => {
+            // Check if the cellId matches any of the selected cells
+            if (cell.cellId === selectedCellId) {
               filteredArray.push(cell);
             }
-          }
+          });
         });
       });
 
       // Update the state with the filtered array
       console.log("filter array : ", filteredArray);
 
-      const updatedSelectedCells = new Set(selectedCells); // Make a copy of selectedCells
-      console.log("resultArray in function : ", filteredArray);
-      if (filteredArray && Array.isArray(filteredArray)) {
-        filteredArray.forEach((field) => {
-          if (field.cellId) {
-            updatedSelectedCells.add(field.cellId); // Add dependent field's cellId to the set
-          }
-        });
-      }
-      setSelectedCells(updatedSelectedCells);
+      // const updatedSelectedCells = new Set(selectedCells); // Make a copy of selectedCells
+      // console.log("resultArray in function : ", filteredArray);
+      // if (filteredArray && Array.isArray(filteredArray)) {
+      //   filteredArray.forEach((field) => {
+      //     if (field.cellId) {
+      //       updatedSelectedCells.add(field.cellId); // Add dependent field's cellId to the set
+      //     }
+      //   });
+      // }
+      // console.log("New Selected IDs : ", updatedSelectedCells);
+      // setSelectedCells(updatedSelectedCells);
 
       setResultArray(filteredArray);
     }
@@ -95,20 +94,18 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
     if (clickedCell) {
       sheetDetails.forEach((form) => {
         form.cellInfo.forEach((cell) => {
-          // Check if dependentFields array exists and contains depCellId
-          if (cell.dependentFields) {
-            const isDependent = cell.dependentFields.some(
-              (depField) => depField.cellId === clickedCell.cellId
-            );
-            if (isDependent) {
+          // Loop through each selected cell and match the cellId
+          selectedCells.forEach((selectedCellId) => {
+            // Check if the cellId matches any of the selected cells
+            if (cell.cellId === selectedCellId) {
               filteredArray.push(cell);
             }
-          }
+          });
         });
       });
 
       // Update the state with the filtered array
-      console.log("filter array : ", filteredArray);
+      console.log("filter array for clicked Cell : ", filteredArray);
 
       const updatedSelectedCells = new Set(selectedCells); // Make a copy of selectedCells
       console.log("resultArray in function : ", filteredArray);
@@ -329,89 +326,89 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
 
       // const selectedCell = '_3_2'; // Single cellId string
 
-      const selectedCellObjects = (() => {
-        const cell = sheetDetails
-          .flatMap((form) => form.cellInfo)
-          .find((cell) => cell.cellId === switchStates.toggledCellId);
+      // const selectedCellObjects = (() => {
+      //   const cell = sheetDetails
+      //     .flatMap((form) => form.cellInfo)
+      //     .find((cell) => cell.cellId === switchStates.toggledCellId);
 
-        // If the cell exists, return the modified cell object
-        if (cell) {
-          return [{ ...cell, dependent: true }];
-        }
-        return []; // Return an empty array if no cell is found
-      })();
+      //   // If the cell exists, return the modified cell object
+      //   if (cell) {
+      //     return [{ ...cell, dependent: true }];
+      //   }
+      //   return []; // Return an empty array if no cell is found
+      // })();
 
-      console.log("to be dependent Cell : ", selectedCellObjects);
+      // console.log("to be dependent Cell : ", selectedCellObjects);
 
-      // const depCellId = "_2_2"; // The cell ID to match for dependent: true
+      // // const depCellId = "_2_2"; // The cell ID to match for dependent: true
 
-      const updatedSheetDetailsWithDependentFields = sheetDetails.map(
-        (form) => {
-          return {
-            ...form,
-            cellInfo: form.cellInfo.map((cell) => {
-              const isCellSelected = [...selectedCells].some((value) => {
-                return cell.cellId?.trim() === value?.trim();
-              });
+      // const updatedSheetDetailsWithDependentFields = sheetDetails.map(
+      //   (form) => {
+      //     return {
+      //       ...form,
+      //       cellInfo: form.cellInfo.map((cell) => {
+      //         const isCellSelected = [...selectedCells].some((value) => {
+      //           return cell.cellId?.trim() === value?.trim();
+      //         });
 
-              // Update dependentFields if the cell is selected
-              if (isCellSelected) {
-                console.log("Updating cell with dependentFields:", cell.cellId);
+      //         // Update dependentFields if the cell is selected
+      //         if (isCellSelected) {
+      //           console.log("Updating cell with dependentFields:", cell.cellId);
 
-                cell = {
-                  ...cell,
-                  dependentFields: [
-                    ...(cell.dependentFields || []), // Preserve existing data
-                    ...selectedCellObjects, // Add new data
-                  ].filter(
-                    (item, index, array) =>
-                      array.findIndex(
-                        (element) => element.cellId === item.cellId
-                      ) === index // Ensure uniqueness by cellId
-                  ),
-                };
-              }
+      //           cell = {
+      //             ...cell,
+      //             dependentFields: [
+      //               ...(cell.dependentFields || []), // Preserve existing data
+      //               ...selectedCellObjects, // Add new data
+      //             ].filter(
+      //               (item, index, array) =>
+      //                 array.findIndex(
+      //                   (element) => element.cellId === item.cellId
+      //                 ) === index // Ensure uniqueness by cellId
+      //             ),
+      //           };
+      //         }
 
-              // Remove selectedCellObjects if the cell is not selected
-              if (!isCellSelected) {
-                console.log(
-                  "Removing selectedCellObjects from dependentFields:",
-                  cell.cellId
-                );
+      //         // Remove selectedCellObjects if the cell is not selected
+      //         if (!isCellSelected) {
+      //           console.log(
+      //             "Removing selectedCellObjects from dependentFields:",
+      //             cell.cellId
+      //           );
 
-                cell = {
-                  ...cell,
-                  dependentFields: (cell.dependentFields || []).filter(
-                    (item) =>
-                      !selectedCellObjects.some(
-                        (selected) => selected.cellId === item.cellId
-                      )
-                  ), // Remove selectedCellObjects if not selected
-                };
-              }
+      //           cell = {
+      //             ...cell,
+      //             dependentFields: (cell.dependentFields || []).filter(
+      //               (item) =>
+      //                 !selectedCellObjects.some(
+      //                   (selected) => selected.cellId === item.cellId
+      //                 )
+      //             ), // Remove selectedCellObjects if not selected
+      //           };
+      //         }
 
-              console.log("I am Here");
-              // Update dependent if the cell matches the toggledCellId
-              if (cell.cellId?.trim() === switchStates.toggledCellId.trim()) {
-                console.log("Updating cell with dependent: true:", cell.cellId);
-                cell = {
-                  ...cell,
-                  dependent: true, // Add dependent: true for matching depCellId
-                };
-              }
+      //         console.log("I am Here");
+      //         // Update dependent if the cell matches the toggledCellId
+      //         if (cell.cellId?.trim() === switchStates.toggledCellId.trim()) {
+      //           console.log("Updating cell with dependent: true:", cell.cellId);
+      //           cell = {
+      //             ...cell,
+      //             dependent: true, // Add dependent: true for matching depCellId
+      //           };
+      //         }
 
-              return cell; // Return the updated or original cell
-            }),
-          };
-        }
-      );
+      //         return cell; // Return the updated or original cell
+      //       }),
+      //     };
+      //   }
+      // );
 
-      console.log(
-        "updatedSheetDetailsWithDependentFields ",
-        updatedSheetDetailsWithDependentFields
-      );
+      // console.log(
+      //   "updatedSheetDetailsWithDependentFields ",
+      //   updatedSheetDetailsWithDependentFields
+      // );
 
-      setSheetDetails(updatedSheetDetailsWithDependentFields);
+      // setSheetDetails(updatedSheetDetailsWithDependentFields);
       // setSelectedCells(new Set());
     }
   };
@@ -460,8 +457,11 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
   };
 
   useEffect(() => {
-    console.log("clicked Cell In UseEffect : ", clickedCell);
     if (clickedCell) {
+      console.log("clicked Cell In UseEffect : ", clickedCell);
+
+      console.log("My OnHide Toggle : ", visible);
+
       const updatedData = sheetDetails.map((form) => ({
         ...form,
         cellInfo: form.cellInfo.map((cell) =>
@@ -469,12 +469,113 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
         ),
       }));
 
-      if (JSON.stringify(updatedData) !== JSON.stringify(sheetDetails)) {
-        setSheetDetails(updatedData);
+      console.log("My Switches : ", switchStates);
+      console.log("My Selected cell s : ", selectedCells);
+      console.log("Updated Data : ", updatedData);
+      let updatedSheetDetailsWithDependentFields = updatedData;
+
+      if (!visible) {
+        if (selectedCells && selectedCells.size > 0) {
+          const selectedCellObjects = (() => {
+            const cell = updatedData
+              .flatMap((form) => form.cellInfo)
+              .find((cell) => cell.cellId === clickedCell.cellId);
+
+            if (cell) {
+              return [{ ...cell, dependent: true }];
+            }
+            return [];
+          })();
+
+          // const selectedCellObjects = (() => {
+          //   // Convert the set to an array and map each selected cell ID to the desired structure
+          //   return Array.from(selectedCells).flatMap((selectedCellId) => {
+          //     const cell = sheetDetails
+          //       .flatMap((form) => form.cellInfo)
+          //       .find((cell) => cell.cellId === selectedCellId);
+
+          //     if (cell) {
+          //       return [{ ...cell, dependent: true }];
+          //     }
+          //     return [];
+          //   });
+          // })();
+
+          console.log("to be dependent Cell : ", selectedCellObjects);
+
+          updatedSheetDetailsWithDependentFields = updatedData.map((form) => ({
+            ...form,
+            cellInfo: form.cellInfo.map((cell) => {
+              const isCellSelected = selectedCells.has(cell.cellId?.trim());
+              // const isCellSelected =
+              //   cell.cellId?.trim() === clickedCell?.cellId?.trim();
+              // Update dependentFields if the cell is selected
+              if (isCellSelected) {
+                console.log("Updating cell with dependentFields:", cell.cellId);
+
+                return {
+                  ...cell,
+                  dependentFields: [
+                    ...(cell.dependentFields || []),
+                    ...selectedCellObjects,
+                  ].filter(
+                    (item, index, array) =>
+                      array.findIndex(
+                        (element) => element.cellId === item.cellId
+                      ) === index
+                  ),
+                };
+              }
+
+              // Remove selectedCellObjects if the cell is not selected
+              if (!isCellSelected) {
+                console.log(
+                  "Removing selectedCellObjects from dependentFields:",
+                  cell.cellId
+                );
+
+                return {
+                  ...cell,
+                  dependentFields: (cell.dependentFields || []).filter(
+                    (item) =>
+                      !selectedCellObjects.some(
+                        (selected) => selected.cellId === item.cellId
+                      )
+                  ),
+                };
+              }
+
+              // Update dependent if the cell matches the toggledCellId
+              if (cell.cellId?.trim() === clickedCell?.cellId.trim()) {
+                console.log("Updating cell with dependent: true:", cell.cellId);
+                return {
+                  ...cell,
+                  dependent: true,
+                };
+              }
+
+              return cell;
+            }),
+          }));
+          console.log(
+            "updatedSheetDetailsWithDependentFields : ",
+            updatedSheetDetailsWithDependentFields
+          );
+
+          setSheetDetails(updatedSheetDetailsWithDependentFields);
+          setSelectedCells(new Set());
+        }
       }
-      if (clickedCellForIcon) {
-        setClickedCells((prev) => new Set(prev).add(clickedCellForIcon.cellId)); // Mark cell as clicked
+      if (
+        JSON.stringify(updatedSheetDetailsWithDependentFields) !==
+        JSON.stringify(sheetDetails)
+      ) {
+        setSheetDetails(updatedSheetDetailsWithDependentFields);
       }
+      // setSheetDetails(updatedData);
+    }
+    if (clickedCellForIcon) {
+      setClickedCells((prev) => new Set(prev).add(clickedCellForIcon.cellId));
     }
   }, [clickedCell, sheetDetails, setSheetDetails, clickedCellForIcon]);
 
@@ -797,6 +898,37 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                                           toggledCellId: cell.cellId,
                                         };
                                         setSwitchStates(newSwitchStates);
+
+                                        sheetDetails.forEach((form) => {
+                                          form.cellInfo.forEach((sheetCell) => {
+                                            if (
+                                              sheetCell.dependentFields &&
+                                              sheetCell.dependentFields.some(
+                                                (depField) =>
+                                                  depField.cellId ===
+                                                  cell.cellId
+                                              )
+                                            ) {
+                                              console.log(
+                                                "sheetCell : ",
+                                                sheetCell
+                                              );
+                                              selectedCells.add(
+                                                sheetCell.cellId
+                                              ); // Directly add the dependent field's cellId to the set
+                                            }
+                                          });
+                                        });
+
+                                        console.log(
+                                          "Selected Cell on toggle : ",
+                                          selectedCells
+                                        );
+
+                                        // Update the state with the updated selectedCells set
+                                        setSelectedCells(
+                                          new Set(selectedCells)
+                                        );
                                         setToggledCell(cell);
                                         // Check if any switch is on, update showCheckbox accordingly
                                         // const updatedSelectedCells = new Set(selectedCells); // Make a copy of selectedCells
@@ -1347,7 +1479,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
             setSwitchStates({});
             setShowCheckbox(false);
             handleCancelCopyMode();
-            setSelectedCells(new Set());
+            // setSelectedCells(new Set());
             setResultArray([]);
           }}
         >

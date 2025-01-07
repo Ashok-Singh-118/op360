@@ -1,20 +1,47 @@
-import { TextField } from "@mui/material";
 import React from "react";
+import { TextField } from "@mui/material";
 
-function InputTextBox({ elem, onTextChange, onValueTextChange }) {
+/**
+ * Default behavior for `onTextChange` (Triggered on Blur)
+ * @param {object} e - The event object.
+ * @param {object} elem - The element object containing the input properties.
+ */
+const defaultOnTextChange = (e, elem) => {
+  console.log(
+    `onBlur: ${elem.aliasId} field lost focus. Current value: ${elem.value}`
+  );
+  // Additional validation or save logic can be added here
+};
+
+/**
+ * Default behavior for `onValueTextChange` (Triggered on Change)
+ * @param {object} e - The event object.
+ * @param {object} elem - The element object containing the input properties.
+ */
+const defaultOnValueTextChange = (e, elem) => {
+  const updatedValue = e.target.value;
+  console.log("Value updated:", updatedValue);
+  // Typically, you would call a setter function here to update the parent state
+  // For example: setElem({ ...elem, value: updatedValue });
+};
+
+function InputTextBox({
+  elem,
+  onTextChange = defaultOnTextChange, // Default onTextChange behavior
+  onValueTextChange = defaultOnValueTextChange, // Default onValueTextChange behavior
+}) {
+  // Rendering the TextField with the provided or default behaviors
   return (
     <TextField
       fullWidth
       label={elem.aliasId}
       value={elem.value || ""}
-      onChange={(e) => onValueTextChange(e, elem)}
-      onBlur={(e) => onTextChange(e, elem)}
+      onChange={(e) => onValueTextChange(e, elem)} // Uses default onValueTextChange if not passed
+      onBlur={(e) => onTextChange(e, elem)} // Uses default onTextChange if not passed
       type="text"
       disabled={elem.disabled}
       required={elem.requiredfield}
-      error={
-        elem.value === "" && elem.requiredfield && !elem.disabled ? true : false
-      }
+      error={elem.value === "" && elem.requiredfield && !elem.disabled}
     />
   );
 }

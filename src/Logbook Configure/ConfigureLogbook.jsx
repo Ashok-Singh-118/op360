@@ -193,7 +193,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   }
   function getRowNumFromCellId(inputString) {
     const parts = inputString.split("_"); // Split the string by "_"
-    console.error("Number(parts[1]) ::: ", Number(parts[1]));
+    // console.error("Number(parts[1]) ::: ", Number(parts[1]));
     return Number(parts[1]); // Convert the second part to a number and return
   }
 

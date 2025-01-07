@@ -131,6 +131,7 @@ const FormDesign = ({
         apiMethod: cell.apiMethod || null,
         buttonKey: cell.buttonKeyValue || "",
         selectedIcon: cell.buttonIcon || null,
+        decimalPoints: cell.decimalPoints,
         numDecimalPoint:
           cell.numDecimalPoint !== null ? cell.numDecimalPoint : 0,
         dbColName: cell.dbColName || "",
@@ -335,7 +336,7 @@ const FormDesign = ({
     setToggledCell(null);
     setSwitchStates({});
     setShowCheckbox(false);
-    setSelectedCells(new Set());
+    // setSelectedCells(new Set());
     setResultArray([]);
     // setClickedCell(null);
   };
@@ -978,14 +979,16 @@ const FormDesign = ({
                           </div>
                           {buttonType !== "Rest API" && (
                             <div className="p-field">
-                              {cell?.dependent === true &&
+                              {
+                                //cell?.dependent === true &&
                                 depDataList?.length !== 0 && (
                                   <PickListDemo
                                     depData={depDataList}
                                     textAreaValue={buttonLogic}
                                     setTextAreaValue={setButtonLogic}
                                   ></PickListDemo>
-                                )}
+                                )
+                              }
                               {depDataList?.length === 0 && (
                                 <InputTextarea
                                   value={buttonLogic}
@@ -1091,14 +1094,16 @@ const FormDesign = ({
                               }}
                             />
                           )}
-                          {cell?.dependent === true &&
+                          {
+                            //cell?.dependent === true &&
                             depDataList?.length !== 0 && (
                               <PickListDemo
                                 depData={depDataList}
                                 textAreaValue={valueExpression}
                                 setTextAreaValue={setValueExpression}
                               ></PickListDemo>
-                            )}
+                            )
+                          }
                         </div>
                       </div>
                     </AccordionTab>
@@ -1163,14 +1168,16 @@ const FormDesign = ({
                                 }}
                               />
                             )}
-                            {cell?.dependent === true &&
+                            {
+                              //cell?.dependent === true &&
                               depDataList?.length !== 0 && (
                                 <PickListDemo
                                   depData={depDataList}
                                   textAreaValue={cellUpdateSQL}
                                   setTextAreaValue={setCellUpdateSQL}
                                 ></PickListDemo>
-                              )}
+                              )
+                            }
                           </div>
                         )}
                         {globalCellExpType === "Rest API" && (
@@ -1250,7 +1257,8 @@ const FormDesign = ({
                             />
                           </div>
                         )}
-                        {cell?.dependent === true &&
+                        {
+                          //cell?.dependent === true &&
                           depDataList?.length !== 0 && (
                             <PickListDemo
                               depData={depDataList}
@@ -1258,7 +1266,8 @@ const FormDesign = ({
                               setTextAreaValue={setDesableExp}
                               disabledArea={true}
                             ></PickListDemo>
-                          )}
+                          )
+                        }
                       </div>
                     </AccordionTab>
                   </Accordion>

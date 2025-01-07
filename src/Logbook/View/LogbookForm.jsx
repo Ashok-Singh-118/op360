@@ -967,6 +967,52 @@ function LogbookForm({ logData }) {
     }
   };
 
+  const processDependentFields = async (dependentFields, updatedGridData) => {
+    for (const item of dependentFields) {
+      try {
+        if (item.depExpressionLogic) {
+          const sql = await findSQL(
+            item.depExpressionLogic,
+            item,
+            updatedGridData
+          );
+          console.log("Dropdown Sql:", sql);
+
+          const sqlres =
+            item.fieldType === "Dropdown"
+              ? await getQueryResult(sql)
+              : await getQueryResultForGlobalCellUpdate(sql);
+
+          updatedGridData = updatedGridData.map((i) => ({
+            ...i,
+            cellData: i.cellData.map((cell) => {
+              if (cell.cellId === item.cellId) {
+                return item.fieldType === "Dropdown"
+                  ? { ...cell, dropDownFields: sqlres }
+                  : {
+                      ...cell,
+                      value: sqlres ? Object.values(sqlres)[0] : " ",
+                    };
+              }
+              return cell;
+            }),
+          }));
+
+          // Recursively process nested dependent fields
+          if (item.dependentFields) {
+            updatedGridData = await processDependentFields(
+              item.dependentFields,
+              updatedGridData
+            );
+          }
+        }
+      } catch (error) {
+        console.error("Error processing dependent field:", item, error);
+      }
+    }
+    return updatedGridData;
+  };
+
   /**
    * Handles cell value changes in the grid data test and updates the values
    * of dependent cells based on expression logic.
@@ -986,6 +1032,7 @@ function LogbookForm({ logData }) {
     pollObj,
     setPollObj
   ) => {
+    console.log("DropDown Change", elem);
     // Update the cell value in the gridDataTest
     let updatedGridDataTest = gridDataTest.map((item) => ({
       ...item,
@@ -1032,45 +1079,56 @@ function LogbookForm({ logData }) {
       }));
       setGridDataTest(updatedGridDataTest);
     }
+
+    // if (elem.dependentFields) {
+    //   elem.dependentFields.map(async (item, index) => {
+    //     console.log("My Item : ", item);
+    //     if (item.depExpressionLogic) {
+    //       const sql = await findSQL(
+    //         item.depExpressionLogic,
+    //         item,
+    //         updatedGridDataTest
+    //       );
+    //       console.log("Dropdown Sql : ", sql);
+    //       const sqlres =
+    //         item.fieldType === "Dropdown"
+    //           ? await getQueryResult(sql)
+    //           : await getQueryResultForGlobalCellUpdate(sql);
+    //       // if (sqlres === null) {
+    //       //   console.log("fieldType", item.fieldType);
+    //       //   console.log("sql", sql);
+    //       //   console.log("sqlres", sqlres);
+    //       // }
+    //       updatedGridDataTest = updatedGridDataTest.map((i) => ({
+    //         ...i,
+    //         cellData: i.cellData.map((cell) => {
+    //           if (cell.cellId === item.cellId) {
+    //             if (item.fieldType === "Dropdown") {
+    //               return {
+    //                 ...cell,
+    //                 dropDownFields: sqlres,
+    //               };
+    //             } else {
+    //               return {
+    //                 ...cell,
+    //                 value: sqlres === null ? " " : Object.values(sqlres)[0],
+    //               };
+    //             }
+    //           }
+    //           return cell;
+    //         }),
+    //       }));
+    //       setGridDataTest(updatedGridDataTest);
+    //     }
+    //   });
+    // }
+
     if (elem.dependentFields) {
-      elem.dependentFields.map(async (item, index) => {
-        if (item.depExpressionLogic) {
-          const sql = await findSQL(
-            item.depExpressionLogic,
-            item,
-            updatedGridDataTest
-          );
-          const sqlres =
-            item.fieldType === "Dropdown"
-              ? await getQueryResult(sql)
-              : await getQueryResultForGlobalCellUpdate(sql);
-          // if (sqlres === null) {
-          //   console.log("fieldType", item.fieldType);
-          //   console.log("sql", sql);
-          //   console.log("sqlres", sqlres);
-          // }
-          updatedGridDataTest = updatedGridDataTest.map((i) => ({
-            ...i,
-            cellData: i.cellData.map((cell) => {
-              if (cell.cellId === item.cellId) {
-                if (item.fieldType === "Dropdown") {
-                  return {
-                    ...cell,
-                    dropDownFields: sqlres,
-                  };
-                } else {
-                  return {
-                    ...cell,
-                    value: sqlres === null ? " " : Object.values(sqlres)[0],
-                  };
-                }
-              }
-              return cell;
-            }),
-          }));
-          setGridDataTest(updatedGridDataTest);
-        }
-      });
+      updatedGridDataTest = await processDependentFields(
+        elem.dependentFields,
+        updatedGridDataTest
+      );
+      setGridDataTest(updatedGridDataTest);
     }
 
     pollObj.forEach(async (item, index) => {
