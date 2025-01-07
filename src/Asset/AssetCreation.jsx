@@ -17,7 +17,8 @@ import {
   Chip, // MUI component for displaying small blocks of information
   Container, // MUI component for a responsive fixed width container
   Divider, // MUI component for dividing content
-  FormControl, Grid, // MUI component for grouping form elements
+  FormControl,
+  Grid, // MUI component for grouping form elements
   IconButton, // MUI component for clickable icon buttons
   InputAdornment, // MUI component for adding adornments to inputs
   InputLabel, // MUI component for labeling input fields
@@ -37,7 +38,7 @@ import Textfield from "../components/shared/textfield/textfield.component"; // I
 import CustomTreeView from "../components/shared/tree/tree.component"; // Import custom tree view component
 import { MultiSelect } from "primereact/multiselect"; // Import MultiSelect component from PrimeReact
 import QRCode from "react-qr-code"; // Import QR code component
-import PeopleIcon from '@mui/icons-material/People';
+import PeopleIcon from "@mui/icons-material/People";
 import {
   CheckAssetGroupExists, // Import function to check if asset group exists
   deleteAnAssetGroup, // Import function to delete asset group
@@ -168,7 +169,8 @@ export default function AssetCreation({
         setData(apiData[0]); // Set the data state with the fetched API data
         setLoader(false); // Set loading state to false
         const result = await CheckAssetGroupExists(assetGroupName); // Check if the asset group exists
-        setIsAssetAssociated(result); // Set the asset association state
+        // setIsAssetAssociated(result); // Set the asset association state
+        setIsAssetAssociated(false);
       } else {
         setData(null); // Reset data state if assetGroupId is not valid
         setLoader(false); // Set loading state to false
@@ -1237,13 +1239,13 @@ export default function AssetCreation({
               {/* Card Header */}
               <div
                 style={{
-                  display:isMobile?"grid": "flex",
-                  alignItems:isMobile?"":"center",
+                  display: isMobile ? "grid" : "flex",
+                  alignItems: isMobile ? "" : "center",
                   justifyContent: "space-between",
                   padding: "0.5rem 0.8rem",
                   background: "#eeeeee",
-                  justifyItems:isMobile?"center":"",
-                  rowGap:isMobile?"0.4rem":""
+                  justifyItems: isMobile ? "center" : "",
+                  rowGap: isMobile ? "0.4rem" : "",
                   //background:"red"
                 }}
               >
@@ -1421,7 +1423,7 @@ export default function AssetCreation({
                             style={{
                               marginTop: "0.6rem",
                               marginLeft: "2%",
-                              width:isMobile?"90%":"360px",
+                              width: isMobile ? "90%" : "360px",
                             }}
                             error={isAssetNameMatched}
                             helperText={
@@ -1435,7 +1437,7 @@ export default function AssetCreation({
                           <CustomButton
                             style={{
                               marginLeft: "2%",
-                              width:isMobile?"90%":"360px",
+                              width: isMobile ? "90%" : "360px",
                               marginTop: "0.2rem",
                             }}
                             className="button"
@@ -1472,7 +1474,6 @@ export default function AssetCreation({
                           <br />
                         </div>
                       )}
-                     
                     </div>
                   </div>
 
@@ -1482,7 +1483,7 @@ export default function AssetCreation({
                       width: isMobile ? "100%" : "55%",
                       height: "39rem",
                       position: "relative",
-                      overflow:"auto"
+                      overflow: "auto",
                     }}
                   >
                     {/* The outer div represents the right panel of the layout. 
@@ -1536,7 +1537,7 @@ export default function AssetCreation({
                                   <div
                                     style={{ height: "100px", width: "100px" }}
                                   >
-                                    <QRcodeGenerator value={childNodeId} />
+                                    {/* <QRcodeGenerator value={childNodeId} /> */}
                                     {/* The QRcodeGenerator component is called with the value of 'childNodeId' 
                       to generate a QR code. */}
                                   </div>
@@ -1854,26 +1855,26 @@ export default function AssetCreation({
                                   //background:"blue"
                                 }}
                               >
-                               <div
-                        style={{
-                          //padding: "0.5rem 0.7rem",
-                          //position: "absolute",
-                          //bottom: 0,
-                          //background:"red",
-                          display:"flex",
-                          justifyContent:"flex-end"
-                        }}
-                      >
-                        {!isAssetAssociated && (
-                          // Conditional rendering to display the asset group ID only if it exists.
+                                <div
+                                  style={{
+                                    //padding: "0.5rem 0.7rem",
+                                    //position: "absolute",
+                                    //bottom: 0,
+                                    //background:"red",
+                                    display: "flex",
+                                    justifyContent: "flex-end",
+                                  }}
+                                >
+                                  {!isAssetAssociated && (
+                                    // Conditional rendering to display the asset group ID only if it exists.
 
-                          <Chip
-                            icon={<InfoOutlinedIcon />} // Icon for the Chip
-                            size="small" // Set Chip size
-                            label="Edit the selected asset" // Tooltip text
-                          />
-                        )}
-                      </div>
+                                    <Chip
+                                      icon={<InfoOutlinedIcon />} // Icon for the Chip
+                                      size="small" // Set Chip size
+                                      label="Edit the selected asset" // Tooltip text
+                                    />
+                                  )}
+                                </div>
                                 {selectedNode.id && (
                                   <>
                                     <div
@@ -1883,7 +1884,7 @@ export default function AssetCreation({
                                         alignItems: "center", // Center items vertically in the grid
                                         //background:"red",
                                         padding: "0.5rem",
-                                        overflow:"auto"
+                                        overflow: "auto",
                                       }}
                                     >
                                       <div
@@ -1892,9 +1893,9 @@ export default function AssetCreation({
                                           width: "80px", // Fixed width for QR code container
                                         }}
                                       >
-                                        <QRcodeGenerator
+                                        {/* <QRcodeGenerator
                                           value={selectedNode.id} // Pass the selected node's ID to the QR code generator
-                                        />
+                                        /> */}
                                       </div>
                                       {/* <Typography
                                       style={{
@@ -1915,8 +1916,21 @@ export default function AssetCreation({
                                     </div>
                                   </>
                                 )}
-                                <Grid container spacing={0} className="CarddGap">
-                                  <Grid item xs={5} className="LableCard" sx={{display:"flex",alignItems:"center",justifyContent:"flex-end"}}>
+                                <Grid
+                                  container
+                                  spacing={0}
+                                  className="CarddGap"
+                                >
+                                  <Grid
+                                    item
+                                    xs={5}
+                                    className="LableCard"
+                                    sx={{
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "flex-end",
+                                    }}
+                                  >
                                     <Typography
                                       style={{
                                         fontWeight: "bold",
@@ -1929,10 +1943,10 @@ export default function AssetCreation({
                                   <Grid
                                     item
                                     xs={7}
-                                   // sx={{ display: "flex", background: "blue" }}
-                                   className="LableCardRightSide"
+                                    // sx={{ display: "flex", background: "blue" }}
+                                    className="LableCardRightSide"
                                   >
-                                      <div>
+                                    <div>
                                       {isEditing && !isAssetAssociated ? (
                                         // Conditional rendering based on editing state and asset association
                                         <>
@@ -1941,7 +1955,6 @@ export default function AssetCreation({
                                               Edit Name
                                             </InputLabel>
                                             <OutlinedInput
-                                            
                                               autoFocus // Automatically focus on this input
                                               autoComplete="Edit Name" // Autocomplete behavior
                                               name="Edit Name" // Name for the input field
@@ -2009,8 +2022,21 @@ export default function AssetCreation({
                                     </div>
                                   </Grid>
                                 </Grid>
-                                <Grid container spacing={0} className="CarddGap">
-                                  <Grid item xs={5} className="LableCard" sx={{display:"flex",alignItems:"center",justifyContent:"flex-end"}}>
+                                <Grid
+                                  container
+                                  spacing={0}
+                                  className="CarddGap"
+                                >
+                                  <Grid
+                                    item
+                                    xs={5}
+                                    className="LableCard"
+                                    sx={{
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "flex-end",
+                                    }}
+                                  >
                                     <Typography
                                       style={{
                                         fontWeight: "bold",
@@ -2023,10 +2049,10 @@ export default function AssetCreation({
                                   <Grid
                                     item
                                     xs={7}
-                                   // sx={{ display: "flex", background: "blue" }}
-                                   className="LableCardRightSide"
+                                    // sx={{ display: "flex", background: "blue" }}
+                                    className="LableCardRightSide"
                                   >
-                                     <div>
+                                    <div>
                                       {isEditingMake && !isAssetAssociated ? (
                                         // Conditional rendering based on editing state and asset association
                                         <>
@@ -2106,8 +2132,21 @@ export default function AssetCreation({
                                     </div>
                                   </Grid>
                                 </Grid>
-                                <Grid container spacing={0} className="CarddGap">
-                                  <Grid item xs={5} className="LableCard" sx={{display:"flex",alignItems:"center",justifyContent:"flex-end"}}>
+                                <Grid
+                                  container
+                                  spacing={0}
+                                  className="CarddGap"
+                                >
+                                  <Grid
+                                    item
+                                    xs={5}
+                                    className="LableCard"
+                                    sx={{
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "flex-end",
+                                    }}
+                                  >
                                     <Typography
                                       style={{
                                         fontWeight: "bold",
@@ -2120,10 +2159,10 @@ export default function AssetCreation({
                                   <Grid
                                     item
                                     xs={7}
-                                   // sx={{ display: "flex", background: "blue" }}
-                                   className="LableCardRightSide"
+                                    // sx={{ display: "flex", background: "blue" }}
+                                    className="LableCardRightSide"
                                   >
-                                      <div>
+                                    <div>
                                       {isEditingModel && !isAssetAssociated ? (
                                         // Check if in editing mode and asset is not associated
                                         <>
@@ -2205,24 +2244,37 @@ export default function AssetCreation({
                                     </div>
                                   </Grid>
                                 </Grid>
-                                <Grid container spacing={0} className="CarddGap">
-                                  <Grid item xs={5} className="LableCard" sx={{display:"flex",alignItems:"center",justifyContent:"flex-end"}}>
+                                <Grid
+                                  container
+                                  spacing={0}
+                                  className="CarddGap"
+                                >
+                                  <Grid
+                                    item
+                                    xs={5}
+                                    className="LableCard"
+                                    sx={{
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "flex-end",
+                                    }}
+                                  >
                                     <Typography
                                       style={{
                                         fontWeight: "bold",
                                       }}
                                     >
-                                      Serial No : 
+                                      Serial No :
                                     </Typography>
                                   </Grid>
 
                                   <Grid
                                     item
                                     xs={7}
-                                   // sx={{ display: "flex", background: "blue" }}
-                                   className="LableCardRightSide"
+                                    // sx={{ display: "flex", background: "blue" }}
+                                    className="LableCardRightSide"
                                   >
-                                       <div>
+                                    <div>
                                       {isEditingSerialNo &&
                                       !isAssetAssociated ? (
                                         // Check if in editing mode and asset is not associated
@@ -2310,24 +2362,37 @@ export default function AssetCreation({
                                     </div>
                                   </Grid>
                                 </Grid>
-                                <Grid container spacing={0} className="CarddGap">
-                                  <Grid item xs={5} className="LableCard" sx={{display:"flex",alignItems:"center",justifyContent:"flex-end"}}>
+                                <Grid
+                                  container
+                                  spacing={0}
+                                  className="CarddGap"
+                                >
+                                  <Grid
+                                    item
+                                    xs={5}
+                                    className="LableCard"
+                                    sx={{
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "flex-end",
+                                    }}
+                                  >
                                     <Typography
                                       style={{
                                         fontWeight: "bold",
                                       }}
                                     >
-                                       Category : 
+                                      Category :
                                     </Typography>
                                   </Grid>
 
                                   <Grid
                                     item
                                     xs={7}
-                                   // sx={{ display: "flex", background: "blue" }}
-                                   className="LableCardRightSide"
+                                    // sx={{ display: "flex", background: "blue" }}
+                                    className="LableCardRightSide"
                                   >
-                                        <div>
+                                    <div>
                                       {isEditingCatagory &&
                                       !isAssetAssociated ? (
                                         // Check if in editing mode and asset is not associated
@@ -2399,24 +2464,37 @@ export default function AssetCreation({
                                     </div>
                                   </Grid>
                                 </Grid>
-                                <Grid container spacing={0} className="CarddGap">
-                                  <Grid item xs={5} className="LableCard" sx={{display:"flex",alignItems:"center",justifyContent:"flex-end"}}>
+                                <Grid
+                                  container
+                                  spacing={0}
+                                  className="CarddGap"
+                                >
+                                  <Grid
+                                    item
+                                    xs={5}
+                                    className="LableCard"
+                                    sx={{
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "flex-end",
+                                    }}
+                                  >
                                     <Typography
                                       style={{
                                         fontWeight: "bold",
                                       }}
                                     >
-                                       Groups : 
+                                      Groups :
                                     </Typography>
                                   </Grid>
 
                                   <Grid
                                     item
                                     xs={7}
-                                   // sx={{ display: "flex", background: "blue" }}
-                                   className="LableCardRightSide"
+                                    // sx={{ display: "flex", background: "blue" }}
+                                    className="LableCardRightSide"
                                   >
-                                          <div>
+                                    <div>
                                       {isEditingGroups && !isAssetAssociated ? (
                                         // Check if in editing mode and asset is not associated
                                         <>
@@ -2484,7 +2562,7 @@ export default function AssetCreation({
                                                 {selectedNode.groups?.map(
                                                   (option, index) => (
                                                     <Chip
-                                                    avatar={<PeopleIcon/>}
+                                                      avatar={<PeopleIcon />}
                                                       size="small" // Size of the chip
                                                       //color="success"
                                                       //variant="outlined"
@@ -2501,24 +2579,37 @@ export default function AssetCreation({
                                     </div>
                                   </Grid>
                                 </Grid>
-                                <Grid container spacing={0} className="CarddGap">
-                                  <Grid item xs={5} className="LableCard" sx={{display:"flex",alignItems:"center",justifyContent:"flex-end"}}>
+                                <Grid
+                                  container
+                                  spacing={0}
+                                  className="CarddGap"
+                                >
+                                  <Grid
+                                    item
+                                    xs={5}
+                                    className="LableCard"
+                                    sx={{
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "flex-end",
+                                    }}
+                                  >
                                     <Typography
                                       style={{
                                         fontWeight: "bold",
                                       }}
                                     >
-                                       Unit : 
+                                      Unit :
                                     </Typography>
                                   </Grid>
 
                                   <Grid
                                     item
                                     xs={7}
-                                   // sx={{ display: "flex", background: "blue" }}
-                                   className="LableCardRightSide"
+                                    // sx={{ display: "flex", background: "blue" }}
+                                    className="LableCardRightSide"
                                   >
-                                          <div>
+                                    <div>
                                       {/* Conditionally rendering the unit editing section */}
                                       {isEditingUnit && !isAssetAssociated ? (
                                         <>
@@ -2579,24 +2670,37 @@ export default function AssetCreation({
                                     </div>
                                   </Grid>
                                 </Grid>
-                                <Grid container spacing={0} className="CarddGap">
-                                  <Grid item xs={5} className="LableCard" sx={{display:"flex",alignItems:"center",justifyContent:"flex-end"}}>
+                                <Grid
+                                  container
+                                  spacing={0}
+                                  className="CarddGap"
+                                >
+                                  <Grid
+                                    item
+                                    xs={5}
+                                    className="LableCard"
+                                    sx={{
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "flex-end",
+                                    }}
+                                  >
                                     <Typography
                                       style={{
                                         fontWeight: "bold",
                                       }}
                                     >
-                                       Capacity : 
+                                      Capacity :
                                     </Typography>
                                   </Grid>
 
                                   <Grid
                                     item
                                     xs={7}
-                                   // sx={{ display: "flex", background: "blue" }}
-                                   className="LableCardRightSide"
+                                    // sx={{ display: "flex", background: "blue" }}
+                                    className="LableCardRightSide"
                                   >
-                                          <div>
+                                    <div>
                                       {/* Conditionally rendering the capacity editing section */}
                                       {isEditingCapacity &&
                                       !isAssetAssociated ? (
@@ -2672,24 +2776,37 @@ export default function AssetCreation({
                                     </div>
                                   </Grid>
                                 </Grid>
-                                <Grid container spacing={0} className="CarddGap">
-                                  <Grid item xs={5} className="LableCard" sx={{display:"flex",alignItems:"center",justifyContent:"flex-end"}}>
+                                <Grid
+                                  container
+                                  spacing={0}
+                                  className="CarddGap"
+                                >
+                                  <Grid
+                                    item
+                                    xs={5}
+                                    className="LableCard"
+                                    sx={{
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "flex-end",
+                                    }}
+                                  >
                                     <Typography
                                       style={{
                                         fontWeight: "bold",
                                       }}
                                     >
-                                       Location : 
+                                      Location :
                                     </Typography>
                                   </Grid>
 
                                   <Grid
                                     item
                                     xs={7}
-                                   // sx={{ display: "flex", background: "blue" }}
-                                   className="LableCardRightSide"
+                                    // sx={{ display: "flex", background: "blue" }}
+                                    className="LableCardRightSide"
                                   >
-                                         <div>
+                                    <div>
                                       {/* Conditionally rendering the location editing section */}
                                       {isEditingLocation &&
                                       !isAssetAssociated ? (
@@ -2766,25 +2883,38 @@ export default function AssetCreation({
                                     </div>
                                   </Grid>
                                 </Grid>
-                                
-                                <Grid container spacing={0} className="CarddGap">
-                                  <Grid item xs={5} className="LableCard" sx={{display:"flex",alignItems:"center",justifyContent:"flex-end"}}>
+
+                                <Grid
+                                  container
+                                  spacing={0}
+                                  className="CarddGap"
+                                >
+                                  <Grid
+                                    item
+                                    xs={5}
+                                    className="LableCard"
+                                    sx={{
+                                      display: "flex",
+                                      alignItems: "center",
+                                      justifyContent: "flex-end",
+                                    }}
+                                  >
                                     <Typography
                                       style={{
                                         fontWeight: "bold",
                                       }}
                                     >
-                                       Description : 
+                                      Description :
                                     </Typography>
                                   </Grid>
 
                                   <Grid
                                     item
                                     xs={7}
-                                   // sx={{ display: "flex", background: "blue" }}
-                                   className="LableCardRightSide"
+                                    // sx={{ display: "flex", background: "blue" }}
+                                    className="LableCardRightSide"
                                   >
-                                          <div>
+                                    <div>
                                       {/* Conditionally rendering the description editing section */}
                                       {isEditingDescription &&
                                       !isAssetAssociated ? (

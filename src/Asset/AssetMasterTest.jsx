@@ -6,11 +6,17 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined"; // Icon for sho
 import {
   AppBar,
   Avatar,
-  Badge, BottomNavigation, BottomNavigationAction, Card, CardContent, // For showing a small count on a component
+  Badge,
+  BottomNavigation,
+  BottomNavigationAction,
+  Card,
+  CardContent, // For showing a small count on a component
   Chip, // For displaying a small piece of information
   Container, // For layout purposes
-  Fab, Grid, // Floating action button component
-  Tooltip, Typography, // For showing additional information on hover
+  Fab,
+  Grid, // Floating action button component
+  Tooltip,
+  Typography, // For showing additional information on hover
   useMediaQuery, // For responsive design handling
   useTheme, // For accessing the theme properties
 } from "@mui/material";
@@ -41,7 +47,7 @@ import AssetCreation from "./AssetCreation"; // Component for asset creation
 // Importing PrimeReact progress bar component
 import { ProgressBar } from "primereact/progressbar"; // Progress bar for showing loading state
 import "./assetStyle.css"; // CSS styles for the component
-import ControlPointIcon from '@mui/icons-material/ControlPoint';
+import ControlPointIcon from "@mui/icons-material/ControlPoint";
 // Defining the AssetMasterTest functional component
 const AssetMasterTest = () => {
   // State hooks for managing different states in the component
@@ -93,19 +99,19 @@ const AssetMasterTest = () => {
     }
   };
 
-    // Function to get initials from an email address
-    const getInitials = (email) => {
-      if (!email) {
-        // Check if email is not provided
-        return "NA"; // Return 'NA' if no email
-      }
-      const namePart = email?.split("@")[0]; // Get the part of email before '@'
-      const nameParts = namePart?.split("."); // Split the name part by '.'
-      const initials = nameParts
-        .map((part) => part.charAt(0).toUpperCase()) // Get the first character of each part and convert to uppercase
-        .join(""); // Join the initials together
-      return initials; // Return the initials
-    };
+  // Function to get initials from an email address
+  const getInitials = (email) => {
+    if (!email) {
+      // Check if email is not provided
+      return "NA"; // Return 'NA' if no email
+    }
+    const namePart = email?.split("@")[0]; // Get the part of email before '@'
+    const nameParts = namePart?.split("."); // Split the name part by '.'
+    const initials = nameParts
+      .map((part) => part.charAt(0).toUpperCase()) // Get the first character of each part and convert to uppercase
+      .join(""); // Join the initials together
+    return initials; // Return the initials
+  };
 
   // Function to render the header of the DataTable
   const renderHeader = () => {
@@ -183,7 +189,8 @@ const AssetMasterTest = () => {
   // ActionButton component to render delete action for asset groups
   const ActionButton = ({ rowData }) => {
     // console.log("rowData?.groupName : ::: ", rowData); // (Optional) Log the row data for debugging
-    const [isAssetAssociated, setIsAssetAssociated] = useState(true); // State to track if the asset is associated
+    // const [isAssetAssociated, setIsAssetAssociated] = useState(true); // State to track if the asset is associated
+    const [isAssetAssociated, setIsAssetAssociated] = useState(false); // State to track if the asset is associated
 
     // useEffect to fetch asset association status when the group name changes
     useEffect(() => {
@@ -191,7 +198,8 @@ const AssetMasterTest = () => {
         // console.log("rowData?.groupName ->  ", rowData?.groupName); // (Optional) Log the group name for debugging
         const result = await CheckAssetGroupExists(rowData?.groupName); // Check if the asset group exists with any task or not
         // console.log("setIsAssetAssociated ", result); // (Optional) Log the result of the check
-        setIsAssetAssociated(result); // Update state based on the result
+        // setIsAssetAssociated(result); // Update state based on the result
+        setIsAssetAssociated(false);
       };
 
       fetchData(); // Call the fetchData function to execute the check
