@@ -2,6 +2,12 @@ import React, { useEffect, useState } from "react";
 import { ProgressBar } from 'primereact/progressbar';
 import PropTypes from "prop-types";
 
+/**
+ * A countdown timer component that counts down from the given duration.
+ *
+ * @param {number} duration - The duration in seconds
+ * @returns {ReactElement} A div containing the remaining time in minutes and seconds
+ */
 export default function CountDownTimer({ duration }) {
     const [intervalRemaining, setIntervalRemaining] = useState(duration);
 
