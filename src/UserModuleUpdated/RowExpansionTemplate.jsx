@@ -6,6 +6,13 @@ import LogButtonDashboard from "../components/shared/tag/LogButtonDashboard";
 import { formatDatetime } from "../JobAssign/helper";
 import { Tag } from "primereact/tag";
 
+/**
+ * A template function for the row expansion in the user overview table.
+ * The function takes in the data for the row and returns a RowExpansionTemplate component with the data.
+ * This template is used by the DataTable component to render the expanded rows.
+ * @param {object} data - The data for the row.
+ * @returns A RowExpansionTemplate component with the data.
+ */
 const RowExpansionTemplate = ({ data }) => {
   // console.log('rendered')
   function areArraysEqual(arr1, arr2, key) {

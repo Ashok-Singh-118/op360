@@ -511,6 +511,12 @@ export default function AddOrUpdateUser() {
   };
   const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/**
+ * Handles the save or update operation for a user.
+ * If it is an existing user, then it updates the user details.
+ * Otherwise, it creates a new user.
+ * @returns {Promise<void>}
+ */
   const handleSaveOrUpdateUser = async () => {
     // console.log("handleSaveOrUpdateUser() called");
     const currentUser = { ...userDetails }; //will take care of department later on
@@ -575,6 +581,14 @@ export default function AddOrUpdateUser() {
     setIsDialogOpen(true);
   };
 
+/**
+ * Opens the department dialog for creating or editing a department.
+ *
+ * This function initializes a new department object and sets the state
+ * to indicate that a department is being edited. It then opens the dialog
+ * for department editing.
+ */
+
   const handleDepartmentDialogOpen = () => {
     // console.log("handleDepartmentDialogOpen() called");
 
@@ -583,6 +597,20 @@ export default function AddOrUpdateUser() {
     setIsGroupOrDepartmentEdit(2);
     setIsDialogOpen(true);
   };
+
+/**
+ * Handles the saving of a new group.
+ *
+ * This function trims and validates the group details, then checks if
+ * the group already exists in the list of all groups. If it does,
+ * an error message is displayed. If the group does not exist, it attempts
+ * to save the new group. Upon successful save, it updates the list of all
+ * groups and displays a success message. If the save fails, it displays
+ * an error message.
+ *
+ * @async
+ * @returns {Promise<void>}
+ */
 
   const handleGroupSave = async () => {
     // console.log("handleGroupSave() called");

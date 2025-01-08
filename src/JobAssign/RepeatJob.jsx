@@ -10,6 +10,20 @@ import ScheduleIcon from '@mui/icons-material/Schedule';
 import TimelapseIcon from '@mui/icons-material/Timelapse';
 
 
+/**
+ * The RepeatJob component to handle the repeat job date and interval.
+ * @param {Date} fromdate The date from which the repeat job starts.
+ * @param {Date} repeatJobDate The current repeat job date.
+ * @param {(date: Date) => void} setRepeatJobDate The function to update the repeat job date.
+ * @param {number} repeatInterval The current repeat interval in days.
+ * @param {(interval: number) => void} setRepeatInterval The function to update the repeat interval.
+ * @param {number} repeatHour The current repeat hour.
+ * @param {(hour: number) => void} setRepeatHour The function to update the repeat hour.
+ * @param {number} repeatMinute The current repeat minute.
+ * @param {(minute: number) => void} setRepeatMinute The function to update the repeat minute.
+ * @param {number} currentTotalActivityDuration The total duration of all activities in the job.
+ * @param {string} weekdays The number of weekdays to exclude from the repeat interval.
+ */
 const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRepeatInterval,repeatHour,setRepeatHour
 ,repeatMinute,setRepeatMinute,currentTotalActivityDuration,weekdays
 }
@@ -28,6 +42,17 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
 
 
+
+/**
+ * Handles the change event for minute input in the repeat job settings.
+ * Converts the input value to a number, and if the value exceeds 59 minutes,
+ * it calculates the additional hours and adjusts the repeat hour and minute
+ * accordingly. If the total hours exceed 23, it also adjusts the repeat interval
+ * by calculating the additional days. If the input value is less than 60 minutes,
+ * it directly updates the repeat minute.
+ * 
+ * @param {Object} e - The event object containing the minute input value.
+ */
 
   const handleMinuteChange = (e) => {
     let minutes = Number(e.target.value);
@@ -49,6 +74,14 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
     }
   };
 
+  /**
+   * Handles the change event for hour input in the repeat job settings.
+   * Converts the input value to a number, and if the value exceeds 23 hours,
+   * it calculates the additional days and adjusts the repeat interval
+   * accordingly. If the total hours is less than 24, it directly updates the
+   * repeat hour.
+   * @param {Object} e - The event object containing the hour input value.
+   */
   const handleHourChange = (e) => {
     let hours = Number(e.target.value);
     if (hours >= 24) {

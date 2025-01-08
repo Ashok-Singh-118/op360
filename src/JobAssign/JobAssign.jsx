@@ -333,6 +333,12 @@ const JobAssign = () => {
     setIsSaveDisabled(false);
   };
 
+/**
+ * fetchAllCalendarEvents
+ * To access all the calendarEvents which is visible in UI
+ * @param {array} eventsList - eventsList is an array of events which is fetched from the getAllCalendarAssignedEvents API
+ * @returns {void} - This function does not return any value
+ */
   const fetchAllCalendarEvents =  (eventsList) => {
     // To access all the calendarEvents which is visible in UI
     // console.log("fetchAllCalendarEvents() called");
@@ -597,7 +603,8 @@ const JobAssign = () => {
    ** @param {Function} setSeverityType - A callback function to set the snackbar
    *                                    error type
    */
-  const handleDateClick = (
+  
+   const handleDateClick = (
     dateselected,
     setSnackbarOpen,
     setSeverityText,
@@ -1757,6 +1764,12 @@ const JobAssign = () => {
   };
 
 
+/**
+ * This function is called after the event component has been rendered.
+ * It's used to style the event based on its priority.
+ * @param {Object} info - The event component and its properties.
+ * @returns {void}
+ */
   const handleEventDidMount = (info) => {
     // Get event start and end times
     // const start = new Date(info.event.start);
@@ -1809,7 +1822,7 @@ const JobAssign = () => {
   //   //   info.el.classList.add('completed-event');
   //   // }
   // };
-  
+  //Passing the props 
   const eventContent=(arg) => {
     return (
       <Box

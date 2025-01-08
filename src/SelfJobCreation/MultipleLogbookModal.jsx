@@ -27,6 +27,33 @@ const style = {
   maxWidth: 600,
   maxHeight: 900,
 };
+/**
+ * MultipleLogbookModal is a React component that displays a modal dialog when
+ * the user has multiple logbooks associated with the scanned asset. The modal
+ * displays a dropdown with the list of logbooks and allows the user to select
+ * one of them. If the user selects a logbook, the component fetches the
+ * pending job details for the selected logbook from the API and updates the
+ * pending job details state. If there is a pending job for the selected
+ * logbook, it opens the pending job dialog. If there is no pending job for the
+ * selected logbook, it updates the current logbook information state.
+ *
+ * @param {boolean} openMultipleLogbookModal - A boolean indicating whether the
+ * modal should be open or closed.
+ * @param {function} setOpenMultipleLogbookModal - A function to call when the
+ * modal should be closed.
+ * @param {object} currentLogbookInfo - The current logbook information.
+ * @param {function} setCurrentLogbookInfo - A function to call when the current
+ * logbook information should be updated.
+ * @param {array} multipleLogbooksDropdown - The list of logbooks to be displayed
+ * in the dropdown.
+ * @param {string} selectedLogbook - The currently selected logbook.
+ * @param {function} setSelectedLogbook - A function to call when the selected
+ * logbook should be updated.
+ * @param {function} setPendingJobDetailsForSelectedAsset - A function to call
+ * when the pending job details for the selected logbook should be updated.
+ * @param {function} setOpenPendingJobDlg - A function to call when the pending
+ * job dialog should be opened.
+ */
 export default function MultipleLogbookModal({
   openMultipleLogbookModal,
   setOpenMultipleLogbookModal,

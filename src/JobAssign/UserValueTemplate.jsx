@@ -5,6 +5,15 @@ import CancelIcon from "@mui/icons-material/Cancel";
 // Import CheckCircleIcon component from Material-UI icons
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 
+/**
+ * UserValueTemplate is a component that displays the value of an option in a dropdown,
+ * along with the status of the user (if available). If the option is not selected,
+ * it displays a default value.
+ *
+ * @property {object} option - The option to display, which should have a 'userID' and a 'userName' property.
+ * @property {string} defaultValue - The default value to display if no option is selected.
+ * @property {boolean} statusVisible - Whether to display the status of the user.
+ */
 function UserValueTemplate({option,defaultValue,statusVisible}) {
   return (
     <div>
