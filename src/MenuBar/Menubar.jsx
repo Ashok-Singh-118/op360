@@ -975,13 +975,13 @@ export default function MiniDrawer({ children }) {
                           //border: "1px solid #ddd" // Optional border for emphasis
                         }}
                         avatar={
-                          <>
+                        
                             <img
                               src={GwWhiteLogo}
                               alt="GwLogo"
                               style={{ width: "2rem", height: "2rem" }}
                             />
-                          </>
+                        
                         }
                       />
                     </div>
