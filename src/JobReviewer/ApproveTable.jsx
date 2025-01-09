@@ -112,20 +112,6 @@ export default function ApproveTable({
     return tenant;
   };
 
-  // const convertToDate = (date) => {
-  //   const dateParts = date.split(/[T\-:]/);
-  //   let formattedDate =
-  //     dateParts[0] +
-  //     "-" +
-  //     dateParts[1] +
-  //     "-" +
-  //     dateParts[2] +
-  //     "," +
-  //     dateParts[3] +
-  //     ":" +
-  //     dateParts[4];
-  //   return formattedDate;
-  // };
   //Function to show logbook, called when a logbook is clicked
   async function handleLinkClick(row, activity) {
     setShowLogbook(true);//state to show logbook is assigned with true
@@ -383,24 +369,7 @@ export default function ApproveTable({
                     </TableCell>
 
                     <TableCell sx={styles.tableCell} align="center">
-                      {/* <Chip
-                        
-                        size="small"
-                        
-                        label={row.jobStatus}
-                        color={
-                          row.jobStatus.toLowerCase() === "started"
-                            ? "success"
-                            : row.jobStatus.toLowerCase() === "review start"
-                            ? "primary"
-                            : row.jobStatus.toLowerCase() ===
-                              "sent for approval"
-                            ? "success"
-                            : row.jobStatus.toLowerCase() === "rejected"
-                            ? "error"
-                            : "default"
-                        }
-                      /> */}
+                      
                       <>
                         {/* Display job status using prime react icons. Different icons for different status */}
 
@@ -955,19 +924,6 @@ export default function ApproveTable({
                                       }}
                                       align="center"
                                     >
-                                      {/* <Chip
-                                        size="small"
-                                        label={activity.actvityStatus}
-                                        color={
-                                          activity.actvityStatus === "Completed"
-                                            ? "success"
-                                            : activity.actvityStatus ===
-                                              "Sent For Approval"
-                                            ? "primary"
-                                            : "default"
-                                        }
-                                        
-                                      /> */}
                                       <>
                                       {/* Show activity status using primereact's button */}
                                         {activity.actvityStatus ===

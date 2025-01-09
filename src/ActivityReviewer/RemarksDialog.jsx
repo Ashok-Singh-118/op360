@@ -10,11 +10,6 @@ export default function RemarksDialog(
     open, setOpen,proceedButtonClick,remarks,setRemarks,confirmLabel,handleClose
 }
 ) {
-//   const [open, setOpen] = React.useState(false);
-
-//   const proceedButtonClick = () => {
-//     setOpen(true);
-//   };
   const handleButtonClick=()=>{
     setOpen(false)
     proceedButtonClick()
@@ -23,10 +18,8 @@ export default function RemarksDialog(
   return (
     <div >
     <React.Fragment>
-      {/* <Button variant="outlined" onClick={handleClickOpen}>
-        Open alert dialog
-      </Button> */}
-     {/* Dialog to write remarks */}
+      
+      {/* Dialog to write remarks */}
       <Dialog
         open={open}
         onClose={handleClose}

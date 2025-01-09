@@ -99,18 +99,6 @@ const JobReviewer = () => {
   //Return the component to be displayed
   return (
     <div>
-      {/* {showpipispinner && (
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-          }}
-        >
-          <i className="pi pi-spin pi-spinner" style={{ fontSize: "40px" }} />
-        </div>
-      )} */}
-      {/* {!showpipispinner && ( */}
       <>
         {/* Container which wraps the jobs to review */}
         <Container maxWidth="lg">

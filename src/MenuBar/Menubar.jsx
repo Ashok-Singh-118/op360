@@ -345,23 +345,13 @@ export default function MiniDrawer({ children }) {
     );
     setPerformerBadge(activitycount);
   };
-  // const fetchJobsCount = async () => {
-  //   const jobcount = await getNotStartedJobsCount(); //Fetch the count of jobs which are not started
-  //   setAssignerBadge(jobcount);
-  // };
   /**
    *
    * Function to set data for the menubar
    */
   const fetchData = async () => {
     try {
-      // const response = await fetch(`http://localhost:8084/menu/${userid}`, {
-      //   method: "GET",
-      //   headers: {
-      //     "Content-Type": "application/json",
-      //   },
-      // });
-      const menuData = await getMenuDetails(); //Function which fetch data for the menubar using api call
+    const menuData = await getMenuDetails(); //Function which fetch data for the menubar using api call
       
       SetMenuJson(menuData.items); //sets the data into the state
     } catch (error) {
@@ -1069,21 +1059,6 @@ export default function MiniDrawer({ children }) {
               {/* Logbook report items */}
               {logbookReports && open && logbookReports?.length > 0 && (
                 <>
-                  {/* <TextField
-                    label="Search Reports"
-                    size="small"
-                    sx={{
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      
-                      margin: "0.5rem",
-                    }}
-                    onChange={(event) => setFilter(event.target.value)}
-                   
-                    color="info"
-                    focused
-                  ></TextField> */}
                   <CssTextField
                     size="small"
                     sx={{ margin: "0.5rem" }}

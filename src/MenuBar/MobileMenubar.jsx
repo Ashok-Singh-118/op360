@@ -335,7 +335,6 @@ export default function PersistentDrawerLeft() {
     fetchData();
     allReportsSize();
     fetchActivitiesCount();
-    // fetchJobsCount();
     taskreviewcount();
     activityreviewercount();
     jobreviewercount();
@@ -346,16 +345,12 @@ export default function PersistentDrawerLeft() {
       fetchData();
     allReportsSize();
     fetchActivitiesCount();
-    // fetchJobsCount();
     taskreviewcount();
     activityreviewercount()
     jobreviewercount()
-    // fetchUserDetailsByUserId();
     }, 5000);
     return () => clearInterval(interval);
   }, []);
-
-  //Functions
 
   /**
    *
@@ -414,22 +409,12 @@ export default function PersistentDrawerLeft() {
     );
     setPerformerBadge(activitycount);
   };
-  // const fetchJobsCount = async () => {
-  //   const jobcount = await getNotStartedJobsCount(); //Fetch the count of jobs which are not started
-  //   setAssignerBadge(jobcount);
-  // };
   /**
    *
    * Function to set data for the menubar
    */
   const fetchData = async () => {
     try {
-      // const response = await fetch(`http://localhost:8084/menu/${userid}`, {
-      //   method: "GET",
-      //   headers: {
-      //     "Content-Type": "application/json",
-      //   },
-      // });
       const menuData = await getMenuDetails(); //Function which fetch data for the menubar using api call
 
       SetMenuJson(menuData.items); //sets the data into the state
@@ -454,7 +439,6 @@ export default function PersistentDrawerLeft() {
       if(!(allreports?.length>0))
         setLogbookReports([])
       const allreportsize = allreports;
-      //setAllReportsLength(allreports.size());
       setLogbookReports(
         allreports.map((report) => ({
           label: report,
