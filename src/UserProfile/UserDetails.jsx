@@ -46,11 +46,6 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
 
 
 
-  useEffect(()=>
-  {
-    // userHasPageAccess();
-  },[])
-
 
  
   //   const [transactions,setTransactions] = useState(props.transactions);
@@ -156,6 +151,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           lg={3}
         >
           <Typography
+          component="div"
             sx={{
               fontWeight: "500",
               fontSize: "0.9rem",
@@ -182,7 +178,9 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           lg={9}
         >
           {!editMode && (
-            <Typography sx={{ fontSize: "0.9rem" }}>
+            <Typography sx={{ fontSize: "0.9rem" }}
+            component="div"
+            >
               {user ? user.userName : ""}
             </Typography>
           )}
@@ -251,7 +249,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={3}
           lg={3}
         >
-          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }} component="div">
             <Chip label="Email" icon={<EmailIcon />}></Chip>
           </Typography>
         </Grid>
@@ -269,7 +267,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={9}
           lg={9}
         >
-          <Typography sx={{ fontSize: "0.9rem" }}>
+          <Typography sx={{ fontSize: "0.9rem" }} component="div">
             {user ? user.userID : ""}
           </Typography>
         </Grid>
@@ -287,7 +285,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={3}
           lg={3}
         >
-          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }} component="div">
             <Chip label="OP360 Home Page" icon={<HomeIcon />}></Chip>
           </Typography>
         </Grid>
@@ -305,7 +303,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={9}
           lg={9}
         >
-          <Typography sx={{ fontSize: "0.9rem" }}>
+          <Typography sx={{ fontSize: "0.9rem" }} component="div">
             {user ? user.workFlowHomePage : ""}
           </Typography>
         </Grid>
@@ -323,7 +321,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={3}
           lg={3}
         >
-          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }} component="div">
             <Chip label="G360 Home Page" icon={<HomeIcon />}></Chip>
           </Typography>
         </Grid>
@@ -341,7 +339,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={9}
           lg={9}
         >
-          <Typography sx={{ fontSize: "0.9rem" }}>
+          <Typography sx={{ fontSize: "0.9rem" }} component="div">
             {user ? user.g360HomePage : ""}
           </Typography>
         </Grid>
@@ -360,7 +358,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={3}
           lg={3}
         >
-          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}component="div">
             <Chip label="Department" icon={<WorkspacesIcon />}></Chip>
           </Typography>
         </Grid>
@@ -378,7 +376,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={9}
           lg={9}
         >
-          <Typography sx={{ fontSize: "0.9rem" }}>
+          <Typography sx={{ fontSize: "0.9rem" }} component="div">
             {user ? user?.department?.deptName : ""}
           </Typography>
         </Grid>
@@ -397,7 +395,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={3}
           lg={3}
         >
-          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }} component="div">
             <Chip label="Groups" icon={<GroupsIcon />}></Chip>
           </Typography>
         </Grid>
@@ -415,10 +413,11 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={9}
           lg={9}
         >
-          <Typography sx={{ fontSize: "0.9rem" }}>
+          <Typography sx={{ fontSize: "0.9rem" }} component="div">
             {user && user.group
-              ? user?.group?.map((grp) => (
+              ? user?.group?.map((grp,index) => (
                   <Chip
+                  key={index}
                     rounded
                     color="info"
                     variant="outlined"
@@ -445,7 +444,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={3}
           lg={3}
         >
-          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }} component="div">
             <Chip label="Alloted Pages" icon={<PagesIcon />}></Chip>
           </Typography>
         </Grid>
@@ -465,10 +464,11 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
         >
           <Typography sx={{ fontSize: "0.9rem" ,display: isMobile?'flex':"",
            flexDirection: isMobile?'row-reverse':"", flexWrap: isMobile?'wrap':"", 
-           justifyContent:isMobile? 'center':"", alignItems: isMobile?'center':""}}>
+           justifyContent:isMobile? 'center':"", alignItems: isMobile?'center':""}} component="div">
             {user && user.allotedPages
-              ? user.allotedPages.map((page) => (
+              ? user.allotedPages.map((page,index) => (
                   <Chip
+                  key={index}
                     rounded
                     size="small"
                     color="info"
@@ -494,7 +494,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={3}
           lg={3}
         >
-          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}  component="div">
             <Chip label="Phone Number" icon={<PhoneIcon />}></Chip>
           </Typography>
         </Grid>
@@ -512,7 +512,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={9}
           lg={9}
         >
-          <Typography sx={{ fontSize: "0.9rem" }}>
+          <Typography sx={{ fontSize: "0.9rem" }}   component="div">
             {user ? user.phone : ""}
           </Typography>
         </Grid>
@@ -530,7 +530,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={3}
           lg={3}
         >
-          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}  component="div">
             <Chip label="Created On" icon={<CalendarMonthIcon />}></Chip>
           </Typography>
         </Grid>
@@ -548,7 +548,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={9}
           lg={9}
         >
-          <Typography sx={{ fontSize: "0.9rem" }}>
+          <Typography sx={{ fontSize: "0.9rem" }}   component="div">
             {user ? formatDatetime(dayjs(user.createdOn)) : ""}
           </Typography>
         </Grid>
@@ -566,7 +566,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={3}
           lg={3}
         >
-          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}  component="div">
             <Chip label="Modified On" icon={<CalendarMonthIcon />}></Chip>
           </Typography>
         </Grid>
@@ -584,7 +584,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={9}
           lg={9}
         >
-          <Typography sx={{ fontSize: "0.9rem" }}>
+          <Typography sx={{ fontSize: "0.9rem" }}   component="div">
             {user ? formatDatetime(dayjs(user.modifiedOn)) : ""}
           </Typography>
         </Grid>
@@ -602,7 +602,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={3}
           lg={3}
         >
-          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }} component="div">
             <Chip label="Created By" icon={<AdminPanelSettingsIcon />}></Chip>
           </Typography>
         </Grid>
@@ -620,7 +620,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={9}
           lg={9}
         >
-          <Typography sx={{ fontSize: "0.9rem" }}>
+          <Typography sx={{ fontSize: "0.9rem" }}   component="div">
             {user ? user.createdBy : ""}
           </Typography>
         </Grid>
@@ -638,7 +638,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={3}
           lg={3}
         >
-          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}  component="div">
             <Chip label="Modified By" icon={<AdminPanelSettingsIcon />}></Chip>
           </Typography>
         </Grid>
@@ -656,7 +656,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={9}
           lg={9}
         >
-          <Typography sx={{ fontSize: "0.9rem" }}>
+          <Typography sx={{ fontSize: "0.9rem" }}   component="div">
             {user ? user.modifiedBy : ""}
           </Typography>
         </Grid>
@@ -674,7 +674,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={3}
           lg={3}
         >
-          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}  component="div">
             <Chip label="Last Login" icon={<AccessTimeFilledIcon />}></Chip>
           </Typography>
         </Grid>
@@ -692,7 +692,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={9}
           lg={9}
         >
-          <Typography sx={{ fontSize: "0.9rem" }}>
+          <Typography sx={{ fontSize: "0.9rem" }}   component="div">
             {user ? formatDatetime(dayjs(user.lastLogIn)) : "NA"}
           </Typography>
         </Grid>
@@ -711,7 +711,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={3}
           lg={3}
         >
-          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}  component="div">
             <Chip
               label="Password Expiry Date"
               icon={<CalendarMonthIcon />}
@@ -732,7 +732,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={9}
           lg={9}
         >
-          <Typography sx={{ fontSize: "0.9rem" }}>
+          <Typography sx={{ fontSize: "0.9rem" }}   component="div">
             {user ? user.passwordExpiryDate : ""}
           </Typography>
         </Grid>
@@ -750,7 +750,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
           md={3}
           lg={3}
         >
-          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}>
+          <Typography sx={{ fontWeight: "500", fontSize: "0.9rem" }}  component="div">
             <Chip label="Logs" icon={<ManageHistoryIcon />}></Chip>
           </Typography>
         </Grid>
