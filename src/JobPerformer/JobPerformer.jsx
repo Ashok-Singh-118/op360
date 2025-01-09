@@ -799,9 +799,10 @@ const JobPerformer = () => {
                                   onChange={(event, newValue) =>
                                     setTabvalue(newValue)
                                   }
-                                  variant="scrollable"
-                                  scrollButtons="auto"
-                                  aria-label="scrollable auto tabs example"
+                                  visibleScrollbar
+                                  // variant="scrollable"
+                                  // scrollButtons="auto"
+                                  // aria-label="scrollable auto tabs example"
                                   
                                 >
                                   {/* tab to show enforced activities */}
