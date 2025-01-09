@@ -202,20 +202,7 @@ const RepeatJob = ({fromdate,repeatJobDate,setRepeatJobDate,repeatInterval,setRe
       </Grid>
 
       <Grid item xs={12}>
-        {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
-          <MobileDateTimePicker
-            //   defaultValue={dayjs(elem.date) || null}
-            label="From Date"
-            value={repeatJobDate}
-            onChange={(newValue) => setRepeatJobDate(newValue)}
-            // renderInput={(params) => <TextField {...params} />}
-            //   disabled={!elem.editable || elem.disabled}
-            // openTo="year"
-            minDate={dayjs(fromdate) } //!need to check the selected fromdate is given here 
-            format="DD-MM-YYYY HH:mm"
-            sx={{ width: "100%" }}
-          />
-        </LocalizationProvider> */}
+      
         <Calendar showIcon id="calendar-12h" dateFormat="dd/mm/yy" value={repeatJobDate}  onChange={(e) => setRepeatJobDate(e.value)} minDate={new Date(fromdate)} showTime hourFormat="12" 
           disabledDays={
             weekdays === "5" ? [0, 6] : 

@@ -11,8 +11,6 @@ import {
 } from "@mui/material";
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 import { getPendingJobInfoforLogbook } from "./SelfJobCreationAPI";
-import DocumentScannerIcon from "@mui/icons-material/DocumentScanner";
-import BarcodeIcon from "@mui/icons-material/QrCode2";
 
 const style = {
   position: "absolute",
@@ -175,23 +173,7 @@ export default function MultipleLogbookModal({
             </DialogTitle>
             {/* <br/> */}
             <DialogContent>
-              {/* <FormControl >
-                <InputLabel id="Select Logbook">Select Logbook</InputLabel>
-                <Select
-                  // labelId="demo-simple-select-label"
-                  // id="demo-simple-select"
-                  sx={{minWidth:'300px'}}
-                  value={selectedLogbook}
-                  label="Select Logbook"
-                 onChange={(e)=>handleLogbookChange(e)}//will continue from this 
-                >
-                  {multipleLogbooksDropdown&&multipleLogbooksDropdown.map((data, index) => (
-                    <MenuItem key={data.formId} value={data.formId}>
-                      {data.formName}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl> */}
+             
               <PrimeReactDropdown
                 value={selectedLogbook}
                 onChange={(e) => handleLogbookChange(e)}

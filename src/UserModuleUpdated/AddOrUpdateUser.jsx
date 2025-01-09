@@ -447,24 +447,7 @@ export default function AddOrUpdateUser() {
       return;
     }
 
-    // if(currentTab===1 && validTab1)
-    // {
-    //   setTabValidations(true)
-    // console.log("Current Tab : ",currentTab)
-    // if(currentTab===3)
-    // {
-    //   const foundWorkflowPage=userDetails.allWorkflowPageList.find(data=>data.page===userDetails.workFlowHomePage)
-    //   console.log("Found WorkflowHomePage : ",foundWorkflowPage)
-    //   if(!foundWorkflowPage)
-    //   {
-    //     setUserDetails({...userDetails,workFlowHomePage:""});
-    //   }
-    //   const foundG360Page=userDetails.allG360PageList.find(data=>data.page===userDetails.g360HomePage)
-    //   if(!foundG360Page)
-    //     {
-    //       setUserDetails({...userDetails,g360HomePage:""});
-    //     }
-    // }
+    
     // console.log("Previous Tab : ", currentTab);
     setTabValue(nextTab.toString()); //* by default go to the next tab
     // return;
@@ -522,19 +505,7 @@ export default function AddOrUpdateUser() {
     const currentUser = { ...userDetails }; //will take care of department later on
     currentUser.userID = currentUser.userID.trim();
     currentUser.userName = currentUser.userName.trim();
-    // const groupIdArray=[]
-    // currentUser.group.forEach(data=>
-    // {
-    //   const foundGroupId=allGroupMap.find(group=>group.groupName===data)
-    //   if(foundGroupId)
-    //   {
-    //     groupIdArray.push(foundGroupId.groupID)
-    //   }
-    // }
-    // )
-    // console.log('Current Group ID Array : ',groupIdArray)
-    // currentUser.group=groupIdArray
-    // currentUser.department=currentUser.department.deptID
+   
     currentUser.passwordExpiryDate = dayjs()
       .add(currentUser.passwordExpiryDuration, "day")
       .format("YYYY-MM-DD"); //!adding the
@@ -736,19 +707,7 @@ export default function AddOrUpdateUser() {
       return;
     }
 
-    // const isDepartmentInvolved = await checkDepartmentAssociation(
-    //   trimmedDepartment.deptID.toLowerCase()
-    // );
-    // if (isDepartmentInvolved) {
-    //   console.log("Department already exists");
-    //   const dataFound = { ...dataAlreadyExists, department: true };
-    //   setDataAlreadyExists(dataFound);
-    //   setSnackbarSeverity("error");
-    //   setSnackbarMessage("Department ID or Name already exists !");
-    //   setSnackbarOpen(true);
-    //   return;
-    // }
-
+ 
     const dataFound = { ...dataAlreadyExists, department: false };
     setDataAlreadyExists(dataFound);
 
@@ -2184,27 +2143,7 @@ export default function AddOrUpdateUser() {
                         }}
                       >
                         <div id="edit-department">
-                          {/* <br />
-                <Dropdown
-                  value={allDepartments.find(
-                    (data) => data.deptID === updateDepartmentValue.deptID
-                  )}
-                  onChange={(e) => {
-                    const selectedDepartment = allDepartments.find(
-                      (data) => data.deptID === e.value.deptID
-                    );
-                    if (selectedDepartment) {
-                      setUpdateDepartmentValue(selectedDepartment);
-                      setNewDepartment(selectedDepartment);
-                    }
-// console.log("Department Event:", e.value);
-// console.log("Selected Department:", selectedDepartment);
-                  }}
-                  options={allDepartments}
-                  placeholder="Update or Delete Department"
-                  optionLabel="deptName"
-                />
-                <br /> */}
+                         
                           <br />
 
                           <FloatLabel>

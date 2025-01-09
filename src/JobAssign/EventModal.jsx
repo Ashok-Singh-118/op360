@@ -57,12 +57,12 @@ import TimelapseIcon from '@mui/icons-material/Timelapse';  // Icon for indicati
 import { Calendar } from "primereact/calendar";  // PrimeReact calendar component for date selection
 import { fetchAllUsers, getTenantID } from "../UserModuleUpdated/UsermoduleApi";  // API call to fetch all users from updated user module
 import { adjustForWeekdays, calculateTotalDuration, fetchCurrentActivityList, formatDuration } from "./helper";  // Helper functions for job scheduling and duration calculations
-import { Dropdown } from "primereact/dropdown";
-import { EventSourcePolyfill } from "event-source-polyfill";
-import UserValueTemplate from "./UserValueTemplate";
+import { Dropdown } from "primereact/dropdown";// PrimeReact dropdown component for selecting options
+import { EventSourcePolyfill } from "event-source-polyfill"; // EventSource polyfill for real-time updates
+import UserValueTemplate from "./UserValueTemplate"; //Custom template for user dropdown
 
 
-
+// Styled components for custom table cell and row
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
     backgroundColor: theme.palette.common.black,
@@ -105,25 +105,10 @@ export default function EventModal({
   // weekdays,
   // setWeekdays
 }) {
-  //   const [totalActivityDuration,setTotalActivityDuration]=useState(0)
 
-  //   const [severityText, setSeverityText] = useState("");
-  // const [severityType, setSeverityType] = useState("info");
-  // const [snackbarOpen, setSnackbarOpen] = useState(false);
-  //   const handleSnackBarClose = (event, reason) => {
-  //     if (reason === "clickaway") {
-  //       return;
-  //     }
-
-  //     setSnackbarOpen(false);
-  //   };
 
   const [isLoading, setIsLoading] = useState(false);
   const [eventFromDateChange, setEventFromDateChange] = useState(null);
-  // const [copyPrevEventJobDetails, setCopyPrevEventJobDetails] = useState({});
-
-  // const [confirmationDialog, setConfirmationDialog] = useState(false);
-
   const [totalEventActivityDuration,setTotalEventActvityDuration]=useState(0)
 
   // const [eventToDate,setEventToDate]=useState(null) // State for storing the end date, default is the current dateToDate]
@@ -211,16 +196,6 @@ export default function EventModal({
   }, [eventJobDetails.jobStatus]); // Re-run effect when jobStatus changes
 
 
-  // useEffect(() => {
-  //   setEventToDate(eventJobDetails.scheduledJobEndTime)
-
-  // }, []);
-  
-  
-
- 
-
-
 /**
  * Asynchronously fetches all users and filters them based on if they have the "Job Reviewer" page in their allotedPages.
  * If the user has the "Job Reviewer" page, their user id is added to the approverList array.
@@ -262,66 +237,6 @@ export default function EventModal({
     }
   }
 
-/**
- * Asynchronously handles the update of an event job details.
- * Checks for the validity of weekdays and start time selection.
- * Updates the job details and triggers a refresh of the data upon success.
- */
-//   const handleEventUpdateClick = async () => {
-// // console.log("handleEventUpdateClick() called");
-// // console.log("Final Json to PUT : ", eventJobDetails);
-//     let copyEventJob = { ...eventJobDetails };
-//     setIsLoading(true)
-
-//     if (
-//       eventJobDetails.weekdays === "5" &&
-//       (dayjs(copyEventJob.scheduledJobStartTime).day() === 6 || dayjs(copyEventJob.scheduledJobStartTime).day() === 0)
-//     ) {
-//       //i.e saturday or sunday selection need to be checked
-//       // console.log(
-//       //   "User is selecting  exclude Saturday and Sunday and also selecting the from date on saturday or sunday "
-//       // );
-//       setSeverityText("Weekdays and Start Time selection is not valid !");
-//       setSeverityType("error");
-//       setSnackbarOpen(true);
-//       return;
-//     } else if (eventJobDetails.weekdays === "6" && dayjs(copyEventJob.scheduledJobStartTime).day() === 0) {
-// // console.log("User is selecting Sunday and Fromdate is also Sunday !  ");
-//       setSeverityText("Weekdays and From Date selection is not valid !");
-//       setSeverityType("error");
-//       setSnackbarOpen(true);
-//       return;
-//     }
-
-
-// // console.log("Start Time Event : ", eventJobDetails.scheduledJobStartTime);
-//     copyEventJob.scheduledJobStartTime = dayjs(
-//       eventJobDetails.scheduledJobStartTime
-//     ).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-//     copyEventJob.scheduledJobEndTime = dayjs(
-//       eventJobDetails.scheduledJobEndTime
-//     ).format("YYYY-MM-DDTHH:mm:ss.SSSZ");
-// // console.log("Job Details sent for Update => ", copyEventJob);
-
-//     const newList=fetchCurrentActivityList(copyEventJob.task.activityList,copyEventJob.scheduledJobStartTime,copyEventJob.weekdays)
-//     copyEventJob.task.activityList=newList
-//     const success = await updateJobAndActivity(copyEventJob);
-//     if (success.status === 200) {
-//       setEventModalClick(false);
-//       setSeverityText("Data Updated successfully ! ");
-//       setSeverityType("success");
-//       setSnackbarOpen(true);
-//       setRefreshData(!refreshData);//* toggling the refreshData to show the updated data because it will trigger the useEffect for fetching the data
-//     } else {
-//       // setEventModalClick(false);
-//       setSeverityText("Data Updation Failed ! ");
-//       setSeverityType("error");
-//       setSnackbarOpen(true);
-//       // setRefreshData(!refreshData);
-//     }
-
-//     setIsLoading(false)
-//   };
 
 /**
  * Asynchronously handles the deletion of an event job.
@@ -442,6 +357,7 @@ export default function EventModal({
 
   return (
     <>
+    {/* Parent div for the modal */}
       <div
         style={{
           position: "fixed",
@@ -488,17 +404,6 @@ export default function EventModal({
                   color="success"
                   label="Job Started"
                   size="small"
-                  // {
-                  //   <div style={{ display: 'flex', alignItems: 'center' }}>
-                  //      <span style={{ marginLeft: '0.5rem',paddingRight:'.2rem' }}>Job has started</span>
-                  //     <CircularProgress
-                  //       color="inherit"
-                  //       size={12} // Adjusts size to make it look like a small dot
-                  //       thickness={8} // Increases thickness to make it more like a dot
-                  //     />
-
-                  //   </div>
-                  // }
                   icon={<PlayCircleOutlineIcon />}
                 />
               </div>
@@ -549,13 +454,7 @@ export default function EventModal({
                 strokeWidth="5"
               />
             )}
-
-            {/* <motion.div
-      whileHover={{
-        scale: 1.1,
-        boxShadow: "0px 0px 8px rgb(255, 255, 255)",
-      }}
-    > */}
+{/* Update button */}
             <Button
               variant="contained"
               onClick={handleEventUpdateClick}
@@ -580,14 +479,7 @@ export default function EventModal({
             >
               Update
             </Button>
-            {/* </motion.div> */}
-
-            {/* <motion.div
-      whileHover={{
-        scale: 1.1,
-        boxShadow: "0px 0px 8px rgb(255, 255, 255)",
-      }}
-    > */}
+{/* Delete button */}
             <Button
               onClick={() => {
                 setConfirmationDialog(true);
@@ -636,15 +528,7 @@ export default function EventModal({
 
       <motion.div
         key="modal"
-        // initial={{ y: -250, opacity: 0 }}
-        // transition={{ type: "spring", stiffness: 500 }}
-        // animate={{ fontSize: "22px", x: 20, y: -10, opacity: 1 }}
-        // exit={{
-        //   opacity: 0,
-        //   y: "-100vh",
-        //   transition: { ease: "easeInOut", delay: 1 },
-        // }}
-        // style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}
+      
       >
         <div>
           <CustomDialog
@@ -654,31 +538,7 @@ export default function EventModal({
             cancelButtonText={"Cancel"}
             proceedButtonClick={handleEventDeleteClick}
           />
-          {/* {eventJobDetails.jobStatus &&
-            eventJobDetails.jobStatus.toLowerCase() === "started" && (
-              // <Typography style={{ fontWeight: 'bold', color: 'red', top: 20, right: 100, paddingBottom: '10px' }}>
-              //   Job has started !
-              // </Typography>
-              <div style={{ margin: "1rem 0 0 0" }}>
-                <Chip
-                  variant="contained"
-                  color="success"
-                  label="Job has started !"
-                ></Chip>
-              </div>
-            )} */}
-
-          {/* for job that is sentforApproval or some other status */}
-
-          {/* {eventJobDetails.jobStatus && eventJobDetails.jobStatus.toLowerCase() !== 'completed' && eventJobDetails.jobStatus.toLowerCase() !== 'started'&& eventJobDetails.jobStatus.toLowerCase() !== 'started'&&(
-            // <Typography style={{ fontWeight: 'bold', color: 'red', top: 20, right: 100, paddingBottom: '10px' }}>
-            //   Job has completed !
-            // </Typography>
-            <div style={{paddingBottom :'1rem'}}>
-            <Chip   variant="contained" label='Job is busy !' color='error'></Chip>
-            </div>
-            )} 
-          */}
+        
 
           <Grid container spacing={2} sx={{ padding: 0 }} maxWidth="xl">
           
@@ -739,46 +599,7 @@ export default function EventModal({
             </Grid>
 
             <Grid item xs={12}>
-              {/* <FormControl fullWidth>
-                <InputLabel>Approver</InputLabel>
-                <Select
-                  value={
-                    approverList.length > 0
-                      ? eventJobDetails && eventJobDetails.approver
-                      : ""
-                  }
-                  label={"Approver"}
-                  //onChange={(event) => setApprover(event.target.value)}
-                  disabled={
-                    eventJobDetails.jobStatus === null ||
-                    (eventJobDetails.jobStatus &&
-                      eventJobDetails.jobStatus.toLowerCase() !== "not started")
-                  }
-                  onChange={(event) => {
-                    setEventJobDetails({
-                      ...eventJobDetails,
-                      approver: event.target.value,
-                    });
-                  }}
-                >
-                  {approverList &&
-                    approverList.length > 0 &&
-                    approverList.map((item, index) => (
-                      <MenuItem
-                        key={index}
-                        value={item}
-                        component={motion.div}
-                        whileHover={{ scale: 1.1, originX: 0 }}
-                        transition={{ type: "spring", stiffness: 300 }}
-                      >
-                        {item}
-                      </MenuItem>
-                    ))}
-                  {approverList && approverList.length === 0 && (
-                    <LinearProgress />
-                  )}
-                </Select>
-              </FormControl> */}
+             
 
               <Dropdown
                 options={approverList}
@@ -816,20 +637,7 @@ export default function EventModal({
                   </div>
                 )}
                 valueTemplate={(option) =>
-                  // option ? (
-                  //   <div className="flex align-items-center">
-                  //     <span style={{ fontWeight: "bold" }}>
-                  //       {option.userName}
-                  //     </span>
-                  //     {isMobile ? (
-                  //       ""
-                  //     ) : (
-                  //       <span>{"( " + option.userID + " )"}</span>
-                  //     )}
-                  //   </div>
-                  // ) : (
-                  //   <span>Select Approver</span> // Display when no option is selected
-                  // )
+              
                   <UserValueTemplate
                   option={option}
                   defaultValue={"Approver"}
@@ -1190,46 +998,7 @@ export default function EventModal({
 
                         <StyledTableCell align="center">
                           {row.groupOrDept === false && (
-                      //       <FormControl required fullWidth disabled>
-                      //         <InputLabel id="demo-simple-select-required-label">
-                      //           Select Performer
-                      //         </InputLabel>
-                      //         <Select
-                      //           size="small"
-                      //           labelId="demo-simple-select-required-label"
-                      //           id="demo-simple-select-required"
-                      //           label="Select performer"
-                      //           value={row.performer}
-                      //           // onChange={(event) => {
-                      //           //   handlePerformerChange(event, row, index);
-                      //           // }}
-                      //           title="Select performer"
-                      //           //   disabled={elem.disabled}
-                      //           required={true}
-                      //           fullWidth
-                      //           // error={
-                      //           //   toggleChecked &&
-                      //           //   validationForActivityDetails &&
-                      //           //   row.performer === ""
-                      //           // }
-                      //         >
-                      //           {/* {performerList.map((itm, index) => (
-                      //   <MenuItem key={index} value={itm.userValue}>
-                      //     <span style={{ fontWeight: "bold" }}>
-                      //       {itm.userName}
-                      //     </span>
-                      //     {" " + itm.userValue}
-                      //   </MenuItem>
-                      // ))}
-                      // {performerList.length === 0 && <LinearProgress />} */}
-                      //           <MenuItem
-                      //             key={row.performer}
-                      //             value={row.performer}
-                      //           >
-                      //             {row.performer}
-                      //           </MenuItem>
-                      //         </Select>
-                      //       </FormControl>
+                     
                       <Dropdown
                       placeholder="Select Performer"
                       // options={performerList}
@@ -1277,21 +1046,9 @@ export default function EventModal({
                                 //   disabled={elem.disabled}
                                 required={true}
                                 fullWidth
-                                // error={
-                                //   toggleChecked &&
-                                //   validationForActivityDetails &&
-                                //   row.performer === ""
-                                // }
+                              
                               >
-                                {/* {performerList.map((itm, index) => (
-                        <MenuItem key={index} value={itm.userValue}>
-                          <span style={{ fontWeight: "bold" }}>
-                            {itm.userName}
-                          </span>
-                          {" " + itm.userValue}
-                        </MenuItem>
-                      ))}
-                      {performerList.length === 0 && <LinearProgress />} */}
+                               
                                 <MenuItem
                                   key={row.groupOrDeptName}
                                   value={row.groupOrDeptName}
@@ -1323,47 +1080,9 @@ export default function EventModal({
                       />
                         </StyledTableCell>
 
-                        {/* <StyledTableCell align="center" >
-                          {
-                          (row.assetAvailable && (
-                    <CheckCircleIcon sx={{ color: "#4477CE" }} />
-                  )) || 
-                  <CancelIcon  sx={{ color: "red" }} 
-                  />}
-                        
-                        </StyledTableCell> */}
+                      
                         <StyledTableCell align="center">
-                          {/* <FormControl
-                            fullWidth
-                            disabled
-                            // error={validationForActivityDetails && row.assetName === ""}
-                          >
-                            <InputLabel id="demo-simple-select-required-label">
-                              Select Asset
-                            </InputLabel>
-                            <Select
-                              id="asset-table"
-                              size="small"
-                              label="Select Asset"
-                              value={row.assetName}
-                              // onChange={(event) => handleAssetChange(event, row, index)}
-                              title="Select Asset"
-                              //   disabled={elem.disabled}
-                              // disabled={
-                              //   (row.performer === "" && toggleChecked) ||
-                              //   row.approver === ""
-                              // }
-                              disabled
-                              fullWidth
-                            >
-                              <MenuItem
-                                key={row.assetName}
-                                value={row.assetName}
-                              >
-                                {row.assetName}
-                              </MenuItem>
-                            </Select>
-                          </FormControl> */}
+                          
                            <Dropdown
                       placeholder="Select Asset"
                       // options={performerList}
@@ -1471,24 +1190,7 @@ export default function EventModal({
               </Button>
             </div>
           )}
-          {/* <Snackbar
-      open={snackbarOpen}
-    //  autoHideDuration={6000}
-     
-     onClose={handleSnackBarClose}
-     anchorOrigin={{ vertical: "top", horizontal: "right" }}
-   >
-      <MuiAlert
-        elevation={6}
-        variant="filled"
-        onClose={handleSnackBarClose}
-        severity={severityType} // You can adjust severity based on your requirement
-        sx={{ width: '100%' }}
-      >
-        {severityText}
-        
-      </MuiAlert>
-   </Snackbar> */}
+      
         </div>
       </motion.div>
     </>

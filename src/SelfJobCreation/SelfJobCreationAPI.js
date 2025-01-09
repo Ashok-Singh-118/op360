@@ -90,32 +90,7 @@ export const getpendingJobDetails = async (assetId) => {
   }
 };
 
-// export const getAllActiveForms = async (userId) => {//! Logbook API need to be changed
-//   try {
-//     console.log('UserId : ',userId)
-//     const tenantId=getTenantID();
-//     const response = await axios.get(`http://localhost:8079/logbook/getLogbooksByUserIdAndTenantId/${userId}/${tenantId}`, {
-//       headers: {
-//         //Authorization: "Basic " + encoded,
-//         Authorization: `Bearer ${localStorage.getItem("token")}`
-//       },
-//       // params:
-//       // {
-//       //     userId:userId,
-//       //     tenantId:tenantId
-//       // }
-//     });
 
-//     if(response.data)
-//     {
-//       console.log("Current response for All active forms: ",response.data)
-//     return response.data;
-//     }
-//   } catch (error) {
-//     console.error("Error fetching active forms :", error);
-//     // return null;
-//   }
-// };
 
 /**
  * Updates the start and end times of a job in the database.

@@ -14,16 +14,15 @@ import FullCalendar from "@fullcalendar/react";
 import timeGridPlugin from "@fullcalendar/timegrid";
 
 // Importing CloseIcon from Material UI for a close button icon
-import DeleteIcon from "@mui/icons-material/Delete";  // Icon for delete action
+import DeleteIcon from "@mui/icons-material/Delete"; // Icon for delete action
 
 import SaveIcon from '@mui/icons-material/Save';
 
 // import DangerousIcon from '@mui/icons-material/Dangerous';  // Icon for danger or error states
-import EngineeringIcon from '@mui/icons-material/Engineering';  // Icon for engineering or technical tasks
-import InfoIcon from '@mui/icons-material/Info';  // Icon for informational states
-import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';  // Icon for play or start actions
-import PublishedWithChangesIcon from "@mui/icons-material/PublishedWithChanges";  // Icon for indicating changes or updates
-import TimelapseIcon from '@mui/icons-material/Timelapse';  // Icon for indicating time-related actions
+import EngineeringIcon from '@mui/icons-material/Engineering'; // Icon for engineering or technical tasks
+import InfoIcon from '@mui/icons-material/Info'; // Icon for informational states
+import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline'; // Icon for play or start actions
+import PublishedWithChangesIcon from "@mui/icons-material/PublishedWithChanges"; // Icon for indicating changes or updates
 
 
 // Importing various Material UI components for layout, input, dialogs, lists, buttons, etc.
@@ -33,16 +32,12 @@ import {
   Button, // Button component
   Checkbox, // Checkbox input
   Chip, // Chip component for labels or status tags
-  Container, // Container component for layout
-  DialogContent, // Dialog content area component
-  DialogTitle, // Dialog title component
+  Container, // Dialog title component
   Divider, // Divider for separating content
-  Grid, // Grid layout component
-  IconButton, // Button component with an icon
+  Grid, // Button component with an icon
   List, // List component to display items
   ListItem, // List item component for individual items in the list
-  ListItemText, // Text component inside a list item
-  Modal, // Modal component for popups
+  ListItemText, // Modal component for popups
   Snackbar, // Snackbar component for displaying alerts
   Step, // Step component for step-based progress
   StepLabel, // Label for each step
@@ -50,22 +45,20 @@ import {
   Tooltip, // Tooltip component for providing additional information on hover
   Typography,
   useMediaQuery,
-  useTheme, // Typography component for displaying text
+  useTheme
 } from "@mui/material";
 
 // Importing React along with useEffect and useState hooks
 import React, { useEffect, useState } from "react";
-import LooksOneIcon from '@mui/icons-material/LooksOne';
 // Importing additional Material UI icons for UI elements
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded"; // Checkmark icon
 // import EngineeringIcon from "@mui/icons-material/Engineering"; // Engineering icon
 import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord"; // Circle icon for status indicators
 import Accordion from "@mui/material/Accordion";
-import AccordionSummary from "@mui/material/AccordionSummary";
 import AccordionDetails from "@mui/material/AccordionDetails";
+import AccordionSummary from "@mui/material/AccordionSummary";
 
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
-import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 // Importing MuiAlert from Material UI to display custom alerts
 import MuiAlert from "@mui/material/Alert";
 
@@ -73,15 +66,12 @@ import MuiAlert from "@mui/material/Alert";
 import ListSubheader from "@mui/material/ListSubheader";
 
 //** Importing date picker components and localization provider from MUI X Date Pickers
-import { LocalizationProvider } from "@mui/x-date-pickers"; // Provides localization for date pickers
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs"; // Adapter to use Day.js with date pickers
-import { DesktopDatePicker } from "@mui/x-date-pickers/DesktopDatePicker"; // Date picker for desktop usage
 
 //**Importing Day.js library for date manipulation
 import dayjs from "dayjs";
 
 //**Importing animation components from Framer Motion for handling animations
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 
 //** Importing spinner components for loading indicators from react-loader-spinner
 import { Hourglass, RotatingLines } from "react-loader-spinner";
@@ -100,10 +90,9 @@ import EventModal from "./EventModal";
 
 //** Importing API functions for handling job assignments and fetching calendar events
 import {
-  geAllJobsByTenant, //** API to get jobs by tenant
-  getAllCalendarAssignedEvents, //** API to get calendar events assigned to jobs
+  geAllJobsByTenant, //** API to get calendar events assigned to jobs
   getOnEventClickJob, //** API to get job details when clicking on an event
-  sendEmail, //** API to send email notifications
+  sendEmail
 } from "./JobAssignAPI";
 
 //** Importing custom component to display job details inside a modal
@@ -135,55 +124,28 @@ import {
 import {
   adjustForWeekdays, //** Helper function to adjust tasks for weekdays
   createJobDetails, //** Helper function to create job details
-  createTask, //** Helper function to create tasks
-  createUserDropdown, //** Helper function to create user dropdown list
+  createTask, //** Helper function to create user dropdown list
   fetchCurrentActivityList, //** Helper function to fetch current activity list
-  formatDatetime, //** Helper function to format dates and times
+  formatDatetime
 } from "./helper";
 
 // Importing DangerousIcon from Material UI to display a warning/error icon
+import CheckCircleIcon from "@mui/icons-material/CheckCircle"; // Icon for indicating completion
 import DangerousIcon from "@mui/icons-material/Dangerous";
-import { Calendar } from "primereact/calendar";
 import { EventSourcePolyfill } from "event-source-polyfill";
+import { Calendar } from "primereact/calendar";
 import { Dialog } from "primereact/dialog";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";  // Icon for indicating completion
 
 //** */ PLEASE ADD 'BETTER COMMENTS' EXTENSION FOR BETTER READABILITY
 
 const steps = ["Job Details", "Activity Details", "Repeat Jobs"]; //** the steps header while assigning a job through the dialog
 
-// function _handleSubmit(values, actions, activeStep, setActiveStep) {
-//   if (activeStep === 2) {
-//     actions.setSubmitting(false);
-//     console.log("values1", values);
-//     setActiveStep((prevActiveStep) => prevActiveStep + 1);
-//   } else {
-//     console.log("values2", values);
-//     actions.setTouched({});
-//     actions.setSubmitting(false);
-//     setActiveStep((prevActiveStep) => prevActiveStep + 1);
-//   }
-// }
 
-const style = {
-  position: "absolute",
-  top: "50%",
-  left: "50%",
-  transform: "translate(-50%, -50%)",
-  // width: 400,
-  bgcolor: "background.paper",
-  boxShadow: 24,
-  // p: 4,
-  borderRadius: "10px",
-};
+
 
 const JobAssign = () => {
   const env_userId = process.env.REACT_APP_USERID; // Environment variable for user ID
 
-  // const theme = useTheme(); // Commented out: could be for managing theme
-  // const colors = tokens(theme.palette.mode); // Commented out: might be used to define colors based on the theme
-
-  //const [openSnack, setOpenSnack] = useState(false); // Commented out: Snackbar open state
 
   const [openDialog, setOpenDialog] = useState(false); // State for controlling whether the job dialog is open or not
   const [activeStep, setActiveStep] = useState(0); // State to track the current active step in a stepper component
@@ -286,6 +248,11 @@ const JobAssign = () => {
 
    const [confirmationDialog, setConfirmationDialog] = useState(false);
 
+  /**
+   * Resets all the state variables to their initial values
+   * and resets all the input fields in the job details and
+   * activity details modals
+   */
   const handleReset = () => {
     // method for resetting all useStates
     setActiveStep(0);
@@ -340,15 +307,7 @@ const JobAssign = () => {
  * @returns {void} - This function does not return any value
  */
   const fetchAllCalendarEvents =  (eventsList) => {
-    // To access all the calendarEvents which is visible in UI
-    // console.log("fetchAllCalendarEvents() called");
-    // let userId='info@greenwave.co.in'
-    // let userId = localStorage.getItem(env_userId); //the respective encrypted userId is fetched from session storage
-    // userId = decryptTokenId(localStorage.getItem(env_userId)); //the userId is further decrypted to get the userId in plaintext
-    // console.log("Current Session UserId : ", userId);
-
-    // let eventsList = await getAllCalendarAssignedEvents(userId); //based on the current userId fetch the calendar eventsList
-    // console.log("eventsList", eventsList);
+   
     //Currently all jobs are showing
     if (eventsList) {
       const calendarEvents = eventsList.map((event) => {
@@ -377,46 +336,11 @@ const JobAssign = () => {
 
 // console.log("Current Calendar Events : ", calendarEvents);
       setCurrentEvents(calendarEvents);
-      // const filteredEvents =handleFilterEvents(dayjs())
-      // setCurrentEvents(filteredEvents)
-      // console.log("Filtered Events : ",filteredEvents)
-      // setfilteredEventsList(filteredEvents)
-
-      // let filteredEvents = []; //this is responsible for  the list of events items beside the calendar
-      // let selectedTime = dayjs(); // fetching the current dateandtime using dayjs() library
-      // // console.log("Month: ", selectedTime.month()); //while fetching the month the index starts from 0
-      // // console.log("Year: ", selectedTime.year());
-      // // console.log("Date: ", selectedTime.date());
-
-      // calendarEvents.forEach((data) => {
-      //   // console.log("Data: ", data);
-      //   let currentDate = dayjs(data.start);
-      //   // console.log(
-      //   //   "Current Date: ",
-      //   //   currentDate.format("YYYY-MM-DDTHH:mm:ss")
-      //   // );
-      //   // console.log("Current Month using dayjs() : ", currentDate.month()); // Note : Month count starts from 0
-      //   if (
-      //     currentDate.date() === selectedTime.date() && // filtering the events time based on the current date,month and year
-      //     currentDate.month() === selectedTime.month() &&
-      //     currentDate.year() === selectedTime.year()
-      //   ) {
-      //     // console.log("Data found: ", data);
-      //     filteredEvents.push(data); //pushing the filtered events
-      //   }
-      // });
-      // // console.log("Filtered Events : ", filteredEvents);
-      // setfilteredEventsList(filteredEvents); //setting the current Filtered EventsList
-
-      // setListEventDate(new Date())
+     
+      
     }
   };
-  // function createUserDropdown(userName, userValue) {
-  //   return {
-  //     userName: userName,
-  //     userValue: userValue,
-  //   };
-  // }
+ 
 
   /**
    ** This function fetches all the users from the user module and filters them based on
@@ -510,19 +434,7 @@ const JobAssign = () => {
     getAllApprover();
   }, []);
 
-  // useEffect(() => {
-  //   //this useEffect is responsible every time for fetching the fresh jobs and calendar events every time at a given interval
-  //   // console.log("UseEffect for refreshData called");
-  //   //fetchDepartmentMapDetails();
-  //   const intervalId = setInterval(() => {
-  //     // Call the functions every 2 seconds
-  //     fetchAllCalendarEvents(); //it is based on the assigner
-  //     fetchAllJobs(); //this is for all jobs across that tenant
-  //   }, 2000); // 2000 ms = 2 seconds
-
-  //   // Clear the interval when the component unmounts to avoid memory leaks
-  //   return () => clearInterval(intervalId);
-  // }, []);
+  
 
 
   useEffect(() => {
@@ -584,12 +496,7 @@ const JobAssign = () => {
     };
 }, []); // Add dependencies as necessary
 
-  // const fetchDepartmentMapDetails = async () => {
-  //   console.log("fetchDepartmentMapDetails() called");
-  //   const deptMap = await getAllDepartmentMap();
-  //   console.log("Departments Map : ", deptMap);
-  //   setDepartementMap(deptMap);
-  // };
+ 
 
   /**
    ** Handles a date click event from the calendar. If the selected date is in the
@@ -610,51 +517,12 @@ const JobAssign = () => {
     setSeverityText,
     setSeverityType
   ) => {
-    // const title = prompt("Please enter a new title for your event");
-    // const dateString = formatDate(selected.start, {
-    //   year: "numeric",
-    //   month: "long",
-    //   day: "numeric",
-    // });
-    // console.log("Date Selected in Calendar : ", dateselected);
-    // const currentDate = new Date().toLocaleDateString();
-    // const isSelectedDateInPast =
-    //   dateselected.start.toLocaleDateString() < currentDate;
-    // const calendarApi = dateselected.view.calendar;
-    // console.log('Current Date : ',currentDate)
-    // console.log('Current Date String : ',dateselected.start.toLocaleDateString())
-    // setCalendarEv(dateselected);
-    //     const selectedDate = dateselected.start;
-    // const selectedDay = selectedDate.getDate();
-    // const selectedMonth = selectedDate.getMonth() + 1; // Adding 1 to get 1-indexed months
-    // const selectedYear = selectedDate.getFullYear();
-    // console.log('Selected Day : ',selectedDay)
-
-    // console.log("Date Selected in Calendar : ", dateselected);
-    // const currentDate = new Date();
-    // console.log('Current Date : ',currentDate)
+    
     const selectedDate = dateselected.start;
     const selectedDay = selectedDate.getDate();
     const selectedMonth = selectedDate.getMonth() + 1; // Adding 1 to get 1-indexed months
     const selectedYear = selectedDate.getFullYear();
-    // console.log(
-    //   "Selected Day : ",
-    //   selectedDay,
-    //   "Compared with : ",
-    //   dayjs().date()
-    // );
-    // console.log(
-    //   "Selected Month : ",
-    //   selectedMonth,
-    //   "Compared with : ",
-    //   dayjs().month() + 1
-    // );
-    // console.log(
-    //   "Selected Year : ",
-    //   selectedYear,
-    //   "Compared with : ",
-    //   dayjs().year()
-    // );
+   
     const today = dayjs();
     const currentSelectionDate = dayjs(
       `${selectedYear}-${selectedMonth}-${selectedDay}`
@@ -694,13 +562,7 @@ const JobAssign = () => {
       // );
       if (dayjs().format("YYYY-MM-DD") === dateselected.startStr)
         setFromdate(new Date(dayjs().add(2, "minute"))); //adding 2 minutes ahead of the current time because it will take sometime for the user to assign the job
-      // calendarApi.addEvent({
-      //   id: `${selected.dateStr}-${title}`,
-      //   title,
-      //   start: selected.startStr,
-      //   end: selected.endStr,
-      //   allDay: selected.allDay,
-      // });
+      
     }
     // }
     // handleClick();
@@ -1200,53 +1062,7 @@ const JobAssign = () => {
       //}
     }
 
-    // finalRepeatableJobsArray = finalRepeatableJobsArray.map((job, index) => {//iterating
-    //   // Clone the job object to avoid mutation
-    //   const copyJob = { ...job };
-    //   // copyJob.jobName=copyJob.jobName+"_"+(index+1)+"/"+finalRepeatableJobsArray.length
-
-    //   // Convert scheduledJobEndTime to a Day.js object if it is not already
-    //   // const jobStop = dayjs(copyJob.scheduledJobEndTime);
-
-    //   // let adjustedDateTime;
-    //   // if (weekdays === "5") {
-    //   //   // Adjust for weekends (Saturday and Sunday)
-    //   //   adjustedDateTime = skipWeekends(jobStop, currentTotalActivityDuration);
-    //   // } else if (weekdays === "6") {
-    //   //   // Adjust for Sundays only
-    //   //   adjustedDateTime = skipSundays(jobStop, currentTotalActivityDuration);
-    //   // } else {
-    //   //   // No adjustment needed
-    //   //   adjustedDateTime = jobStop;
-
-    //   // Update the job with the new end time
-    //   copyJob.scheduledJobEndTime = dayjs(adjustedDateTime).format(
-    //     "YYYY-MM-DDTHH:mm:ss.SSSZ"
-    //   ); // Ensure it’s in the correct format
-
-    //   console.log(
-    //     "Current CopyJob Start Time : ",
-    //     copyJob.scheduledJobStartTime
-    //   );
-
-    //   // Update the activity list
-    //   const newList = fetchCurrentActivityList(
-    //     copyJob.task.activityList,
-    //     copyJob.scheduledJobStartTime,
-    //     weekdays
-    //   );
-    //   copyJob.task.activityList = newList;
-
-    //   return copyJob;
-    // });
-
-    // console.log('finalRepeatableJobsArray : ',finalRepeatableJobsArray)
-    // if(finalRepeatableJobsArray.includes(null))
-    // {
-    //   console.error("Job cannot be assigned because some of the performers are not available")
-    //   return false;
-    // }
-
+   
     finalRepeatableJobsArray.unshift(finalJob); //** injecting the first job created into the first index */
     finalRepeatableJobsArray = finalRepeatableJobsArray.map((job, index) => {
       const copyJob = { ...job };
@@ -1563,17 +1379,7 @@ const JobAssign = () => {
 
       return; //* returning concluding the save for multiple jobs
     }
-    // const calendarApi = calendarEv.view.calendar;
-    // calendarApi.addEvent({
-    //   id: `${calendarEv.dateStr}-${task}`,
-    //   title: task,
-    //   start: calendarEv.startStr,
-    //   end: calendarEv.endStr,
-    //   allDay: calendarEv.allDay,
-    // });
-    // console.log("Single Post Final Job => ", finalJob);
-    // const success = await saveJobDetails(finalJob);
-
+    
     //* when a single job need to be processed
     const success = await updateJobAndActivity(finalJob);
 
@@ -1781,17 +1587,7 @@ const JobAssign = () => {
         "low"
       ? "#bbdefb"
       : "#ffe0b2"
-    // const end = new Date(info.event.end);
-    // const durationInMinutes = (end - start) / (1000 * 60);
-
-    // Apply a background color based on the duration
-    // if (durationInMinutes <= 60) {
-    //   info.el.style.backgroundColor = '#d1f7d6'; // Light green for short events
-    // } else if (durationInMinutes <= 240) {
-    //   info.el.style.backgroundColor = '#ffefba'; // Light yellow for medium events
-    // } else {
-    //   info.el.style.backgroundColor = '#ffd6d6'; // Light red for long events
-    // }
+  
     info.el.style.backgroundColor = backgroundColor;
     // info.el.style.border = "1px solid black";
     info.el.style.boxShadow = "1px 1px 3px 1px rgba(0, 0, 0, 0.2)";
@@ -1800,28 +1596,7 @@ const JobAssign = () => {
 
   };
   //   // Set border color based on priority
-  //   switch (info.event.extendedProps.priority?.toLowerCase()) {
-  //     case 'critical':
-  //       info.el.style.borderColor = 'red'
-  //       console.log('red')
-  //       break;
-  //     case 'normal':
-  //       info.el.style.borderColor = 'orange';
-  //       console.log('orange')
-  //       break;
-  //     case 'low':
-  //       info.el.style.borderColor = 'green';
-  //       console.log('green')
-  //       break;
-  //     default:
-  //       info.el.style.borderColor = 'white'; // Default color for unspecified priorities
-  //   }
-  
-  //   // Optional: Add additional styling based on event status
-  //   // if (info.event.extendedProps.eventStatus === 'Completed') {
-  //   //   info.el.classList.add('completed-event');
-  //   // }
-  // };
+
   //Passing the props 
   const eventContent=(arg) => {
     return (
@@ -2188,18 +1963,7 @@ const JobAssign = () => {
                   >
                     Date :
                   </Typography>
-                  {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DesktopDatePicker
-                    sx={{
-                      background: "white",
-                      color: "black",
-                      borderRadius: 2,
-                    }}
-                    defaultValue={dayjs()}
-                    format="DD-MM-YYYY"
-                    onChange={(newValue) => handleFilterEvents(newValue)}
-                  />
-                </LocalizationProvider> */}
+                 
                   <Calendar
                     value={listEventDate}
                     style={{ width: "100%" }}
@@ -2406,18 +2170,7 @@ const JobAssign = () => {
                   >
                     Date :
                   </Typography>
-                  {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
-                  <DesktopDatePicker
-                    sx={{
-                      background: "white",
-                      color: "black",
-                      borderRadius: 2,
-                    }}
-                    defaultValue={dayjs()}
-                    format="DD-MM-YYYY"
-                    onChange={(newValue) => handleFilterEvents(newValue)}
-                  />
-                </LocalizationProvider> */}
+                 
                   <Calendar
                     value={listEventDate}
                     dateFormat="dd/mm/yy"
@@ -2577,35 +2330,13 @@ const JobAssign = () => {
                 eventDidMount={handleEventDidMount} // Custom styling
                 eventContent={eventContent}
 
-                // droppable={false}
-                // initialEvents={[
-                //   {
-                //     id: "12315",
-                //     title: "All-day event",
-                //     date: "2023-11-10",
-                //     event: "hello",
-                //   },
-                //   {
-                //     id: "5123",
-                //     title: "Timed event",
-                //     date: "2023-11-12",
-                //   },
-                // ]}
+                
               />
             </Box>
           </Box>
         </Box>
         {/* Main Modal Dialog */}
-        {/* <Modal
-          sx={{ zIndex: 500 }}
-          open={openDialog}
-          onClose={(event, reason) => handleDialogClose(event, reason)}
-          aria-labelledby="modal-title"
-          aria-describedby="modal-description"
-          disableEscapeKeyDown
-          disableScrollLock
-          // fullWidth={fullWidth}
-        > */}
+        
         <Dialog
           visible={openDialog}
           maximizable
@@ -2635,88 +2366,7 @@ const JobAssign = () => {
             handleReset();
           }}
         >
-          {/* <AnimatePresence mode="wait"> */}
-          {/* <motion.div
-            key="modal"
-            initial={{ opacity: 0, y: "-100vh" }}
-            animate={{ opacity: 1, y: 0, x: 0 }}
-            exit={{
-              opacity: 0,
-              y: "-100vh",
-              transition: { ease: "easeInOut" },
-            }}
-            style={{
-              display: "flex",
-              justifyContent: "center",
-              alignItems: "center",
-              minHeight: "100vh",
-            }}
-          > */}
-          {/* <Box sx={style}>
-              <Box
-                maxWidth="xl"
-                sx={{
-                  //   display: "flex",
-                  //   justifyContent: "space-between",
-                  maxHeight:isMobile?"78vh":"100vh",
-                  width: isMobile ? "95vw" : "100vw",
-                  overflow: "auto",
-                  p: 0,
-                  //background: "blue",
-                }}
-              >
-                <IconButton
-                  aria-label="close"
-                  onClick={(event, reason) => handleDialogClose(event, reason)}
-                  sx={{
-                    position: "absolute",
-                    right: 8,
-                    top: 8,
-                    color: (theme) => theme.palette.grey[500],
-                  }}
-                >
-                  <CloseIcon />
-                </IconButton>
-
-                <DialogTitle sx={{ m: 0 }} id="customized-dialog-title">
-                  <motion.div
-                  // initial={{ y: -250, opacity: 0 }}
-                  // transition={{ type: "spring", stiffness: 200 }}
-                  // animate={{ fontSize: "16px", x: 20, y: 0, opacity: 1 }}
-                  >
-                    <div style={{ display: "flex" }}>
-                      <Engineeri
-                      ngIcon fontSize="small" />
-                      <div style={{ fontSize: ".7rem", fontWeight: "bold" }}>
-                        Job Information
-                      </div>
-                    </div>
-                  </motion.div>
-                </DialogTitle>
-                <DialogContent dividers sx={{padding:isMobile? "0.5rem":""}}>
-                  <Box sx={{ width: "100%" }}>
-                    <div
-                      style={{ display: "flex", justifyContent: "flex-end" }}
-                    >
-                      {isLoading && (
-                        <RotatingLines
-                          visible={true}
-                          height="20"
-                          width="20"
-                          strokeWidth="5"
-                        />
-                      )}
-                    </div>
-                    <motion.div
-                      initial={{ x: -250, opacity: 0 }}
-                      transition={{
-                        delay: 0.5,
-                        duration: 1,
-                        type: "spring",
-                        stiffness: 200,
-                      }}
-                      animate={{ opacity: 1, x: 0 }}
-                    > */}
+         
           {isMobile || (
             <Stepper activeStep={activeStep}>
               {/* showing the step label names */}
@@ -2725,14 +2375,7 @@ const JobAssign = () => {
                 return (
                   <Step sx={{ mb: 2 }} key={label}>
                     <StepLabel>{label}</StepLabel>
-                    {/* <div>
-                            {activeStep > index && (
-                              <CheckCircleRoundedIcon
-                                fontSize="medium"
-                                sx={{ color: "#1A5D1A" }}
-                              />
-                            )}
-                          </div> */}
+                   
                   </Step>
                 );
               })}
@@ -3033,70 +2676,11 @@ const JobAssign = () => {
               </Box>
             </React.Fragment>
           )}
-          {/* </AnimatePresence> */}
-          {/* </Box>
-                </DialogContent>
-              </Box>
-            </Box>
-          </motion.div> */}
-          {/* </AnimatePresence> */}
+        
         </Dialog>
 
         {/* This is the modal when the user clicks on any calendar event or listItem click */}
-        {/* <Modal
-          open={eventModalClick}
-          // onClose={(event, reason) => handleEventDialogClose(event, reason)}
-          aria-labelledby="modal-title"
-          aria-describedby="modal-description"
-          disableEscapeKeyDown
-          disableScrollLock
-          sx={{ zIndex: 500 }}
-        > */}
-        {/* <Box sx={style}>
-            <Box
-              maxWidth="xl"
-              sx={{
-                //   display: "flex",
-                //   justifyContent: "space-between",
-                maxHeight: isMobile ? "70vh" : "500px",
-                width: isMobile ? "95vw" : "60rem",
-                overflow: "auto",
-                p: 0,
-                marginTop: "80px",
-                //background:"red"
-              }}
-            > */}
-        {/* <DialogTitle
-                sx={{
-                  margin: "0.2rem 0 0 0",
-                  p: 2,
-                  fontSize: "1.2rem",
-                  position: "sticky",
-                }}
-                id="customized-dialog-title"
-              >
-                <Typography>Job Details</Typography>
-                <IconButton
-                  aria-label="close"
-                  onClick={(event, reason) =>
-                    handleEventDialogClose(event, reason)
-                  }
-                  sx={{
-                    position: "absolute",
-                    right: 8,
-                    top: 8,
-                    color: (theme) => theme.palette.grey[500],
-                  }}
-                >
-                  <CloseIcon />
-                </IconButton>
-              </DialogTitle> */}
-        {/* <DialogContent sx={{ padding: 0 }} dividers>
-                <Box sx={{ width: "100%" }}>
-                  <React.Fragment>
-                    <Grid container>
-                      <Grid item xs={12}>
-                        <Container maxWidth="md"> */}
+        
         {/* This is the EventModal jsx */}
         <Dialog
           visible={eventModalClick}
@@ -3197,12 +2781,7 @@ const JobAssign = () => {
                   />
                 )}
 
-                {/* <motion.div
-      whileHover={{
-        scale: 1.1,
-        boxShadow: "0px 0px 8px rgb(255, 255, 255)",
-      }}
-    > */}
+               
     {!isMobile && <div style={{display:"flex",columnGap:"1rem"}}>
                 <Button
                   variant="contained"
@@ -3276,15 +2855,7 @@ const JobAssign = () => {
             {...eventJobProps}
           />
         </Dialog>
-        {/* //                 </Container>
-        //               </Grid>
-        //             </Grid>
-        //           </React.Fragment>
-        //         </Box>
-        //       </DialogContent>
-        //     </Box>
-        //   </Box>
-        // </Modal> */}
+       
       </>
     </Container>
   );

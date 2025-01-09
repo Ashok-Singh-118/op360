@@ -295,33 +295,12 @@ export default function SelectAssetModal({
                   <i className="pi pi-sitemap" style={{ fontSize: "1rem" }}></i>
                 }
               />
-              {/* { selectedNode?.assetName &&
-              <Chip
-              color="info"
-              label={selectedNode.assetName}
-              />} */}
+              
             </DialogTitle>
             <Divider />
 
             <DialogContent>
-              {/* <FormControl sx={{ paddingBottom: "10px" }}>
-                <InputLabel id="Select-Asset">Select Asset</InputLabel>
-                <Select
-                  // labelId="demo-simple-select-label"
-                  // id="demo-simple-select"
-                  sx={{ minWidth: "300px" }}
-                  value={selectedAsset}
-                  label="Select Asset"
-                  onChange={(e) => handleSelectAssetchange(e)} //will continue from this
-                >
-                  {assetGroupList &&
-                    assetGroupList.map((data, index) => (
-                      <MenuItem key={index} value={data.groupId}>
-                        {data.groupName}
-                      </MenuItem>
-                    ))}
-                </Select>
-              </FormControl> */}
+            
               <PrimeReactDropdown
                 value={selectedAsset}
                 onChange={(e) => handleSelectAssetchange(e)}
@@ -349,24 +328,7 @@ export default function SelectAssetModal({
               <br />
 
               {logbookDropdownList && logbookDropdownList.length > 0 && (
-                // <FormControl sx={{ paddingBottom: "30px" }}>
-                //   <InputLabel id="Select-Logbook">Select Logbook</InputLabel>
-                //   <Select
-                //     // labelId="demo-simple-select-label"
-                //     // id="demo-simple-select"
-                //     sx={{ minWidth: "300px" }}
-                //     value={selectedLogbook}
-                //     label="Select Logbook"
-                //     onChange={(e) => handleLogbookDropdwonChange(e)} //will continue from this
-                //   >
-                //     {logbookDropdownList &&
-                //       logbookDropdownList.map((data, index) => (
-                //         <MenuItem key={index} value={data.formId}>
-                //           {data.formName}
-                //         </MenuItem>
-                //       ))}
-                //   </Select>
-                // </FormControl>
+               
                 <PrimeReactDropdown
                   value={selectedLogbook}
                   onChange={(e) => handleLogbookDropdwonChange(e)}

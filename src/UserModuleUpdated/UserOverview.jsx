@@ -7,7 +7,7 @@ import {
   Avatar, // Component for displaying user images or initials
   Badge, // Component for displaying a badge with a count or status
   BottomNavigation, // Bottom navigation component for mobile interfaces
-  BottomNavigationAction, Box, // Actions within BottomNavigation component
+  BottomNavigationAction, // Actions within BottomNavigation component
   Card, // Container component for displaying content in a card layout
   Chip, // Component for displaying small blocks of text or filters
   Container, // Wrapper for content with margin/padding
@@ -15,11 +15,11 @@ import {
   IconButton, // Button component for icons
   Tab, // Tab component for navigation
   Typography, // Text component for various text elements
-  useMediaQuery, // Hook to apply styles based on screen size/media queries
+  useMediaQuery
 } from "@mui/material";
 
-import { styled, useTheme } from "@mui/material/styles"; // Styling and theming for MUI components
 import KeyIcon from '@mui/icons-material/Key';
+import { styled, useTheme } from "@mui/material/styles"; // Styling and theming for MUI components
 // PrimeReact Components
 import { Button } from "primereact/button"; // Button component from PrimeReact
 import { Column } from "primereact/column"; // Column component used in DataTable
@@ -41,7 +41,7 @@ import { ProgressBar } from "primereact/progressbar"; // Progress bar component 
 import { useLocation, useNavigate } from "react-router-dom"; // React Router hook for programmatic navigation
 
 // Helper functions for authentication
-import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService";
+import { extendTokenExpiration } from "../helper/AuthService";
 
 // MUI Tab components
 import { TabContext, TabList } from "@mui/lab"; // Tab components from Material UI Lab for handling tabbed navigation
@@ -66,32 +66,13 @@ import { formatDatetime } from "../JobAssign/helper"; // Custom helper function 
 import RowExpansionTemplate from "./RowExpansionTemplate";
 
 // API functions for user management
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import {
   changeUserPassword,
   fetchAllUsers,
   getTransactionsDataByUserId,
 } from "./UsermoduleApi";
-import { fetchAllotedPagesByUserId } from "../CommonAPI";
 
-// const StyledTableCell = styled(TableCell)(({ theme }) => ({
-//   [`&.${tableCellClasses.head}`]: {
-//     backgroundColor: theme.palette.common.black,
-//     color: theme.palette.common.white,
-//   },
-//   [`&.${tableCellClasses.body}`]: {
-//     fontSize: 16,
-//   },
-// }));
-
-// const StyledTableRow = styled(TableRow)(({ theme }) => ({
-//   '&:nth-of-type(odd)': {
-//     backgroundColor: theme.palette.action.hover,
-//   },
-//   // hide last border
-//   '&:last-child td, &:last-child th': {
-//     border: 0,
-//   },
-// }));
 
 export default function UserOverview() {
   const [rows, setRows] = useState([]); // State to hold table rows data which is responsible for showing the count
@@ -169,30 +150,7 @@ export default function UserOverview() {
     fetchData();
   }, []);
 
-  // const renderHeader = () => {
-  //   return (
-  //     <div
-  //       className="table-header"
-  //       style={{
-  //         display: "flex",
-  //         justifyContent: "space-between",
-  //         alignItems: "center",
-  //         margin: "0rem 0.8rem",
-  //       }}
-  //     >
-  //       {/* <h4 className="mx-0 my-1">Manage Asset Groups</h4> */}
-  //       <span className="p-input-icon-left">
-  //         <i className="pi pi-search" />
-  //         <InputText
-  //           type="search"
-  //           className="p-inputtext-sm"
-  //           onInput={(e) => setGlobalFilter(e.target.value)} //* for search operations in the current tab
-  //           placeholder="Keyword Search"
-  //         />
-  //       </span>
-  //     </div>
-  //   );
-  // };
+  
 
   // const header = renderHeader();
 
@@ -341,20 +299,7 @@ export default function UserOverview() {
           onClick={() => changePasswordClickHandler(rowData)} 
           
         />
-        {/* <IconButton
-          onClick={() => changePasswordClickHandler(rowData)}
-          sx={{
-            background: "#ffa726",
-            "&:hover": { background:"#ef6c00" },
-            color: "#ffa726",
-          }}
-        >
-          <>
-           
-            <KeyIcon onClick={() => changePasswordClickHandler(rowData)} sx={{ color: "white", "&:hover": { color: "white" } }} />
-           
-          </>
-        </IconButton> */}
+        
       </>
     );
   };
@@ -888,40 +833,9 @@ export default function UserOverview() {
               </Fab>
             </Tooltip>
           )}
-          {/* <AddUserDialog
-          visible={visible}
-          onHideHandler={() => setVisible(false)}
-          user={selectedUser}
-          allGroups={allGroups}
-          allDepartments={allDepartments}
-          allUsers={rows}
-          groupAddedController={groupAddedController}
-          deptAddedController={deptAddedController}
-          deptUpdateController={deptUpdateController}
-          allOp360Pages={allOp360Pages}
-          allG360Pages={allG360Pages}
-          handleAddUser={handleAddUser}
-        ></AddUserDialog>
+         
 
-        <UserDashboard
-          user={selectedUser}
-          allGroups={allGroups}
-          allDepartments={allDepartments}
-          userGroups={groupsByUserId}
-          visible={dashBoardVisible}
-          onDashboardHideHandler={() => setDashBoardVisible(false)}
-          groupAddedController={groupAddedController}
-          deptAddedController={deptAddedController}
-          deptUpdateController={deptUpdateController}
-          allOp360Pages={allOp360Pages}
-          allG360Pages={allG360Pages}
-          handleUpdateUser={handleUpdateUser}
-        ></UserDashboard> */}
-
-          {/* <UserTable users={rows}></UserTable> */}
-
-          {/* <MyContext.Provider allUsers={rows}></MyContext.Provider> */}
-
+        
           {/* Change Password Dialog */}
 
           <Dialog

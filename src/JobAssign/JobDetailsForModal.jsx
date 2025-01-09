@@ -3,11 +3,8 @@ import {
   FormControlLabel,
   FormLabel,
   Grid,
-  InputLabel,
-  MenuItem,
   Radio,
   RadioGroup,
-  Select,
   TextField,
   Tooltip,
   Typography,
@@ -17,13 +14,10 @@ import {
 import React, { useEffect } from "react";
 
 import Autocomplete from "@mui/material/Autocomplete";
-import ListSubheader from "@mui/material/ListSubheader";
 import dayjs from "dayjs";
-import { motion } from "framer-motion";
 import { Calendar } from "primereact/calendar";
 import { Dropdown, Dropdown as PrimeReactDropdown } from "primereact/dropdown";
-import { memo, useMemo } from "react";
-import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
+import { memo } from "react";
 import {
   getAllAssetGroups
 } from "../Logbook Asset/LogbookAssetApi";
@@ -143,33 +137,7 @@ const JobDetailForModal = ({
     }
   }
 
-  // const handleSelectedOption = (event, setSelectedOption) => {
-  //   setIsLoading(true)
-  //   console.log("handleSelectedOption() called => ", event.target.value);
-  //   setSelectedOption(event.target.value);
-  //   console.log("Current Asset Group: ", assetGroup);
-
-  //   setCopytoallperformer(false);
-
-  //   // try {
-  //   const data = fetchSelectedAsset_FilterByTask(
-  //     assetGroup,
-  //     event.target.value,
-  //     setCurrentAssetData,
-  //     setUserGroupMap,
-  //     assetDataFromDb,
-  //     allGroupedUsersData
-  //   );
-  //   console.log("Current Dropdown data: ", data);
-  //   setTaskDropdownList(data);
-  //   setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities will change
-  //   setUserEditedActivityDetails(false);
-  //   setIsLoading(false)
-  //   // } catch (error) {
-  //   //   console.error("Error fetching data:", error);
-  //   // }
-  // };
-
+ 
  
   /**
    * Handles the change event of the task dropdown in the job assign modal. Sets the currentActivityDetailsObject state
@@ -218,56 +186,7 @@ const JobDetailForModal = ({
     setIsLoading(false);
   };
 
-  // const fetchAllUserData = async () => {
-  //   let allgroup_data = await getAllUserGroupsData();
-  //   console.log("All User Group Data : ", allgroup_data);
-  //   setAllGroupedUsersData(allgroup_data);
-  // };
-
-  // const skipWeekends = (startDate, duration) => {
-  //   let adjustedEndDate = dayjs(startDate);
-  //   let daysAdded = 0;
   
-  //   while (daysAdded < duration) {
-  //     const dayOfWeek = adjustedEndDate.day();
-  
-  //     // If it's Saturday (6) or Sunday (0), skip to Monday
-  //     if (dayOfWeek === 6) {
-  //       adjustedEndDate = adjustedEndDate.add(2, "day"); // Skip to Monday
-  //     } else if (dayOfWeek === 0) {
-  //       adjustedEndDate = adjustedEndDate.add(1, "day"); // Skip to Monday
-  //     } else {
-  //       // Only add minutes on weekdays
-  //       adjustedEndDate = adjustedEndDate.add(1, "minute");
-  //       daysAdded++;
-  //     }
-  //   }
-  
-  //   return adjustedEndDate;
-  // };
-  
-
-  // const skipSundays = (startDate, duration) => {
-  //   let adjustedEndDate = dayjs(startDate);
-  //   let minutesAdded = 0;
-  
-  //   while (minutesAdded < duration) {
-  //     const dayOfWeek = adjustedEndDate.day();
-  
-  //     if (dayOfWeek === 0) {
-  //       // If it's Sunday, skip to Monday
-  //       adjustedEndDate = adjustedEndDate.add(1, "day");
-  //     } else {
-  //       // Only add minutes on non-Sunday days
-  //       adjustedEndDate = adjustedEndDate.add(1, "minute");
-  //       minutesAdded++;
-  //     }
-  //   }
-  
-  //   return adjustedEndDate;
-  // };
-  
-
   useEffect(() => {
 // console.log("UseEffect() called for JobDetailForModal");
     fetchDataForAssetGroup();
@@ -342,16 +261,7 @@ const JobDetailForModal = ({
 
     setIsLoading(false);
 
-    // if(assetGroup===''||selectedOption==='')
-    // return;
-
-    // try {
-    //   const data = await  fetchSelectedAsset_FilterByTask(event.target.value, selectedOption);
-    //   console.log("Current Dropdown data: ", data);
-    //   setTaskDropdownList(data);
-    // } catch (error) {
-    //   console.error("Error fetching data:", error);
-    // }
+    
   };
 
 /**
@@ -416,19 +326,7 @@ const JobDetailForModal = ({
   const handleChange = (event) => {
     settoggleChecked(event.target.checked);
     performerAndAssetReset(); // The asset need to be reset too because the user might toggle this  and if a performer is not selected yet
-    //performerAndAssetReset();
-    // let copyCurrentActivityDetails = [...currentActivityDetailsObject];
-    //   console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
-
-    //   let resetPerformerList = copyCurrentActivityDetails.map((data) => {
-    //       // Update the performer value to an empty string
-    //       data.performer = '';
-    //       return data;  // Return the modified data object
-    //   });
-
-    //   console.log("Reset Performer List: ", resetPerformerList);
-    //   setCurrentActivityDetailsObject(resetPerformerList);
-// console.log("Current AssetGroup Data : ", currentAssetData);
+   
   };
 
 /**
@@ -442,105 +340,23 @@ const JobDetailForModal = ({
   const handleFromDateChange = (newValue, setFromDate) => {
 // console.log("handleFromDateChange() called => ", newValue);
     setIsLoading(true);
-    // const currentTime = dayjs();
-    // const selectedTime = dayjs(newValue);
-
-    // const currentYear = currentTime.year();
-    // const currentMonth = currentTime.month() + 1; //index starts from 0 for month count
-    // const currentDay = currentTime.date();
-    // const currentHour = currentTime.hour();
-    // const currentMinute = currentTime.minute();
-
-    // const selectedYear = selectedTime.year();
-    // const selectedMonth = selectedTime.month() + 1;
-    // const selectedDay = selectedTime.date();
-    // const selectedHour = selectedTime.hour();
-    // const selectedMinute = selectedTime.minute();
-
-// console.log("Current Date and Time:");
-//     console.log(
-//       `Year: ${currentYear}, Month: ${currentMonth}, Day: ${currentDay}, Hour: ${currentHour}, Minute: ${currentMinute}`
-//     );
-
-// // console.log("Selected Date and Time:");
-//     console.log(
-//       `Year: ${selectedYear}, Month: ${selectedMonth}, Day: ${selectedDay}, Hour: ${selectedHour}, Minute: ${selectedMinute}`
-//     );
-
-    // if (
-    //   selectedYear < currentYear ||
-    //   (selectedYear === currentYear &&
-    //     (selectedMonth < currentMonth ||
-    //       (selectedMonth === currentMonth &&
-    //         (selectedDay < currentDay ||
-    //           (selectedDay === currentDay &&
-    //             (selectedHour < currentHour ||
-    //               (selectedHour === currentHour &&
-    //                 selectedMinute < currentMinute)))))))
-    // ) {
-    //   console.log("Past Time selected !");
-    //   setSeverityText("Past time cannot be selected");
-    //   setSeverityType("error");
-    //   setSnackbarOpen(true);
-    //   setFromDate(dayjs());
-    //   return;
-    // }
-    // setCurrentActivityDetailsObject([]); // If the user is changing the task then related activities time will change
-    // setUserEditedActivityDetails(false);
+    
     setFromDate(newValue);
-    // if (toggleChecked) {
-    //   performerReset();
-    // }
+   
     setIsLoading(false);
   };
 
-  const handleSnackBarClose = (event, reason) => {
-    if (reason === "clickaway") {
-      return;
-    }
-
-    setSnackbarOpen(false);
-  };
-
+  
   return (
     <>
+    {/* Parent div component */}
       <Grid container spacing={2}>
         {/* <Grid item xs={12}>
         <Typography>Your details</Typography>
       </Grid> */}
 
         <Grid item xs={12} >
-          {/* <FormControl required fullWidth>
-            <InputLabel id="demo-simple-select-required-label">
-              Asset Group
-            </InputLabel>
-            <Select
-              labelId="demo-simple-select-required-label"
-              id="demo-simple-select-required"
-              label="Asset Group"
-              value={assetGroup}
-              // onChange={(event) => setAssetGroup(event.target.value)}
-              onChange={handleAssetChange}
-              title="Asset Group"
-              //   disabled={elem.disabled}
-              required={true}
-              // error={true}
-              error={validationForJobDetailsForModal && assetGroup === ""}
-            > */}
-          {/* <MenuItem key={"All"} value={"All"}>
-                {"All"}
-              </MenuItem> */}
-          {/* {assetGroupList.map((itm, index) => (
-                <MenuItem key={index} value={itm}
-                component={motion.div}
-                whileHover={{ scale: 1.1, originX: 0 }}
-                transition={{ type: "spring", stiffness: 300 }}
-                >
-                  {itm}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl> */}
+         
 
 
 {/* Selection of Asset Group */}
@@ -554,73 +370,10 @@ const JobDetailForModal = ({
             invalid={validationForJobDetailsForModal && assetGroup === ""}
           />
         </Grid>
-        {/* 
-        <Grid item xs={12}>
-          <FormControl required disabled={assetGroup === ""}>
-            <FormLabel id="demo-controlled-radio-buttons-group">
-              Filter Task By
-            </FormLabel>
-            <RadioGroup
-              row
-              aria-labelledby="demo-controlled-radio-buttons-group"
-              name="controlled-radio-buttons-group"
-              value={selectedOption}
-              onChange={(event) => {
-                handleSelectedOption(event, setSelectedOption);
-                setTask("");
-                //  setFromdate(dayjs())
-                setCurrentTotalActivityDuration(0); //Resetting if the parent Filter By changes
-              }}
-            > */}
-        {/* <FormControlLabel
-                value="UserGroup"
-                control={<Radio />}
-                label="User Group"
-              />
-              <FormControlLabel
-                value="Department"
-                control={<Radio />}
-                label="Department"
-              /> */}
-        {/* <FormControlLabel
-              value="Individuals"
-              control={<Radio />}
-              label="Individuals"
-            /> */}
-        {/* </RadioGroup>
-          </FormControl>
-        </Grid> */}
+       
 
         <Grid item xs={12}>
-          {/* <FormControl
-            fullWidth
-            disabled={assetGroup === ""}
-            error={validationForJobDetailsForModal && task === ""}
-          >
-            <InputLabel htmlFor="taskSelect">Task</InputLabel>
-            <Select
-              fullWidth
-              value={task}
-              onChange={handleTaskChange}
-              //defaultValue=""
-              required={true}
-              label="Task"
-            > */}
-          {/* {taskDropdownList.length > 0 &&
-                taskDropdownList?.map((list) => renderSelectGroup(list))} */}
-          {/* {assetDataFromDb?.map((assetgroup, index) => (
-                <MenuItem key={index} value={assetgroup?.taskName}
-                component={motion.div}
-                whileHover={{ scale: 1.1, originX: 0 }}
-                transition={{ type: "spring", stiffness: 300 }}
-                >
-                  {assetgroup?.taskName}
-                </MenuItem>
-              ))} */}
-          {/* {assetDataFromDb?.length === 0 && <LinearProgress />} */}
-
-          {/* </Select>
-          </FormControl> */}
+          
         {/* Selection of Task */}
           <PrimeReactDropdown
             className="w-full"
@@ -635,39 +388,7 @@ const JobDetailForModal = ({
           />
         </Grid>
 
-        {/* <Grid item xs={12}> */}
-        {/* <TextField
-          fullWidth
-          label="Assigned To : "
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          // onBlur={() => onCellValueChange(col)}
-          required={true}
-        /> */}
-
-        {/* <Typography
-            variant="caption"
-            gutterBottom
-            sx={{
-              fontSize: "15px",
-              paddingBottom: "30px",
-              paddingRight: "30px",
-            }}
-          >
-            Assigned To :
-          </Typography> */}
-        {/* <FormControl disabled={assetGroup === ""}>
-            <div style={{ display: "flex" }}>
-              <div>{selectedOption}</div>
-              <Switch
-                checked={toggleChecked}
-                onChange={handleChange}
-                inputProps={{ "aria-label": "controlled" }}
-              />
-              <div>Individuals</div>
-            </div>
-          </FormControl>
-        </Grid> */}
+       
 
         {/* Job Name field */}
         <Grid item xs={12}>
@@ -684,65 +405,10 @@ const JobDetailForModal = ({
             error={validationForJobDetailsForModal && currentJobName === ""}
           />
         </Grid>
-        {/* <Grid item xs={12}>
-        <FormControl required fullWidth>
-          <InputLabel id="demo-simple-select-required-label">
-            Approver
-          </InputLabel>
-          <Select
-            // labelId="demo-simple-select-required-label"
-            // id="demo-simple-select-required"
-            // label="Approver"
-            // value={approver}
-            // onChange={(event) => setApprover(event.target.value)}
-            // title="Approver"
-            // //   disabled={elem.disabled}
-            // required={true}
-          >
-            {approverList.map((itm, index) => (
-              <MenuItem key={index} value={itm}>
-                {itm}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-      </Grid> */}
+      
 
         <Grid item xs={12}>
-          {/* <FormControl fullWidth disabled={task===''}
-   
-  >
-    <InputLabel>Approver</InputLabel>
-    <Select 
-      value={approver} 
-      label={'Approver'} 
-      onChange={(event) => setApprover(event.target.value)}
-      error={validationForJobDetailsForModal&&approver===''}
-    >
-      {approverList && approverList.length>0 && approverList.map((item, index) => (
-         <MenuItem key={index} value={item.userValue}>
-         <span style={{ fontWeight: "bold" }}>
-           {item.userName}
-         </span>
-         {" " + item.userValue}
-       </MenuItem>
-      ))}
-       {approverList && approverList.length===0 &&<LinearProgress/>} 
-    </Select>
-  </FormControl> */}
-
-
-{/* The list of Job Approvers */}
-          {/* <UsersDropdown
-            usersDropdownList={approverList}
-            selectedOption={approver}
-            dropdownLabel={"Approver"}
-            handleDropdownChange={(event) => setApprover(event.target.value)}
-            error={validationForJobDetailsForModal && approver === ""}
-            fullWidth={true}
-            disabled={assetGroup === ""}
-            // currentRow={row}
-          /> */}
+         
 
 <Dropdown
                   options={approverList}
@@ -771,17 +437,7 @@ const JobDetailForModal = ({
                     </div>
                   )}
                   valueTemplate={(option) =>
-                    // option ? (
-                    //   <div className="flex align-items-center">
-                    //     <span style={{ fontWeight: "bold" }}>
-                    //       {option.userName}
-                    //     </span>
-                    //     {isMobile?"":<span>
-                    //   {"( " + option.userID + " )"}
-                    //   </span>}
-                    //   </div>
-                    // ) : (
-                    //   <span>Select Approver</span> // Display when no option is selected
+                    
                     <UserValueTemplate
                     option={option}
                     defaultValue={"Approver"}
@@ -841,23 +497,7 @@ const JobDetailForModal = ({
             justifyContent: "flex-start",
           }}
         >
-          {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
-            <MobileDateTimePicker
-              //   defaultValue={dayjs(elem.date) || null}
-
-              label="From Date"
-              value={fromdate}
-              onChange={(newValue) =>
-                handleFromDateChange(newValue, setFromdate)
-              }
-              // renderInput={(params) => <TextField {...params} />}
-              //   disabled={!elem.editable || elem.disabled}
-              disabled={task === ""}
-              format="DD-MM-YYYY HH:mm"
-              sx={{ width: "100%" }}
-              minDate={dayjs()}
-            ></MobileDateTimePicker>
-          </LocalizationProvider> */}
+          
           <Typography sx={{ fontWeight: 500 }}>Start Time</Typography>
           {/* From Date Selection */}
           <Calendar
@@ -895,23 +535,7 @@ const JobDetailForModal = ({
           }}
         >
           <>
-            {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <MobileDateTimePicker
-                disabled
-                //   defaultValue={dayjs(elem.date) || null}
-
-                label="To Date"
-                value={todate}
-                // onChange={(newValue) => setTodate(newValue)}
-                // renderInput={(params) => <TextField {...params} />}
-                //   disabled={!elem.editable || elem.disabled}
-                //openTo="mon"
-                format="DD-MM-YYYY HH:mm"
-                sx={{ width: "100%" }}
-                minDate={dayjs()}
-                // minTime={dayjs()}
-              />
-            </LocalizationProvider> */}
+           
             <Typography sx={{ fontWeight: 500 }}>End Time</Typography>
             {/* To Date Selection */}
             <Calendar
@@ -1008,24 +632,7 @@ option ?
         </Grid>
         {/* {tag} */}
       </Grid>
-      {/* <Snackbar
-      open={snackbarOpen}
-     autoHideDuration={6000}
-     
-     onClose={handleSnackBarClose}
-     anchorOrigin={{ vertical: "top", horizontal: "right" }}
-   >
-      <MuiAlert
-        elevation={6}
-        variant="filled"
-        onClose={handleSnackBarClose}
-        severity={severityType} // You can adjust severity based on your requirement
-        sx={{ width: '100%' }}
-      >
-        {severityText}
-        
-      </MuiAlert>
-   </Snackbar> */}
+      
     </>
   );
 };

@@ -2,11 +2,8 @@
 import CancelIcon from '@mui/icons-material/Cancel';
 // Import CheckCircleIcon component from Material-UI icons
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import { Tooltip as PrimeReactTooltip } from 'primereact/tooltip';
 // Import various components and utilities from Material-UI
 import {
-  Avatar,
-  Badge,
   ButtonGroup,
   Chip,
   FormControl,
@@ -30,9 +27,9 @@ import {
 // Import dayjs library for date manipulation
 import dayjs from "dayjs";
 // Import React and useState, useEffect hooks
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 // Import API functions for availability checks
-import { getAssetAvailability, getPerformerAndAssetStatus, getPerformerAvailability } from "./JobAssignAPI";
+import { getPerformerAndAssetStatus, getPerformerAvailability } from "./JobAssignAPI";
 
 // Import ContentCopyIcon component from Material-UI icons
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
@@ -49,20 +46,22 @@ import { motion } from "framer-motion";
 // Import Dropdown component from PrimeReact library
 import { Dropdown, Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 // Import custom UsersDropdown component
-import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component";
 // Import utility functions from helper file
-import { areActivityIdsMatching, createUserDropdown, fetchCurrentActivityList, formatDatetime, formatDuration, getInitials } from "./helper";
-import { Skeleton } from 'primereact/skeleton';
-import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
-import { useRef } from 'react';
+import { DataTable } from 'primereact/datatable';
 import { OverlayPanel } from 'primereact/overlaypanel';
+import { Skeleton } from 'primereact/skeleton';
+import { useRef } from 'react';
+import { areActivityIdsMatching, fetchCurrentActivityList, formatDatetime, formatDuration } from "./helper";
 import UserValueTemplate from './UserValueTemplate';
 
 
 
 
 
+/**
+ * A styled component that customizes the appearance of TableCell.
+ */
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
     backgroundColor: theme.palette.common.black,
@@ -73,6 +72,10 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
   },
 }));
 
+
+/**
+ * A styled component that customizes the appearance of TableRow.
+ */
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
     backgroundColor: theme.palette.action.hover,
@@ -97,12 +100,6 @@ const ActivityDetails = ({ task,currentActivityDetailsObject,setCurrentActivityD
   weekdays,
   currentTotalActivityDuration
 }) => {
-  //const [openSnack, setOpenSnack] = useState(false);
-  
-// const [severityText,setSeverityText]=useState("")
-// const [severityType,setSeverityType]=useState("info")
-// const [snackbarOpen,setSnackbarOpen]=useState(false) 
-const [allPerformersList,setAllperformersList]=useState([])
 const theme = useTheme();
 // Checking if the screen size is mobile based on theme breakpoints
 const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -131,10 +128,7 @@ const overlayPanelRef = useRef(null);
 
 })
 
-//  setAllperformersList(fetched_performerList)
 setApproverList(fetched_approverList)//this is for activity reviewer
-// setAllDepartmentsList(departmentMap)
-// setCurrentActivityDetailsObject(currentAssetForSelectedTask.activityList)
 
     if (
       currentAssetForSelectedTask &&
@@ -155,8 +149,7 @@ setApproverList(fetched_approverList)//this is for activity reviewer
         // console.log('Final Updated List With Status: ', finalUpdatedListWithStatus);
 
         // console.log("Updated Activity List : ", updatedActivityList);
-        // JSON.stringify(updatedActivityList)
-        // setCurrentActivityDetailsObject(finalUpdatedListWithStatus);
+      
       }
     }
     // if (toggleChecked || !toggleChecked) {
@@ -346,48 +339,7 @@ const handleAssetChange = (event, row, index) => {
   console.log('Selected Asset ID : ',selectedAssetId , ' Index : ',index)
   updatedObject.assetId = selectedAssetId
   updatedObject.assetName =updatedObject.assetNameList[updatedObject.assetIDList.findIndex(asset => asset === selectedAssetId)]??'';
-  // let assetId=null;
-  // if (updatedObject.assetNameList) {
-  //     const findIndex = updatedObject.assetNameList.findIndex(asset => asset === selectedAsset);//* find the index of the selected asset
-  //     if (findIndex !== -1) {
-  //         if (updatedObject.assetIDList) {//* then select the assetId for the corresponding assetname
-  //             updatedObject.assetId = updatedObject.assetIDList[findIndex];
-  //             // assetId=updatedObject.assetIDList[findIndex];
-  //         }
-  //     }
-  // }
-  // let start = dayjs(updatedObject.scheduledActivityStartTime).format(
-  //   "YYYY-MM-DD HH:mm:ss.SSS"
-  // );
-  // let stop = dayjs(updatedObject.scheduledActivityEndTime).format(
-  //   "YYYY-MM-DD HH:mm:ss.SSS"
-  // );
-// console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
-// console.log('Current Asset Id : ',assetId)
-  // if (assetId) {
-  //   const assetAvailableReasons = await getAssetAvailability(//* whether the asset is available for the given time is getting checked here
-  //     start,
-  //     stop,
-  //     assetId
-  //   );
-
-  //   // console.log(
-  //   //   "Fetched Asset Availability reasons List : ",
-  //   //   assetAvailableReasons
-  //   // );
-  //   if (assetAvailableReasons) {
-  //     updatedObject.assetAvlReasons = assetAvailableReasons;
-  //     if (assetAvailableReasons.length > 0) {// a list of reasons is returned here for which the asset is unavailable
-  //       updatedObject.assetAvailable = false;//* if list size >1 then there are reasons for asset unavialability
-  //     } else {
-  //       updatedObject.assetAvailable = true;
-  //     }
-  //   }
-  //   else
-  //   {
-  //     updatedObject.assetAvailable = false;// by default false if response is not achieved
-  //   }
-  // }
+ 
   updatedList[index] = updatedObject;
   setCurrentActivityDetailsObject(updatedList);
 console.log("Current updated List : ",updatedList)
@@ -429,10 +381,9 @@ const handleCopyFirstRowPerformer=async()=>
   if(isfirstRowIndividuals)//* if the first row is of type Individuals
     {
 // console.log("The first row is of type Individuals")
-      // if(currentActivityDetailsObject[0].performer.length>0&&currentActivityDetailsObject[0].approver.length>0)
-      // {
+     
         let currentperformer=currentActivityDetailsObject[0].performer;
-        // let currentapprover=currentActivityDetailsObject[0].approver;
+       
         let copyCurrentActivityDetails = [...currentActivityDetailsObject];
 // console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
         let modifiedList=null;
@@ -475,46 +426,23 @@ const handleCopyFirstRowPerformer=async()=>
       return;
     }
       
-      // console.log("Copy List:", modifiedList);
-      
-        
+      // console.log("Copy List:", modifiedList);        
 // console.log("Updated Activities List: ", modifiedList);
         setCurrentActivityDetailsObject(modifiedList);
-        // setCopytoallperformer(true);
-      // }
-      // else{
-      //   setSeverityText('Please fill the first row ! ')
-      //   setSeverityType('error')
-      //   setSnackbarOpen(true)
-      //   setIsLoading(false)
-      //   return;
-      // }
+      
     }
     else if(isfirstRowGroup)//* if the first row is of type group
     {
 // console.log("First Row Selection is group")
-      // if(currentActivityDetailsObject[0].approver.length>0 && currentActivityDetailsObject[0]?.groupOrDeptName?.length>0)
-      // {
-        //let currentperformer=currentActivityDetailsObject[0].performer;
-        // let currentapprover=currentActivityDetailsObject[0].approver;
+
         const groupName=currentActivityDetailsObject[0].groupOrDeptName;//* assign the first row groupName
         let copyCurrentActivityDetails = [...currentActivityDetailsObject];
 // console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
         
         const updatedList = copyCurrentActivityDetails.map((data) => {
-          // if(isfirstRowGroup)
-          //   {
               if(data.activityUserGroupList.includes(groupName)===false) // * the group is getting copied and if the groupName of first row is  not present in subsequent row then the data is returned in unmodified state
                 return data; //!data will be returned with unmodified state
-            // }
-            // else if(isfirstRowDepartment)
-            // {
-            //   if(data?.activityDepartment?.toLowerCase()!==groupName?.toLowerCase())
-            //     return data;
-            // }
            
-            //data.performer = currentperformer;
-            // data.approver=currentapprover;
             data.performer=''
             data.available=false
             data.filterSelection= isfirstRowGroup?"usergroup":""
@@ -528,13 +456,7 @@ const handleCopyFirstRowPerformer=async()=>
 // console.log("Updated List : ", updatedList);
         setCurrentActivityDetailsObject(updatedList);
         setCopytoallperformer(true);
-      // }
-      // else{
-      //   setSeverityText('Please fill the first row ! ')
-      //   setSeverityType('error')
-      //   setSnackbarOpen(true)
-      //   setIsLoading(false)
-      // }
+      
     }
     
     setIsLoading(false)
@@ -555,27 +477,15 @@ const handleCopyFirstRowApprover=()=>
 
     const updatedList = copyCurrentActivityDetails.map((data) => {
       
-        // else if(isfirstRowDepartment)
-        // {
-        //   if(data?.activityDepartment?.toLowerCase()!==groupName?.toLowerCase())
-        //     return data;
-        // }
        
-        //data.performer = currentperformer;
         data.approver=currentApprover;
-        // data.performer=''
-        // data.available=false
-        // data.filterSelection= isfirstRowGroup?"usergroup":"department"
-        // data.groupOrDeptName= groupName
-        // // data.performerType= "Group"
-        // data.performerType= isfirstRowGroup?"Group":"Department"
-        // data.groupOrDept= true
+        
         return data; 
     })
     
 // console.log("Updated List : ", updatedList);
     setCurrentActivityDetailsObject(updatedList);
-    // setCopytoallperformer(true);
+    
   }
 
 /**
@@ -607,9 +517,6 @@ const handleFilterChange=(row,index,radioValue)=>
       updatedRow.performer=''
 
       
-
-    // updatedRow.groupOrDeptName=row.activityDepartment
-    // updatedRow.performer=true
     }
     else if(radioValue==='usergroup')
     {
@@ -620,14 +527,7 @@ const handleFilterChange=(row,index,radioValue)=>
       updatedRow.groupOrDept= true
        updatedRow.performer=''
        updatedRow.filterSelection='usergroup'
-      //  const foundGroupMembers=allGroupedUsersData.filter(data=>data.groupName.toLowerCase()
-      //                                                     ===updatedRow.activityUserGroupList[0].toLowerCase()).map(group=>
-      //                                                     {
-      //                                                       return group.groupId
-      //                                                     }
-      //                                                     )
-      //  console.log('GroupDetails', foundGroupMembers)
-      //   updatedRow.performer=foundGroupMembers?foundGroupMembers:''
+    
       }
       
     }
@@ -645,31 +545,14 @@ const handleFilterChange=(row,index,radioValue)=>
     updatedActivityList[index]=updatedRow;
 // console.log('Updated Activity List : ',updatedActivityList)
     setCurrentActivityDetailsObject(updatedActivityList)
-    // console.log('Current Updated row value : ',row)
-    // if()
-    // row.filterGroupOrDepartementList=
+  
   }
 
 
   return (
     <>
-      {/* <Snackbar
-        open={snackbarOpen}
-        autoHideDuration={6000}
-        onClose={(event, reason) => handleSnackBarClose(event, reason)}
-        anchorOrigin={{ vertical: "top", horizontal: "right" }}
-      >
-        <MuiAlert
-          elevation={6}
-          variant="filled"
-          onClose={handleSnackBarClose}
-          severity={severityType} // You can adjust severity based on your requirement
-          sx={{ width: "100%" }}
-        >
-          {severityText}
-        </MuiAlert>
-      </Snackbar> */}
-
+     
+{/* The main parent div that returns the ActivityDetails component  */}
       <div
         style={{
           display: "flex",
@@ -678,12 +561,7 @@ const handleFilterChange=(row,index,radioValue)=>
           marginTop: "10px",
         }}
       >
-        {/* <div>
-          Current {selectedOption} :
-          <span style={{ fontWeight: "bold", color: "#0E2954" }}>
-            &nbsp;{task.split("=>")[0]}
-          </span>
-        </div> */}
+       
         <div>
           <Chip
             sx={{ fontWeight: "bold" }}
@@ -694,22 +572,8 @@ const handleFilterChange=(row,index,radioValue)=>
             )}`}
           ></Chip>
         </div>
-        {/* <div> */}
-        {/* Copy to All Performer
-          <Checkbox
-            checked={copytoallperformer}
-            // onChange={(event) => {
-            //   setCopytoallperformer(event.target.checked);
-            // }}
-            //value={copytoallperformer}
-            onChange={(event) => handleCopyToAllPerformers(event)}
-            inputProps={{ "aria-label": "controlled" }}
-          /> */}
-        {/* <Tooltip title="First row data will be copied to all activities"  placement="top-start">
-          <Chip label="Copy to All Performer" color="primary" variant="outlined" onClick={handleCopyToAllPerformers} icon={<ContentCopyIcon/>} />
-          </Tooltip>
-        </div> */}
       </div>
+      {/* The table that displays the activity details */}
       {currentActivityDetailsObject?.length > 0 ? (
         <TableContainer
           component={Paper}
@@ -769,13 +633,6 @@ const handleFilterChange=(row,index,radioValue)=>
                         </div>
                 </StyledTableCell>
 
-                {/* {selectedOption === "UserGroup" ? (
-                <StyledTableCell align="center">User Group</StyledTableCell>
-              ) : null}
-              {selectedOption === "Department" ? (
-                <StyledTableCell align="center">Department</StyledTableCell>
-              ) : null} */}
-                {/* <StyledTableCell align="center">Asset Available</StyledTableCell> */}
                 <StyledTableCell align="center">Select Asset</StyledTableCell>
               </TableRow>
             </TableHead>
@@ -822,17 +679,6 @@ const handleFilterChange=(row,index,radioValue)=>
 
                   <StyledTableCell align="center">
                     <ButtonGroup
-                    // value={
-                    //   row.filterSelection === null
-                    //     ? ""
-                    //     : row.filterSelection === undefined
-                    //     ? ""
-                    //     : row.filterSelection
-                    // }
-
-                    // onChange={(e,value) =>
-                    //   handleFilterChange(row, index,value)
-                    // }
                     >
                       <Tooltip title="Individuals">
                         <IconButton
@@ -868,41 +714,14 @@ const handleFilterChange=(row,index,radioValue)=>
                         </Tooltip>
                       )}
 
-                      {/* <Tooltip title="Department">
-    <IconButton onClick={() =>
-        handleFilterChange(row, index,'department')
-      }
-      color={row.filterSelection === 'department' ? 'primary' : 'default'}
-      
-      >
-      <ApartmentIcon />
-    </IconButton>
-  </Tooltip> */}
+                     
                     </ButtonGroup>
                   </StyledTableCell>
 
                   <StyledTableCell align="center">
                     <div style={{ display: "flex",justifyContent:"center" }}>
                       {row?.filterSelection === "individuals" && (
-                        // <UsersDropdown
-                        //   usersDropdownList={allPerformersList}
-                        //   selectedOption={row.performer}
-                        //   dropdownLabel={"Select performer"}
-                        //   handleDropdownChange={(event) => {
-                        //     // row.groupOrDeptName = null;
-                        //     // row.performerType = "Performer";
-                        //     // row.groupOrDept = false;
-                        //     handlePerformerChange(event, row, index);
-                        //   }}
-                        //   error={
-                        //     validationForActivityDetails &&
-                        //     row.performer === "" &&
-                        //     row?.filterSelection === "individuals"
-                        //   }
-                        //   currentRow={row}
-                        //   style={{ minWidth: "400px" }}
-                        //   // disabled={!toggleChecked}
-                        // />
+                        
                         <Dropdown
                           options={row.performerStatusList}
                           value={row.performer}
@@ -1067,6 +886,7 @@ const handleFilterChange=(row,index,radioValue)=>
                               <div style={{ fontWeight: "bold" }}>
                                 {option.userName}
                               </div>
+                              {/* If the view is mobile then the userID is only displayed */}
                               {isMobile ? (
                                 ""
                               ) : (
@@ -1080,61 +900,7 @@ const handleFilterChange=(row,index,radioValue)=>
                               defaultValue={"Performer"}
                               statusVisible={true}
                               />
-      //                       option ? (
-      //                         <div
-      //                           style={{
-      //                             display: "flex",
-      //                             alignItems: "center",
-      //                             columnGap:'.5rem'
-      //                           }}
-      //                         >
-      //                           {/* Check if a performer with the given userID has a 'status' */}
-                             
-      //                           {/* Display user details */}
-      //                           <Tooltip title={ <div className="flex align-items-center">
-      //                             {/* <span style={{ fontWeight: "bold" }}>
-      //                               {option.userName}
-      //                             </span> */}
-      //                             {
-      //                             // !isMobile && 
-      //                             (
-      //                               <span 
-      //                               // style={{ marginLeft: "5px" }}
-      //                               >
-      //                                 {"( " + option.userID + " )"}
-      //                               </span>
-      //                             )}
-      //                           </div>}>
-      //                           <Badge
-      //   overlap="circular"
-      //   anchorOrigin={{ vertical: 'top', horizontal: 'left' }}
-      //   badgeContent=
-      //     {option.status ? (
-      //       <CheckCircleIcon
-      //         fontSize="small"
-      //         sx={{
-      //           color: "#10aa1d",
-      //           paddingRight: "5px",
-      //         }}
-      //       />
-      //     ) : (
-      //       <CancelIcon
-      //         fontSize="small"
-      //         sx={{ color: "red", paddingRight: "5px" }}
-      //       />
-      //     )}
-        
-      // >
-      //                           <Avatar sx={{ bgcolor: 'red', width: 24, height: 24,fontSize:'.7rem' }}>{getInitials(option.userName)}</Avatar>
-      //                           </Badge>
 
-      //                           </Tooltip>
-      //                           {option.userName}
-                               
-      //                         </div>
-      //                       ) : (
-      //                         <span>Select Performer</span> // Display when no option is selected
-      //                       )
                           }
                           optionLabel="userName"
                           filter
@@ -1142,7 +908,7 @@ const handleFilterChange=(row,index,radioValue)=>
                           clearIcon
                         />
                       )}
-                      {/* deprecated */}
+                      {/* department case deprecated */}
                       {row?.filterSelection?.toLowerCase() === "department" && (
                         <FormControl
                           style={{ maxWidth: isMobile ? "200px" : "" }}
@@ -1186,48 +952,7 @@ const handleFilterChange=(row,index,radioValue)=>
                       )}
                       {/* if the filterSelection is of type group then the below field will br rendered */}
                       {row?.filterSelection?.toLowerCase() === "usergroup" && (
-                        // <FormControl
-                        //   style={{ maxWidth: isMobile?"200px":"" }}
-                        //   error={
-                        //     validationForActivityDetails &&
-                        //     row?.filterSelection?.toLowerCase() === "usergroup" &&
-                        //     row.groupOrDeptName === ""
-                        //   }
-                        // >
-                        //   <InputLabel>Select Groups</InputLabel>
-                        //   <Select
-                        //     // labelId="demo-simple-select-label"
-                        //     // id="demo-simple-select"
-                        //     value={row.groupOrDeptName}
-                        //     label="UserGroups"
-                        //     open={false}
-                        //     // onChange={(event) => {
-                        //     //   handleGroupChange(event, row, index);
-                        //     // }}
-                        //   >
-                        //     {/* {row.activityUserGroupList?.length > 0 &&
-                        //       row?.activityUserGroupList?.map((itm, index) => (
-                        //         <MenuItem key={index} value={itm}
-                        //         component={motion.div}
-                        //         whileHover={{ scale: 1.1, originX: 0 }}
-                        //         transition={{ type: "spring", stiffness: 300 }}
-                        //         >
-                        //           {itm}
-                        //         </MenuItem>
-                        //       ))} */}
-                        //     {row.activityUserGroupList?.length > 0 && (
-                        //       <MenuItem
-                        //         key={0}
-                        //         value={row.activityUserGroupList[0]}
-                        //         // component={motion.div}
-                        //         // whileHover={{ scale: 1.1, originX: 0 }}
-                        //         // transition={{ type: "spring", stiffness: 300 }}
-                        //       >
-                        //         {row.activityUserGroupList[0]}
-                        //       </MenuItem>
-                        //     )}
-                        //   </Select>
-                        // </FormControl>
+                       
 
                         <Dropdown
                           style={{ maxWidth: isMobile ? "200px" : "" }}
@@ -1244,65 +969,12 @@ const handleFilterChange=(row,index,radioValue)=>
                           onClick={(e) => e.preventDefault()}
                         />
                       )}
-                      {/* Copy Icon which is rendered when the first row performer is selected */}
-                      {/* {index===0 && (currentActivityDetailsObject[0].performer.length>0 || currentActivityDetailsObject[0].groupOrDeptName.length>0) && (<div>
-
-
-                    <Tooltip title="Copy to all Performers"  placement="top-start">
-          <IconButton color="primary" variant="outlined" onClick={handleCopyFirstRowPerformer}  ><ContentCopyIcon/></IconButton>
-          </Tooltip>
-                  </div>)} */}
-                    </div>
+                                        </div>
                   </StyledTableCell>
                   <StyledTableCell align="center">
-                    {/* <FormControl required fullWidth>
-                    <InputLabel id="demo-simple-select-required-label">
-                      Select Approver
-                    </InputLabel>
-                    <Select
-                      label="Select Approver"
-                      value={row.approver}
-                      onChange={(event) => {
-                        handleApproverChange(event, row, index);
-                      }}
-                      title="Select Approver"
-                      //   disabled={elem.disabled}
-                      required={true}
-                      fullWidth
-                      error={
-                        validationForActivityDetails && row.approver === ""
-                      }
-                    >
-                      {approverList.length > 0 &&
-                        approverList.map((itm, index) => (
-                          <MenuItem key={index} value={itm.userValue}>
-                            <span style={{ fontWeight: "bold" }}>
-                              {itm.userName}
-                            </span>
-                            {" " + itm.userValue}
-                          </MenuItem>
-                        ))}
-                      {approverList.length === 0 && <LinearProgress />}
-                    </Select>
-                  </FormControl> */}
-                    {/* <div  style={{marginTop:"40px"}}> */}
+                   
                     <div style={{ display: "flex",justifyContent:"center" }}>
-                      {/* <IconButton>
-                      <HowToRegIcon/>
-                    </IconButton> */}
-
-                      {/* List of Approvers */}
-                      {/* <UsersDropdown
-                    usersDropdownList={approverList}
-                    selectedOption={row.approver}
-                    dropdownLabel={"Select Approver"}
-                    handleDropdownChange={(event) => {
-                      handleApproverChange(event, row, index);
-                    }}
-                    error={validationForActivityDetails && row.approver === ""}
-                    currentRow={row}
-                    style={{ minWidth: "400px"}}
-                  /> */}
+                     
 
                       <Dropdown
                         options={approverList}
@@ -1317,11 +989,7 @@ const handleFilterChange=(row,index,radioValue)=>
                           validationForActivityDetails && row.approver === ""
                         }
                         style={{ maxWidth: isMobile ? "160px" : "250px" }}
-                        // style={{
-                        //   // height: "30px",
-                        //   width: isMobile ? "6rem" : "10rem",
-                        // }}
-                        // disabled={booleanSelfApproved}
+                        
                         itemTemplate={(option) => (
                           <div>
                             <span style={{ fontWeight: "bold" }}>
@@ -1362,62 +1030,13 @@ const handleFilterChange=(row,index,radioValue)=>
                         // optionLabel={"userName"}
                         clearIcon
                       />
-                      {/* </div> */}
-
-                      {/* {index === 0 &&
-                        currentActivityDetailsObject[0].approver.length > 0 && (
-                          <div>
-                            <Tooltip
-                              title="Copy to all Approvers"
-                              placement="top-start"
-                            >
-                              <IconButton
-                                color="primary"
-                                variant="outlined"
-                                onClick={handleCopyFirstRowApprover}
-                              >
-                                <ContentCopyIcon />
-                              </IconButton>
-                            </Tooltip>
-                          </div>
-                        )} */}
+                    
                     </div>
                   </StyledTableCell>
 
                   <StyledTableCell align="center">
-                    {/* <FormControl
-                    fullWidth
-                    error={validationForActivityDetails && row.assetName === ""&&row.assetIDList.length>0}
-                  >
-                    <InputLabel id="demo-simple-select-required-label">
-                      Select Asset
-                    </InputLabel>
-                    <Select
-                      id="asset-table"
-                      label="Select Asset"
-                      value={row.assetName}
-                      onChange={(event) => handleAssetChange(event, row, index)}
-                      title="Select Asset"
-                      //   disabled={elem.disabled}
-                      disabled={
-                        (row.performer === "" && toggleChecked) ||
-                        row.approver === ""
-                      }
-                      fullWidth
-                    > */}
-                    {/* <MenuItem key={"Select One"} value={""}>
-                        {"Select One"}
-                      </MenuItem> */}
-                    {/* {row.assetNameList &&
-                        row.assetNameList.length > 0 &&
-                        row.assetNameList.map((itm, index) => (
-                          <MenuItem key={index} value={itm}>
-                            {itm}
-                          </MenuItem>
-                        ))} */}
-                    {/* {row.assetNameList.length === 0 && <LinearProgress />} */}
-                    {/* </Select>
-                  </FormControl> */}
+                   
+                   
                     {/* Asset selection */}
                     <PrimeReactDropdown
                       className="w-full"
@@ -1447,32 +1066,7 @@ const handleFilterChange=(row,index,radioValue)=>
                               />
                             ) : (
                               // If not available, display the tooltip with the reasons
-                              // <Tooltip
-                              //   title={
-                              //     <>
-                              //       {option.assetUnavailablity?.map((reason, index) => (
-                              //         <div key={index}>
-                              //           <Chip color="error" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label="Performer busy 🡇" />
-                              //           {reason.jobId && (
-                              //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Job ID: ${reason.jobId}`} />
-                              //           )}
-                              //           {reason.actId && (
-                              //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Activity ID: ${reason.actId}`} />
-                              //           )}
-                              //           {reason.assetId && (
-                              //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Asset ID: ${reason.assetId}`} />
-                              //           )}
-                              //           {reason.scheduleStart && (
-                              //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Start: ${formatDatetime(dayjs(reason.scheduleStart))}`} />
-                              //           )}
-                              //           {reason.scheduleStop && (
-                              //             <Chip color="info" sx={{ fontWeight: "bold", fontSize: ".7rem" }} label={`Stop: ${formatDatetime(dayjs(reason.scheduleStop))}`} />
-                              //           )}
-                              //         </div>
-                              //       ))}
-                              //     </>
-                              //   }
-                              // >
+                             
                               <div style={{ width: "10%", cursor: "pointer" }}>
                                 <CancelIcon
                                   fontSize="small"
@@ -1626,7 +1220,9 @@ const handleFilterChange=(row,index,radioValue)=>
             </TableBody>
           </Table>
         </TableContainer>
-      ) : (
+      ) :
+      //Skeleton loader for the table
+      (
         <div>
           <DataTable value={[...Array(5)]} className="p-datatable-striped">
             <Column

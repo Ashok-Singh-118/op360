@@ -723,29 +723,7 @@ export default function SelfJobCreation() {
                         // }}
                         sx={{boxShadow:1}}
                       />
-                      {/* <FormControl fullWidth>
-                <InputLabel id="Select Logbook">Select Logbook</InputLabel>
-                <Select
-                  value={mainLogbookSelection}
-                  label="Select Logbook"
-                  onChange={handleMainLogbookChange}
-                  ref={logbookSelectRef}
-                >
-                  {allActiveFormsMap &&
-                    Array.from(allActiveFormsMap).map(([keys, values]) => (
-                      <MenuItem
-                        sx={{ maxHeight: "200px" }}
-                        value={keys}
-                        key={keys}
-                        component={motion.div}
-                        whileHover={{ scale: 1.1, originX: 0 }}
-                        transition={{ type: "spring", stiffness: 300 }}
-                      >
-                        {values.formName}
-                      </MenuItem>
-                    ))}
-                </Select>
-              </FormControl> */}
+                    
                       <PrimeReactDropdown
                         value={mainLogbookSelection}
                         onChange={(e) => handleMainLogbookChange(e)}
@@ -768,24 +746,7 @@ export default function SelfJobCreation() {
                           ></i>
                         </>}
                       />
-                      {/* <Button
-                        variant="contained"
-                        size="small"
-                        startIcon={
-                          <i
-                            className="pi pi-sitemap"
-                            style={{ fontSize: "1rem" }}
-                          ></i>
-                        }
-                        onClick={handleSelectAssetModal}
-                        sx={{
-                          borderRadius: "12px", // Adjust the value to your preferred border radius
-                        }}
-                      >
-                        <div style={{ fontWeight: "500", fontSize: "0.5rem" }}>
-                          Select an Asset
-                        </div>
-                      </Button> */}
+                    
                     </Stack>
                   </CardContent>
                 </Grid>
@@ -950,19 +911,7 @@ export default function SelfJobCreation() {
                           </Stack>
                           <Stack direction="column" spacing={4}>
                             <div style={{ marginTop: "0px" }}>
-                              {/* <UsersDropdown
-                                usersDropdownList={approverList}
-                                selectedOption={currentLogbookApprover}
-                                disabled={booleanSelfApproved}
-                                handleDropdownChange={(e) => {
-                                  setCurrentLogbookApprover(e.target.value);
-                                  // setCurrentAutoJobNAme(`Auto job created by ${e.target.value}`);
-                                }}
-                                style={{
-                                  height: "30px",
-                                  width: isMobile ? "6rem" : "10rem",
-                                }}
-                              /> */}
+                             
                               <Dropdown
                                 value={currentLogbookApprover}
                                 options={approverList}
