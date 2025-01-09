@@ -4,7 +4,6 @@ import {
   Box,
   Chip,
   Collapse,
-  Divider,
   Grid,
   IconButton,
   Modal,
@@ -28,12 +27,10 @@ import HorizontalGraph from "./HorizontalGraph"; // Import HorizontalGraph compo
 import JobPieChart from "./JobPiechart"; // Import JobPieChart component
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown"; // Icon for downward arrow
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight"; // Icon for rightward arrow
-import { Card } from "primereact/card";
-import CancelIcon from '@mui/icons-material/Cancel';
+import CancelIcon from "@mui/icons-material/Cancel";
 // Styled Paper component with padding
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
-  // textAlign: "center", // Center text alignment (commented out)
   color: theme.palette.text.secondary, // Set text color
 }));
 
@@ -43,32 +40,6 @@ const BoldTableCell = styled(TableCell)(({ theme }) => ({
   backgroundColor: "black", // Set background color to black
   color: "white", // Set text color to white
 }));
-
-
-// // Defining styles for various components using a styles object
-// const styles = {
-//   typography: {
-//     fontSize: "0.9rem", // Setting font size
-//     color: "white", // Setting text color to white
-//     fontWeight: 400, // Setting font weight
-//     textAlign: "center", // Center aligning text
-//   },
-//   jobHead: {
-//     backgroundColor: "#263238", // Setting background color for job header
-//     padding: "12px", // Setting padding for job header
-//   },
-//   activityHead: {
-//     backgroundColor: "#565b5e", // Setting background color for activity header
-//     padding: "7px", // Setting padding for activity header
-//     width: "900px", // Setting width for activity header
-//   },
-//   tableCellHeader: {
-//     padding: "5px", // Setting padding for table header cells
-//   },
-//   tableCell: {
-//     padding: "10px", // Setting padding for table cells
-//   },
-// };
 // Main Stats component
 export default function Stats({ open, setOpen, data, jobDetails }) {
   // States to manage job and activity counts
@@ -85,12 +56,11 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
   const handleRowClick = (index) => {
     const newRows = Array(jobDetails?.length).fill(false); // Create a new array to track the open/closed state of each row, initialized to false
     let newOpenRows = null;
-    console.log("Open....", openRows?.length);
     newOpenRows = openRows?.length === 0 ? newRows : openRows; // Initialize newOpenRows; if there are no currently open rows, use the newRows array
     newOpenRows = newOpenRows.map((row, i) => {
       return i === index ? !row : false;
     });
-    setOpenRows(newOpenRows);//Set the open rows with new set of values
+    setOpenRows(newOpenRows); //Set the open rows with new set of values
   };
   // Function to close the modal
   const handleClose = () => setOpen(false);
@@ -111,7 +81,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
   // Function to convert object to array for pie chart
   const convertPieChartToArray = (obj) => {
     const convertedArray = Object.keys(obj).map((key) => ({
-      label: key === "ontime" ? "On Time" : "Late", // Set label based on key
+      label: key === "ontime." ? "On Time" : "Late", // Set label based on key
       value: obj[key], // Set value from object
       color: key === "ontime" ? "green" : "red", // Set color based on key
     }));
@@ -188,50 +158,71 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
       aria-labelledby="stats-modal"
       aria-describedby="stats-modal-description"
       sx={{
-        marginLeft: isMobile?"5%":"10%",
-        display: isMobile?"":"flex",
+        marginLeft: isMobile ? "5%" : "10%",
+        display: isMobile ? "" : "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        width: isMobile?"95%":"80%",
-        height: isMobile?"95%":"90%",
-        overflow:"auto",
-        marginTop:isMobile?"auto":""
+        width: isMobile ? "95%" : "80%",
+        height: isMobile ? "95%" : "90%",
+        overflow: "auto",
+        marginTop: isMobile ? "auto" : "",
       }}
     >
-    
       <>
-        <Grid container spacing={2} mt={isMobile?0:3}>
-        {isMobile?
-        <Grid item xs={12} sm={12} md={4} lg={4} xl={4} >
-        <PaddedPaper elevation={3} sx={{ borderRadius: 2,padding:1 }}>
-        <Grid container xs={12}>
-                <Grid item xs={6} sx={{ padding: "0.1rem" ,display:"flex",alignItems:"center"}}>
-                  <div
-                    style={{
+        <Grid container spacing={2} mt={isMobile ? 0 : 3}>
+          {isMobile ? (
+            <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
+              <PaddedPaper elevation={3} sx={{ borderRadius: 2, padding: 1 }}>
+                <Grid container xs={12}>
+                  <Grid
+                    item
+                    xs={6}
+                    sx={{
+                      padding: "0.1rem",
                       display: "flex",
-                      flexDirection: "row",
-                      //justifyContent: "space-between",
-                     // columnGap: "0.5rem",
+                      alignItems: "center",
                     }}
                   >
-                    <Typography sx={{verticalAlign:"middle",background:"#02b2af",padding:"5px 15px",color:"white",fontSize:"0.85rem",borderRadius:"2rem"}}>Stats</Typography>
-                    
-                  </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "row",
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          verticalAlign: "middle",
+                          background: "#02b2af",
+                          padding: "5px 15px",
+                          color: "white",
+                          fontSize: "0.85rem",
+                          borderRadius: "2rem",
+                        }}
+                      >
+                        Stats
+                      </Typography>
+                    </div>
+                  </Grid>
+                  <Grid
+                    item
+                    xs={6}
+                    sx={{
+                      display: "flex",
+                      justifyContent: "flex-end !important",
+                      padding: "0.1rem",
+                    }}
+                  >
+                    <IconButton onClick={handleClose}>
+                      <CancelIcon />
+                    </IconButton>
+                  </Grid>
                 </Grid>
-                <Grid item xs={6} sx={{display:"flex",justifyContent:"flex-end !important", padding: "0.1rem" }}>
-                <IconButton onClick={handleClose}>
-                <CancelIcon />
-                </IconButton>
-                </Grid>
-                
-
-                
-              </Grid>
-          
-          </PaddedPaper>
-        </Grid>
-        :""}
+              </PaddedPaper>
+            </Grid>
+          ) : (
+            ""
+          )}
           {/* Pending Card */}
           <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
             <PaddedPaper elevation={3} sx={{ borderRadius: 2 }}>
@@ -272,6 +263,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                         showZero
                       ></Badge>
                     </Tooltip>
+                    {/*Badge for critical priority job*/}
                     <Tooltip title="Critical Priority Job">
                       <Badge
                         color="error"
@@ -514,168 +506,156 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                   xs={6}
                   sx={{ padding: "0.1rem", borderRight: "1px solid #eeeeee" }}
                 >
-                               <HorizontalGraph dataset={rejectedjobs} />
-
+                  <HorizontalGraph dataset={rejectedjobs} />
                 </Grid>
 
                 <Grid item xs={6} sx={{ padding: "0.1rem" }}>
-                <JobPieChart
-                label={"Rejected Activity"}
-                dataset={rejectedActivities}
-                nullvalue={"No activity to display"}
-              />
+                  {/* Pie chart to display rejected activity */}
+                  <JobPieChart
+                    label={"Rejected Activity"}
+                    dataset={rejectedActivities}
+                    nullvalue={"No activity to display"}
+                  />
                 </Grid>
               </Grid>
             </PaddedPaper>
           </Grid>
-          
         </Grid>
         <br />
         {/* Table for displaying job details */}
-{!isMobile?
-        <TableContainer component={Paper} sx={{ maxHeight: "25rem" }}>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <BoldTableCell></BoldTableCell>
-                <BoldTableCell align="center">Job Name</BoldTableCell>
-                <BoldTableCell align="center">Status</BoldTableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {jobDetails?.map((job, index) => (
-                <React.Fragment key={index}>
-                  <TableRow key={index}>
-                    <TableCell>
-                      <IconButton
-                        aria-label="expand row"
-                        size="small"
-                        onClick={() => handleRowClick(index)}
-                      >
-                        {openRows[index] ? (
-                          <KeyboardArrowDownIcon />
-                        ) : (
-                          <KeyboardArrowRightIcon />
-                        )}
-                      </IconButton>
-                    </TableCell>
-                    <TableCell align="center">{job.jobName}</TableCell>
-                    <TableCell align="center">
-                      <Chip
-                        label={job.jobStatus}
-                        size="small"
-                        color={
-                          job.jobStatus.toLowerCase() === "started"
-                            ? "success"
-                            : job.jobStatus.toLowerCase() === "completed"
-                            ? "primary"
-                            : job.jobStatus.toLowerCase() ===
-                              "sent for approval"
-                            ? "success"
-                            : job.jobStatus.toLowerCase() === "rejected"
-                            ? "error"
-                            : "default"
-                        }
-                      />
-                    </TableCell>
-                  </TableRow>
-                  {openRows[index] && (
-                    <TableRow>
-                      <TableCell colSpan={12}>
-                        <Collapse
-                          in={openRows[index]}
-                          timeout="auto"
-                          unmountOnExit
+        {!isMobile ? (
+          <TableContainer component={Paper} sx={{ maxHeight: "25rem" }}>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <BoldTableCell></BoldTableCell>
+                  <BoldTableCell align="center">Job Name</BoldTableCell>
+                  <BoldTableCell align="center">Status</BoldTableCell>
+                </TableRow>
+              </TableHead>
+              {/* Table body to display jobs */}
+              <TableBody>
+                {jobDetails?.map((job, index) => (
+                  <React.Fragment key={index}>
+                    <TableRow key={index}>
+                      <TableCell>
+                        <IconButton
+                          aria-label="expand row"
+                          size="small"
+                          onClick={() => handleRowClick(index)}
                         >
-                          {/* collapsible table which contains the details of the activities
-                           * for the expanded job
-                           */}
-                          <Box>
-                            <Table size="small" aria-label="purchases">
-                              <TableHead>
-                                <TableRow>
-                                  <TableCell
-                                    className="Expanded-MuiDatatableTableHeader"
-                                    sx={{ color: "white" }}
-                                    align="center"
-                                  >
-                                    Activity Name
-                                  </TableCell>
-                                  <TableCell
-                                    className="Expanded-MuiDatatableTableHeader"
-                                    sx={{ color: "white" }}
-                                    align="center"
-                                  >
-                                    Status
-                                  </TableCell>
-                                </TableRow>
-                              </TableHead>
-                              <TableBody>
-                                {job.task.activityList.map(
-                                  (activity, activityIndex) => (
-                                    <TableRow key={activityIndex}>
-                                      <TableCell align="center">
-                                        <Chip
-                                          label={activity.activityName}
-                                          color={
-                                            activity.enforce === true
-                                              ? "warning"
-                                              : "default"
-                                          }
-                                        />
-                                      </TableCell>
-                                      <TableCell align="center">
-                                        {/* <Chip
-                                        size="small"
-                                        label={activity.actvityStatus}
-                                        color={
-                                          activity.actvityStatus === "Completed"
-                                            ? "success"
-                                            : activity.actvityStatus ===
-                                              "Sent For Approval"
-                                            ? "primary"
-                                            : "default"
-                                        }
-                                        
-                                      /> */}
-                                        <Chip
-                                          label={activity.actvityStatus}
-                                          color={
-                                            activity.actvityStatus.toLowerCase() ===
-                                            "started"
-                                              ? "success"
-                                              : activity.actvityStatus.toLowerCase() ===
-                                                "completed"
-                                              ? "primary"
-                                              : activity.actvityStatus.toLowerCase() ===
-                                                "sent for approval"
-                                              ? "success"
-                                              : activity.actvityStatus.toLowerCase() ===
-                                                "rejected"
-                                              ? "error"
-                                              : "default"
-                                          }
-                                        />
-                                      </TableCell>
-                                    </TableRow>
-                                  )
-                                )}
-                              </TableBody>
-                            </Table>
-                          </Box>
-                        </Collapse>
+                          {openRows[index] ? (
+                            <KeyboardArrowDownIcon />
+                          ) : (
+                            <KeyboardArrowRightIcon />
+                          )}
+                        </IconButton>
+                      </TableCell>
+                      <TableCell align="center">{job.jobName}</TableCell>
+                      <TableCell align="center">
+                        <Chip
+                          label={job.jobStatus}
+                          size="small"
+                          color={
+                            job.jobStatus.toLowerCase() === "started"
+                              ? "success"
+                              : job.jobStatus.toLowerCase() === "completed"
+                              ? "primary"
+                              : job.jobStatus.toLowerCase() ===
+                                "sent for approval"
+                              ? "success"
+                              : job.jobStatus.toLowerCase() === "rejected"
+                              ? "error"
+                              : "default"
+                          }
+                        />
                       </TableCell>
                     </TableRow>
-                  )}
-                </React.Fragment>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-        :""
-}
+                    {/**Subtable for displaying activities */}
+                    {openRows[index] && (
+                      <TableRow>
+                        <TableCell colSpan={12}>
+                          <Collapse
+                            in={openRows[index]}
+                            timeout="auto"
+                            unmountOnExit
+                          >
+                            {/* collapsible table which contains the details of the activities
+                             * for the expanded job
+                             */}
+                            <Box>
+                              <Table size="small" aria-label="purchases">
+                                <TableHead>
+                                  <TableRow>
+                                    <TableCell
+                                      className="Expanded-MuiDatatableTableHeader"
+                                      sx={{ color: "white" }}
+                                      align="center"
+                                    >
+                                      Activity Name
+                                    </TableCell>
+                                    <TableCell
+                                      className="Expanded-MuiDatatableTableHeader"
+                                      sx={{ color: "white" }}
+                                      align="center"
+                                    >
+                                      Status
+                                    </TableCell>
+                                  </TableRow>
+                                </TableHead>
+                                <TableBody>
+                                  {job.task.activityList.map(
+                                    (activity, activityIndex) => (
+                                      <TableRow key={activityIndex}>
+                                        <TableCell align="center">
+                                          <Chip
+                                            label={activity.activityName}
+                                            color={
+                                              activity.enforce === true
+                                                ? "warning"
+                                                : "default"
+                                            }
+                                          />
+                                        </TableCell>
+                                        <TableCell align="center">
+                                          <Chip
+                                            label={activity.actvityStatus}
+                                            color={
+                                              activity.actvityStatus.toLowerCase() ===
+                                              "started"
+                                                ? "success"
+                                                : activity.actvityStatus.toLowerCase() ===
+                                                  "completed"
+                                                ? "primary"
+                                                : activity.actvityStatus.toLowerCase() ===
+                                                  "sent for approval"
+                                                ? "success"
+                                                : activity.actvityStatus.toLowerCase() ===
+                                                  "rejected"
+                                                ? "error"
+                                                : "default"
+                                            }
+                                          />
+                                        </TableCell>
+                                      </TableRow>
+                                    )
+                                  )}
+                                </TableBody>
+                              </Table>
+                            </Box>
+                          </Collapse>
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </React.Fragment>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        ) : (
+          ""
+        )}
       </>
-      
     </Modal>
   );
 }
