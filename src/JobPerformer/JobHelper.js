@@ -32,35 +32,6 @@ export  function addLocalVariablesForJob(details,activity,version) {
   const performerListsKey = process.env.REACT_APP_PERFORMERLISTS;
   const activityListsKey = process.env.REACT_APP_ACTIVITYLISTS;
 
-  // // Set the job details in localStorage
-  // localStorage.setItem(jobNameKey, details.jobName || '');
-  // localStorage.setItem(jobIdKey, details.jobID || '');
-  // localStorage.setItem(assignerKey, details.assigner || '');
-  // localStorage.setItem(approverKey, details.approver || '');
-  // localStorage.setItem(scheduledJobStartTimeKey, dayjs(details.scheduledJobStartTime).format('DD-MM-YYYY HH:mm:ss') || '');
-  // localStorage.setItem(scheduledJobEndTimeKey, dayjs(details.scheduledJobEndTime).format('DD-MM-YYYY HH:mm:ss') || '');
-  // localStorage.setItem(actualJobStartTimeKey, dayjs(details.actualJobStartTime).format('DD-MM-YYYY HH:mm:ss') || '');
-  // localStorage.setItem(actualJobEndTimeKey, dayjs(details.actualJobEndTime).format('DD-MM-YYYY HH:mm:ss') || '');
-  // localStorage.setItem(reviewerIntimationTimeKey, dayjs(details.reviewerIntimationTime).format('DD-MM-YYYY HH:mm:ss') || '');
-  // localStorage.setItem(priorityKey, details.priority || '');
-  // localStorage.setItem(instrumentKey, details.instrument || '');
-  // localStorage.setItem(groupIdKey, details.groupId || '');
-  // localStorage.setItem(remarksKey, details.remarks || '');
-  // localStorage.setItem(jobStatusKey, details.jobStatus || ''); // Status in JSON but jobStatusKey in env
-  // localStorage.setItem(priorityColorKey, details.priorityColor || ''); // Not present in JSON, assume empty
-  // localStorage.setItem(awaitingTimeKey, details.awatingTime || '');
-  // localStorage.setItem(progressKey, details.progress || '');
-  // localStorage.setItem(weekdaysKey, details.weekdays || ''); // Weekdays not present in JSON, assume empty
-  // localStorage.setItem(currentActivityNameKey, details.currentActivityName || ''); // CurrentActivity in JSON but currentActivityNameKey in env
-  // localStorage.setItem(currentPerformerKey, details.currentPerformer || ''); // CurrentPerformer not present in JSON, assume empty
-  // localStorage.setItem(fileNameKey, details.fileName || '');
-  // localStorage.setItem(performerListsKey, details.performerLists || '');
-  // localStorage.setItem(activityListsKey, details.activitylists || '');
-  // localStorage.setItem(process.env.REACT_APP_ACTIVITYID, activity.activityId); //Store the activity id into the local storage
-  //   localStorage.setItem(process.env.REACT_APP_FORMNAME, activity.logbook); //store the logbook into the local storage
-  //   localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version); //store the version of the logbook into the session storage
-
-  // Return an object with keys and values corresponding to the details object
   return {
     [jobNameKey]: details.jobName || '',
     [jobIdKey]: details.jobID || '',

@@ -46,9 +46,6 @@ export default function ConfirmationDialog({open,setOpen, handleProceed}) {
         aria-labelledby="alert-dialog-title"
         aria-describedby="alert-dialog-description"
       >
-        {/* <DialogTitle id="alert-dialog-title">
-          {"Use Google's location service?"}
-        </DialogTitle> */}
         <DialogContent>
           <DialogContentText id="alert-dialog-description">
             This particular activity was started by someone in the group. Are you sure you wish to stop this activity?

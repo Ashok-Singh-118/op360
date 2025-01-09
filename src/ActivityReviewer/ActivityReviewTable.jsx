@@ -534,25 +534,7 @@ export default function ActivityReviewTable({
             />
           </Box>
         }
-        //toggleable
       >
-        {/* <TextField
-          size="small"
-          id="search1"
-          label="Search"
-          value={filter}
-          placeholder="Enter Job Id"
-          onChange={handleFilterChange}
-          InputProps={{
-            endAdornment: (
-              <InputAdornment position="end">
-                <IconButton>
-                  <SearchIcon />
-                </IconButton>
-              </InputAdornment>
-            ),
-          }}
-        /> */}
         <TableContainer
           component={Paper}
           sx={{
@@ -589,12 +571,6 @@ export default function ActivityReviewTable({
                     </span>
                   </Typography>
                 </TableCell>
-                {/* <TableCell align="center" className="MuiDatatableTableHeader">
-                <Typography className="MuiDatatableTableHeader-Font">
-                  Schedule Stop Time
-                </Typography>
-              </TableCell> */}
-
                 <TableCell align="center" className="MuiDatatableTableHeader">
                   <Typography className="MuiDatatableTableHeader-Font">
                     <span style={{ display: "grid" }}>
@@ -602,11 +578,6 @@ export default function ActivityReviewTable({
                     </span>
                   </Typography>
                 </TableCell>
-                {/* <TableCell align="center" className="MuiDatatableTableHeader">
-                <Typography className="MuiDatatableTableHeader-Font">
-                  Actual Stop Time
-                </Typography>
-              </TableCell> */}
                 <TableCell align="center" className="MuiDatatableTableHeader">
                   <Typography className="MuiDatatableTableHeader-Font">
                     Status
@@ -986,11 +957,6 @@ export default function ActivityReviewTable({
                                   }}
                                   disabled={
                                       isDisabled.includes(activity)   
-                                      // ||(!isApprovedReject &&
-                                      //   !(activity.logbook === null || 
-                                      //     activity.logbook === undefined || 
-                                      //     activity.logbook.length === 0))
-                                    
                                       
                                     }
                                 >
@@ -1012,11 +978,7 @@ export default function ActivityReviewTable({
                                     }
                                   disabled={
                                     isDisabled.includes(activity)   
-                                    //|| (!isApprovedReject &&
-                                    //   !(activity.logbook === null || 
-                                    //     activity.logbook === undefined || 
-                                    //     activity.logbook.length === 0))
-                                  
+                                    
                                     }
                                 >
                                   <CloseIcon />

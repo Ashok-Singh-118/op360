@@ -67,26 +67,7 @@ const PaddedPaper = styled(Paper)(({ theme }) => ({
   color: theme.palette.text.secondary,
 }));
 
-const BootstrapTooltip = styled(({ className, ...props }) => (
-  <Tooltip {...props} arrow classes={{ popper: className }} />
-))(({ theme }) => ({
-  [`& .${tooltipClasses.arrow}`]: {
-    color: theme.palette.common.black,
-  },
-  [`& .${tooltipClasses.tooltip}`]: {
-    backgroundColor: theme.palette.common.black,
-    fontSize: theme.typography.pxToRem(16),
-  },
-}));
-const styles = {
-  container: {
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "flex-start", // Align items at the top
-    height: "100%", // Ensure container takes full height of Paper
-    width: "100%",
-  },
-};
+
 const JobPerformer = () => {
   //Env variable to find the keys in session storage
   const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;
@@ -312,38 +293,7 @@ const JobPerformer = () => {
         return date.toLocaleString("en-IN", options).replace(/\//g, "-");
       }
 
-      // function getFormattedDateTime(startTime) {
-      //   if (!startTime) {
-      //     return "---";
-      //   }
-      //   // Create a Date object from the ISO string
-      //   const startDate = new Date(startTime);
-
-      //   // Define formatting options for day, month, and time
-      //   const optionsDate = {
-      //     day: "numeric", // Day of the month
-      //     month: "short", // Short month name
-      //   };
-
-      //   const optionsTime = {
-      //     hour: "2-digit", // Hour in 12-hour format
-      //     minute: "2-digit", // Minutes
-      //   };
-
-      //   // Helper function to get short year
-      //   const getShortYear = (date) => date.getFullYear().toString().slice(-2);
-
-      //   // Format the date and time
-      //   const formattedDate = `${startDate.getDate()} ${new Intl.DateTimeFormat(
-      //     "en-US",
-      //     { month: "short" }
-      //   ).format(startDate)} ${getShortYear(startDate)}`;
-      //   const formattedTime = new Intl.DateTimeFormat("en-US", optionsTime).format(
-      //     startDate
-      //   );
-
-      //   return `${formattedDate}, ${formattedTime}`;
-      // }
+      
       //Function to format a date
       function getFormattedDate(currentDate) {
         var options = {
@@ -464,7 +414,6 @@ const JobPerformer = () => {
           } else {
             if (
               scheduledStart.getTime() < twelveHoursAgo.getTime() //&&
-              //(activityActualstart === null || activityActualend === null)
             ) {
               pendingActivity = [...pendingActivity, jobDetail];
             } //If the current activity is before 12 hours then add it to pending activity
@@ -660,20 +609,7 @@ const JobPerformer = () => {
                           </IconButton>
                         </Tooltip>
                       </Box>
-                      {/* {showCalendar && (
-                      <> */}
-                      {/* <Button
-                      component="label"
-                      variant="contained"
-                      color="warning"
-                      onClick={() => setStatsModal(true)}
-                    >
-                      View Stats
-                    </Button> */}
-                      {/* Button to show stats  */}
-
-                      {/* </>
-                    )} */}
+                      
                     </Box>
                   </PaddedPaper>
                 )}
@@ -778,8 +714,6 @@ const JobPerformer = () => {
                           eventClick={(event) =>
                             handleCalendarEventClick(event)
                           } //Function called on calendar event click
-                          // eventsSet={(events) => setCurrentEvents(events)}
-                          //initialEvents={calenderData}
                           events={calenderData} //show the events by using the state calendardata
                           dateClick={handleDateClick} //function called on dateclick
                         />

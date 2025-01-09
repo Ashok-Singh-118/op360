@@ -911,8 +911,7 @@ export default function ActivityDetailTable({
                           )}
                       </TableCell>
                       <TableCell align="center">
-                        {/* <Typography>{row.remarks}</Typography> */}
-                        {/* Display an eye icon which will show remarks ,if remarks is present */}
+                        
                         {row?.remarks?.length > 0 && (
                           <IconButton
                             onClick={(e) => {

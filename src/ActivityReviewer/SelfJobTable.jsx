@@ -473,12 +473,8 @@ export default function SelfJobTable({
             remarks={remarks}
             setRemarks={setRemarks}
           />
-          {/* <ConfirmationDialog
-            setOpen={setOpenDialog}
-            open={openDialog}
-            handleConfirm={handleConfirm}
-          /> */}
-        </TableContainer>
+          
+          </TableContainer>
       </Panel>
     </Box>
   );

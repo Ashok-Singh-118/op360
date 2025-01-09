@@ -16,15 +16,12 @@ export default function JobPieChart({ dataset, label, nullvalue }) {
       outerRadius: 40,
       id: "series-1",
       data: combinedData,
-      // colors: ['#f44336', '#4caf50'], // Red and green colors
     },
   ];
-  React.useEffect(() => {
-    console.log("Dataset piechart", JSON.stringify(dataset));
-  }, []);
 
   return (
     <Box>
+      {/* Checks whether all dataset values are null or undefined, and if so, returns a default value */}
       {dataset?.every((obj) => obj.value === 0) && (
         <Box
           sx={{
@@ -38,6 +35,7 @@ export default function JobPieChart({ dataset, label, nullvalue }) {
           <Typography>{nullvalue}</Typography>
         </Box>
       )}
+      {/* If not all values are null or undefined, render the PieChart */}
       {dataset?.length > 0 && !dataset.every((obj) => obj.value === 0) && (
         <Box
           sx={{

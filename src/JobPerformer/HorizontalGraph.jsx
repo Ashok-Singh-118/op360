@@ -2,8 +2,6 @@ import * as React from "react";
 import { BarChart } from "@mui/x-charts/BarChart";
 import { Box, Typography } from "@mui/material";
 
-// Dummy data for demonstration
-
 const chartSetting = {
   width: 250,
   height: 180,

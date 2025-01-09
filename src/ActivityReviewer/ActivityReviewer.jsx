@@ -41,25 +41,6 @@ import SelfJobTable from "./SelfJobTable";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import CustomToast from "../components/shared/customToast/CustomToast";
 
-/*
-Row.propTypes = {
-  row: PropTypes.shape({
-    calories: PropTypes.number.isRequired,
-    carbs: PropTypes.number.isRequired,
-    fat: PropTypes.number.isRequired,
-    history: PropTypes.arrayOf(
-      PropTypes.shape({
-        amount: PropTypes.number.isRequired,
-        customerId: PropTypes.string.isRequired,
-        date: PropTypes.string.isRequired,
-      }),
-    ).isRequired,
-    name: PropTypes.string.isRequired,
-    price: PropTypes.number.isRequired,
-    protein: PropTypes.number.isRequired,
-  }).isRequired,
-};
-*/
 
 export default function ActivityReviewer() {
   const currentPathName = useLocation().pathname; //Fetch the current url using React Hook
@@ -78,26 +59,6 @@ export default function ActivityReviewer() {
   const [isDisabled, setDisabled] = useState([]); //state to hold the rows whose buttons are disabled
   const [renderTrigger, setRenderTrigger] = useState(0); //state to render useEffect when  changed
   const [isActivityReviewer, setIsActivityReviewer] = useState(0); //state to change tabs from activities to review and  self jobs to review
-//   const toastRef = React.useRef(null);
-      
-  
-//   const toastContent = () => {
-//     toastRef.current.clear();
-//     toastRef.current.show({
-//         severity: 'info',
-//         summary: 'Important Info',
-//         life: 4000,  // Toast will auto-close after 40 seconds
-//         sticky: true,  // Toast will remain until manually cleared
-//         content: (props) => (
-//             <div className="flex flex-column align-items-left" style={{ flex: '1' }}>
-//               <div><b>Important Info</b></div>
-//               <div>
-//                 If logbook is present for a given activity, reviewer needs to view the logbook at least once in a session to approve or reject the activity.
-//                 </div>
-//             </div>
-//         )
-//     });
-// };
 
   //Function to fetch the pages alloted to the user and navigate to restricted page if the current page is not alloted
   const fetchAllotedPages = async () => {
@@ -145,15 +106,6 @@ export default function ActivityReviewer() {
   
   await fetchAllotedPages();//Function called to fetch alloted pages
   await handleUseeffectFunctions();//function called to fetch data
-//    toastContent()//function called to show toast
-// //   setOpenToast(true)
-//   const delay = (ms) => new Promise(
-//     resolve => setTimeout(resolve, ms));//close toast after few seconds
-  
-// await delay(10000);
-// toastRef?.current?.clear();//clear toast
-
-// setOpenToast(false)
 }
   /**
    * Useeffect called when the component mounts
@@ -251,8 +203,7 @@ export default function ActivityReviewer() {
           </TabView>
         </Container>
       )}
-      {/* <CustomToast  toastRef={toastRef} /> */}
-      {/* <Snackbar open={openSnackbar} onClose={handleClose}  message={<div>If a logbook is present for a given activity the reviewer needs to view the logbook at least once in a session to approve or reject the activity.</div>} anchorOrigin={{ vertical: 'top', horizontal: 'right'} } color="#29b6f6" autoHideDuration={40000} sx={{width:'1px'}}/> */}
+      
     </Container>
   );
 }
