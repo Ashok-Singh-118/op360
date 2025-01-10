@@ -140,11 +140,12 @@ export default function ReportConfigurator() {
 
   useEffect(() => {
     extendTokenExpiration(); // This keeps our session alive.
-    fetchData(); // Call the fetchData function to get the form info.
+    fetchData(); // Call the fetchData function to set the form info.
     fetchUser(); // Get the list of users.
     fetchUserWiseReport(); // Get reports based on the user.
   }, []); // This runs once when the component loads.
 
+  // fetchData function to set the form info.
   const fetchData = async () => {
     const data = await getActiveFormInfoApi(); // Get information about the active form.
     if (data) {
