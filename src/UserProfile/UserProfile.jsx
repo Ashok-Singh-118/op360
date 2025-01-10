@@ -168,6 +168,9 @@ export default function UserProfile() {
 
       setTimeout(() => {
         navigate(`/`);
+        localStorage.removeItem("lv_user.tenantId");
+        localStorage.removeItem("lv_user.userID");
+        localStorage.removeItem("token");
         // setValue("1");
       }, 1000);
     } else {
