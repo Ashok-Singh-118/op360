@@ -172,7 +172,7 @@ export default function UserProfile() {
         localStorage.removeItem("lv_user.userID");
         localStorage.removeItem("token");
         // setValue("1");
-      }, 1000);
+      }, 300);
     } else {
       toast.current.show({
         severity: "error",
