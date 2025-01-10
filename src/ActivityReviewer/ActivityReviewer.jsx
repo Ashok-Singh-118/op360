@@ -38,9 +38,6 @@ import { getActivitiesToReview } from "./ActivityReviewerAPI";
 
 // Importing SelfJobTable component for displaying self job data
 import SelfJobTable from "./SelfJobTable";
-import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
-import CustomToast from "../components/shared/customToast/CustomToast";
-
 
 export default function ActivityReviewer() {
   const currentPathName = useLocation().pathname; //Fetch the current url using React Hook
@@ -51,7 +48,6 @@ export default function ActivityReviewer() {
   const REACT_APP_USERID = process.env.REACT_APP_USERID; //env variable to store keys of session storage
 
   const [selfjobfilter, setSelfjobfilter] = useState(""); //state to store filter of self jobs
-  // const reviewer='info@greenwave.co.in'
   const user = localStorage.getItem(REACT_APP_USERID); //fetch current user from session storage
   const reviewer = decryptTokenId(user); //decrypt it
   const [filter, setFilter] = useState(""); //State to store the filtered activities to review
@@ -149,7 +145,6 @@ export default function ActivityReviewer() {
           <TabView
             activeIndex={isActivityReviewer}
             onTabChange={(e) => setIsActivityReviewer(e.index)}
-            //sx={{ borderBottom: 1, borderColor: "divider" }}
             className="tabViewStyle noPadding"
           >
             {/** Header of activities to review tab */}

@@ -889,8 +889,9 @@ const JobPerformer = () => {
                                               setCustomDialogVisibility(true);
                                             }}
                                             onMouseEnter={(e) => {
-                                              //display the definition of current activity on click
-                                              //add the definition of pending activity on click
+                                              /*display the definition of current activity on click
+                                              add the definition of pending activity on click
+                                              */
                                               e.stopPropagation();
                                               op.current.toggle(e);
 

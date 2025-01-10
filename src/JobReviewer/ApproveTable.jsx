@@ -1021,8 +1021,8 @@ export default function ApproveTable({
                                           </MuiTooltip>
                                         ) : activity.actvityStatus ===
                                           "Review Started" ? (
-                                            // {/* Display  the status using tooltip*/}
-                                            // {/* Show activity status using primereact's button */}
+                                            //   Display  the status using tooltip
+                                            //  Show activity status using primereact's button 
                                             
                                           <MuiTooltip
                                             title="Review Started"
@@ -1046,8 +1046,8 @@ export default function ApproveTable({
                                           </MuiTooltip>
                                         ) : activity.actvityStatus ===
                                           "Not Started" ? (
-                                            // {/* Display  the status using tooltip*/}
-                                            // {/* Show activity status using primereact's button */}
+                                            //  Display  the status using tooltip
+                                            //  Show activity status using primereact's button 
                                             
                                           <MuiTooltip
                                             title="Not Started"
@@ -1058,8 +1058,6 @@ export default function ApproveTable({
                                               rounded
                                               text
                                               raised
-                                              //size="small"
-                                              //severity="secondary"
                                               style={{
                                                 height: "2.2rem",
                                                 width: "2.2rem",

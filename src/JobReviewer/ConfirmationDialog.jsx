@@ -37,10 +37,7 @@ export default function ConfirmationDialog({open,setOpen,handleConfirm}) {
 
   return (
     <React.Fragment>
-      {/* <Button variant="outlined" onClick={handleClickOpen}>
-        Open alert dialog
-      </Button> */}
-     
+      
       <Dialog
         open={open}
         onClose={handleClose}

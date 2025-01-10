@@ -67,10 +67,6 @@ export default function SelfJobTable({
   rows,//property to hold the self jobs to review
   filter,//property to hold the filter
   setFilter,//property to set the filter
-  isDisabled,
-  setDisabled,
-  renderTrigger,
-  setRenderTrigger,
 }) {
   const [remarks, setRemarks] = useState(null);//state to add remarks for a self job
   const [openDialog, setOpenDialog] = useState(false);//state to open dialog when a self job is to be reviewed
@@ -118,56 +114,8 @@ export default function SelfJobTable({
     setRemarks(null)
     setConfirmLabel(null)
   }
-  // const convertToDate = (date) => {
-  //   const dateParts = date.split(/[T\-:]/);
-  //   let formattedDate =
-  //     dateParts[0] +
-  //     "-" +
-  //     dateParts[1] +
-  //     "-" +
-  //     dateParts[2] +
-  //     "," +
-  //     dateParts[3] +
-  //     ":" +
-  //     dateParts[4];
-
-  //   return formattedDate;
-  // };
-  // function convertToDate(startTime) {
-  //   if (!startTime) {
-  //     return "---";
-  //   }
-  //   // Create a Date object from the ISO string
-  //   const startDate = new Date(startTime);
-
-  //   // Define formatting options for day, month, and time
-  //   const optionsDate = {
-  //     day: "numeric", // Day of the month
-  //     month: "short", // Short month name
-  //   };
-
-  //   const optionsTime = {
-  //     hour: "2-digit", // Hour in 12-hour format
-  //     minute: "2-digit", // Minutes
-  //   };
-
-  //   // Helper function to get short year
-  //   const getShortYear = (date) => date.getFullYear().toString().slice(-2);
-
-  //   // Format the date and time
-  //   const formattedDate = `${startDate.getDate()} ${new Intl.DateTimeFormat(
-  //     "en-US",
-  //     { month: "short" }
-  //   ).format(startDate)} ${getShortYear(startDate)}`;
-  //   const formattedTime = new Intl.DateTimeFormat("en-US", optionsTime).format(
-  //     startDate
-  //   );
-
-  //   return `${formattedDate}, ${formattedTime}`;
-  // }
+  //Function to redirect to logbook
   async function handleLinkClick(row) {
-    // localStorage.setItem("jobId", row.jobid);
-    // localStorage.setItem("activityId", row.activityid);
     const lv=getLocalVariablesForSelfJob(
       row.jobid,
       row.activityid,
@@ -181,12 +129,10 @@ export default function SelfJobTable({
       row.activitystarttime,
       row.activityendtime,
       row.reviewstarttime
-    );//call function to add details of the self  job into local storage
+    );//call function to fetch details of the self  job into local storage
     navigate("/workflow/LogbookForm",{state:lv});//navigate to logbook
 
-    // navigate({pathname:"/LogbookForm",
-    //   state: "Hello"
-    // });
+    
   }
   //Function called to open a dialog which wll confirm if the user wants to update the job
   const handleDialogOpen = (job,  value) => {
@@ -208,7 +154,6 @@ export default function SelfJobTable({
       remarks: remarks,//add remarks for the given self job
       reviewstarttime: new Date(),//add review start time
       status: "Review Started",//add the status
-      //reviewerActivityStopTime:currentDate
     };
     reviewForSelfAssignedJob(updatedRow);//function called to  update the self job details in the database
     setRemarks(null);//reset the remarks
@@ -245,8 +190,6 @@ export default function SelfJobTable({
               marginLeft:"0.5rem",
             }}
           >
-            {/* <Typography fontWeight="bold">Self Jobs To Review</Typography> */}
-            {/* Textfield to filter the self jobs to review */}
             <TextField
               size="small"
               id="search1"
@@ -266,25 +209,8 @@ export default function SelfJobTable({
             />
           </Box>
         }
-        //toggleable
+        
       >
-        {/* <TextField
-        size="small"
-        id="search1"
-        label="Search"
-        value={filter}
-        placeholder="Enter Job Id"
-        onChange={handleFilterChange}
-        InputProps={{
-          endAdornment: (
-            <InputAdornment position="end">
-              <IconButton>
-                <SearchIcon />
-              </IconButton>
-            </InputAdornment>
-          ),
-        }}
-      /> */}
         <TableContainer
           component={Paper}
           sx={{

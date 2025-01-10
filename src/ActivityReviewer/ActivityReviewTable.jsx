@@ -202,10 +202,6 @@ export default function ActivityReviewTable({
       version
     ); //function to fetch the transctions made in  the logbook
 
-    // localStorage.setItem(process.env.REACT_APP_ACTIVITYID, activity.activityId); //Store the activity id into the local storage
-    // localStorage.setItem(process.env.REACT_APP_FORMNAME, activity.logbook); //store the logbook into the local storage
-    // localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version); //store the version of the logbook into the local storage
-
     const jobdetails = await getJobDetailsBasedOnJobId(
       row.jobID,
       getTenantID()
@@ -483,16 +479,16 @@ export default function ActivityReviewTable({
   const ref = useRef(null);
 
   return (
-    // This component renders a table that displays the activities to be reviewed.
-    // The table is searchable and it also has a filter by job id.
-    // The table also has a status column which displays the status of the activity.
-    // The status is retrieved from the logbook.
-    // The table also has a remarks column which displays the remarks of the activity.
-    // The remarks are retrieved from the logbook.
-    // The table also has an action column which displays the action that can be taken on the activity.
-    // The actions are approve, reject and start review.
-    // The component also has a dialog which pops up when the user clicks on the start review button.
-    // The dialog asks the user to confirm whether they want to start the review or not.
+    /*
+     This component renders a table that displays the activities to be reviewed.
+     The table is searchable and it also has a filter by job id.
+     The table also has a status column which displays the status of the activity.
+     The table also has a remarks column which displays the remarks of the activity.
+     The table also has an action column which displays the action that can be taken on the activity.
+     The actions are approve, reject and start review.
+     The component also has a dialog which pops up when the user clicks on the start review button.
+     The dialog asks the user to confirm whether they want to start the review or not.
+    */
     <Box>
       <Panel
         className="tabViewStyle forBorderRadius noPadding HeaderStyle"
@@ -509,12 +505,6 @@ export default function ActivityReviewTable({
               marginLeft: "0.5rem",
             }}
           >
-            {/* <Typography fontWeight="bold" sx={{ fontSize: "0.85rem" }}>
-              Activities To Review
-            </Typography> */}
-            {/*
-              A text field that allows the user to search for activities to review.
-            */}
             <TextField
               size="small"
               id="search1"
@@ -851,7 +841,6 @@ export default function ActivityReviewTable({
                                   rounded
                                   text
                                   raised
-                                  //size="small"
                                   severity="secondary"
                                   style={{
                                     height: "2.2rem",
@@ -906,7 +895,6 @@ export default function ActivityReviewTable({
                             )}
                         </TableCell>
                         <TableCell align="center">
-                          {/* <Typography>{activity.remarks}</Typography> */}
                           {activity.remarks && (
                             <IconButton
                               onClick={(e) => {

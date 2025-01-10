@@ -6,8 +6,6 @@ import {
   Paper, // A component that provides a material design paper effect
   styled, // A utility for creating styled components
 } from "@mui/material"; // Importing Material-UI components
-
-import { Skeleton } from "primereact/skeleton"; // Importing Skeleton for loading placeholders
 import React, { useEffect, useState } from "react"; // Importing React and hooks for managing component lifecycle and state
 import { useLocation, useNavigate } from "react-router-dom"; // Importing hooks for routing and navigation
 import { fetchAllotedPagesByUserId } from "../CommonAPI"; // Function to fetch allotted pages based on user ID
