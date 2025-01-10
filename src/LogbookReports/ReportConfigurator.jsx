@@ -1008,17 +1008,27 @@ export default function ReportConfigurator() {
                                     hasEmptyFields
                                   ); // Log empty fields status
                                   const newValue = e.target.value; // Get new value
-                                  setEditedReportAliasIds({
-                                    // Update edited report alias IDs
+                                  const updatedEditedReportAliasIds = {
                                     ...editedReportAliasIds,
-                                    [rowData.cellId]: newValue, // Set new value for this cell
-                                  });
+                                    [rowData.cellId]: newValue, // Apply the new value directly
+                                  };
+
+                                  // Update the state with the new value
+                                  setEditedReportAliasIds(
+                                    updatedEditedReportAliasIds
+                                  );
+                                  // setEditedReportAliasIds({
+                                  //   // Update edited report alias IDs
+                                  //   ...editedReportAliasIds,
+                                  //   [rowData.cellId]: newValue, // Set new value for this cell
+                                  // });
                                   const reportDataList = selectedCells.map(
                                     (cell) => ({
                                       cellId: cell.cellId,
                                       reportAliasId:
-                                        editedReportAliasIds[cell.cellId] ||
-                                        cell.aliasId,
+                                        updatedEditedReportAliasIds[
+                                          cell.cellId
+                                        ] || cell.aliasId,
                                       formAliasId: cell.aliasId,
                                       fieldType: cell.fieldType,
                                     })
@@ -1032,7 +1042,9 @@ export default function ReportConfigurator() {
                                   const isAnyFieldEmpty = selectedCells.some(
                                     (cell) => {
                                       const value =
-                                        editedReportAliasIds[cell.cellId]; // Get value for this cell
+                                        updatedEditedReportAliasIds[
+                                          cell.cellId
+                                        ]; // Get value for this cell
                                       return (
                                         value === "" || value === undefined
                                       ); // Check if it's empty
