@@ -57,12 +57,10 @@ import {
 import {
   // Uncomment if needed
   // getCurrentUser ,
-  // getCurrentUser ,
   getMenuDetails, // Function to get menu details
 } from "./MenubarAPI"; // Menubar API functions
 
 import MobileMenubar from "./MobileMenubar"; // Mobile menubar component
-import GwLogo from "./resources/gwlogo.png"; // Importing logo image
 import GwWhiteLogo from "../Image/GWWhiteLogo.png"; // Importing white logo image
 
 // Environment variables to fetch tenant ID and user ID from session storage
@@ -293,7 +291,6 @@ export default function MiniDrawer({ children }) {
    * Function to fetch user details of current user
    */
   const fetchUserDetailsByUserId = async () => {
-    // const user = localStorage.getItem(process.env.REACT_APP_USERID);
     const userid = getCurrentUser(); //Function which returns decrypted userid from session storage
     const userdetails = await getUserDetailsByUserID(userid); //Function to fetch user details by userid
     if (!userdetails) {
@@ -486,11 +483,8 @@ export default function MiniDrawer({ children }) {
                           justifyContent: "center",
                           alignItems: "center",
                           color: isSelected ? "#4097FF" : "",
-                          //background:"red",
                           width: "1rem",
-                          // minHeight: "30px",
-                          // border:"1px solid red"
-                          //background:"rgba(128, 128, 128, 0.5)"
+                          
                         }}
                       >
                         {/* // Render a FontAwesomeIcon with a badge based on the item label */}
@@ -528,12 +522,6 @@ export default function MiniDrawer({ children }) {
                           </MuiBadge>
                         ) : (
                           <FontAwesomeIcon
-                            // style={{
-                            //   minWidth: "16px",
-                            //   minHeight: "16px",
-                            //   maxWidth: "16px",
-                            //   maxHeight: "16px",
-                            // }}
                             color="white"
                             icon={item.logo}
                           />
@@ -1238,9 +1226,6 @@ export default function MiniDrawer({ children }) {
                   <ListItemText
                     sx={{
                       opacity: open ? 1 : 0,
-
-                      // display: "flex !important",
-                      // justifyContent: "center !important",
                     }}
                     primary={
                       <>
