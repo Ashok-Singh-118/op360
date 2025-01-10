@@ -140,20 +140,21 @@ export default function ReportConfigurator() {
 
   useEffect(() => {
     extendTokenExpiration(); // This keeps our session alive.
-    const fetchData = async () => {
-      const data = await getActiveFormInfoApi(); // Get information about the active form.
-      if (data) {
-        // If we got data,
-        console.log("getActiveFormInfoApi : ", data); // Log it for checking.
-        setForm(data); // Store the data in the form state.
-      } else {
-        setForm(); // If no data, reset the form.
-      }
-    };
     fetchData(); // Call the fetchData function to get the form info.
     fetchUser(); // Get the list of users.
     fetchUserWiseReport(); // Get reports based on the user.
   }, []); // This runs once when the component loads.
+
+  const fetchData = async () => {
+    const data = await getActiveFormInfoApi(); // Get information about the active form.
+    if (data) {
+      // If we got data,
+      console.log("getActiveFormInfoApi : ", data); // Log it for checking.
+      setForm(data); // Store the data in the form state.
+    } else {
+      setForm(); // If no data, reset the form.
+    }
+  };
 
   useEffect(() => {
     // This runs when we change the users we want to share the report with.
