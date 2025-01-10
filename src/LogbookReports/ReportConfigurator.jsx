@@ -173,6 +173,8 @@ export default function ReportConfigurator() {
     // This runs when we select a logbook.
     if (selectedLogbookInfo) {
       setColumnLoading(true); // Show loading animation.
+
+      // fetchCellData function is to set the celldata by calling getEditableFormInfoApi.
       const fetchCellData = async () => {
         //     const data = await getEditableFormInfoApi(selectedLogbookInfo); // Get data for the selected logbook.
         //     setCellData(data); // Store the cell data we got.
@@ -1040,16 +1042,24 @@ export default function ReportConfigurator() {
                                     reportDataList
                                   ); // Log the updated report data
                                   setReportData(reportDataList); // Update report data
+
                                   // Check if any fields are empty and update hasEmptyFields
                                   const isAnyFieldEmpty = selectedCells.some(
                                     (cell) => {
+                                      if (
+                                        !updatedEditedReportAliasIds.hasOwnProperty(
+                                          cell.cellId
+                                        )
+                                      ) {
+                                        return false; // Skip cells not in updatedEditedReportAliasIds
+                                      }
                                       const value =
                                         updatedEditedReportAliasIds[
                                           cell.cellId
-                                        ]; // Get value for this cell
+                                        ];
                                       return (
                                         value === "" || value === undefined
-                                      ); // Check if it's empty
+                                      );
                                     }
                                   );
                                   setHasEmptyFields(isAnyFieldEmpty); // Update hasEmptyFields state
