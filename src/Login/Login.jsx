@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo } from "react";
+import React, { useCallback, useEffect } from "react";
 // Importing React library, along with 'useEffect' hook, which allows performing side effects in the component.
 import loginVideo from "./loginVideo.mp4";
 import {
@@ -18,13 +18,12 @@ import {
   DialogContentText,
   DialogTitle,
   Chip,
-  FormControlLabel,
   Checkbox,
   Tooltip,
   InputAdornment,
   IconButton,
 } from "@mui/material";
-import { motion } from "framer-motion";
+// import { motion } from "framer-motion";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 // Importing various Material UI components:
 // - Button: Material UI button component for clickable actions.
@@ -48,7 +47,7 @@ import debounce from "lodash.debounce";
 import CloseIcon from "@mui/icons-material/Close";
 
 import Operations360logo from "../Image/logo.png"; // Importing the logo of the application to be displayed on the login page.
-import Greenwavelogo from "../Image/gw-logo.png";
+// import Greenwavelogo from "../Image/gw-logo.png";
 import { useState } from "react"; // Importing 'useState' hook from React to manage component-level state variables.
 
 // Importing helper functions from an external AuthService file:
@@ -79,7 +78,7 @@ import {
 
 import { InputText } from "primereact/inputtext"; // Importing 'InputText' from PrimeReact library, used for input fields like passwords.
 
-import { RotatingLines } from "react-loader-spinner"; // Importing 'RotatingLines' component from 'react-loader-spinner' to display a loading spinner when login is in progress.
+// import { RotatingLines } from "react-loader-spinner"; // Importing 'RotatingLines' component from 'react-loader-spinner' to display a loading spinner when login is in progress.
 
 import { Dropdown } from "primereact/dropdown";
 import GreenwaveComponent from "./GreenwaveComponent";
@@ -103,7 +102,7 @@ function Login() {
 
   // States for tenant selection dialog
   const [tenantDialogOpen, setTenantDialogOpen] = useState(false);
-  const [showPassword,setShowPassword]=useState(false)
+  const [showPassword, setShowPassword] = useState(false);
 
   // States for tenent and multiple tenants(if present)
   const [tenant, setTenant] = useState(
@@ -256,15 +255,6 @@ function Login() {
         localStorage.removeItem("savedTenant");
         setTenant(tenantId);
         setOneTenantPresent(true);
-        // setTenantDialogOpen(true);
-        // if (password) {
-        //   handleDirectLogin(
-        //     username,
-        //     password,
-        //     tenantId
-        //     // urlParams.get("tenant")
-        //   );
-        // }
       } else {
         // If multiple tenants are found, show tenant selection dialog
         setTenantDialogOpen(true);
@@ -367,35 +357,44 @@ function Login() {
   );
 
   const handleTenantCheck = useCallback(
-    debounce(async (username) => {
-      const savedTenant = localStorage.getItem("savedTenant");
+    debounce(
+      // Function to check and handle tenant-related logic, debounced to prevent excessive calls
+      async (username) => {
+        const savedTenant = localStorage.getItem("savedTenant"); // Retrieve any saved tenant from local storage
 
-      const userWiseTenants = await userWiseTenant(username);
+        const userWiseTenants = await userWiseTenant(username); // Fetch tenants associated with the username
 
-      if (userWiseTenants) {
-        if (userWiseTenants.length === 0) {
-          setTenantDialogOpen(true);
-          setMultipleTenants([]);
-          handleClick();
-          setSnackbarText(`No Tenant found for Email : ${username}`);
-          setsnackbarSeverity("error");
-          return;
+        if (userWiseTenants) {
+          // If tenants are found
+          if (userWiseTenants.length === 0) {
+            // No tenants found
+            setTenantDialogOpen(true); // Open tenant dialog
+            setMultipleTenants([]); // Reset the tenant list
+            handleClick(); // Trigger a UI action, such as opening a snackbar
+            setSnackbarText(`No Tenant found for Email : ${username}`); // Set error message text
+            setsnackbarSeverity("error"); // Set snackbar severity to error
+            return; // Exit the function
+          } else {
+            // Tenants found
+            setMultipleTenants(userWiseTenants); // Update the tenant list
+            setTenantDialogOpen(true); // Open tenant dialog
+          }
+
+          if (savedTenant) {
+            // If a tenant is already saved
+            setTenantDialogOpen(false); // Close tenant dialog
+            return; // Exit the function
+          }
         } else {
-          setMultipleTenants(userWiseTenants);
-          setTenantDialogOpen(true);
+          // If no tenants are found for the username
+          handleClick(); // Trigger a UI action, such as opening a snackbar
+          setSnackbarText(`No Tenant found for the Email : ${username}`); // Set error message text
+          setsnackbarSeverity("error"); // Set snackbar severity to error
         }
-
-        if (savedTenant) {
-          setTenantDialogOpen(false);
-          return;
-        }
-      } else {
-        handleClick();
-        setSnackbarText(`No Tenant found for the Email : ${username}`);
-        setsnackbarSeverity("error");
-      }
-    }, 600), // Adjust debounce delay as needed
-    []
+      },
+      600 // Debounce delay in 600 milliseconds, prevents rapid repeated calls (1000 = 1 second)
+    ),
+    [] // Dependency array, ensures stable reference for the function
   );
 
   useEffect(() => {
@@ -410,66 +409,6 @@ function Login() {
     setUsername(value);
     handleTenantCheck(value); // Call debounced function with the new value
   };
-
-  // const GreenwaveComponent = () => {
-  //   const text = "by Greenwave Solutions Pvt Ltd";
-
-  //   // Animation variants for each letter
-  //   const letterAnimation = {
-  //     hidden: { opacity: 0, x: 20 },
-  //     visible: (i) => ({
-  //       opacity: 1,
-  //       x: 0,
-  //       transition: {
-  //         duration: 0.4,
-  //         ease: "easeInOut",
-  //         delay: i * 0.1, // Stagger each letter's animation
-  //       },
-  //     }),
-  //   };
-
-  //   return useMemo(() => (
-  //     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-  //       {/* Animated Text */}
-  //       <Typography
-  //                   sx={{ fontSize: "0.75rem", paddingLeft: ".15rem" }}
-  //                 >
-
-  //         {text.split("").map((char, index) => (
-  //           <motion.span
-  //             key={index}
-  //             custom={index}
-  //             initial="hidden"
-  //             animate="visible"
-  //             exit="hidden"
-  //             variants={letterAnimation}
-  //             style={{ display: "inline-block" }}
-  //           >
-  //             {char === " " ? "\u00A0" : char}
-  //           </motion.span>
-  //         ))}
-  //       </Typography>
-
-  //       {/* Animated Logo */}
-  //       <motion.a
-  //         href="https://www.greenwave.co.in"
-  //         target="_blank"
-  //         initial={{ opacity: 0, scale: 0 }}
-  //         animate={{
-  //           opacity: 1,
-  //           scale: 1,
-  //           transition: { duration: 0.5, ease: "easeInOut", delay: text.length * 0.1 },
-  //         }}
-  //       >
-  //         <img
-  //           style={{ width: "30px", height: "30px" }}
-  //           src={Greenwavelogo}
-  //           alt="Greenwave Logo"
-  //         />
-  //       </motion.a>
-  //     </div>
-  //   ),[text.length]);
-  // };
 
   // The main component that returns a login form layout
   return (
@@ -509,15 +448,7 @@ function Login() {
                     // sx={{ mb: 1.5, mt: 1.5,display:"flex",alignItems: 'center',columnGap:"1rem", justifyContent: 'center' }}
                     item
                     xs={12}
-                  >
-                    {/* <img
-                      style={{ width: "40px", height: "40px" }}
-                      src={Greenwavelogo} // Source of the company logo
-                      alt="Greenwave Logo" // No alternate text 
-                      
-                    />
-                    <Divider orientation="vertical" /> */}
-                  </Grid>
+                  ></Grid>
 
                   {/* Welcome text */}
                   <Grid
@@ -549,42 +480,6 @@ function Login() {
                 </Grid>
                 {/* The login form */}
                 <form>
-                  {/* Input field for entering the email */}
-                  {/* <TextField
-                    fullWidth // Makes the input take the full width
-                    label="Email" // The label above the input
-                    variant="outlined" // Adds a border around the input
-                    margin="normal" // Normal margin between the label and the input
-                    size="small" // Smaller input size
-                    value={username} // Binds to the username state
-                    onChange={(e) => setUsername(e.target.value)} // Updates username when typing
-                    onBlur={async () => {
-                      const savedTenant = localStorage.getItem("savedTenant");
-
-                      console.log("email field : savedTenant :: ", savedTenant);
-                      console.log("email field : tenant :: ", tenant);
-                      const userWiseTenants = await userWiseTenant(username);
-                      if (userWiseTenants.length === 0) {
-                        setTenantDialogOpen(true);
-
-                        handleClick();
-                        setSnackbarText(
-                          `No Tenant found for Email : ${username}`
-                        );
-                        setsnackbarSeverity("error");
-
-                        return;
-                      }
-                      if (savedTenant) {
-                        console.log("check : ", tenantDialogOpen);
-                        setTenantDialogOpen(false);
-                        return;
-                        // setSavedTenant(savedTenant);
-                      }
-                    }}
-                    InputLabelProps={{ shrink: true }} // Forces the label to stay above
-                  /> */}
-
                   <TextField
                     fullWidth
                     label="Email"
@@ -635,20 +530,6 @@ function Login() {
                             variant="outlined"
                             size="small"
                             sx={{ padding: 0, margin: 0, marginLeft: "10px" }}
-                            // onClick={async () => {
-                            //   await fetchUserWiseTenant();
-                            //   if (multipleTenants?.length > 0) {
-                            //     await setTenantDialogOpen(true);
-                            //   }
-                            // }} // Toggle to Dropdown when clicked
-                            // style={{ width: "100%" }} // Full width and margin styling
-                            // onDelete={async () => {
-                            //   await fetchUserWiseTenant();
-                            //   if (multipleTenants?.length > 0) {
-                            //     await setTenantDialogOpen(true);
-                            //   }
-                            // }} // Action for cross icon click
-                            // deleteIcon={<CloseIcon color="red" />} // Cross icon
                           />
                         </Box>
                       </>
@@ -695,17 +576,6 @@ function Login() {
                             }} // Action for cross icon click
                             deleteIcon={<CloseIcon color="red" />} // Cross icon
                           />
-
-                          {/* <FormControlLabel
-                              label="Save This Tenant"
-                              sx={{
-                                padding: 0,
-                                margin: 0,
-                                "& .MuiFormControlLabel-label": {
-                                  fontSize: 15,
-                                },
-                              }} // Reduce label font size
-                              control={ */}
                         </Box>
                         <Tooltip title="Save This Tenant">
                           <Checkbox
@@ -743,20 +613,23 @@ function Login() {
                     InputProps={{
                       endAdornment: (
                         <InputAdornment position="end">
-                        <IconButton
-  size="small"
-  aria-label="toggle password visibility"
-  style={{
-    padding: 2, // Reduce padding to make the button more compact
-    fontSize: '0.8rem', // Adjust icon size
-  }}
-  onMouseDown={() => setShowPassword(true)} // Show password when holding
-  onMouseUp={() => setShowPassword(false)} // Hide password when released
-  onMouseLeave={() => setShowPassword(false)} // Hide password if the mouse leaves the button
->
-  {showPassword ? <Visibility fontSize="small" /> : <VisibilityOff fontSize="small" />}
-</IconButton>
-
+                          <IconButton
+                            size="small"
+                            aria-label="toggle password visibility"
+                            style={{
+                              padding: 2, // Reduce padding to make the button more compact
+                              fontSize: "0.8rem", // Adjust icon size
+                            }}
+                            onMouseDown={() => setShowPassword(true)} // Show password when holding
+                            onMouseUp={() => setShowPassword(false)} // Hide password when released
+                            onMouseLeave={() => setShowPassword(false)} // Hide password if the mouse leaves the button
+                          >
+                            {showPassword ? (
+                              <Visibility fontSize="small" />
+                            ) : (
+                              <VisibilityOff fontSize="small" />
+                            )}
+                          </IconButton>
                         </InputAdornment>
                       ),
                     }}
@@ -800,12 +673,6 @@ function Login() {
                     {/* Button text */}
                     {/* A loading spinner inside the button when loading is true */}
                     {loading && (
-                      // <RotatingLines
-                      //   visible={true} // Shows the spinner
-                      //   height="20" // Spinner height
-                      //   width="20" // Spinner width
-                      //   strokeWidth="5" // Thickness of the spinner lines
-                      // />
                       <i className="pi pi-spin pi-spinner-dotted"></i>
                     )}
                   </Button>
