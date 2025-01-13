@@ -1,5 +1,5 @@
 import "./App.css";
-import { BrowserRouter as Router, Route, Routes, useNavigate } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes, useNavigate, useLocation } from "react-router-dom";
 import Admin from "./Admin/Admin";
 import NotFound from "./NotFound.component";
 import UserHomeDashboard from "./userhome/UserHomeDashboard.component";
@@ -70,6 +70,7 @@ import { getTokenExpirationTime, hastokenExpired } from "./helper";
 import { extendTokenExpiration } from "./helper/AuthService";
 import { extend } from "dayjs";
 import MessageComponent from "./Test Ground/MessageComponent";
+import { fetchAllotedPagesByUserId } from "./CommonAPI";
 
 
 export default function WrappedRoutes() {
@@ -77,6 +78,7 @@ export default function WrappedRoutes() {
   const [visible, setVisible] = useState(false);
   const navigate = useNavigate();
   const token=localStorage.getItem("token");
+  const location=useLocation();
 
     // Function to decode JWT token and get expiration time (exp)
   //   const getTokenExpirationTime = (token) => {
@@ -132,9 +134,29 @@ document.addEventListener("visibilitychange", handleVisibilityChange);
 }, [visible]); 
 
 
+
 useEffect(() => {
   extendTokenExpiration();
+  userHasPageAccess();
 },[])
+
+
+const userHasPageAccess = async () => {
+     console.log("userHasPageAccess() called ");
+    const allotedPages = await fetchAllotedPagesByUserId(); //fetch the privilege of pages which the current user has access to
+    if (allotedPages) {
+      const current_path = location.pathname; // the current path i.e current URL
+      console.log("Current Path : ", current_path);
+      const index = allotedPages.findIndex(
+        //the index of the page is  fetched from the array
+        (data) => data.toLowerCase() === current_path
+      );
+      if (index === -1) {
+        //if the  index  is not found then it will be -1, then the user will be navigated to '/restricted'
+        navigate("/restricted");
+      }
+    }
+  };
 
 
 
