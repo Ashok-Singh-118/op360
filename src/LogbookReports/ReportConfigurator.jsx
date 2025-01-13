@@ -914,20 +914,26 @@ export default function ReportConfigurator() {
                                     "checkedCells : ",
                                     checkedCellsWithTimeStamp
                                   ); // Log the updated list
+
                                   const reportDataList =
-                                    checkedCellsWithTimeStamp.map((cell) => ({
-                                      cellId: cell.cellId,
-                                      reportAliasId:
-                                        editedReportAliasIds[cell.cellId] ||
-                                        cell.aliasId, // Use edited alias if available
-                                      formAliasId: cell.aliasId,
-                                      fieldType: cell.fieldType,
-                                    }));
+                                    checkedCellsWithTimeStamp
+                                      .filter(
+                                        (cell) => cell.cellId !== "timestamp"
+                                      ) // Filter out the timestamp object
+                                      .map((cell) => ({
+                                        cellId: cell.cellId,
+                                        reportAliasId:
+                                          editedReportAliasIds[cell.cellId] ||
+                                          cell.aliasId, // Use edited alias if available
+                                        formAliasId: cell.aliasId,
+                                        fieldType: cell.fieldType,
+                                      }));
+
                                   console.log(
                                     "reportDataList2 : ",
                                     reportDataList
-                                  ); // Log the report data
-                                  setReportData(reportDataList); // Update report data
+                                  ); // Log the updated report data
+                                  setReportData(reportDataList); // Update the report data state
                                 }}
                               />
                             )}
