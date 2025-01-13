@@ -194,7 +194,8 @@ export default function CardDataView({ products, header, userType }) {
                           fontWeight: 600, // Set the font weight to bold
                         }}
                       ></i>
-                    ) : activity.actvityStatus === "Completed" ? (
+                    ) : activity.actvityStatus === "Completed" ||
+                      activity.actvityStatus === "Approved" ? (
                       <i
                         className="pi pi-check" // PrimeIcons checkmark to indicate "Completed" status
                         style={{
@@ -656,19 +657,23 @@ export default function CardDataView({ products, header, userType }) {
                           fontWeight: 600, // Font weight for the icon
                         }}
                       ></i>
-                    ) : activity.actvityStatus === "Completed" ? ( // Check if activity status is "Completed"
-                      <i
-                        className="pi pi-check" // Icon indicating that the activity is completed
-                        style={{
-                          fontSize: "0.8rem", // Font size for the icon
-                          marginLeft: "0.5rem", // Left margin for spacing
-                          color: "#2e7d32", // Icon color for "Completed"
-                          background: "#c8e6c9", // Background color for the icon
-                          padding: "0.2rem", // Padding around the icon
-                          borderRadius: "50%", // Make the icon circular
-                          fontWeight: 600, // Font weight for the icon
-                        }}
-                      ></i>
+                    ) : activity.actvityStatus === "Completed" ? (
+                      activity.actvityStatus ===
+                      "Approved"(
+                        // Check if activity status is "Completed"
+                        <i
+                          className="pi pi-check" // Icon indicating that the activity is completed
+                          style={{
+                            fontSize: "0.8rem", // Font size for the icon
+                            marginLeft: "0.5rem", // Left margin for spacing
+                            color: "#2e7d32", // Icon color for "Completed"
+                            background: "#c8e6c9", // Background color for the icon
+                            padding: "0.2rem", // Padding around the icon
+                            borderRadius: "50%", // Make the icon circular
+                            fontWeight: 600, // Font weight for the icon
+                          }}
+                        ></i>
+                      )
                     ) : new Date(activity?.scheduledActivityStartTime) <
                       new Date() ? ( // Check if the scheduled start time is in the past
                       <i
@@ -1210,7 +1215,7 @@ export default function CardDataView({ products, header, userType }) {
       if (durationDifference === 0) {
         // If durations are equal
         status = "ontime"; // Set status to on time
-        differenceMessage = "on time."; // Set message for on time
+        differenceMessage = "on time"; // Set message for on time
       } else if (durationDifference < 0) {
         // If actual duration is less than scheduled
         status = "early"; // Set status to early
@@ -1250,7 +1255,9 @@ export default function CardDataView({ products, header, userType }) {
 
     // Count the number of completed activities from the task's activity list
     const completedActivityCount = product?.task?.activityList?.filter(
-      (activity) => activity.actvityStatus === "Completed" // Filter for completed activities
+      (activity) =>
+        activity.actvityStatus === "Completed" ||
+        activity.actvityStatus === "Approved" // Filter for completed activities
     ).length;
 
     // Calculate the percentage of completed activities
@@ -1918,7 +1925,7 @@ export default function CardDataView({ products, header, userType }) {
     if (!isNaN(durationDifference) && product.actualJobEndTime) {
       if (durationDifference === 0) {
         status = "ontime"; // Status is on time if there's no difference
-        differenceMessage = "on time."; // Message indicates on time
+        differenceMessage = "on time"; // Message indicates on time
       } else if (durationDifference < 0) {
         status = "early"; // Status is early if actual duration is less than scheduled
         const minute = `${Math.abs(durationDifference)}`; // Get absolute difference in minutes
@@ -1954,7 +1961,9 @@ export default function CardDataView({ products, header, userType }) {
 
     // Calculate the count of completed activities in the task
     const completedActivityCount = product?.task?.activityList?.filter(
-      (activity) => activity.actvityStatus === "Completed" // Filter for completed activities
+      (activity) =>
+        activity.actvityStatus === "Completed" ||
+        activity.actvityStatus === "Approved" // Filter for completed activities
     ).length;
 
     // Calculate the percentage of completed activities
