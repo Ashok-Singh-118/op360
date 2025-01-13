@@ -393,7 +393,9 @@ background-color: rgb(255, 0, 0) !important;
   background:#607d8b;
 }
 
-
+.logbookDateTimeFieldStyle{
+  min-width: 14.5rem;
+}
 
 /* MUi Tab style */
 .css-1h9z7r5-MuiButtonBase-root-MuiTab-root.Mui-selected{

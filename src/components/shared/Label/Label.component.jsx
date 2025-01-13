@@ -56,7 +56,7 @@ function Label({
             if (cell.cellId === cellObj.cell.cellId) {
               return {
                 ...cell,
-                value: Object.values(sqlRes)[0],
+                value: sqlRes ? Object.values(sqlRes)[0] : "", // Fallback to null if sqlRes is null or undefined
               };
             }
             return cell;

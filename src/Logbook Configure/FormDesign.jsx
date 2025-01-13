@@ -47,7 +47,7 @@ const FormDesign = ({
   const [cellName, setCellName] = useState("");
   // const [fieldType, setFieldType] = useState("Text");
   const [isJsonValid, setIsJsonValid] = useState(false);
-  const [editable, setEditable] = useState(false);
+  const [editable, setEditable] = useState(true);
   const [required, setRequired] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(false);
   const options = ["SQL", "Expression"];
@@ -101,7 +101,7 @@ const FormDesign = ({
     if (cell) {
       setCellName(cell.aliasId || "");
       setSelectedFieldType(cell.fieldType || null);
-      setEditable(cell.editable || false);
+      setEditable(cell.editable || true);
       setRequired(cell.requiredField || false);
       setColSpan(cell.colSpan || 1);
       setRowSpan(cell.rowSpan || 1);
@@ -121,8 +121,8 @@ const FormDesign = ({
       setButtonLogic(cell.buttonLogic || "");
       setFormValues({
         value: cell.value || "",
-        minVal: cell.minVal !== null ? cell.minVal : -999,
-        maxVal: cell.maxVal !== null ? cell.maxVal : 999,
+        minVal: cell.minVal !== null ? cell.minVal : -999.0,
+        maxVal: cell.maxVal !== null ? cell.maxVal : 999.0,
         datepattern: cell.datePattern || "dd/MM/yyyy",
         imgHeight: cell.imgHeight !== null ? cell.imgHeight : 30,
         imgWidth: cell.imgWidth !== null ? cell.imgWidth : 30,
@@ -131,7 +131,7 @@ const FormDesign = ({
         apiMethod: cell.apiMethod || null,
         buttonKey: cell.buttonKeyValue || "",
         selectedIcon: cell.buttonIcon || null,
-        decimalPoints: cell.decimalPoints,
+        decimalPoints: cell.decimalPoints || 2,
         numDecimalPoint:
           cell.numDecimalPoint !== null ? cell.numDecimalPoint : 0,
         dbColName: cell.dbColName || "",
@@ -303,6 +303,7 @@ const FormDesign = ({
       dropDownFields: formValues.dropDownFields, // Save dropDownFields
       maxVal: formValues.maxVal,
       minVal: formValues.minVal,
+      decimalPoints: formValues.decimalPoints || 2,
       datePattern: formValues.datepattern,
       buttonKeyValue: formValues.buttonKey,
       apiBody: formValues.apiBody,
@@ -394,14 +395,21 @@ const FormDesign = ({
                 <InputNumber
                   id="Min Value"
                   value={formValues.minVal}
-                  onValueChange={(e) =>
-                    setFormValues({ ...formValues, minVal: e.value })
-                  }
-                  placeholder="Default : -999"
+                  onValueChange={(e) => {
+                    console.log(e);
+                    setFormValues({ ...formValues, minVal: e.value });
+                  }}
+                  placeholder="Default : -999.0"
                   // mode="decimal"
                   showButtons
-                  min={-999}
-                  max={998}
+                  // min={-999.0}
+                  // max={998.00}
+                  minFractionDigits={2}
+                  maxFractionDigits={formValues.decimalPoints}
+                  useGrouping={false}
+                  // mode="decimal"
+                  // showButtons
+                  // min={0}
                 />
               </div>
             </div>
@@ -427,10 +435,45 @@ const FormDesign = ({
                   onValueChange={(e) =>
                     setFormValues({ ...formValues, maxVal: e.value })
                   }
-                  placeholder="Default : 999"
+                  placeholder="Default : 999.0"
                   showButtons
-                  min={-998}
-                  max={999}
+                  minFractionDigits={2}
+                  maxFractionDigits={formValues.decimalPoints}
+                  useGrouping={false}
+                  // min={-998}
+                  // max={999}
+                />
+              </div>
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: "10px",
+              }}
+            >
+              <div
+                className="p-field"
+                style={{ width: "25%", textAlign: "left" }}
+              >
+                <label htmlFor="DecimalPoints">Decimal Places</label>
+              </div>
+              <div style={{ width: "65%" }}>
+                <InputNumber
+                  id="DecimalPoints"
+                  value={formValues.decimalPoints}
+                  onValueChange={(e) =>
+                    setFormValues({ ...formValues, decimalPoints: e.value })
+                  }
+                  placeholder="Default : 2"
+                  showButtons
+                  useGrouping={false}
+                  // minFractionDigits={2}
+                  // maxFractionDigits={formValues.decimalPoints}
+                  // min={-998}
+                  // max={999}
                 />
               </div>
             </div>

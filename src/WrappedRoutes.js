@@ -69,6 +69,7 @@ import TokenComponent from "./TokenComponent";
 import { getTokenExpirationTime, hastokenExpired } from "./helper";
 import { extendTokenExpiration } from "./helper/AuthService";
 import { extend } from "dayjs";
+import MessageComponent from "./Test Ground/MessageComponent";
 
 
 export default function WrappedRoutes() {
@@ -225,7 +226,7 @@ useEffect(() => {
               <Route path="/ConfigureLogbook" element={<LogbookMaster />} />
               <Route path="/GridPlayGround" element={<GridPlayGround />} />
               <Route path="/FileUploadComponent" element={<FileUploadComponent />} />
-              <Route path="/snap" element={<DynamicTbale />} />
+              <Route path="/SocketTest" element={<MessageComponent />} />
               <Route path="/LogbookMaster" element={<LogbookMaster />} />
 
             </Routes>

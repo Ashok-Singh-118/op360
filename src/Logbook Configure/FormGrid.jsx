@@ -18,7 +18,7 @@ import TimeField from "../components/shared/DateField/TimeField.component";
 import Dropdown from "../components/shared/Dropdown/Dropdown.component";
 import FileDownloadComponent from "./FileDownloadComponent";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
-
+import Tooltip from "@mui/material/Tooltip";
 const parseCssString = (cssString) => {
   return cssString
     ? cssString.split(";").reduce((acc, rule) => {
@@ -33,7 +33,7 @@ const parseCssString = (cssString) => {
 
 const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
   const [checked, setChecked] = useState(false);
-
+  const [aliasIds, setAliasIds] = useState("");
   const [visible, setVisible] = useState(false);
   const [clickedCell, setClickedCell] = useState(null);
   const [toggledCell, setToggledCell] = useState(null);
@@ -53,7 +53,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
   const [resultArray, setResultArray] = useState([]);
   const loggedInUser = getCurrentUser();
   useEffect(() => {
-    // setSelectedCells(new Set());
+    setSelectedCells(new Set());
     console.log("toggled cell in UseEffect : ", toggledCell);
     const filteredArray = [];
     console.log("selected cells in useEffect  : ", selectedCells);
@@ -61,20 +61,20 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
 
     // Iterate through the JSON array to filter cells
     if (toggledCell) {
-      sheetDetails.forEach((form) => {
-        form.cellInfo.forEach((cell) => {
-          // Loop through each selected cell and match the cellId
-          selectedCells.forEach((selectedCellId) => {
-            // Check if the cellId matches any of the selected cells
-            if (cell.cellId === selectedCellId) {
-              filteredArray.push(cell);
-            }
-          });
-        });
-      });
+      // sheetDetails.forEach((form) => {
+      //   form.cellInfo.forEach((cell) => {
+      //     // Loop through each selected cell and match the cellId
+      //     selectedCells.forEach((selectedCellId) => {
+      //       // Check if the cellId matches any of the selected cells
+      //       if (cell.cellId === selectedCellId) {
+      //         filteredArray.push(cell);
+      //       }
+      //     });
+      //   });
+      // });
 
-      // Update the state with the filtered array
-      console.log("filter array : ", filteredArray);
+      // // Update the state with the filtered array
+      // console.log("filter array : ", filteredArray);
 
       // const updatedSelectedCells = new Set(selectedCells); // Make a copy of selectedCells
       // console.log("resultArray in function : ", filteredArray);
@@ -88,10 +88,26 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
       // console.log("New Selected IDs : ", updatedSelectedCells);
       // setSelectedCells(updatedSelectedCells);
 
-      setResultArray(filteredArray);
-    }
+      // setResultArray(filteredArray);
+      sheetDetails.forEach((form) => {
+        form.cellInfo.forEach((sheetCell) => {
+          if (
+            sheetCell.dependentFields &&
+            sheetCell.dependentFields.some(
+              (depField) => depField.cellId === toggledCell.cellId
+            )
+          ) {
+            console.log("sheetCell : ", sheetCell);
+            selectedCells.add(sheetCell.cellId); // Directly add the dependent field's cellId to the set
+          }
+        });
+      });
 
-    if (clickedCell) {
+      console.log("Selected Cell on toggle : ", selectedCells);
+
+      // Update the state with the updated selectedCells set
+      setSelectedCells(new Set(selectedCells));
+
       sheetDetails.forEach((form) => {
         form.cellInfo.forEach((cell) => {
           // Loop through each selected cell and match the cellId
@@ -104,19 +120,66 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
         });
       });
 
-      // Update the state with the filtered array
-      console.log("filter array for clicked Cell : ", filteredArray);
+      setResultArray(filteredArray);
+    }
 
-      const updatedSelectedCells = new Set(selectedCells); // Make a copy of selectedCells
-      console.log("resultArray in function : ", filteredArray);
-      if (filteredArray && Array.isArray(filteredArray)) {
-        filteredArray.forEach((field) => {
-          if (field.cellId) {
-            updatedSelectedCells.add(field.cellId); // Add dependent field's cellId to the set
+    if (clickedCell) {
+      // sheetDetails.forEach((form) => {
+      //   form.cellInfo.forEach((cell) => {
+      //     // Loop through each selected cell and match the cellId
+      //     selectedCells.forEach((selectedCellId) => {
+      //       // Check if the cellId matches any of the selected cells
+      //       if (cell.cellId === selectedCellId) {
+      //         filteredArray.push(cell);
+      //       }
+      //     });
+      //   });
+      // });
+
+      // // Update the state with the filtered array
+      // console.log("filter array for clicked Cell : ", filteredArray);
+
+      // const updatedSelectedCells = new Set(selectedCells); // Make a copy of selectedCells
+      // console.log("resultArray in function : ", filteredArray);
+      // if (filteredArray && Array.isArray(filteredArray)) {
+      //   filteredArray.forEach((field) => {
+      //     if (field.cellId) {
+      //       updatedSelectedCells.add(field.cellId); // Add dependent field's cellId to the set
+      //     }
+      //   });
+      // }
+      // setSelectedCells(updatedSelectedCells);
+
+      sheetDetails.forEach((form) => {
+        form.cellInfo.forEach((sheetCell) => {
+          if (
+            sheetCell.dependentFields &&
+            sheetCell.dependentFields.some(
+              (depField) => depField.cellId === clickedCell.cellId
+            )
+          ) {
+            console.log("sheetCell : ", sheetCell);
+            selectedCells.add(sheetCell.cellId); // Directly add the dependent field's cellId to the set
           }
         });
-      }
-      setSelectedCells(updatedSelectedCells);
+      });
+
+      console.log("Selected Cell on toggle : ", selectedCells);
+
+      // Update the state with the updated selectedCells set
+      setSelectedCells(new Set(selectedCells));
+
+      sheetDetails.forEach((form) => {
+        form.cellInfo.forEach((cell) => {
+          // Loop through each selected cell and match the cellId
+          selectedCells.forEach((selectedCellId) => {
+            // Check if the cellId matches any of the selected cells
+            if (cell.cellId === selectedCellId) {
+              filteredArray.push(cell);
+            }
+          });
+        });
+      });
 
       setResultArray(filteredArray);
     }
@@ -424,14 +487,100 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
     console.log("Copied Cell:", cell);
   };
 
+  const fieldWiseUpdates = (updatedCell, copiedCell) => {
+    switch (copiedCell.fieldType) {
+      case "Number":
+        updatedCell = {
+          ...updatedCell,
+          minVal: copiedCell.minVal, // Update minVal from copiedCell
+          maxVal: copiedCell.maxVal, // Update maxVal from copiedCell
+          decimalPoints: copiedCell.decimalPoints, // Update decimalPoints from copiedCell
+        };
+        break;
+
+      case "Date":
+      case "DateTime":
+        // Use OR (||) to handle both 'Date' and 'DateTime' cases
+        if (
+          copiedCell.fieldType === "Date" ||
+          copiedCell.fieldType === "DateTime"
+        ) {
+          updatedCell = {
+            ...updatedCell,
+            datepattern: copiedCell.datepattern, // Update datepattern from copiedCell
+          };
+        }
+        break;
+
+      case "Image":
+        updatedCell = {
+          ...updatedCell,
+          imgHeight: copiedCell.imgHeight, // Update imgHeight from copiedCell
+          imgWidth: copiedCell.imgWidth, // Update imgWidth from copiedCell
+          // imagePreview: copiedCell.imagePreview, // Update imagePreview from copiedCell
+          fileContent: copiedCell.fileContent,
+        };
+        break;
+
+      case "File":
+        updatedCell = {
+          ...updatedCell,
+          fileContent: copiedCell.fileContent, // Update fileContent from copiedCell
+        };
+        break;
+
+      case "Button":
+        updatedCell = {
+          ...updatedCell,
+          selectedIcon: copiedCell.selectedIcon, // Update selectedIcon from copiedCell
+          buttonKeyValue: copiedCell.buttonKeyValue, // Update buttonKey from copiedCell
+        };
+        break;
+
+      case "URL":
+        updatedCell = {
+          ...updatedCell,
+          url: copiedCell.url, // Update url from copiedCell
+        };
+        break;
+
+      case "Dropdown":
+        updatedCell = {
+          ...updatedCell,
+          dropDownFields: copiedCell.dropDownFields, // Update dropDownFields from copiedCell
+          depExpressionLogic: copiedCell.depExpressionLogic,
+        };
+        break;
+
+      case "API":
+        updatedCell = {
+          ...updatedCell,
+          apiMethod: copiedCell.apiMethod, // Update dropDownFields from copiedCell
+          apiBody: copiedCell.apiBody,
+          apiUrl: copiedCell.apiUrl,
+        };
+        break;
+
+      default:
+        // Handle other field types or leave as is
+        break;
+    }
+
+    return updatedCell; // Return the updated cell after modification
+  };
   const handlePasteCell = (cell) => {
     console.log("copied cell: ", copiedCell, " css: ", copiedCell?.cellCSS);
 
     if (copyMode && copiedCell) {
-      const updatedCell = {
+      let updatedCell = {
         ...cell,
         cellCSS: copiedCell.cellCSS,
+        editable: copiedCell.editable,
+        requiredfield: copiedCell.requiredfield,
+        fieldType: copiedCell.fieldType,
       };
+
+      updatedCell = fieldWiseUpdates(updatedCell, copiedCell);
 
       const updatedData = sheetDetails.map((form) => ({
         ...form,
@@ -546,6 +695,11 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
               }
 
               // Update dependent if the cell matches the toggledCellId
+              console.log(
+                "Checking condition for:",
+                cell.cellId,
+                clickedCell?.cellId
+              );
               if (cell.cellId?.trim() === clickedCell?.cellId.trim()) {
                 console.log("Updating cell with dependent: true:", cell.cellId);
                 return {
@@ -634,15 +788,79 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                     <Grid
                       item
                       xs={6}
-                      style={{ display: "grid", alignItems: "center" }}
+                      style={{
+                        display: "grid",
+                        alignItems: "center",
+                      }}
                     >
                       <div style={{ display: "grid" }}>
-                        <span style={{ fontWeight: 500, fontSize: "0.87rem" }}>
-                          {cell.aliasId}
+                        <span
+                          style={{ fontWeight: 500, fontSize: "0.87rem" }}
+                          onMouseOver={() => {
+                            const filteredArray = [];
+                            const selectedCells = new Set();
+                            sheetDetails.forEach((form) => {
+                              form.cellInfo.forEach((sheetCell) => {
+                                if (
+                                  sheetCell.dependentFields &&
+                                  sheetCell.dependentFields.some(
+                                    (depField) =>
+                                      depField.cellId === cell.cellId
+                                  )
+                                ) {
+                                  console.log("sheetCell : ", sheetCell);
+                                  selectedCells.add(sheetCell.cellId); // Directly add the dependent field's cellId to the set
+                                }
+                              });
+                            });
+
+                            console.log(
+                              "Selected Cell on toggle : ",
+                              selectedCells
+                            );
+
+                            // Update the state with the updated selectedCells set
+                            // setSelectedCells(new Set(selectedCells));
+
+                            sheetDetails.forEach((form) => {
+                              form.cellInfo.forEach((cell) => {
+                                // Loop through each selected cell and match the cellId
+                                selectedCells.forEach((selectedCellId) => {
+                                  // Check if the cellId matches any of the selected cells
+                                  if (cell.cellId === selectedCellId) {
+                                    filteredArray.push(cell);
+                                  }
+                                });
+                              });
+                            });
+
+                            // setResultArray(filteredArray);
+                            const aliasIds = filteredArray
+                              .map((item) => item.aliasId)
+                              .join(", ");
+                            setAliasIds(aliasIds);
+                            // setSelectedCells(new Set());
+                          }}
+                        >
+                          <Tooltip
+                            title={
+                              <div style={{ whiteSpace: "pre-line" }}>
+                                {`Field Type : ${cell.fieldType} \n Editable : ${cell.editable} \n Dependent : ${cell.dependent}\n DependentFileds : ${aliasIds}`}
+                              </div>
+                            }
+                            arrow
+                            // placement="right-start"
+                            followCursor={true}
+                          >
+                            {cell.aliasId}
+                            <br></br>
+                            {cell.cellId}
+                          </Tooltip>
                         </span>
-                        <span style={{ fontSize: "0.8rem" }}>
+
+                        {/* <span style={{ fontSize: "0.8rem" }}>
                           {cell.cellId}
-                        </span>
+                        </span> */}
                       </div>
                     </Grid>
                     <Grid container xs={6}>
@@ -899,36 +1117,36 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                                         };
                                         setSwitchStates(newSwitchStates);
 
-                                        sheetDetails.forEach((form) => {
-                                          form.cellInfo.forEach((sheetCell) => {
-                                            if (
-                                              sheetCell.dependentFields &&
-                                              sheetCell.dependentFields.some(
-                                                (depField) =>
-                                                  depField.cellId ===
-                                                  cell.cellId
-                                              )
-                                            ) {
-                                              console.log(
-                                                "sheetCell : ",
-                                                sheetCell
-                                              );
-                                              selectedCells.add(
-                                                sheetCell.cellId
-                                              ); // Directly add the dependent field's cellId to the set
-                                            }
-                                          });
-                                        });
+                                        // sheetDetails.forEach((form) => {
+                                        //   form.cellInfo.forEach((sheetCell) => {
+                                        //     if (
+                                        //       sheetCell.dependentFields &&
+                                        //       sheetCell.dependentFields.some(
+                                        //         (depField) =>
+                                        //           depField.cellId ===
+                                        //           cell.cellId
+                                        //       )
+                                        //     ) {
+                                        //       console.log(
+                                        //         "sheetCell : ",
+                                        //         sheetCell
+                                        //       );
+                                        //       selectedCells.add(
+                                        //         sheetCell.cellId
+                                        //       ); // Directly add the dependent field's cellId to the set
+                                        //     }
+                                        //   });
+                                        // });
 
-                                        console.log(
-                                          "Selected Cell on toggle : ",
-                                          selectedCells
-                                        );
+                                        // console.log(
+                                        //   "Selected Cell on toggle : ",
+                                        //   selectedCells
+                                        // );
 
-                                        // Update the state with the updated selectedCells set
-                                        setSelectedCells(
-                                          new Set(selectedCells)
-                                        );
+                                        // // Update the state with the updated selectedCells set
+                                        // setSelectedCells(
+                                        //   new Set(selectedCells)
+                                        // );
                                         setToggledCell(cell);
                                         // Check if any switch is on, update showCheckbox accordingly
                                         // const updatedSelectedCells = new Set(selectedCells); // Make a copy of selectedCells

@@ -358,12 +358,12 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     const formObject = {
       formID: existingForm?.formID || 0,
       formName: selectedSheet,
-      userId: getCurrentUser(),
+      userId: existingForm?.userId || getCurrentUser(),
       saveSQL: textAreaValue,
       tableSQL: logTblQuery,
       deleteSQL: "",
       creationDate: new Date().toISOString(), // Current date-time in ISO format
-      createdUser: loggedinuserDetails.userName,
+      createdUser: existingForm?.createdUser || loggedinuserDetails.userName,
       department: department,
       userGroup: group?.join(),
       documentId: documentId,
@@ -372,6 +372,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       isActiveForm: false,
       tenantId: getTenantID(),
       publicAccess: isPublicAccess,
+      modifiedBy: getCurrentUser(),
       cellInfo: sheetDetails.flatMap((form) => form.cellInfo),
     };
 
@@ -399,12 +400,12 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     const formObject = {
       formID: existingForm?.formID,
       formName: selectedSheet,
-      userId: getCurrentUser(),
+      userId: existingForm?.userId || getCurrentUser(),
       saveSQL: textAreaValue,
       tableSQL: logTblQuery,
       deleteSQL: "",
       creationDate: new Date().toISOString(), // Current date-time in ISO format
-      createdUser: loggedinuserDetails.userName,
+      createdUser: existingForm?.createdUser || loggedinuserDetails.userName,
       department: department,
       userGroup: group?.join(),
       documentId: documentId,
@@ -412,6 +413,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       versionNumber: existingForm?.versionNumber,
       isActiveForm: existingForm?.isActiveForm || false,
       publicAccess: isPublicAccess,
+      modifiedBy: getCurrentUser(),
       tenantId: getTenantID(),
       cellInfo: sheetDetails.flatMap((form) => form.cellInfo),
     };

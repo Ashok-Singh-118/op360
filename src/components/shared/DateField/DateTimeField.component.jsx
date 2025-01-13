@@ -42,6 +42,7 @@ function DateTimeField({ elem, onDateTimeChange }) {
         hourFormat="24"
         disabled={!elem.editable || elem.disabled}
         dateFormat="dd-mm-yy"
+        className="logbookDateTimeFieldStyle"
         // dateFormat={
         //   elem.datepattern.trim() === ""
         //     ? "DD-MM-YYYY HH:mm:ss"

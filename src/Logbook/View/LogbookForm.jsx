@@ -712,45 +712,53 @@ function LogbookForm({ logData }) {
       }));
     }
 
+    // if (elem.dependentFields) {
+    //   elem.dependentFields.map(async (item, index) => {
+    //     if (item.depExpressionLogic) {
+    //       const sql = await findSQL(
+    //         item.depExpressionLogic,
+    //         item,
+    //         updatedGridDataTest
+    //       );
+    //       const sqlres =
+    //         item.fieldType === "Dropdown"
+    //           ? await getQueryResult(sql)
+    //           : await getQueryResultForGlobalCellUpdate(sql);
+    //       // if (sqlres === null) {
+    //       //   console.log("fieldType", item.fieldType);
+    //       //   console.log("sql", sql);
+    //       //   console.log("sqlres", sqlres);
+    //       // }
+    //       updatedGridDataTest = updatedGridDataTest.map((i) => ({
+    //         ...i,
+    //         cellData: i.cellData.map((cell) => {
+    //           if (cell.cellId === item.cellId) {
+    //             if (item.fieldType === "Dropdown") {
+    //               return {
+    //                 ...cell,
+    //                 dropDownFields: sqlres,
+    //               };
+    //             } else {
+    //               return {
+    //                 ...cell,
+    //                 value: sqlres === null ? " " : Object.values(sqlres)[0],
+    //               };
+    //             }
+    //           }
+    //           return cell;
+    //         }),
+    //       }));
+    //       setGridDataTest(updatedGridDataTest);
+    //     }
+    //   });
+    // }
+
     if (elem.dependentFields) {
-      elem.dependentFields.map(async (item, index) => {
-        if (item.depExpressionLogic) {
-          const sql = await findSQL(
-            item.depExpressionLogic,
-            item,
-            updatedGridDataTest
-          );
-          const sqlres =
-            item.fieldType === "Dropdown"
-              ? await getQueryResult(sql)
-              : await getQueryResultForGlobalCellUpdate(sql);
-          // if (sqlres === null) {
-          //   console.log("fieldType", item.fieldType);
-          //   console.log("sql", sql);
-          //   console.log("sqlres", sqlres);
-          // }
-          updatedGridDataTest = updatedGridDataTest.map((i) => ({
-            ...i,
-            cellData: i.cellData.map((cell) => {
-              if (cell.cellId === item.cellId) {
-                if (item.fieldType === "Dropdown") {
-                  return {
-                    ...cell,
-                    dropDownFields: sqlres,
-                  };
-                } else {
-                  return {
-                    ...cell,
-                    value: sqlres === null ? " " : Object.values(sqlres)[0],
-                  };
-                }
-              }
-              return cell;
-            }),
-          }));
-          setGridDataTest(updatedGridDataTest);
-        }
-      });
+      updatedGridDataTest = await processDependentFields(
+        elem.dependentFields,
+        updatedGridDataTest
+      );
+      setGridDataTest(updatedGridDataTest);
     }
 
     if (elem.dependentFields) {
@@ -1123,6 +1131,7 @@ function LogbookForm({ logData }) {
     //   });
     // }
 
+    //for the dep fileds with the chanining
     if (elem.dependentFields) {
       updatedGridDataTest = await processDependentFields(
         elem.dependentFields,
@@ -1993,10 +2002,17 @@ function LogbookForm({ logData }) {
                   console.log("my new sqlRes : ", sqlRes);
                   let disabled = sqlRes ? Object.values(sqlRes)[0] : 0;
                   console.log("disabled : ", disabled);
-                  element.disabled = disabled === "1" ? true : false;
+                  element.disabled =
+                    disabled === 1 ||
+                    disabled === "1" ||
+                    disabled === "true" ||
+                    disabled === true;
                   console.log(
                     "disabeled status : ",
-                    disabled === "1" ? true : false
+                    disabled === 1 ||
+                      disabled === "1" ||
+                      disabled === "true" ||
+                      disabled === true
                   );
                   console.log("final element : ", element);
                   const updatedData = updatedGridDataTest?.map((form) => ({
@@ -2004,7 +2020,15 @@ function LogbookForm({ logData }) {
                     cellData: form.cellData.map(
                       (c) =>
                         c.cellId === element.cellId
-                          ? { ...c, disabled: disabled === "1" ? true : false } // Update the object with the new cellName
+                          ? {
+                              ...c,
+                              disabled:
+                                disabled === 1 ||
+                                disabled === "1" ||
+                                disabled === "true" ||
+                                disabled === "" ||
+                                disabled === true,
+                            } // Update the object with the new cellName
                           : c // Keep the original object if condition is not met
                     ),
                   }));
@@ -2811,7 +2835,18 @@ function LogbookForm({ logData }) {
                       element,
                       data
                     );
+                    console.log("My apiStartExp : ", apiStartExp);
                     if (eval(apiStartExp)) {
+                      const api = await findSQL(element.apiUrl, element, data);
+                      console.log("api ", element.apiUrl, api);
+                      const restData = await getRestData(api);
+                      // const restData = await getRestData(
+                      //   "http://localhost:8080/api/randomdata"
+                      // );
+                      element.value = restData;
+                    }
+                    //else part added by the ASHOK
+                    else {
                       const api = await findSQL(element.apiUrl, element, data);
                       console.log("api ", element.apiUrl, api);
                       const restData = await getRestData(api);
@@ -2855,7 +2890,12 @@ function LogbookForm({ logData }) {
                         );
                         console.log("disable sqlRes : ", sqlRes);
                         let disabled = sqlRes ? Object.values(sqlRes)[0] : 0;
-                        element.disabled = disabled === 1 ? true : false;
+                        element.disabled =
+                          disabled === 1 ||
+                          disabled === "1" ||
+                          disabled === "true" ||
+                          disabled === "" ||
+                          disabled === true;
                         console.log("final disable status : ", disabled);
                       }
                     }
