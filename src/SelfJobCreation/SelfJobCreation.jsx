@@ -9,6 +9,7 @@ import scanImg from "./resources/scan.jpg"; // Importing an image to use in the 
 import DisabledByDefaultRoundedIcon from "@mui/icons-material/DisabledByDefaultRounded"; // Importing a specific rounded icon from Material Icons library
 import SendIcon from "@mui/icons-material/Send"; // Importing Send icon to indicate sending actions, typically for buttons
 import {
+  Box,
   Container, // Importing MUI Container component for wrapping and centering content
   Divider, // Importing Divider component for creating horizontal or vertical separators
   Grid, // Importing Grid component for responsive layouts using a 12-column grid system
@@ -739,12 +740,29 @@ export default function SelfJobCreation() {
                         sx={{boxShadow:3}}
                         color="primary"
                         onClick={handleSelectAssetModal}
-                        avatar={<>
-                          <i
-                            className="pi pi-sitemap"
-                            style={{ fontSize: "1rem" }}
-                          ></i>
-                        </>}
+                        avatar={
+                          <Box
+                            component="span"
+                            sx={{
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              // backgroundColor: "#607d8b", // Background color for the avatar area
+                              borderRadius: "50%", // Circular avatar
+                              // width: "32px", // Width of the avatar
+                              // height: "32px", // Height of the avatar
+                            }}
+                          >
+                            <i
+                              className="pi pi-sitemap"
+                              style={{
+                                fontSize: "1rem", // Icon size
+                                color: "#ffffff", // Icon color
+                              }}
+                            ></i>
+                          </Box>
+                        }
+                        
                       />
                     
                     </Stack>

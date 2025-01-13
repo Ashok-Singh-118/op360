@@ -2255,9 +2255,11 @@ const JobAssign = () => {
                             secondary={
                               <Box
                                 sx={{ display: "grid", alignItems: "center" }}
+                                component="span"
                               >
                                 <Typography
                                   variant="caption"
+                                  component="span"
                                   sx={{
                                     marginRight: "0.3rem",
                                     fontSize: "0.7rem",
@@ -2269,6 +2271,7 @@ const JobAssign = () => {
                                   Start:
                                 </Typography>
                                 <Chip
+                                component="span"
                                   label={formatDatetime(dayjs(data.start))}
                                   size="small"
                                   sx={{

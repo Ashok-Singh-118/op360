@@ -1106,7 +1106,9 @@ export default function AddOrUpdateUser() {
             </Button>
           )}
           {isMergeGroupActive && (
-            <div style={{ marginLeft: "20rem" }}>
+            <div 
+            // style={{ marginLeft: "20rem" }}
+            >
               {
                 <IconButton
                   //  variant="contained"
@@ -1790,6 +1792,8 @@ export default function AddOrUpdateUser() {
                   }; //! in the event the user closes it in error state
                   setDataAlreadyExists(dataFound);
                   setEditMode(true);
+                  setIsMergeGroupActive(false);
+                  setSelectedGroups([]);
                 }}
               >
                 {/* Group Info */}
