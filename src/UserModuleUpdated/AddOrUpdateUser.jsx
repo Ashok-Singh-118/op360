@@ -311,7 +311,7 @@ export default function AddOrUpdateUser() {
   useEffect(() => {
     init();
     getAllUsers();
-    userHasPageAccess();
+    userHasAdminAccess();//This is necessary to keep track of the user's access to the Admin page
     // getAllCurrentDepartments();
   }, []);
 
@@ -319,8 +319,10 @@ export default function AddOrUpdateUser() {
    /**
    ** Checks if the user has access to the current page based on the pages they
    * *are allowed to access, and navigates to the restricted page if they don't.
+   * since this is just a component that is visible only when the user is clicking the 'Add user' button,
+   *  so the user will be navigated to the restricted page if the user doesn't have access to this page
    */
-   const userHasPageAccess = async () => {
+   const userHasAdminAccess = async () => {
     // console.log("userHasPageAccess() called ");
     const allotedPages = await fetchAllotedPagesByUserId(); //fetch the privilege of pages which the current user has access to
     if (allotedPages) {

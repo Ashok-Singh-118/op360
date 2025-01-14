@@ -111,7 +111,7 @@ export default function UserOverview() {
   const location = useLocation(); // Hook for accessing the current location
 
   useEffect(() => {
-    userHasPageAccess();
+    // userHasPageAccess();
     /**
      * Asynchronously fetches all users and updates the state with modified user data.
      * - Displays a loading indicator while fetching data.
@@ -146,7 +146,7 @@ export default function UserOverview() {
       // console.log("userDate", responseData);
       setLoader(false);
     };
-    extendTokenExpiration();
+    // extendTokenExpiration();
     fetchData();
   }, []);
 

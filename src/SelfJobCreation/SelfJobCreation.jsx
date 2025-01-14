@@ -233,22 +233,11 @@ export default function SelfJobCreation() {
   };
   useEffect(() => {
     // console.log("UseEffect called");
-    extendTokenExpiration();
-    userHasPageAccess();
+    // extendTokenExpiration();
+    // userHasPageAccess();
     fetchAllActiveForms();
     getAllUsers();
     fetchDataForAssetGroup();
-    // const enterFullScreen = () => {
-    //   if (document.documentElement.requestFullscreen) {
-    //     document.documentElement.requestFullscreen();
-    //   } else if (document.documentElement.webkitRequestFullscreen) { // Safari
-    //     document.documentElement.webkitRequestFullscreen();
-    //   } else if (document.documentElement.msRequestFullscreen) { // IE11
-    //     document.documentElement.msRequestFullscreen();
-    //   }
-    // };
-
-    // enterFullScreen(); // Request fullscreen on initial render
   }, []);
 
   useEffect(() => {
@@ -806,7 +795,7 @@ export default function SelfJobCreation() {
                     <Fieldset
                       className="fieldSetStyle"
                       style={{ marginTop: "0.5rem" }}
-                      legend="Asset Info"
+                      legend="Asset Info"Ō
                     >
                       {logbookAssetPropsName.map((element, index) => (
                         <Fragment key={index}>

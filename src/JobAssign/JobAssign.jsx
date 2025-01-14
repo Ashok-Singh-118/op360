@@ -424,9 +424,7 @@ const JobAssign = () => {
   };
 
   useEffect(() => {
-    // console.log("UseEffect Main JobAssign Page");
-    extendTokenExpiration(); //extend the token expiration time with each refresh
-    userHasPageAccess();
+    // console.log("UseEffect Main JobAssign Page")
     // fetchDepartmentMapDetails();
     fetchAllUserGroupData();
     // fetchAllCalendarEvents();
