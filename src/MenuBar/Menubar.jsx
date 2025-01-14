@@ -62,6 +62,7 @@ import {
 
 import MobileMenubar from "./MobileMenubar"; // Mobile menubar component
 import GwWhiteLogo from "../Image/GWWhiteLogo.png"; // Importing white logo image
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
 
 // Environment variables to fetch tenant ID and user ID from session storage
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Tenant ID from environment variables
@@ -355,19 +356,61 @@ export default function MiniDrawer({ children }) {
       console.error("Error fetching data:", error);
     }
   };
+
+/**
+ * Asynchronously checks if the user has access to the current page based on their allotted pages.
+ * If the user does not have access, they are redirected to a restricted page.
+ * The function fetches the allowed pages for the current user and compares it to the  URL path.
+ * If the current path is not found in the allotted pages, the user is navigated to the '/restricted' page.
+ */
+
+const userHasPageAccess = async (path) => {
+  console.log("userHasPageAccess() called ");
+    try {
+      // Fetch the user's allowed pages
+      const allotedPages = await fetchAllotedPagesByUserId();
+      console.log("Alloted Pages:", allotedPages);
+  
+      if (!allotedPages || !Array.isArray(allotedPages)) {
+        console.warn("Invalid or empty allotedPages array.");
+        navigate("/restricted");
+        return;
+      }
+  
+      // Get the current path
+      const currentPath = path;
+      console.log("Current Path:", currentPath);
+  
+      // Check if the current path exists in the alloted pages
+      const hasAccess = allotedPages.some(
+        (page) => page.toLowerCase() === currentPath
+      );
+  
+      if (!hasAccess) {
+        console.log("Access denied. Navigating to restricted.");
+        navigate("/restricted");
+      }
+    } catch (error) {
+      console.error("Error checking user access:", error);
+      navigate("/restricted");
+  };
+  
+};
+
+
   // Function to handle link click
   const handleLinkClick = async (path, label) => {
     if (label !== "Reports") {
       //If the  label is not reports then it will navigate to the respective page
-      
+      userHasPageAccess(path);//check user has access to that page
       if(path===window.location.pathname) 
         navigate(0)//Navigates to the respective page
       else
-        navigate(path)//Navigates to the respective pge
+      navigate(path)//Navigates to the respective pge
       setMenuShow(true);
       setOpenMenu(false); //Closes the menu which opens on username click
       setOpen(false); //closes the sidebar
-      extendTokenExpiration();
+      extendTokenExpiration();//extend token whenever user visits a new page
     } else {
       //Else it will render the reports of the current user
       const allreports = await allLogbookReportsApi(userid); //Function to fetch all logbook reports

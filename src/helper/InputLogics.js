@@ -1,4 +1,4 @@
-export const checkForSpecialCharacters = (str) => {
-  const regex = /[!@#$%^&*(),.?":{}|<>]/;
-  return !str.match(regex);
-};
+// export const checkForSpecialCharacters = (str) => {
+//   const regex = /[!@#$%^&*(),.?":{}|<>]/;
+//   return !str.match(regex);
+// };

@@ -418,7 +418,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
               ? user?.group?.map((grp,index) => (
                   <Chip
                   key={index}
-                    rounded
+                    // rounded
                     color="info"
                     variant="outlined"
                     size="small"
@@ -469,7 +469,7 @@ export default function UserDetails({ currentUser: user, setCurrentUser }) {
               ? user.allotedPages.map((page,index) => (
                   <Chip
                   key={index}
-                    rounded
+                    // rounded
                     size="small"
                     color="info"
                     variant="outlined"

@@ -63,7 +63,7 @@
     "react-timelines": "^2.6.1",
     "react-toastify": "^10.0.5",
     "react-zoom-pan-pinch": "^3.6.1",
-    "reactflow": "^11.11.4",
+    "reactflow": "^11.10.4",
     "smart-webcomponents-react": "^19.1.33",
     "sort-by": "^1.2.0",
     "source-map-loader": "^5.0.0",
@@ -74,7 +74,7 @@
   },
   "scripts": {
     "start": "set PORT=3001 && react-scripts start",
-    "build": "react-scripts build",
+    "build": "react-scripts build && copy web.config build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },

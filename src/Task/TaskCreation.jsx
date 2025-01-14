@@ -1,4 +1,5 @@
 import HomeIcon from "@mui/icons-material/Home"; // Importing Home icon from Material-UI icons library for UI navigation or home button.
+import { useMemo } from "react";
 import {
   Chip, // Importing Chip component for displaying small information or tags.
   CircularProgress, // Importing CircularProgress component for showing loading indicators.
@@ -155,10 +156,18 @@ export default function TaskCreation({ dbTaskDetails }) {
   const theme = useTheme(); // Hook to access the current theme settings.
   const isMobile = useMediaQuery(theme.breakpoints.down("sm")); // Hook to detect if the screen size is mobile based on the theme's breakpoints.
 
-  const nodeTypes = {
-    customNode: CustomNode,
-  };
-
+  const nodeTypes = useMemo(
+    () => ({
+      customNode: CustomNode,
+    }),
+    []
+  );
+  const edgeTypes = useMemo(
+    () => ({
+      // Define edge types here if needed
+    }),
+    []
+  );
   // Objective: This useEffect is used to handle browser unload confirmation and fetch initial task details, group information, and logbook data from APIs.
 
   useEffect(() => {

@@ -111,7 +111,7 @@ export default function UserOverview() {
   const location = useLocation(); // Hook for accessing the current location
 
   useEffect(() => {
-    userHasPageAccess();
+    // userHasPageAccess();
     /**
      * Asynchronously fetches all users and updates the state with modified user data.
      * - Displays a loading indicator while fetching data.
@@ -146,7 +146,7 @@ export default function UserOverview() {
       // console.log("userDate", responseData);
       setLoader(false);
     };
-    extendTokenExpiration();
+    // extendTokenExpiration();
     fetchData();
   }, []);
 
@@ -443,24 +443,26 @@ export default function UserOverview() {
     );
   };
 
-  const StyledBadge = styled(Badge)(({ theme, active }) => ({
-    "& .MuiBadge-badge": {
-      backgroundColor: active ? "#059212" : "red",
-      //color: "#44b700",
+  const StyledBadge = styled(Badge, {
+    shouldForwardProp: (prop) => prop !== 'active',  // Prevent `active` from being passed to the DOM
+  })(({ theme, active }) => ({
+    '& .MuiBadge-dot': {
+      backgroundColor: active ? '#059212' : 'red',
       boxShadow: `0 0 0 2px ${theme.palette.background.paper}`,
-      "&::after": {
-        position: "absolute",
-        top: 0,
-        left: 0,
-        width: "100%",
-        height: "100%",
-        borderRadius: "50%",
-        //animation: "ripple 1.2s infinite ease-in-out",
-        // border: "1px solid currentColor",
-        content: '""',
-      },
+    },
+    '& .MuiBadge-dot::after': {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      width: '100%',
+      height: '100%',
+      borderRadius: '50%',
+      // animation: 'ripple 1.2s infinite ease-in-out',
+      // border: '1px solid currentColor',
+      content: '""',
     },
   }));
+  
 
   /**
    * Converts a full name into initials.

@@ -525,7 +525,7 @@ const JobPerformer = () => {
 
   //Wrap all functions to be called in useEffect
   const handleUseeffectFunctions = async () => {
-    await extendTokenExpiration(); //function to extend  the token expiration time
+    // await extendTokenExpiration(); //function to extend  the token expiration time
 
     await fetchData(); //Function to fetch datea
     setShowpipispinner(false);
