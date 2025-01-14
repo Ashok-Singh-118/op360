@@ -360,25 +360,41 @@ export default function MiniDrawer({ children }) {
 /**
  * Asynchronously checks if the user has access to the current page based on their allotted pages.
  * If the user does not have access, they are redirected to a restricted page.
- * The function fetches the allowed pages for the current user and compares it to the current URL path.
+ * The function fetches the allowed pages for the current user and compares it to the  URL path.
  * If the current path is not found in the allotted pages, the user is navigated to the '/restricted' page.
  */
 
-const userHasPageAccess = async () => {
+const userHasPageAccess = async (path) => {
   console.log("userHasPageAccess() called ");
- const allotedPages = await fetchAllotedPagesByUserId(); //fetch the privilege of pages which the current user has access to
- if (allotedPages) {
-   const current_path = location.pathname; // the current path i.e current URL
-   console.log("Current Path : ", current_path);
-   const index = allotedPages.findIndex(
-     //the index of the page is  fetched from the array
-     (data) => data.toLowerCase() === current_path
-   );
-   if (index === -1) {
-     //if the  index  is not found then it will be -1, then the user will be navigated to '/restricted'
-     navigate("/restricted");
-   }
- }
+    try {
+      // Fetch the user's allowed pages
+      const allotedPages = await fetchAllotedPagesByUserId();
+      console.log("Alloted Pages:", allotedPages);
+  
+      if (!allotedPages || !Array.isArray(allotedPages)) {
+        console.warn("Invalid or empty allotedPages array.");
+        navigate("/restricted");
+        return;
+      }
+  
+      // Get the current path
+      const currentPath = path;
+      console.log("Current Path:", currentPath);
+  
+      // Check if the current path exists in the alloted pages
+      const hasAccess = allotedPages.some(
+        (page) => page.toLowerCase() === currentPath
+      );
+  
+      if (!hasAccess) {
+        console.log("Access denied. Navigating to restricted.");
+        navigate("/restricted");
+      }
+    } catch (error) {
+      console.error("Error checking user access:", error);
+      navigate("/restricted");
+  };
+  
 };
 
 
@@ -386,11 +402,11 @@ const userHasPageAccess = async () => {
   const handleLinkClick = async (path, label) => {
     if (label !== "Reports") {
       //If the  label is not reports then it will navigate to the respective page
-      userHasPageAccess();//check user has access to that page
+      userHasPageAccess(path);//check user has access to that page
       if(path===window.location.pathname) 
         navigate(0)//Navigates to the respective page
       else
-        navigate(path)//Navigates to the respective pge
+      navigate(path)//Navigates to the respective pge
       setMenuShow(true);
       setOpenMenu(false); //Closes the menu which opens on username click
       setOpen(false); //closes the sidebar
