@@ -518,8 +518,13 @@ export default function TaskCreation({ dbTaskDetails }) {
 
   // Objective: Callback function that handles node connections (when a new edge is added).
   // Params: params (object) - connection parameters including source and target nodes.
+  const edgesUpdatable =
+    dbTaskDetails?.status !== "Published" &&
+    dbTaskDetails?.status !== "Pending";
+
   const onConnect = useCallback(
     (params) => {
+      if (!edgesUpdatable) return;
       const sourceNode = nodes.find((node) => node.id === params.source); // Find the source node from the nodes array.
       const targetNode = nodes.find((node) => node.id === params.target); // Find the target node from the nodes array.
       const newEdge = {

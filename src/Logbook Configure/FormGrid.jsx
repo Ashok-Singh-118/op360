@@ -835,14 +835,15 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                             });
 
                             // setResultArray(filteredArray);
-                            const aliasIds = filteredArray
-                              .map((item) => item.aliasId)
-                              .join(", ");
+                            const aliasIds =
+                              filteredArray
+                                .map((item) => item.aliasId)
+                                .join(", ") || "";
                             setAliasIds(aliasIds);
                             // setSelectedCells(new Set());
                           }}
                         >
-                          <Tooltip
+                          {/* <Tooltip
                             title={
                               <div style={{ whiteSpace: "pre-line" }}>
                                 {`Field Type : ${cell.fieldType} \n Editable : ${cell.editable} \n Dependent : ${cell.dependent}\n DependentFileds : ${aliasIds}`}
@@ -855,6 +856,25 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                             {cell.aliasId}
                             <br></br>
                             {cell.cellId}
+                          </Tooltip> */}
+                          <Tooltip
+                            title={
+                              aliasIds ? (
+                                <div style={{ whiteSpace: "pre-line" }}>
+                                  {`Field Type : ${cell.fieldType}\nEditable : ${cell.editable}\nDependent : ${cell.dependent}\nDependentFields : ${aliasIds}`}
+                                </div>
+                              ) : (
+                                "No Details Available"
+                              )
+                            }
+                            arrow
+                            followCursor={true}
+                          >
+                            <span>
+                              {cell.aliasId}
+                              <br />
+                              {cell.cellId}
+                            </span>
                           </Tooltip>
                         </span>
 
@@ -997,7 +1017,8 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                                 }
                               />
                             )}
-                            {cell.fieldType === "File" && (
+                            {/* {cell.fieldType === "File" && ( */}
+                            {cell.fieldType === "File" && cell.fileContent && (
                               // <Button
                               //   iconPos="right"
                               //   icon={"pi pi-external-link"}
