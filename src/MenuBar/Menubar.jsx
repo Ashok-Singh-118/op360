@@ -43,26 +43,28 @@ import * as React from "react"; // Importing React library
 import { Container } from "react-bootstrap"; // Container component from React Bootstrap
 import { useLocation, useNavigate } from "react-router-dom"; // Hooks for routing
 import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI"; // API call for activities
-import { decryptTokenId, extendTokenExpiration, logout } from "../helper/AuthService"; // Authentication helper functions
+import {
+  decryptTokenId,
+  extendTokenExpiration,
+  logout,
+} from "../helper/AuthService"; // Authentication helper functions
 import { fetchJobs } from "../JobPerformer/JobPerformerAPI"; // API call for fetching jobs
 import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI"; // API call for jobs to review
 import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi"; // API call for logbook reports
 import { getAllTaskByTenantId } from "../Task/TaskAPI"; // API call for tasks by tenant ID
-import { getCurrentUser } from "../UserModuleUpdated/helper"; // Helper to get current user details
+import { getCurrentUser } from "../UserModuleUpdated/helper"; // Helper to get current user details'
+import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import {
   getTenantID, // Function to get Tenant ID
   getUserDetailsByUserID, // Function to get user details by user ID
 } from "../UserModuleUpdated/UsermoduleApi"; // User module API
 
 import {
-  // Uncomment if needed
-  // getCurrentUser ,
   getMenuDetails, // Function to get menu details
 } from "./MenubarAPI"; // Menubar API functions
 
 import MobileMenubar from "./MobileMenubar"; // Mobile menubar component
 import GwWhiteLogo from "../Image/GWWhiteLogo.png"; // Importing white logo image
-import { fetchAllotedPagesByUserId } from "../CommonAPI";
 
 // Environment variables to fetch tenant ID and user ID from session storage
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Tenant ID from environment variables
@@ -83,7 +85,7 @@ const openedMixin = (theme) => ({
   }),
   overflowX: " hidden",
 });
-
+//CssTextfield is used in searchbar to search reports
 const CssTextField = styled(TextField)({
   "& label.Mui-focused": {
     color: "white",
@@ -169,7 +171,9 @@ const Drawer = styled(MuiDrawer, {
     "& .MuiDrawer-paper": closedMixin(theme),
   }),
 }));
-
+/**
+ * Component to render Menubar
+ */
 export default function MiniDrawer({ children }) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -193,7 +197,10 @@ export default function MiniDrawer({ children }) {
   const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0); //state  to show the number of activities to be reviewed by the user
   const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0); //state to show the number of  jobs to be reviewed by the user
   const [openMenu, setOpenMenu] = React.useState(false); //state to open menu when user clicks on user name
-
+  const [menusWithModification,setMenusWithModification]=React.useState(
+    {performer:{path:'/workflow/performer',badgevalue:0},reports:{path:'/workflow/reports',badgevalue:0}
+      ,taskReviewer:{path:'/workflow/taskreview',badgevalue:0},activityReviewer:{path:'/workflow/activityReviewer',badgeValue:0}
+      ,jobReviewer:{path:'/workflow/jobreviewer',badgeValue:0}})
   const handleMenuClick = (event) => {
     setOpenMenu(event.currentTarget); // Opens the menu
     //renderUserAndAdmin();
@@ -219,15 +226,49 @@ export default function MiniDrawer({ children }) {
     const filteredTask =
       data && data.length > 0
         ? data.filter(
-            (task) =>
-              task.reviewer ===userid &&
-              task.status === "Pending"
+            (task) => task.reviewer === userid && task.status === "Pending"
           )
         : [];
     //Filter the fetched data based on reviewer
     const tasksToReviewCount = filteredTask.length; //Find the length of tasks to be reviewed
     setTaskReviewerBadge(tasksToReviewCount); //Set the count into the state
+    setMenusWithModification({...menusWithModification,taskReviewer:{...menusWithModification.taskReviewer,badgeValue:taskreviewcount}})
+  
   };
+  //Function to check whether page access ids given
+  const userHasPageAccess = async (path) => {
+    console.log("userHasPageAccess() called ");
+      try {
+        // Fetch the user's allowed pages
+        const allotedPages = await fetchAllotedPagesByUserId();
+        console.log("Alloted Pages:", allotedPages);
+   
+        if (!allotedPages || !Array.isArray(allotedPages)) {
+          console.warn("Invalid or empty allotedPages array.");
+          navigate("/restricted");
+          return;
+        }
+   
+        // Get the current path
+        const currentPath = path;
+        console.log("Current Path:", currentPath);
+   
+        // Check if the current path exists in the alloted pages
+        const hasAccess = allotedPages.some(
+          (page) => page.toLowerCase().trim() === currentPath.toLowerCase().trim()
+        );
+   
+        if (!hasAccess) {
+          console.log("Access denied. Navigating to restricted.");
+          navigate("/restricted");
+        }
+      } catch (error) {
+        console.error("Error checking user access:", error);
+        navigate("/restricted");
+    };
+   
+  };
+  //Logbook reports filtered based on search keywords
   const filteredLogbookreports = logbookReports?.filter((row) => {
     if (filter === null || filter === "" || filter === undefined)
       return logbookReports;
@@ -252,16 +293,35 @@ export default function MiniDrawer({ children }) {
     }); //Itereate  over the jobs and find the total number of activities to be reviewed
 
     setActivityReviewerBadge(actcount);
+    setMenusWithModification({...menusWithModification,activityReviewer:{...menusWithModification.activityReviewer,badgeValue:actcount}})
+  
   };
+  //Function to fetch number of jobs to review
   const jobreviewercount = async () => {
     const details = await fetchJobsToReview(userid);
     let jobcount = details?.data?.length;
 
     setJobReviewerBadge(jobcount);
+    setMenusWithModification({...menusWithModification,jobReviewer:{...menusWithModification.jobReviewer,badgeValue:jobcount}})
+  
   };
   //UseEffects
+
   React.useEffect(() => {
-    //Functions called in useeffects
+    fetchAllMenuInformation();
+    const interval = setInterval(() => {
+      fetchAllMenuInformation();
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  //Functions
+  /**
+   *
+   * Function to fetch menu information
+   */
+
+  const fetchAllMenuInformation = () => {
     fetchData();
     allReportsSize();
     fetchActivitiesCount();
@@ -270,27 +330,12 @@ export default function MiniDrawer({ children }) {
     activityreviewercount();
     jobreviewercount();
     fetchUserDetailsByUserId();
-  }, []);
-  React.useEffect(() => {
-    const interval = setInterval(() => {
-      fetchData();
-      allReportsSize();
-      fetchActivitiesCount();
-      // fetchJobsCount();
-      taskreviewcount();
-      activityreviewercount();
-      jobreviewercount();
-      fetchUserDetailsByUserId();
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
-
-  //Functions
-
+  };
   /**
    *
    * Function to fetch user details of current user
    */
+
   const fetchUserDetailsByUserId = async () => {
     const userid = getCurrentUser(); //Function which returns decrypted userid from session storage
     const userdetails = await getUserDetailsByUserID(userid); //Function to fetch user details by userid
@@ -322,7 +367,6 @@ export default function MiniDrawer({ children }) {
     responseUserGroupName.forEach((group) => {
       groups += group.groupName + ","; // Concatenate group names with a comma
     });
-    // let groups = responseUserGroupName?.data;
     let userGroupList = performer?.concat(
       ",",
 
@@ -349,68 +393,26 @@ export default function MiniDrawer({ children }) {
    */
   const fetchData = async () => {
     try {
-    const menuData = await getMenuDetails(); //Function which fetch data for the menubar using api call
-      
+      const menuData = await getMenuDetails(); //Function which fetch data for the menubar using api call
+
       SetMenuJson(menuData.items); //sets the data into the state
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   };
-
-/**
- * Asynchronously checks if the user has access to the current page based on their allotted pages.
- * If the user does not have access, they are redirected to a restricted page.
- * The function fetches the allowed pages for the current user and compares it to the  URL path.
- * If the current path is not found in the allotted pages, the user is navigated to the '/restricted' page.
- */
-
-const userHasPageAccess = async (path) => {
-  console.log("userHasPageAccess() called ");
-    try {
-      // Fetch the user's allowed pages
-      const allotedPages = await fetchAllotedPagesByUserId();
-      console.log("Alloted Pages:", allotedPages);
-  
-      if (!allotedPages || !Array.isArray(allotedPages)) {
-        console.warn("Invalid or empty allotedPages array.");
-        navigate("/restricted");
-        return;
-      }
-  
-      // Get the current path
-      const currentPath = path;
-      console.log("Current Path:", currentPath);
-  
-      // Check if the current path exists in the alloted pages
-      const hasAccess = allotedPages.some(
-        (page) => page.toLowerCase() === currentPath
-      );
-  
-      if (!hasAccess) {
-        console.log("Access denied. Navigating to restricted.");
-        navigate("/restricted");
-      }
-    } catch (error) {
-      console.error("Error checking user access:", error);
-      navigate("/restricted");
-  };
-  
-};
-
-
   // Function to handle link click
   const handleLinkClick = async (path, label) => {
     if (label !== "Reports") {
       //If the  label is not reports then it will navigate to the respective page
-      userHasPageAccess(path);//check user has access to that page
-      if(path===window.location.pathname) 
-        navigate(0)//Navigates to the respective page
-      else
-      navigate(path)//Navigates to the respective pge
+      console.log("path:",path)
+      userHasPageAccess(path); //check user has access to that page
+      if (path === window.location.pathname)
+        navigate(0); //Navigates to the respective page
+      else navigate(path); //Navigates to the respective pge
       setMenuShow(true);
       setOpenMenu(false); //Closes the menu which opens on username click
       setOpen(false); //closes the sidebar
-      extendTokenExpiration();//extend token whenever user visits a new page
+      extendTokenExpiration(); //extend token whenever user visits a new page
     } else {
       //Else it will render the reports of the current user
       const allreports = await allLogbookReportsApi(userid); //Function to fetch all logbook reports
@@ -448,132 +450,66 @@ const userHasPageAccess = async (path) => {
       // Return a React Fragment with a unique key
       return (
         item.path !== "/workflow/admin" &&
-        item.path !== "/workflow/userprofile" && ( <motion.div
-          key={index}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: index * 0.1, duration: 0.5 }}
-        >
+        item.path !== "/workflow/userprofile" && (
+          <motion.div
+            key={index}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.1, duration: 0.5 }}
+          >
+            <React.Fragment key={index}>
+              {/* // Render a ListItem component */}
+              <ListItem
+                // Apply styles based on whether the item is selected
+                sx={{
+                  borderLeft: isSelected ? " 5px solid #4097FF" : "none",
+                  background: isSelected ? "#4a5b64" : "inherit",
+                }}
+                // Add a class name for styling
+                className="menuTree scrollBarHide"
+              >
+                {/* // Check if the item has child items */}
+                {Array.isArray(item.items) &&
+                  // Check if the openedChild array is not empty and if it contains the current item
+                  (openedChild.length !== 0 &&
+                  openedChild.some(
+                    (currentitem) =>
+                      currentitem.label === item.label &&
+                      currentitem.parent === item.parent
+                  ) ? (
+                    // If the item is already opened, render a button to close it
+                    <ListItemButton
+                      onClick={() => {
+                        setOpenedChild([]);
+                      }}
+                    >
+                      <ExpandLess />
+                    </ListItemButton>
+                  ) : (
+                    // If the item is not opened, render a button to open it
+                    <ListItemButton
+                      onClick={() => {
+                        setOpenedChild([...openedChild, item]);
+                      }}
+                    >
+                      <ExpandMore />
+                    </ListItemButton>
+                  ))}
+                {/* // Render a tooltip with the item label */}
+                <Tooltip placement="right" title={open ? "" : item.label}>
+                  {/* Anchor tag to duplicate the link in new window */}
 
-          <React.Fragment key={index}>
-            {/* // Render a ListItem component */}
-            <ListItem
-              // Apply styles based on whether the item is selected
-              sx={{
-                borderLeft: isSelected ? " 5px solid #4097FF" : "none",
-                background: isSelected ? "#4a5b64" : "inherit",
-              }}
-              // Add a class name for styling
-              className="menuTree scrollBarHide"
-            >
-              {/* // Check if the item has child items */}
-              {Array.isArray(item.items) &&
-                // Check if the openedChild array is not empty and if it contains the current item
-                (openedChild.length !== 0 &&
-                openedChild.some(
-                  (currentitem) =>
-                    currentitem.label === item.label &&
-                    currentitem.parent === item.parent
-                ) ? (
-                  // If the item is already opened, render a button to close it
+                  {/* // Render a ListItemButton with a custom style */}
                   <ListItemButton
-                    onClick={() => {
-                      setOpenedChild([]);
+                    sx={{
+                      minHeight: 48,
+                      justifyContent: open ? "initial" : "center",
+                      color: isSelected ? "#4097FF" : "",
+                      marginLeft: isSelected ? "-5px" : "",
                     }}
+                    // Handle click event to navigate to the item's path
+                    onClick={() => handleLinkClick(item.path, item.label)}
                   >
-                    <ExpandLess />
-                  </ListItemButton>
-                ) : (
-                  // If the item is not opened, render a button to open it
-                  <ListItemButton
-                    onClick={() => {
-                      setOpenedChild([...openedChild, item]);
-                    }}
-                  >
-                    <ExpandMore />
-                  </ListItemButton>
-                ))}
-              {/* // Render a tooltip with the item label */}
-              <Tooltip placement="right" title={open ? "" : item.label}>
-                {/* Anchor tag to duplicate the link in new window */}
-
-                {/* // Render a ListItemButton with a custom style */}
-                <ListItemButton
-                  sx={{
-                    minHeight: 48,
-                    justifyContent: open ? "initial" : "center",
-                    color: isSelected ? "#4097FF" : "",
-                    marginLeft: isSelected ? "-5px" : "",
-                  }}
-                  // Handle click event to navigate to the item's path
-                  onClick={() => handleLinkClick(item.path, item.label)}
-                >
-                  <Link
-                    href={item.path}
-                    style={{ textDecoration: "none", color: "black" }}
-                    onClick={(event) => {
-                      event.preventDefault();
-                    }}
-                    // sx={{background:"green"}}
-                  >
-                    {/* // Check if the item has a logo */}
-                    {item.logo && (
-                      // Render a ListItemIcon with a custom style
-                      <ListItemIcon
-                        sx={{
-                          minWidth: 0,
-                          mr: open ? 3 : "auto",
-                          justifyContent: "center",
-                          alignItems: "center",
-                          color: isSelected ? "#4097FF" : "",
-                          width: "1rem",
-                          
-                        }}
-                      >
-                        {/* // Render a FontAwesomeIcon with a badge based on the item label */}
-                        {item.path === "/workflow/performer" ? (
-                          <MuiBadge badgeContent={performerBadge} color="info">
-                            <FontAwesomeIcon color="white" icon={item.logo} />
-                          </MuiBadge>
-                        ) : item.path === "/workflow/reports" ? (
-                          <MuiBadge
-                            badgeContent={allReportsLength}
-                            color="info"
-                          >
-                            <FontAwesomeIcon color="white" icon={item.logo} />
-                          </MuiBadge>
-                        ) : item.path === "/workflow/taskreview" ? (
-                          <MuiBadge
-                            badgeContent={taskReviewerBadge}
-                            color="info"
-                          >
-                            <FontAwesomeIcon color="white" icon={item.logo} />
-                          </MuiBadge>
-                        ) : item.path === "/workflow/activityReviewer" ? (
-                          <MuiBadge
-                            badgeContent={activityReviewerBadge}
-                            color="info"
-                          >
-                            <FontAwesomeIcon color="white" icon={item.logo} />
-                          </MuiBadge>
-                        ) : item.path === "/workflow/jobreviewer" ? (
-                          <MuiBadge
-                            badgeContent={jobReviewerBadge}
-                            color="info"
-                          >
-                            <FontAwesomeIcon color="white" icon={item.logo} />
-                          </MuiBadge>
-                        ) : (
-                          <FontAwesomeIcon
-                            color="white"
-                            icon={item.logo}
-                          />
-                        )}
-                      </ListItemIcon>
-                    )}
-                  </Link>
-                  {/* // Render a ListItemText with a custom style */}
-                  {open ? (
                     <Link
                       href={item.path}
                       style={{ textDecoration: "none", color: "black" }}
@@ -581,220 +517,118 @@ const userHasPageAccess = async (path) => {
                         event.preventDefault();
                       }}
                     >
-                      <ListItemText
-                        primary={
-                          // Check if the item label is one of the special cases
-
-                          item.label === "Performer-notUsed" ? (
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                columnGap: "0.8rem",
-                              }}
+                      {/* // Check if the item has a logo */}
+                      {item.logo && (
+                        // Render a ListItemIcon with a custom style
+                        <ListItemIcon
+                          sx={{
+                            minWidth: 0,
+                            mr: open ? 3 : "auto",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            color: isSelected ? "#4097FF" : "",
+                            width: "1rem",
+                          }}
+                        >
+                          {/* // Render a FontAwesomeIcon with a badge based on the item label */}
+                          {item.path === "/workflow/performer" ? (
+                            <MuiBadge
+                              badgeContent={performerBadge}
+                              color="info"
                             >
-                              Performer
-                              <Badge
-                                style={{
-                                  minWidth: "1.1rem",
-                                  height: "1.1rem",
-                                  lineHeight: "1.1rem",
-                                }}
-                                size="normal"
-                                severity="info"
-                                value={performerBadge}
-                              ></Badge>
-                            </div>
-                          ) : item.label === "Job Assign-notUsed" ? (
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                columnGap: "0.8rem",
-                              }}
+                              <FontAwesomeIcon color="white" icon={item.logo} />
+                            </MuiBadge>
+                          ) : item.path === "/workflow/reports" ? (
+                            <MuiBadge
+                              badgeContent={allReportsLength}
+                              color="info"
                             >
-                              Job Assign
-                              <Badge
-                                style={{
-                                  minWidth: "1.1rem",
-                                  height: "1.1rem",
-                                  lineHeight: "1.1rem",
-                                }}
-                                size="normal "
-                                severity="info"
-                                value={assignerBadge}
-                              ></Badge>
-                            </div>
-                          ) : item.label === "Task Reviewer-notUsed" ? (
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                columnGap: "0.8rem",
-                              }}
+                              <FontAwesomeIcon color="white" icon={item.logo} />
+                            </MuiBadge>
+                          ) : item.path === "/workflow/taskreview" ? (
+                            <MuiBadge
+                              badgeContent={taskReviewerBadge}
+                              color="info"
                             >
-                              Task Reviewer
-                              <Badge
-                                style={{
-                                  minWidth: "1.1rem",
-                                  height: "1.1rem",
-                                  lineHeight: "1.1rem",
-                                }}
-                                size="normal"
-                                severity="info"
-                                value={taskReviewerBadge}
-                              ></Badge>
-                            </div>
-                          ) : item.label === "Reports-notUsed" ? (
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                columnGap: "0.8rem",
-                              }}
+                              <FontAwesomeIcon color="white" icon={item.logo} />
+                            </MuiBadge>
+                          ) : item.path === "/workflow/activityReviewer" ? (
+                            <MuiBadge
+                              badgeContent={activityReviewerBadge}
+                              color="info"
                             >
-                              Reports
-                              <Badge
-                                style={{
-                                  minWidth: "1.1rem",
-                                  height: "1.1rem",
-                                  lineHeight: "1.1rem",
-                                }}
-                                size="normal"
-                                severity="info"
-                                value={allReportsLength}
-                              ></Badge>
-                            </div>
+                              <FontAwesomeIcon color="white" icon={item.logo} />
+                            </MuiBadge>
+                          ) : item.path === "/workflow/jobreviewer" ? (
+                            <MuiBadge
+                              badgeContent={jobReviewerBadge}
+                              color="info"
+                            >
+                              <FontAwesomeIcon color="white" icon={item.logo} />
+                            </MuiBadge>
                           ) : (
+                            <FontAwesomeIcon color="white" icon={item.logo} />
+                          )}
+                        </ListItemIcon>
+                      )}
+                    </Link>
+                    {/* // Render a ListItemText with a custom style */}
+                    {open ? (
+                      <Link
+                        href={item.path}
+                        style={{ textDecoration: "none", color: "black" }}
+                        onClick={(event) => {
+                          event.preventDefault();
+                        }}
+                      >
+                        <ListItemText
+                          primary={
+                            // Check if the item label is one of the special cases
                             <Typography sx={{ color: "#ffffffe8" }}>
                               {item.label}
                             </Typography>
-                          )
+                          }
+                          sx={{
+                            opacity: open ? 1 : 0,
+                            whiteSpace: open ? "pre-wrap" : "none",
+                          }}
+                        />
+                      </Link>
+                    ) : (
+                      <ListItemText
+                        primary={
+                          // Check if the item label is one of the special cases
+                          item.label
                         }
                         sx={{
                           opacity: open ? 1 : 0,
                           whiteSpace: open ? "pre-wrap" : "none",
                         }}
                       />
-                    </Link>
-                  ) : (
-                    <ListItemText
-                      primary={
-                        // Check if the item label is one of the special cases
-
-                        item.label === "Performer-notUsed" ? (
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              columnGap: "0.8rem",
-                            }}
-                          >
-                            Performer
-                            <Badge
-                              style={{
-                                minWidth: "1.1rem",
-                                height: "1.1rem",
-                                lineHeight: "1.1rem",
-                              }}
-                              size="normal"
-                              severity="info"
-                              value={performerBadge}
-                            ></Badge>
-                          </div>
-                        ) : item.label === "Job Assign-notUsed" ? (
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              columnGap: "0.8rem",
-                            }}
-                          >
-                            Job Assign
-                            <Badge
-                              style={{
-                                minWidth: "1.1rem",
-                                height: "1.1rem",
-                                lineHeight: "1.1rem",
-                              }}
-                              size="normal "
-                              severity="info"
-                              value={assignerBadge}
-                            ></Badge>
-                          </div>
-                        ) : item.label === "Task Reviewer-notUsed" ? (
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              columnGap: "0.8rem",
-                            }}
-                          >
-                            Task Reviewer
-                            <Badge
-                              style={{
-                                minWidth: "1.1rem",
-                                height: "1.1rem",
-                                lineHeight: "1.1rem",
-                              }}
-                              size="normal"
-                              severity="info"
-                              value={taskReviewerBadge}
-                            ></Badge>
-                          </div>
-                        ) : item.label === "Reports-notUsed" ? (
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              columnGap: "0.8rem",
-                            }}
-                          >
-                            Reports
-                            <Badge
-                              style={{
-                                minWidth: "1.1rem",
-                                height: "1.1rem",
-                                lineHeight: "1.1rem",
-                              }}
-                              size="normal"
-                              severity="info"
-                              value={allReportsLength}
-                            ></Badge>
-                          </div>
-                        ) : (
-                          item.label
-                        )
-                      }
-                      sx={{
-                        opacity: open ? 1 : 0,
-                        whiteSpace: open ? "pre-wrap" : "none",
-                      }}
-                    />
-                  )}
-                </ListItemButton>
-              </Tooltip>
-              {/* // Check if the item has child items */}
-              {Array.isArray(item.items) ? (
-                // Render a Collapse component with a custom style
-                <Collapse
-                  in={openedChild.some(
-                    (currentitem) =>
-                      currentitem.label === item.label &&
-                      currentitem.parent === item.parent
-                  )}
-                  timeout="auto"
-                  unmountOnExit
-                >
-                  {/* // Render a Container component with a custom style */}
-                  <Container style={{ marginTop: "220px" }}>
-                    {/* // Render a List component with the child items */}
-                    <List>{renderTree(item.items)}</List>
-                  </Container>
-                </Collapse>
-              ) : null}
-            </ListItem>
-          </React.Fragment>
+                    )}
+                  </ListItemButton>
+                </Tooltip>
+                {/* // Check if the item has child items */}
+                {Array.isArray(item.items) ? (
+                  // Render a Collapse component with a custom style
+                  <Collapse
+                    in={openedChild.some(
+                      (currentitem) =>
+                        currentitem.label === item.label &&
+                        currentitem.parent === item.parent
+                    )}
+                    timeout="auto"
+                    unmountOnExit
+                  >
+                    {/* // Render a Container component with a custom style */}
+                    <Container style={{ marginTop: "220px" }}>
+                      {/* // Render a List component with the child items */}
+                      <List>{renderTree(item.items)}</List>
+                    </Container>
+                  </Collapse>
+                ) : null}
+              </ListItem>
+            </React.Fragment>
           </motion.div>
         )
       );
@@ -1006,13 +840,11 @@ const userHasPageAccess = async (path) => {
                           //border: "1px solid #ddd" // Optional border for emphasis
                         }}
                         avatar={
-                        
-                            <img
-                              src={GwWhiteLogo}
-                              alt="GwLogo"
-                              style={{ width: "2rem", height: "2rem" }}
-                            />
-                        
+                          <img
+                            src={GwWhiteLogo}
+                            alt="GwLogo"
+                            style={{ width: "2rem", height: "2rem" }}
+                          />
                         }
                       />
                     </div>
@@ -1099,11 +931,8 @@ const userHasPageAccess = async (path) => {
                   />
                 </>
               )}
-              {logbookReports &&
-                !logbookReports?.length > 0 &&
-                open &&(
-                  <>
-                 
+              {logbookReports && !logbookReports?.length > 0 && open && (
+                <>
                   <Chip
                     label="No Reports Found"
                     size="small"
@@ -1116,8 +945,9 @@ const userHasPageAccess = async (path) => {
                       margin: "0.5rem",
                     }}
                     // fullWidth
-                  /></>
-                )}
+                  />
+                </>
+              )}
               {filteredLogbookreports &&
                 filteredLogbookreports.map((itemLogbook, itemindex) => {
                   const params = new URLSearchParams(location.search); // Parse the query string
@@ -1315,17 +1145,17 @@ const userHasPageAccess = async (path) => {
 
         {/* Main content area */}
         <Box
-        component="main"
-        sx={{
-          flexGrow: 1,
-          p: isMobile ? 2 : 3,
-          transition: "margin 0.3s ease-out",
-          marginLeft: open ? `${drawerWidth}px` : 0,
-        }}
-      >
-        <DrawerHeader />
-        {children}
-      </Box>
+          component="main"
+          sx={{
+            flexGrow: 1,
+            p: isMobile ? 2 : 3,
+            transition: "margin 0.3s ease-out",
+            marginLeft: open ? `${drawerWidth}px` : 0,
+          }}
+        >
+          <DrawerHeader />
+          {children}
+        </Box>
       </Box>
     </>
   );
