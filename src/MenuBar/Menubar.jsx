@@ -406,7 +406,7 @@ export default function MiniDrawer({ children }) {
       //If the  label is not reports then it will navigate to the respective page
       console.log("path:",path)
       console.log("Item:",item)
-      if(item.trim().toLowerCase()!=='report')
+      if(item?.trim().toLowerCase()!=='report')
       userHasPageAccess(path); //check user has access to that page
       if (path === window.location.pathname)
         navigate(0); //Navigates to the respective page
