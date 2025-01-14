@@ -401,10 +401,12 @@ export default function MiniDrawer({ children }) {
     }
   };
   // Function to handle link click
-  const handleLinkClick = async (path, label) => {
+  const handleLinkClick = async (path, label,item) => {
     if (label !== "Reports") {
       //If the  label is not reports then it will navigate to the respective page
       console.log("path:",path)
+      console.log("Item:",item)
+      if(item.trim().toLowerCase()!=='report')
       userHasPageAccess(path); //check user has access to that page
       if (path === window.location.pathname)
         navigate(0); //Navigates to the respective page
@@ -423,6 +425,7 @@ export default function MiniDrawer({ children }) {
         allreports?.map((report) => ({
           label: report,
           path: `/workflow/reportview?selectedReport=${report}`,
+          item:"Report"
         }))
       );
     }
@@ -508,7 +511,7 @@ export default function MiniDrawer({ children }) {
                       marginLeft: isSelected ? "-5px" : "",
                     }}
                     // Handle click event to navigate to the item's path
-                    onClick={() => handleLinkClick(item.path, item.label)}
+                    onClick={() => handleLinkClick(item.path, item.label,item.item)}
                   >
                     <Link
                       href={item.path}
@@ -653,7 +656,7 @@ export default function MiniDrawer({ children }) {
                   event.preventDefault();
 
                   menuItem?.path &&
-                    handleLinkClick(menuItem.path, menuItem.label);
+                    handleLinkClick(menuItem.path, menuItem.label,menuItem.item);
                 }}
               >
                 <MenuItem
@@ -691,7 +694,7 @@ export default function MiniDrawer({ children }) {
                 onClick={(event) => {
                   event.preventDefault();
                   menuItem?.path &&
-                    handleLinkClick(menuItem.path, menuItem.label);
+                    handleLinkClick(menuItem.path, menuItem.label,menuItem.item);
                 }}
               >
                 <MenuItem
@@ -980,7 +983,8 @@ export default function MiniDrawer({ children }) {
                             onClick={() =>
                               handleLinkClick(
                                 itemLogbook.path,
-                                itemLogbook.label
+                                itemLogbook.label,
+                                itemLogbook.item
                               )
                             }
                           >
