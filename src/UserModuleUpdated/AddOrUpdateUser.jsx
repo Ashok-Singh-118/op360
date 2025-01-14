@@ -1637,7 +1637,7 @@ export default function AddOrUpdateUser() {
                       {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
                       <label for="groupID">Group Id</label>
                     </FloatLabel>
-                    <br />
+                    
                     <br />
                     <FloatLabel>
                       <InputText
@@ -1657,7 +1657,7 @@ export default function AddOrUpdateUser() {
                       {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
                       <label for="groupName">Group Name</label>
                     </FloatLabel>
-                    <br />
+                    
                     <br />
                     <FloatLabel>
                       <InputText
@@ -1677,7 +1677,7 @@ export default function AddOrUpdateUser() {
                       {/* <pre>{JSON.stringify(userDetails, null, 2)}</pre> */}
                       <label for="homePage">HomePage</label>
                     </FloatLabel>
-                    <br />
+                    
                     <br />
                     <FloatLabel>
                       <InputText
@@ -1701,10 +1701,23 @@ export default function AddOrUpdateUser() {
                       <label for="phoneNumber">Phone Number</label>
                     </FloatLabel>
                     <br />
+                    
+                    <FloatLabel className="w-full ">
+                      <MultiSelect
+                        value={selectedUsersToMerge}
+                        onChange={(e) => setSelectedUsersToMerge(e.value)}
+                        options={selectedGroupUsersList}
+                        optionLabel="userName"
+                        className="w-full"
+                      />
+                      <label htmlFor="userName">Select Users</label>
+                    </FloatLabel>
+                    <br/>
+                    <div style={{display:"flex",alignItems:"center",columnGap:"1rem"}}>
                     <div
                       style={{
                         margin: 0,
-                        paddingBottom: "5px",
+                        
                         fontSize: ".9rem",
                       }}
                     >
@@ -1715,9 +1728,14 @@ export default function AddOrUpdateUser() {
                       // style={{background:'red !important'}}
                       // style={inactiveStyle}
                       onLabel="Active"
+                      className={`custom-toggle-button ${
+                                    mergeGroupDetails.active
+                                      ? "toggle-button-active"
+                                      : "toggle-button-inactive"
+                                  }`}
                       offLabel="Inactive"
-                      onIcon="pi pi-check"
-                      offIcon="pi pi-times"
+                      // onIcon="pi pi-check"
+                      // offIcon="pi pi-times"
                       checked={mergeGroupDetails.active}
                       onChange={(e) => {
                         setMergeGroupDetails((prevState) => ({
@@ -1726,23 +1744,15 @@ export default function AddOrUpdateUser() {
                         }));
                       }}
                     />
+                    </div>
+                    
                     <br />
-                    <br />
-                    <FloatLabel className="w-full md:w-20rem">
-                      <MultiSelect
-                        value={selectedUsersToMerge}
-                        onChange={(e) => setSelectedUsersToMerge(e.value)}
-                        options={selectedGroupUsersList}
-                        optionLabel="userName"
-                        className="w-full"
-                      />
-                      <label htmlFor="userName">Select Users</label>
-                    </FloatLabel>
                     <center>
                       {
                         <Button
                           variant="contained"
                           color="success"
+                          size="small"
                           onClick={handleFinalMergeUsersWithGroup}
                           disabled={
                             mergeGroupDetails.groupID.length === 0 ||
