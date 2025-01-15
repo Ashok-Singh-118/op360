@@ -47,7 +47,7 @@ const FormDesign = ({
   const [cellName, setCellName] = useState("");
   // const [fieldType, setFieldType] = useState("Text");
   const [isJsonValid, setIsJsonValid] = useState(false);
-  const [editable, setEditable] = useState(true);
+  const [editable, setEditable] = useState(false);
   const [required, setRequired] = useState(false);
   const [autoRefresh, setAutoRefresh] = useState(false);
   const options = ["SQL", "Expression"];
@@ -101,7 +101,7 @@ const FormDesign = ({
     if (cell) {
       setCellName(cell.aliasId || "");
       setSelectedFieldType(cell.fieldType || null);
-      setEditable(cell.editable || true);
+      setEditable(cell.editable || false);
       setRequired(cell.requiredField || false);
       setColSpan(cell.colSpan || 1);
       setRowSpan(cell.rowSpan || 1);

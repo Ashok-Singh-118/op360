@@ -864,7 +864,9 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                                   {`Field Type : ${cell.fieldType}\nEditable : ${cell.editable}\nDependent : ${cell.dependent}\nDependentFields : ${aliasIds}`}
                                 </div>
                               ) : (
-                                "No Details Available"
+                                <div style={{ whiteSpace: "pre-line" }}>
+                                  {`Field Type : ${cell.fieldType} \n Editable : ${cell.editable}`}
+                                </div>
                               )
                             }
                             arrow

@@ -1332,7 +1332,8 @@ function LogbookForm({ logData }) {
           }
         }
         if (cellId.startsWith("lv_")) {
-          // console.log("cellId => ", cellId);
+          console.log("cellId inside for the LV trueth => ", cellId);
+          console.log("My state[cellId] : ", state[cellId]);
           return "'" + state[cellId] + "'";
         }
         // if (cellId.startsWith("lv_user")) {
@@ -1380,7 +1381,7 @@ function LogbookForm({ logData }) {
     const newCellObj = {};
     gridDataTest.forEach((item) => {
       item.cellData.forEach((cell) => {
-        if (cell.cellId !== null) {
+        if (cell.cellId !== null && cell.fieldType !== "File") {
           newCellObj[cell.cellId] = {
             ...(newCellObj[cell.cellId] || {}),
             remarks: cell.remarks || "NA",
@@ -1444,6 +1445,7 @@ function LogbookForm({ logData }) {
             ...(cellValChanges[item] || {}),
             oldValue: "",
             newValue: newCellObj[item].value,
+            // newValue: "",
             remarks: "NA",
           };
         }
@@ -1463,7 +1465,7 @@ function LogbookForm({ logData }) {
       });
     }
 
-    // console.log(rows);
+    console.log("My rows : ", rows);
 
     setCellChanges(rows);
     setNewTransacData(newCellObj);
@@ -3209,6 +3211,7 @@ function LogbookForm({ logData }) {
   };
 
   const handleDownloadTest = async (elem, gridDataTest, setGridDataTest) => {
+    console.log("My elem for download : ", elem);
     if (elem.depExpressionLogic) {
       let sql = await findSQL(elem.depExpressionLogic, elem, gridDataTest);
       console.log("file SQL : ", sql);
@@ -3318,6 +3321,11 @@ function LogbookForm({ logData }) {
                   {elem.fieldType === "File" && (
                     // <FileDownloadComponent byteArray={elem?.fileContent} />
                     <Button
+                      // disabled={
+                      //   elem.fileContent === null ||
+                      //   elem.fileContent === undefined ||
+                      //   elem.fileContent === ""
+                      // }
                       variant="contained"
                       color="primary"
                       startIcon={<DownloadForOfflineIcon />}
