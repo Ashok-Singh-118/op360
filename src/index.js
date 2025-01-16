@@ -28,7 +28,7 @@ const Loading = () => (
     }}
   >
     <span style={{ paddingRight: '5px'}}>Welcome...</span>
-   <i className="pi pi-spin pi-spinner-dotted"></i>
+    <i class="fas fa-spinner fa-spin"></i>
   </div>
 );
 
