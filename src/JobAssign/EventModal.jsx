@@ -796,16 +796,34 @@ export default function EventModal({
                       priority: event.target.value,
                     });
                   }}
-                  title="Asset Group"
+                  style={{
+                    color:
+                    eventJobDetails.priority.toLowerCase() === "critical"
+                        ? "#B80000"
+                        : eventJobDetails.priority.toLowerCase() === "normal"
+                        ? "#610C9F"
+                        : "#1B3C73",
+                    fontWeight: "bold",
+                  }}
+                  
                   //   disabled={elem.disabled}
                 >
                   {priorityList.map((itm, index) => (
                     <MenuItem
                       key={index}
                       value={itm}
-                      component={motion.div}
-                      whileHover={{ scale: 1.1, originX: 0 }}
-                      transition={{ type: "spring", stiffness: 300 }}
+                      // component={motion.div}
+                      // whileHover={{ scale: 1.1, originX: 0 }}
+                      // transition={{ type: "spring", stiffness: 300 }}
+                      style={{
+                        color:
+                        itm.toLowerCase() === "critical"
+                            ? "#B80000"
+                            : itm.toLowerCase() === "normal"
+                            ? "#610C9F"
+                            : "#1B3C73",
+                        fontWeight: "bold",
+                      }}
                     >
                       {itm}
                     </MenuItem>
