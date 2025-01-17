@@ -34,9 +34,12 @@ import { Dialog } from "primereact/dialog";
 import LogbookForm from "../Logbook/View/LogbookForm";
 import SwitchButton from "./SwitchButton";
 import MicToggle from "./MicToggle";
+import { styled, useTheme } from "@mui/material/styles";
 const LogbookMaster = () => {
   const [globalFilter, setGlobalFilter] = useState("");
+  const theme = useTheme();
   const isMobile = useMediaQuery("(max-width:600px)");
+  const isTab = useMediaQuery(theme.breakpoints.down("md"));
   const [showCreation, setShowCreation] = useState(false);
   const [allForms, setAllForms] = useState([]);
   const [tableForm, setTableForm] = useState(null);
@@ -590,7 +593,7 @@ const LogbookMaster = () => {
             header={""}
             visible={isViewLogbook}
             maximizable
-            maskClassName="zindexforDailog"
+            maskClassName={isTab ? "":"zindexforDailog"}
             maskStyle={{ zIndex: "310 !important" }}
             style={{ width: "90%", height: "90%", margin: "auto" }}
             onHide={() => {

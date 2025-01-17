@@ -177,7 +177,8 @@ const Drawer = styled(MuiDrawer, {
 export default function MiniDrawer({ children }) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-
+  const isTab=useMediaQuery(theme.breakpoints.down("md"));
+  console.log("isTab",isTab)
   const navigate = useNavigate(); //React hook to navigate to a path
   const [open, setOpen] = React.useState(false); //State to open the sidebar
   const [menuJson, SetMenuJson] = React.useState([]); //state to hold the information of the menubar
@@ -799,7 +800,7 @@ export default function MiniDrawer({ children }) {
         </AppBar>
 
         {/* Drawer component */}
-        {isMobile || (
+        {(isMobile || isTab) || (
           <Drawer
             variant="permanent"
             open={open}
@@ -1145,7 +1146,7 @@ export default function MiniDrawer({ children }) {
           </Drawer>
         )}
         {/* Mobile menubar */}
-        {isMobile && <MobileMenubar />}
+        {(isMobile || isTab) && <MobileMenubar />}
 
         {/* Main content area */}
         <Box
