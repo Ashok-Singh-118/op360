@@ -238,15 +238,17 @@ const JobPerformer = () => {
       // setJobDetails(responsejobs); //Set the jobs
       const responsejobs = allJobDetailsTenant
         ?.filter((job) => {
+          console.log("lOGGED IN USER:",loggedInUser);
           // Filter activities for each job, keeping only those where the performer matches the logged-in user
           const filteredActivities = job.task.activityList.filter(
-            (activity) =>
-              activity.performer.toLowerCase() === loggedInUser.toLowerCase() ||
-              responseUserGroupName.some(
+            (activity) =>{
+              console.log("activity performer:",activity.performer);
+              return activity.performer?.toLowerCase() === loggedInUser?.toLowerCase() ||
+              responseUserGroupName?.some(
                 (group) =>
-                  group.groupName.toLowerCase().trim() ===
-                  activity.groupOrDeptName.toLowerCase().trim()
-              )
+                  group.groupName?.toLowerCase().trim() ===
+                  activity.groupOrDeptName?.toLowerCase().trim()
+              )}
           );
 
           // If there are matching activities, update the job to keep only those activities
