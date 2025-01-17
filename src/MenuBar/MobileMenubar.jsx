@@ -143,6 +143,10 @@ export default function PersistentDrawerLeft() {
   const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0); //state to show the number of  jobs to be reviewed by the user
   const [filter, setFilter] = React.useState(""); //state to filter logbook reports of the current user
   const [anchorEl, setAnchorEl] = React.useState(null);
+  const menusWithModification={performer:'/workflow/performer',reports:'/workflow/reports',
+        taskReviewer:'/workflow/taskreview',activityReviewer:'/workflow/activityReviewer',jobReviewer:'/workflow/jobreviewer',
+        userProfile:'/workflow/userprofile',admin:'/workflow/admin',reportview:'/workflow/reportview?selectedReport='}
+  //constant to hold the menu items with different behaviour
   /*
    * function to set the length of all  reports of the current user
    */
@@ -195,7 +199,7 @@ export default function PersistentDrawerLeft() {
         }}
       >
         {menuItems?.map((menuItem, index) =>
-          menuItem.path === "/workflow/userprofile" ? (
+          menuItem.path === menusWithModification.userProfile ? (
             <Box key={index}>
               <Link
                 href={menuItem.path}
@@ -210,11 +214,11 @@ export default function PersistentDrawerLeft() {
                 <MenuItem
                   sx={{
                     borderLeft:
-                      location.pathname === "/workflow/userprofile"
+                      location.pathname === menusWithModification.userProfile
                         ? " 5px solid #4097FF"
                         : "none",
                     background:
-                      location.pathname === "/workflow/userprofile"
+                      location.pathname === menusWithModification.userProfile
                         ? "#4a5b64"
                         : "",
                   }}
@@ -234,7 +238,7 @@ export default function PersistentDrawerLeft() {
                 />
               </Link>
             </Box>
-          ) : menuItem.path === "/workflow/admin" ? (
+          ) : menuItem.path === menusWithModification.admin? (
             <Box key={index}>
               <Link
                 href={menuItem.path}
@@ -248,11 +252,11 @@ export default function PersistentDrawerLeft() {
                 <MenuItem
                   sx={{
                     borderLeft:
-                      location.pathname === "/workflow/admin"
+                      location.pathname === menusWithModification.admin
                         ? " 5px solid #4097FF"
                         : "none",
                     background:
-                      location.pathname === "/workflow/admin" ? "#4a5b64" : "",
+                      location.pathname === menusWithModification.admin? "#4a5b64" : "",
                   }}
                 >
                   <ListItemIcon>
@@ -442,7 +446,7 @@ export default function PersistentDrawerLeft() {
       setLogbookReports(
         allreports.map((report) => ({
           label: report,
-          path: `/workflow/reportview?selectedReport=${report}`,
+          path: menusWithModification.reportview+report,
         }))
       );
     }
@@ -470,8 +474,8 @@ export default function PersistentDrawerLeft() {
 
       // Return a React Fragment with a unique key
       return (
-        item.path !== "/workflow/admin" &&
-        item.path !== "/workflow/userprofile" && (
+        item.path !== menusWithModification.admin &&
+        item.path !== menusWithModification.userProfile && (
           <React.Fragment key={index}>
             {/* // Render a ListItem component */}
             <ListItem
@@ -536,26 +540,26 @@ export default function PersistentDrawerLeft() {
                       }}
                     >
                       {/* // Render a FontAwesomeIcon with a badge based on the item label */}
-                      {item.path === "/workflow/performer" ? (
+                      {item.path === menusWithModification.performer ? (
                         <MuiBadge badgeContent={performerBadge} color="info">
                           <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
-                      ) : item.path === "/workflow/reports" ? (
+                      ) : item.path === menusWithModification.reports ? (
                         <MuiBadge badgeContent={allReportsLength} color="info">
                           <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
-                      ) : item.path === "/workflow/taskreview" ? (
+                      ) : item.path === menusWithModification.taskReviewer? (
                         <MuiBadge badgeContent={taskReviewerBadge} color="info">
                           <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
-                      ) : item.path === "/workflow/activityReviewer" ? (
+                      ) : item.path === menusWithModification.activityReviewer ? (
                         <MuiBadge
                           badgeContent={activityReviewerBadge}
                           color="info"
                         >
                           <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
-                      ) : item.path === "/workflow/jobreviewer" ? (
+                      ) : item.path === menusWithModification.jobReviewer ? (
                         <MuiBadge badgeContent={jobReviewerBadge} color="info">
                           <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>

@@ -178,7 +178,6 @@ export default function MiniDrawer({ children }) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const isTab=useMediaQuery(theme.breakpoints.down("md"));
-  console.log("isTab",isTab)
   const navigate = useNavigate(); //React hook to navigate to a path
   const [open, setOpen] = React.useState(false); //State to open the sidebar
   const [menuJson, SetMenuJson] = React.useState([]); //state to hold the information of the menubar
@@ -198,10 +197,10 @@ export default function MiniDrawer({ children }) {
   const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0); //state  to show the number of activities to be reviewed by the user
   const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0); //state to show the number of  jobs to be reviewed by the user
   const [openMenu, setOpenMenu] = React.useState(false); //state to open menu when user clicks on user name
-  const [menusWithModification,setMenusWithModification]=React.useState(
-    {performer:{path:'/workflow/performer',badgevalue:0},reports:{path:'/workflow/reports',badgevalue:0}
-      ,taskReviewer:{path:'/workflow/taskreview',badgevalue:0},activityReviewer:{path:'/workflow/activityReviewer',badgeValue:0}
-      ,jobReviewer:{path:'/workflow/jobreviewer',badgeValue:0}})
+  const menusWithModification={performer:'/workflow/performer',reports:'/workflow/reports',
+      taskReviewer:'/workflow/taskreview',activityReviewer:'/workflow/activityReviewer',jobReviewer:'/workflow/jobreviewer',
+      userProfile:'/workflow/userprofile',admin:'/workflow/admin',reportview:'/workflow/reportview?selectedReport='}
+  
   const handleMenuClick = (event) => {
     setOpenMenu(event.currentTarget); // Opens the menu
     //renderUserAndAdmin();
@@ -233,8 +232,7 @@ export default function MiniDrawer({ children }) {
     //Filter the fetched data based on reviewer
     const tasksToReviewCount = filteredTask.length; //Find the length of tasks to be reviewed
     setTaskReviewerBadge(tasksToReviewCount); //Set the count into the state
-    setMenusWithModification({...menusWithModification,taskReviewer:{...menusWithModification.taskReviewer,badgeValue:taskreviewcount}})
-  
+    
   };
   //Function to check whether page access ids given
   const userHasPageAccess = async (path) => {
@@ -294,8 +292,7 @@ export default function MiniDrawer({ children }) {
     }); //Itereate  over the jobs and find the total number of activities to be reviewed
 
     setActivityReviewerBadge(actcount);
-    setMenusWithModification({...menusWithModification,activityReviewer:{...menusWithModification.activityReviewer,badgeValue:actcount}})
-  
+   
   };
   //Function to fetch number of jobs to review
   const jobreviewercount = async () => {
@@ -303,8 +300,7 @@ export default function MiniDrawer({ children }) {
     let jobcount = details?.data?.length;
 
     setJobReviewerBadge(jobcount);
-    setMenusWithModification({...menusWithModification,jobReviewer:{...menusWithModification.jobReviewer,badgeValue:jobcount}})
-  
+    
   };
   //UseEffects
 
@@ -425,7 +421,7 @@ export default function MiniDrawer({ children }) {
       setLogbookReports(
         allreports?.map((report) => ({
           label: report,
-          path: `/workflow/reportview?selectedReport=${report}`,
+          path: menusWithModification.reportview+report,
           item:"Report"
         }))
       );
@@ -453,8 +449,8 @@ export default function MiniDrawer({ children }) {
       const isSelected = location.pathname === item.path;
       // Return a React Fragment with a unique key
       return (
-        item.path !== "/workflow/admin" &&
-        item.path !== "/workflow/userprofile" && (
+        item.path !==  menusWithModification.admin &&
+        item.path !== menusWithModification.userProfile && (
           <motion.div
             key={index}
             initial={{ opacity: 0, y: 20 }}
@@ -535,35 +531,35 @@ export default function MiniDrawer({ children }) {
                           }}
                         >
                           {/* // Render a FontAwesomeIcon with a badge based on the item label */}
-                          {item.path === "/workflow/performer" ? (
+                          {item.path ===menusWithModification.performer? (
                             <MuiBadge
                               badgeContent={performerBadge}
                               color="info"
                             >
                               <FontAwesomeIcon color="white" icon={item.logo} />
                             </MuiBadge>
-                          ) : item.path === "/workflow/reports" ? (
+                          ) : item.path === menusWithModification.reports ? (
                             <MuiBadge
                               badgeContent={allReportsLength}
                               color="info"
                             >
                               <FontAwesomeIcon color="white" icon={item.logo} />
                             </MuiBadge>
-                          ) : item.path === "/workflow/taskreview" ? (
+                          ) : item.path === menusWithModification.taskReviewer? (
                             <MuiBadge
                               badgeContent={taskReviewerBadge}
                               color="info"
                             >
                               <FontAwesomeIcon color="white" icon={item.logo} />
                             </MuiBadge>
-                          ) : item.path === "/workflow/activityReviewer" ? (
+                          ) : item.path === menusWithModification.activityReviewer ? (
                             <MuiBadge
                               badgeContent={activityReviewerBadge}
                               color="info"
                             >
                               <FontAwesomeIcon color="white" icon={item.logo} />
                             </MuiBadge>
-                          ) : item.path === "/workflow/jobreviewer" ? (
+                          ) : item.path === menusWithModification.jobReviewer ? (
                             <MuiBadge
                               badgeContent={jobReviewerBadge}
                               color="info"
@@ -648,7 +644,7 @@ export default function MiniDrawer({ children }) {
         }}
       >
         {menuItems?.map((menuItem, index) =>
-          menuItem.path === "/workflow/userprofile" ? (
+          menuItem.path ===  menusWithModification.userProfile ? (
             <Box key={index}>
               <Link
                 href={menuItem.path}
@@ -663,11 +659,11 @@ export default function MiniDrawer({ children }) {
                 <MenuItem
                   sx={{
                     borderLeft:
-                      location.pathname === "/workflow/userprofile"
+                      location.pathname ===  menusWithModification.userProfile
                         ? " 5px solid #4097FF"
                         : "none",
                     background:
-                      location.pathname === "/workflow/userprofile"
+                      location.pathname ===  menusWithModification.userProfile
                         ? "#4a5b64"
                         : "",
                   }}
@@ -687,7 +683,7 @@ export default function MiniDrawer({ children }) {
                 />
               </Link>
             </Box>
-          ) : menuItem.path === "/workflow/admin" ? (
+          ) : menuItem.path === menusWithModification.admin ? (
             <Box key={index}>
               <Link
                 href={menuItem.path}
@@ -701,11 +697,11 @@ export default function MiniDrawer({ children }) {
                 <MenuItem
                   sx={{
                     borderLeft:
-                      location.pathname === "/workflow/admin"
+                      location.pathname === menusWithModification.admin
                         ? " 5px solid #4097FF"
                         : "none",
                     background:
-                      location.pathname === "/workflow/admin" ? "#4a5b64" : "",
+                      location.pathname === menusWithModification.admin ? "#4a5b64" : "",
                   }}
                 >
                   <ListItemIcon>
@@ -800,7 +796,7 @@ export default function MiniDrawer({ children }) {
         </AppBar>
 
         {/* Drawer component */}
-        {(isMobile || isTab) || (
+        {isMobile || isTab|| (
           <Drawer
             variant="permanent"
             open={open}
@@ -1146,7 +1142,7 @@ export default function MiniDrawer({ children }) {
           </Drawer>
         )}
         {/* Mobile menubar */}
-        {(isMobile || isTab) && <MobileMenubar />}
+        {(isMobile || isTab)  && <MobileMenubar />}
 
         {/* Main content area */}
         <Box
