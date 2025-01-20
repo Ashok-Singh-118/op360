@@ -1,6 +1,7 @@
 import HomeIcon from "@mui/icons-material/Home"; // Importing Home icon from Material-UI icons library for UI navigation or home button.
 import { useMemo } from "react";
 import {
+  Badge,
   Chip, // Importing Chip component for displaying small information or tags.
   CircularProgress, // Importing CircularProgress component for showing loading indicators.
   Divider, // Importing Divider component for adding visual breaks between sections.
@@ -2319,7 +2320,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 rows={10} // Default number of rows per page
                                 rowsPerPageOptions={[5, 10, 25, 50]} // Options for rows per page
                                 removableSort // Enable sorting of columns
-                                className="UserInfoTableStyle dataTableStyle" // Custom styles for the table
+                                className="UserInfoTableStyle dataTableStyle HeaderColor" // Custom styles for the table
                                 stripedRows // Enable striped rows
                                 value={activityList} // Data to be displayed in the table
                                 header={header} // Header for the table
@@ -2334,6 +2335,17 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 <Column
                                   field="activityName"
                                   header="Activity Name"
+                                  body={(rowData)=>{
+                                    return (
+                                      <>
+                                      <Tooltip  title={(rowData.enforce)=== true ? "Enforce":""} placement="right">
+                                      <Badge  variant={(rowData.enforce)=== true ? "dot":""}  color="warning" >
+                                      <Chip size="small" label={rowData.activityName}/>
+                                      </Badge>
+                                      </Tooltip>
+                                      </>
+                                    )
+                                  }}
                                   sortable
                                 />
                                 <Column
@@ -2351,6 +2363,15 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 <Column
                                   field="logbook"
                                   header="Logbook"
+                                  body={(rowData)=>{
+                                   return (<>{rowData.logbook  && (
+                                   <Chip color="info" size="small" variant="outlined" label={rowData.logbook}/>
+                                   
+                                   )}
+                                   </>
+                                   )
+                                    
+                                  }}
                                   sortable
                                 />
                                 <Column
@@ -2367,11 +2388,11 @@ export default function TaskCreation({ dbTaskDetails }) {
                                   header="Buffer(Minutes)"
                                   sortable
                                 />
-                                <Column
+                                {/* <Column
                                   field="enforce"
                                   header="Enforce"
                                   sortable
-                                />
+                                /> */}
                                 <Column
                                   field="assetName"
                                   header="Asset Name"
