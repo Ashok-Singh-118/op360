@@ -428,7 +428,7 @@ const JobAssign = () => {
     // fetchDepartmentMapDetails();
     fetchAllUserGroupData();
     // fetchAllCalendarEvents();
-    // fetchAllJobs();
+     fetchAllJobs();
     getAllApprover();
   }, []);
 
