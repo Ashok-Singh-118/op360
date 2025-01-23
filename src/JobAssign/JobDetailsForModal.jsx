@@ -191,7 +191,7 @@ const JobDetailForModal = ({
 // console.log("UseEffect() called for JobDetailForModal");
     fetchDataForAssetGroup();
     // getAllApprover();
-    fetchTagList(setTagList);
+    fetchTagList();
     // setFromdate(new Date())
     // fetchAllUserData();
   }, []);
