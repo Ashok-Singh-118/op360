@@ -76,18 +76,14 @@ const JobReviewer = () => {
     await fetchData(); //Function to fetch data
     setShowpipispinner(false);
   };
-  //Useeffect called on initial render
-  React.useEffect(() => {
-    fetchAllotedPages();
-    handleUseeffectFunctions();
-  }, []);
   //Useeffect called when a row is updated for job details array
   useEffect(() => {
     handleUseeffectFunctions();
-
     setDisabled([]); //Reset the rows whose start/stop buttons are disabled
   }, [renderTrigger]);
   React.useEffect(() => {
+    fetchAllotedPages();
+    handleUseeffectFunctions();
     const interval = setInterval(() => {
       handleUseeffectFunctions();
     }, 5000);

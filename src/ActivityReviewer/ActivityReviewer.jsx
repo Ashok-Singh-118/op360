@@ -103,12 +103,6 @@ export default function ActivityReviewer() {
   await fetchAllotedPages();//Function called to fetch alloted pages
   await handleUseeffectFunctions();//function called to fetch data
 }
-  /**
-   * Useeffect called when the component mounts
-   */
-  React.useEffect(() => {
-    functionCalledOnRender()
-  }, []);
 
   //useeffect called when an activity or self  job is updated
   React.useEffect(() => {
@@ -117,6 +111,7 @@ export default function ActivityReviewer() {
 
   //USeeffect called on interval
   React.useEffect(() => {
+    functionCalledOnRender()
     const interval = setInterval(() => {
       handleUseeffectFunctions();
     }, 5000);
