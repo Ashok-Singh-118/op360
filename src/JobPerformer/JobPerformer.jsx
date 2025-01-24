@@ -56,7 +56,6 @@ import AcitivityDetailTable from "./AcitivityDetailTable"; // Component for disp
 import {
   fetchJobs, // Function to fetch jobs
   getPerformerStats, // Function to get performer statistics
-  updateEnforcedActivitiesDetails, // Function to update enforced activities details
 } from "./JobPerformerAPI"; // API functions for job performer related actions
 
 import Stats from "./Stats"; // Component for displaying statistics
@@ -229,7 +228,6 @@ const JobPerformer = () => {
 
         groups
       );
-      await updateEnforcedActivitiesDetails(); //Funtion called to reject enforced activities whose duration is crossed
       const response = await fetchJobs(userlist); //Function to fetch jobs whose activities are to be performed
 
       let data = response.data;
