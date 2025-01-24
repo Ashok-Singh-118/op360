@@ -274,6 +274,11 @@ export default function ApproveTable({
               </TableCell>
               <TableCell align="center" className="MuiDatatableTableHeader">
                 <Typography className="MuiDatatableTableHeader-Font">
+                  Weekdays
+                </Typography>
+              </TableCell>
+              <TableCell align="center" className="MuiDatatableTableHeader">
+                <Typography className="MuiDatatableTableHeader-Font">
                   Schedule Start Time
                 </Typography>
               </TableCell>
@@ -357,8 +362,16 @@ export default function ApproveTable({
                             : "warning"
                         }
                       />
+                      
                       {/* Show the priority in a chip */}
                     </TableCell>
+                    <TableCell sx={styles.tableCell} align="center">
+                      <Chip
+                        size="small"
+                        label={row.weekdays===5?'Except Saturday Sunday':row.weekdays===6?'Except Sunday':'All'}
+                       
+                      />
+                      </TableCell>
                     <TableCell sx={styles.tableCell} align="center">
                       {formatDatetime(row.scheduledJobStartTime)}
                       {/* Function to format datetime */}
