@@ -976,6 +976,7 @@ function LogbookForm({ logData }) {
   };
 
   const processDependentFields = async (dependentFields, updatedGridData) => {
+    console.log("DepeFields in processDependentFields: ", dependentFields);
     for (const item of dependentFields) {
       try {
         if (item.depExpressionLogic) {
@@ -1007,11 +1008,96 @@ function LogbookForm({ logData }) {
           }));
 
           // Recursively process nested dependent fields
+          console.log("My Item in Dropdown : ", item);
           if (item.dependentFields) {
             updatedGridData = await processDependentFields(
               item.dependentFields,
               updatedGridData
             );
+          }
+        }
+
+        if (item.disableExpressionLogic) {
+          if (item.disabledExpType === "Expression") {
+            console.log("Expression is true: ", item);
+            let exp = await findSQL(
+              item.disableExpressionLogic,
+              item,
+              updatedGridData
+            );
+            console.log("final disable exp item : ", item);
+            console.log("final disable exp : ", exp);
+            let expop = eval(exp);
+
+            console.log("my expop : ", expop);
+            console.log(
+              "my expop status : ",
+              expop === "1" || expop ? true : false
+            );
+            item.disabled = expop === "1" || expop ? true : false;
+            const updatedData = updatedGridData?.map((form) => ({
+              ...form,
+              cellData: form.cellData.map(
+                (c) =>
+                  c.cellId === item.cellId
+                    ? {
+                        ...c,
+                        disabled: expop === "1" || expop ? true : false,
+                      } // Update the object with the new cellName
+                    : c // Keep the original object if condition is not met
+              ),
+            }));
+            console.log("final updated data : ", updatedData);
+
+            updatedGridData = updatedData;
+          } else {
+            let disableSql = item.disableExpressionLogic.trim();
+            console.log("disable sql : ", disableSql);
+            if (disableSql.length) {
+              let sql = await findSQL(
+                item.disableExpressionLogic,
+                item,
+                updatedGridData
+              );
+              console.log("outer final sql is : ", sql);
+              let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+              console.log("my new sqlRes : ", sqlRes);
+              let disabled = sqlRes ? Object.values(sqlRes)[0] : 0;
+              console.log("disabled : ", disabled);
+              item.disabled =
+                disabled === 1 ||
+                disabled === "1" ||
+                disabled === "true" ||
+                disabled === true;
+              console.log(
+                "disabeled status : ",
+                disabled === 1 ||
+                  disabled === "1" ||
+                  disabled === "true" ||
+                  disabled === true
+              );
+              console.log("final item : ", item);
+              const updatedData = updatedGridData?.map((form) => ({
+                ...form,
+                cellData: form.cellData.map(
+                  (c) =>
+                    c.cellId === item.cellId
+                      ? {
+                          ...c,
+                          disabled:
+                            disabled === 1 ||
+                            disabled === "1" ||
+                            disabled === "true" ||
+                            disabled === "" ||
+                            disabled === true,
+                        } // Update the object with the new cellName
+                      : c // Keep the original object if condition is not met
+                ),
+              }));
+              console.log("final updated data : ", updatedData);
+
+              updatedGridData = updatedData;
+            }
           }
         }
       } catch (error) {
@@ -1132,7 +1218,9 @@ function LogbookForm({ logData }) {
     // }
 
     //for the dep fileds with the chanining
+
     if (elem.dependentFields) {
+      console.log("Elem inside depFiedls : ", elem);
       updatedGridDataTest = await processDependentFields(
         elem.dependentFields,
         updatedGridDataTest

@@ -124,6 +124,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
     }
 
     if (clickedCell) {
+      setSelectedCells(new Set());
       // sheetDetails.forEach((form) => {
       //   form.cellInfo.forEach((cell) => {
       //     // Loop through each selected cell and match the cellId
@@ -164,7 +165,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
         });
       });
 
-      console.log("Selected Cell on toggle : ", selectedCells);
+      console.log("Selected Cell on Clicked : ", selectedCells);
 
       // Update the state with the updated selectedCells set
       setSelectedCells(new Set(selectedCells));
@@ -1139,7 +1140,8 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                                           toggledCellId: cell.cellId,
                                         };
                                         setSwitchStates(newSwitchStates);
-
+                                        setSelectedCells(new Set());
+                                        setClickedCell(null);
                                         // sheetDetails.forEach((form) => {
                                         //   form.cellInfo.forEach((sheetCell) => {
                                         //     if (
