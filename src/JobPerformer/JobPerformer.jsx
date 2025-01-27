@@ -385,6 +385,7 @@ const JobPerformer = () => {
             performer: activity.performer,
             attachmentData: activity.activityFileData,
             enforce: activity.enforce,
+            enforceStartDuration: activity.enforceStartDuration,
             expectedStartTimeForBuffer: expectedStartTime, //start time for buffered activities
             durationToStart:
               expectedStartTime &&
