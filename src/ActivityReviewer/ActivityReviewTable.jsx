@@ -141,14 +141,15 @@ export default function ActivityReviewTable({
           value.toLowerCase().includes(filter.toLowerCase()) //Matches the values based on the value  of the filter
       );
     }
-  }); //function to open popup to confirm whether to terminate the activity or not
+  }); 
+  //function to open popup to confirm whether to terminate the activity or not
   const handleTerminateActivityDialog=(row,activity)=>{
     setTerminateActivity({activity:activity,job:row})
     
   }
   //function to terminate the activity
   const handleTerminateActivityConfirm=()=>{
-    handleApproveReject(terminateActivity.job,terminateActivity.activity,'Completed')
+    handleApproveReject(terminateActivity.job,terminateActivity.activity,'Aborted')
     setTerminateActivity(null)
   }
   //Function called when activities to be reviewed is confirmed
@@ -600,7 +601,7 @@ export default function ActivityReviewTable({
                 </TableCell>
                 <TableCell align="center" className="MuiDatatableTableHeader">
                   <Typography className="MuiDatatableTableHeader-Font">
-                    Terminate Activity
+                    Abort Activity
                   </Typography>
                 </TableCell>
               </TableRow>

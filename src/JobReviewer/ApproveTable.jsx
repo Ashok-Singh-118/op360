@@ -14,6 +14,7 @@ import {
   Tooltip, // Tooltip component from Material-UI
 } from "@mui/material";
 
+import StopIcon from '@mui/icons-material/Stop';
 import Box from "@mui/material/Box"; // Component for layout and spacing
 import Collapse from "@mui/material/Collapse"; // Component for collapsible elements
 import IconButton from "@mui/material/IconButton"; // Component for icon buttons
@@ -49,6 +50,7 @@ import RemarksDialog from "../ActivityReviewer/RemarksDialog"; // Dialog compone
 import { formatDatetime } from "../JobAssign/helper"; // Function to format datetime
 import { decryptTokenId } from "../helper/AuthService"; // Function to decrypt token IDs
 import ActivityProgress from "./ProgressBar"; // Component for displaying activity progress
+import JobTerminationDialog from "./JobTerminationDialog";
 
 // Defining styles for various components using a styles object
 const styles = {
@@ -92,6 +94,7 @@ export default function ApproveTable({
   const [showLogbook, setShowLogbook] = useState(false); //state to show logbook
   const [logbookdata, setLogbookdata] = useState({}); //state to hold logbook data
   const [confirmLabel, setConfirmLabel] = useState(null); //state to hold the label to display in  the confirm dialog
+  const [terminateJob,setTerminateJob]=useState(null)
 
   const navigate = useNavigate(); //state to navigate to a given page, currently not used
   const filteredRows = rows.filter((row) => {
@@ -150,6 +153,17 @@ export default function ApproveTable({
     setRemarks(null);//set the remarks to null
     setConfirmLabel(null);//set the confirmation label in the popup to null
   };
+//function to open popup to confirm whether to terminate the activity or not
+const handleTerminateJobDialog=(row)=>{
+  setTerminateJob(row)
+  
+}
+//function to terminate the activity
+const handleTerminateJobConfirm=()=>{
+  handleApproveReject(terminateJob,'Aborted')
+  console.log("Handle Terminated")
+  setTerminateJob(null)
+}
   //Function to expand a job and display it's activities
   const handleRowClick = (index) => {
     const newRows = Array(rows.length).fill(false); // Create a new array to track the open/closed state of each row, initialized to false
@@ -186,6 +200,7 @@ export default function ApproveTable({
     setTimelineEvent(timeline);
     setOpenRows(newOpenRows);
   };
+  
   //Function to approve or reject a job
   const handleApproveReject = (job, approveOrRejectValue) => {
     //Update remarks, jobstatus and actual end time of the job
@@ -296,6 +311,11 @@ export default function ApproveTable({
               <TableCell align="center" className="MuiDatatableTableHeader">
                 <Typography className="MuiDatatableTableHeader-Font">
                   Start Review
+                </Typography>
+              </TableCell>
+              <TableCell align="center" className="MuiDatatableTableHeader">
+                <Typography className="MuiDatatableTableHeader-Font">
+                  Abort Job
                 </Typography>
               </TableCell>
             </TableRow>
@@ -542,6 +562,19 @@ export default function ApproveTable({
                           </Box>
                         )}
                     </TableCell>
+                    
+                    <TableCell align="center" sx={styles.tableCell} >
+                          {/* If actiivity status is review started then show cloud download icon to download the file */}
+                          {row.jobStatus === "Started"  && (
+                          
+                              <IconButton
+                                variant="contained"
+                                 onClick={() =>handleTerminateJobDialog(row)}
+                              >
+                                <StopIcon color="error" />
+                              </IconButton>
+                             )}
+                        </TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell sx={{ padding: 0 }} colSpan={12}>
@@ -1110,6 +1143,8 @@ export default function ApproveTable({
           remarks={remarks}
           setRemarks={setRemarks}
         />
+        <JobTerminationDialog row={terminateJob} setRow={setTerminateJob} handleTerminateJobConfirm={handleTerminateJobConfirm}/>
+                
       </TableContainer>
       {/*Dialog for showing logbook details*/}
       <Dialog
