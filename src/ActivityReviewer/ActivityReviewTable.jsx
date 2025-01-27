@@ -5,7 +5,7 @@ import DoneIcon from "@mui/icons-material/Done"; // Icon to indicate completion
 import GroupIcon from "@mui/icons-material/Group"; // Icon representing a group of people
 import PersonIcon from "@mui/icons-material/Person"; // Icon representing a single person
 import SearchIcon from "@mui/icons-material/Search"; // Icon for search functionality
-
+import StopIcon from '@mui/icons-material/Stop';
 // Importing custom components and API functions
 import EmailJobReview from "../Email Template/EmailJobReview"; // Component for reviewing email activity
 import { sendEmail } from "../JobAssign/JobAssignAPI"; // Function to send emails related to job assignments
@@ -80,6 +80,7 @@ import { geAllJobsByTenant } from "../JobAssign/JobAssignAPI";
 import { OverlayPanel } from "primereact/overlaypanel";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
+import ActivityTerminationDialog from "./ActivityTerminationDialog";
 
 // Defining styles for various components
 const styles = {
@@ -117,6 +118,7 @@ export default function ActivityReviewTable({
   const [confirmLabel, setConfirmLabel] = useState(null); //state to hold the label of the confirmation popup
   const [modalInfo, setModalInfo] = useState(null);
   const [openSnackbar,setOpenSnackbar]=useState(false)
+  const [terminateActivity,setTerminateActivity]=useState(null)
 
   const op = useRef(null);
   const navigate = useNavigate(); //React hook to navigate to a given page
@@ -139,8 +141,16 @@ export default function ActivityReviewTable({
           value.toLowerCase().includes(filter.toLowerCase()) //Matches the values based on the value  of the filter
       );
     }
-  }); //filter the rows based on the input value
-
+  }); //function to open popup to confirm whether to terminate the activity or not
+  const handleTerminateActivityDialog=(row,activity)=>{
+    setTerminateActivity({activity:activity,job:row})
+    
+  }
+  //function to terminate the activity
+  const handleTerminateActivityConfirm=()=>{
+    handleApproveReject(terminateActivity.job,terminateActivity.activity,'Completed')
+    setTerminateActivity(null)
+  }
   //Function called when activities to be reviewed is confirmed
   const handleConfirm = () => {
     
@@ -588,6 +598,11 @@ export default function ActivityReviewTable({
                     Action
                   </Typography>
                 </TableCell>
+                <TableCell align="center" className="MuiDatatableTableHeader">
+                  <Typography className="MuiDatatableTableHeader-Font">
+                    Terminate Activity
+                  </Typography>
+                </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -975,6 +990,19 @@ export default function ActivityReviewTable({
                             </Box>
                           )}
                         </TableCell>
+                        <TableCell align="center">
+                          {/* If actiivity status is review started then show cloud download icon to download the file */}
+                          {activity.actvityStatus === "Started"  && (
+                          
+                              <IconButton
+                                variant="contained"
+                                 onClick={() =>handleTerminateActivityDialog(row,activity)}
+                              >
+                                <StopIcon color="error" />
+                              </IconButton>
+                             )}
+                        </TableCell>
+                        
                       </TableRow>
               })}
                   </React.Fragment>
@@ -992,6 +1020,7 @@ export default function ActivityReviewTable({
             remarks={remarks}
             setRemarks={setRemarks}
           />
+          <ActivityTerminationDialog row={terminateActivity} setRow={setTerminateActivity} handleTerminateActivityConfirm={handleTerminateActivityConfirm}/>
         </TableContainer>
       </Panel>
       {/* Panel to display information on hover or on click */}
