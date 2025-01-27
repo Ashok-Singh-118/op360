@@ -2335,16 +2335,33 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 <Column
                                   field="activityName"
                                   header="Activity Name"
-                                  body={(rowData)=>{
+                                  body={(rowData) => {
                                     return (
                                       <>
-                                      <Tooltip  title={(rowData.enforce)=== true ? "Enforce":""} placement="right">
-                                      <Badge  variant={(rowData.enforce)=== true ? "dot":""}  color="warning" >
-                                      <Chip size="small" label={rowData.activityName}/>
-                                      </Badge>
-                                      </Tooltip>
+                                        <Tooltip
+                                          title={
+                                            rowData.enforce === true
+                                              ? "Enforce"
+                                              : ""
+                                          }
+                                          placement="right"
+                                        >
+                                          <Badge
+                                            variant={
+                                              rowData.enforce === true
+                                                ? "dot"
+                                                : ""
+                                            }
+                                            color="warning"
+                                          >
+                                            <Chip
+                                              size="small"
+                                              label={rowData.activityName}
+                                            />
+                                          </Badge>
+                                        </Tooltip>
                                       </>
-                                    )
+                                    );
                                   }}
                                   sortable
                                 />
@@ -2363,14 +2380,19 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 <Column
                                   field="logbook"
                                   header="Logbook"
-                                  body={(rowData)=>{
-                                   return (<>{rowData.logbook  && (
-                                   <Chip color="info" size="small" variant="outlined" label={rowData.logbook}/>
-                                   
-                                   )}
-                                   </>
-                                   )
-                                    
+                                  body={(rowData) => {
+                                    return (
+                                      <>
+                                        {rowData.logbook && (
+                                          <Chip
+                                            color="info"
+                                            size="small"
+                                            variant="outlined"
+                                            label={rowData.logbook}
+                                          />
+                                        )}
+                                      </>
+                                    );
                                   }}
                                   sortable
                                 />
@@ -2673,7 +2695,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                               mode="decimal" // Decimal mode for input
                               showButtons // Show increment/decrement buttons
                               min={0} // Minimum value
-                              max={100} // Maximum value
+                              // max={100} // Maximum value
                             />
                           </div>
                         </Fieldset>
