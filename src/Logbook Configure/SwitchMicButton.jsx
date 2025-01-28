@@ -24,7 +24,6 @@ const SwitchMicButton = ({
   const [interimResult, setInterimResult] = useState("");
   const [socket, setSocket] = useState(null);
 
-  // Initialize WebSocket
   useEffect(() => {
     const ws = new WebSocket("ws://192.168.68.68:5000/ws");
     ws.onopen = () => {
@@ -32,7 +31,7 @@ const SwitchMicButton = ({
     };
     ws.onmessage = (message) => {
       console.log("WebSocket received:", message.data);
-      handleWebSocketData(message.data); // Handle the incoming WebSocket data
+      handleWebSocketData(message.data);
     };
     ws.onerror = (error) => {
       console.error("WebSocket error:", error);
@@ -75,11 +74,10 @@ const SwitchMicButton = ({
 
   const handleWebSocketData = (data) => {
     try {
-      const parsedData = JSON.parse(data); // Parse the WebSocket data
-      const transformedData = transformObjectKeys(parsedData); // Transform the keys
+      const parsedData = JSON.parse(data);
+      const transformedData = transformObjectKeys(parsedData);
 
       if (JSON.stringify(transformedData) !== "{}") {
-        // Use the function form of setGridDataTest to access the latest state
         setGridDataTest((prevGridData) => {
           const updatedData = prevGridData.map((item) => ({
             ...item,
@@ -101,7 +99,7 @@ const SwitchMicButton = ({
           }));
 
           console.log("Updated grid data:", updatedData);
-          return updatedData; // Return the updated state
+          return updatedData;
         });
       } else {
         console.log("No data to update from WebSocket.");
@@ -111,20 +109,18 @@ const SwitchMicButton = ({
     }
   };
 
-  const startRecognition = () => {
+  const createRecognizer = () => {
     const speechConfig = SpeechSDK.SpeechConfig.fromSubscription(
       subscriptionKey,
       serviceRegion
     );
-
     speechConfig.speechRecognitionLanguage = "en-IN";
-
     const audioConfig = SpeechSDK.AudioConfig.fromDefaultMicrophoneInput();
-    const speechRecognizer = new SpeechSDK.SpeechRecognizer(
-      speechConfig,
-      audioConfig
-    );
+    return new SpeechSDK.SpeechRecognizer(speechConfig, audioConfig);
+  };
 
+  const startRecognition = () => {
+    const speechRecognizer = createRecognizer();
     setRecognizer(speechRecognizer);
 
     speechRecognizer.recognizing = (s, e) => {
