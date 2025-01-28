@@ -385,6 +385,7 @@ const JobPerformer = () => {
             performer: activity.performer,
             attachmentData: activity.activityFileData,
             enforce: activity.enforce,
+            enforceStartDuration: activity.enforceStartDuration,
             expectedStartTimeForBuffer: expectedStartTime, //start time for buffered activities
             durationToStart:
               expectedStartTime &&
@@ -734,9 +735,9 @@ const JobPerformer = () => {
                                     setTabvalue(newValue)
                                   }
                                   visibleScrollbar
-                                  // variant="scrollable"
-                                  // scrollButtons="auto"
-                                  // aria-label="scrollable auto tabs example"
+                                  variant="scrollable"
+                                  scrollButtons="auto"
+                                  aria-label="scrollable auto tabs example"
                                   
                                 >
                                   {/* tab to show enforced activities */}
