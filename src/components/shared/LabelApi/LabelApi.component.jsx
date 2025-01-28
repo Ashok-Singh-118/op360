@@ -287,9 +287,25 @@ function LabelApi({
 
     let api = "";
     if (cellObj.cell !== null) {
-      api = await findSQL(cellObj.cell.apiUrl, cellObj.cell, gridDataTest);
+      console.log(
+        "cell OBJ autoRefresh api : ",
+        cellObj.cell.apiUrl || cellObj.cell.depExpressionLogic
+      );
+      api = await findSQL(
+        cellObj.cell.apiUrl || cellObj.cell.depExpressionLogic,
+        cellObj.cell,
+        gridDataTest
+      );
     } else {
-      api = await findSQL(elem.apiUrl, elem.cell, gridDataTest);
+      console.log(
+        "cell obj else autoRefresh api : ",
+        cellObj.cell.apiUrl || cellObj.cell.depExpressionLogic
+      );
+      api = await findSQL(
+        elem.apiUrl || elem.depExpressionLogic,
+        elem.cell,
+        gridDataTest
+      );
     }
 
     try {
@@ -331,9 +347,25 @@ function LabelApi({
 
     let api = "";
     if (cellObj.cell !== null) {
-      api = await findSQL(cellObj.cell.apiUrl, cellObj.cell, gridDataTest);
+      console.log(
+        "Initial data in api : ",
+        cellObj.cell.apiUrl || cellObj.cell.depExpressionLogic
+      );
+      api = await findSQL(
+        cellObj.cell.apiUrl || cellObj.cell.depExpressionLogic,
+        cellObj.cell,
+        gridDataTest
+      );
     } else {
-      api = await findSQL(elem.apiUrl, elem.cell, gridDataTest);
+      console.log(
+        "else Initial data in api : ",
+        cellObj.cell.apiUrl || cellObj.cell.depExpressionLogic
+      );
+      api = await findSQL(
+        elem.apiUrl || elem.depExpressionLogic,
+        elem.cell,
+        gridDataTest
+      );
     }
 
     try {

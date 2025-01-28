@@ -53,7 +53,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
   const [resultArray, setResultArray] = useState([]);
   const loggedInUser = getCurrentUser();
   useEffect(() => {
-    setSelectedCells(new Set());
+    // setSelectedCells(new Set());
     console.log("toggled cell in UseEffect : ", toggledCell);
     const filteredArray = [];
     console.log("selected cells in useEffect  : ", selectedCells);
@@ -124,7 +124,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
     }
 
     if (clickedCell) {
-      setSelectedCells(new Set());
+      // setSelectedCells(new Set());
       // sheetDetails.forEach((form) => {
       //   form.cellInfo.forEach((cell) => {
       //     // Loop through each selected cell and match the cellId
@@ -150,26 +150,28 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
       //   });
       // }
       // setSelectedCells(updatedSelectedCells);
-
-      sheetDetails.forEach((form) => {
-        form.cellInfo.forEach((sheetCell) => {
-          if (
-            sheetCell.dependentFields &&
-            sheetCell.dependentFields.some(
-              (depField) => depField.cellId === clickedCell.cellId
-            )
-          ) {
-            console.log("sheetCell : ", sheetCell);
-            selectedCells.add(sheetCell.cellId); // Directly add the dependent field's cellId to the set
-          }
+      console.log("selectedCells.length : ", Array.from(selectedCells).length);
+      if (Array.from(selectedCells).length === 0) {
+        console.log("I am True");
+        sheetDetails.forEach((form) => {
+          form.cellInfo.forEach((sheetCell) => {
+            if (
+              sheetCell.dependentFields &&
+              sheetCell.dependentFields.some(
+                (depField) => depField.cellId === clickedCell.cellId
+              )
+            ) {
+              console.log("sheetCell : ", sheetCell);
+              selectedCells.add(sheetCell.cellId); // Directly add the dependent field's cellId to the set
+            }
+          });
         });
-      });
 
-      console.log("Selected Cell on Clicked : ", selectedCells);
+        console.log("Selected Cell on Clicked : ", selectedCells);
 
-      // Update the state with the updated selectedCells set
-      setSelectedCells(new Set(selectedCells));
-
+        // Update the state with the updated selectedCells set
+        setSelectedCells(new Set(selectedCells));
+      }
       sheetDetails.forEach((form) => {
         form.cellInfo.forEach((cell) => {
           // Loop through each selected cell and match the cellId
@@ -1737,6 +1739,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
             setSwitchStates={setSwitchStates}
             setToggledCell={setToggledCell}
             setSelectedCells={setSelectedCells}
+            selectedCells={selectedCells}
             depDataList={resultArray}
             setResultArray={setResultArray}
           />

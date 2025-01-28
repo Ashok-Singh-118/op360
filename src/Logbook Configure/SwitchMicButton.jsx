@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./SwitchButton.css";
 import MicIcon from "@mui/icons-material/Mic";
 import MicOffIcon from "@mui/icons-material/MicOff";
@@ -24,36 +24,65 @@ const SwitchMicButton = ({
   const [interimResult, setInterimResult] = useState("");
   const [socket, setSocket] = useState(null);
 
-  const excelReferenceToCellId = (excelRef) => {
+  // Initialize WebSocket
+  useEffect(() => {
+    console.log("I M IN USE_EFFECT");
+    const ws = new WebSocket("ws://192.168.68.68:5000/ws");
+    ws.onopen = () => {
+      console.log("WebSocket connection established.");
+    };
+    ws.onmessage = (message) => {
+      console.log("WebSocket received:", message.data);
+      handleWebSocketData(message.data); // Handle the incoming WebSocket data
+    };
+    ws.onerror = (error) => {
+      console.error("WebSocket error:", error);
+    };
+    ws.onclose = () => {
+      console.log("WebSocket connection closed.");
+    };
+    setSocket(ws);
+
+    return () => {
+      ws.close();
+    };
+  }, []);
+
+  function excelReferenceToCellId(excelRef) {
     const match = excelRef.match(/^([A-Z]+)(\d+)$/);
-    if (!match) throw new Error("Invalid Excel reference format.");
+    if (!match) {
+      throw new Error("Invalid Excel reference format.");
+    }
     const columnLetters = match[1];
     const row = match[2];
+
     let col = 0;
     for (let i = 0; i < columnLetters.length; i++) {
       col *= 26;
       col += columnLetters.charCodeAt(i) - 65 + 1;
     }
-    return `_${row}_${col}`;
-  };
 
-  const transformObjectKeys = (obj) => {
+    return `_${row}_${col}`;
+  }
+
+  function transformObjectKeys(obj) {
     const transformedObj = {};
     for (const [key, value] of Object.entries(obj)) {
       const newKey = excelReferenceToCellId(key);
       transformedObj[newKey] = value;
     }
     return transformedObj;
-  };
+  }
 
   const handleWebSocketData = (data) => {
     try {
-      const parsedData = JSON.parse(data);
-      const transformedData = transformObjectKeys(parsedData);
+      const parsedData = JSON.parse(data); // Parse the WebSocket data
+      const transformedData = transformObjectKeys(parsedData); // Transform the keys
 
       if (JSON.stringify(transformedData) !== "{}") {
-        setGridDataTest((prevGridData) =>
-          prevGridData.map((item) => ({
+        // Use the function form of setGridDataTest to access the latest state
+        setGridDataTest((prevGridData) => {
+          const updatedData = prevGridData.map((item) => ({
             ...item,
             cellData: item.cellData.map((cell) => {
               if (
@@ -70,8 +99,11 @@ const SwitchMicButton = ({
               }
               return cell;
             }),
-          }))
-        );
+          }));
+
+          console.log("Updated grid data:", updatedData);
+          return updatedData; // Return the updated state
+        });
       } else {
         console.log("No data to update from WebSocket.");
       }
@@ -81,38 +113,33 @@ const SwitchMicButton = ({
   };
 
   const startRecognition = () => {
-    // Initialize WebSocket for this session
-    const ws = new WebSocket("ws://192.168.68.68:5000/ws");
-    ws.onopen = () => console.log("WebSocket connection established.");
-    ws.onmessage = (message) => handleWebSocketData(message.data);
-    ws.onerror = (error) => console.error("WebSocket error:", error);
-    ws.onclose = () => console.log("WebSocket connection closed.");
-    setSocket(ws);
-
-    // Initialize Azure Speech Recognizer for this session
     const speechConfig = SpeechSDK.SpeechConfig.fromSubscription(
       subscriptionKey,
       serviceRegion
     );
+
     speechConfig.speechRecognitionLanguage = "en-IN";
+
     const audioConfig = SpeechSDK.AudioConfig.fromDefaultMicrophoneInput();
     const speechRecognizer = new SpeechSDK.SpeechRecognizer(
       speechConfig,
       audioConfig
     );
+
     setRecognizer(speechRecognizer);
 
-    // Speech Recognition Event Handlers
     speechRecognizer.recognizing = (s, e) => {
       setInterimResult(e.result.text);
     };
+
     speechRecognizer.recognized = (s, e) => {
       if (e.result.reason === SpeechSDK.ResultReason.RecognizedSpeech) {
         const finalText = e.result.text;
         setTranscription((prev) => `${prev} ${finalText}`);
         setInterimResult("");
-        if (ws.readyState === WebSocket.OPEN) {
-          ws.send(finalText);
+
+        if (socket && socket.readyState === WebSocket.OPEN) {
+          socket.send(finalText);
           console.log("Sent to WebSocket:", finalText);
         }
       } else if (e.result.reason === SpeechSDK.ResultReason.NoMatch) {
@@ -120,7 +147,6 @@ const SwitchMicButton = ({
       }
     };
 
-    // Start Recognition
     speechRecognizer.startContinuousRecognitionAsync();
   };
 
@@ -132,10 +158,6 @@ const SwitchMicButton = ({
         setInterimResult("");
         setTranscription("");
       });
-    }
-    if (socket) {
-      socket.close();
-      setSocket(null);
     }
   };
 

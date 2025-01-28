@@ -29,6 +29,10 @@ import { extendTokenExpiration } from "../helper/AuthService";
 import SwitchButton from "./SwitchButton";
 import HomeIcon from "@mui/icons-material/Home"; // Import home icon
 import LogbookMaster from "./LogbookMaster";
+import SwitchMicButton from "./SwitchMicButton";
+import MicIcon from "@mui/icons-material/Mic";
+import MicOffIcon from "@mui/icons-material/MicOff";
+import MicSwitch from "./MicSwitch";
 const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   console.log("tableForm : ", tableForm);
   const [isFileUploaded, setIsFileUploaded] = useState(false);
@@ -710,6 +714,17 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                     }
                     className="LogbookGridStyle"
                   >
+                    {/* <h3> Below Mic is just for testing</h3> */}
+                    <MicSwitch
+                      isPublicAccess={false}
+                      setIsPublicAccess={setIsPublicAccess}
+                      offLabel="Mic OFF"
+                      onLabel="Mic ON"
+                      OffIcon={MicOffIcon}
+                      OnIcon={MicIcon}
+                      // updatedGridDataTest={gridDataTest}
+                      // setGridDataTest={setGridDataTest}
+                    />
                     <PickListDemo
                       data={sheetDetails}
                       textAreaValue={textAreaValue}

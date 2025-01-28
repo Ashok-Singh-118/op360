@@ -33,6 +33,7 @@ function Label({
   findSQL,
   getQueryResultForGlobalCellUpdate,
 }) {
+  console.log("Label Call");
   let cellObj = pollObj.find((item) => {
     // console.log("item.cell.cellId", item.cell.cellId);
     return elem.cellId === item.cell.cellId;
@@ -46,7 +47,12 @@ function Label({
 
   useInterval(
     async () => {
-      let sql = await findSQL(cellObj.cell.depSql, cellObj.cell, gridDataTest);
+      console.log("In My Label : ", cellObj.cell);
+      let sql = await findSQL(
+        cellObj.cell.depExpressionLogic,
+        cellObj.cell,
+        gridDataTest
+      );
       let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
       console.log("sqlRes", sqlRes);
       setGridDataTest((prevArray) => {

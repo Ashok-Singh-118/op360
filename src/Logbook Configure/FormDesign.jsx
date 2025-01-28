@@ -38,10 +38,12 @@ const FormDesign = ({
   setSwitchStates,
   setToggledCell,
   setSelectedCells,
+  selectedCells,
   depDataList,
   setResultArray,
 }) => {
   console.log("result array : ", depDataList);
+  console.log("My Slected Cells : ", selectedCells);
   const fileUploadRef = useRef(null);
   // States and their setters
   const [cellName, setCellName] = useState("");
