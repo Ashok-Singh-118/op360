@@ -433,57 +433,58 @@ const JobAssign = () => {
   }, []);
 
   
-
-
-  useEffect(() => {
+  const createEventSource = () => {
     const tenantId = getTenantID();
     const JOB_API = process.env.REACT_APP_JOBAPI;
+    const eventSource = new EventSourcePolyfill(`${JOB_API}/jobs/sse/${tenantId}`, {
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+        },
+    });
+
+    // Event listener for incoming messages
+    eventSource.onmessage = (event) => {
+        try {
+          
+            const newJobs = JSON.parse(event.data); // Assuming the server sends JSON data
+// console.log("New job data received:", newJobs);
+         if (newJobs) {
+          // console.warn('Main Jobs are updated')
+           fetchAllCalendarEvents(newJobs);
+          setAllJobs(newJobs); // Update state with new jobs
+            }
+           
+        } catch (error) {
+            // console.error("Error parsing job data:", error);
+           
+        }
+    };
+
+    // Error handling for EventSource
+    eventSource.onerror = (error) => {
+      console.error("Error in SSE connection:", error);
+      // if(eventSource)
+      //   eventSource.close();  // Close the current connection
+console.log('eventSource.readyState',eventSource.readyState)
+      if (eventSource.readyState === EventSource.CONNECTING) {
+        console.warn("SSE connection is trying to connect.");
+    } else{
+        console.warn("SSE connection is closed.");
+        eventSource.close(); 
+    }
+      
+      // Re-attempt connection after delay
+      // setTimeout(createEventSource, 5000); // Reconnect after 5 seconds
+  };
+
+    return eventSource;
+};
+
+  useEffect(() => {
+   
  
     // Function to create a new EventSource
-    const createEventSource = () => {
-        const eventSource = new EventSourcePolyfill(`${JOB_API}/jobs/sse/${tenantId}`, {
-            headers: {
-                Authorization: `Bearer ${localStorage.getItem("token")}`
-            },
-        });
- 
-        // Event listener for incoming messages
-        eventSource.onmessage = (event) => {
-            try {
-              
-                const newJobs = JSON.parse(event.data); // Assuming the server sends JSON data
-// console.log("New job data received:", newJobs);
-             if (newJobs) {
-              // console.warn('Main Jobs are updated')
-               fetchAllCalendarEvents(newJobs);
-              setAllJobs(newJobs); // Update state with new jobs
-                }
-               
-            } catch (error) {
-                // console.error("Error parsing job data:", error);
-               
-            }
-        };
- 
-        // Error handling for EventSource
-        eventSource.onerror = (error) => {
-          console.error("Error in SSE connection:", error);
-          // if(eventSource)
-          //   eventSource.close();  // Close the current connection
-// console.log('eventSource.readyState',eventSource.readyState)
-          if (eventSource.readyState === EventSource.CONNECTING) {
-            console.warn("SSE connection is trying to connect.");
-        } else{
-            console.warn("SSE connection is closed.");
-            eventSource.close(); 
-        }
-          
-          // Re-attempt connection after delay
-          // setTimeout(createEventSource, 5000); // Reconnect after 5 seconds
-      };
- 
-        return eventSource;
-    };
+   
  
     const eventSource = createEventSource();
  
@@ -1694,8 +1695,9 @@ const JobAssign = () => {
             justifyContent: isMobile ? "center" : "",
           }}
         >
-          {arg.event.extendedProps.eventStatus?.toLowerCase() ===
-            "rejected" && (
+          {(arg.event.extendedProps.eventStatus?.toLowerCase() ===
+            "rejected" || arg.event.extendedProps.eventStatus?.toLowerCase() ===
+            "aborted") && (
             <Tooltip title="Job Rejected">
               <DangerousIcon
                 fontSize="small"
@@ -2737,8 +2739,8 @@ const JobAssign = () => {
                           variant="contained"
                           size="small"
                           color={
-                            eventJobDetails.jobStatus.toLowerCase() ===
-                            "rejected"
+                           ( eventJobDetails.jobStatus.toLowerCase() ===
+                            "rejected" || eventJobDetails.jobStatus.toLowerCase() === 'aborted')
                               ? "error"
                               : eventJobDetails.jobStatus.toLowerCase() ===
                                 "completed"
@@ -2747,8 +2749,9 @@ const JobAssign = () => {
                           }
                           label={eventJobDetails.jobStatus}
                           icon={
-                            eventJobDetails.jobStatus.toLowerCase() ===
-                            "rejected" ? (
+                           ( eventJobDetails.jobStatus.toLowerCase() ===
+                            "rejected" ||eventJobDetails.jobStatus.toLowerCase() ===
+                            "aborted")? (
                               <DangerousIcon />
                             ) : eventJobDetails.jobStatus.toLowerCase() ===
                               "completed" ? (
