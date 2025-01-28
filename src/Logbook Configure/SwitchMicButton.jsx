@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./SwitchButton.css";
 import MicIcon from "@mui/icons-material/Mic";
 import MicOffIcon from "@mui/icons-material/MicOff";
+import * as SpeechSDK from "microsoft-cognitiveservices-speech-sdk";
 
 const SwitchMicButton = ({
   isPublicAccess = false,
@@ -10,110 +11,166 @@ const SwitchMicButton = ({
   onLabel = "Mic ON",
   OffIcon = MicOffIcon,
   OnIcon = MicIcon,
+  updatedGridDataTest,
+  setGridDataTest,
 }) => {
-  const [isDay, setIsDay] = useState(isPublicAccess);
-  const [mediaStream, setMediaStream] = useState(null);
-  const [recorder, setRecorder] = useState(null);
-  const [audioBlob, setAudioBlob] = useState(null);
-  const [transcription, setTranscription] = useState("");
-  const [recognition, setRecognition] = useState(null);
+  const subscriptionKey =
+    "D4fvUDK3hnHElKGCSADuSBvZrDvzxjKgBbeVayGqW9AvxYFk3ahcJQQJ99AKACYeBjFXJ3w3AAAYACOGkbZq";
+  const serviceRegion = "eastus";
 
-  const toggleSwitch = async () => {
+  const [isDay, setIsDay] = useState(isPublicAccess);
+  const [recognizer, setRecognizer] = useState(null);
+  const [transcription, setTranscription] = useState("");
+  const [interimResult, setInterimResult] = useState("");
+  const [socket, setSocket] = useState(null);
+
+  // Initialize WebSocket
+  useEffect(() => {
+    const ws = new WebSocket("ws://192.168.68.68:5000/ws");
+    ws.onopen = () => {
+      console.log("WebSocket connection established.");
+    };
+    ws.onmessage = (message) => {
+      console.log("WebSocket received:", message.data);
+      handleWebSocketData(message.data); // Handle the incoming WebSocket data
+    };
+    ws.onerror = (error) => {
+      console.error("WebSocket error:", error);
+    };
+    ws.onclose = () => {
+      console.log("WebSocket connection closed.");
+    };
+    setSocket(ws);
+
+    return () => {
+      ws.close();
+    };
+  }, []);
+
+  function excelReferenceToCellId(excelRef) {
+    const match = excelRef.match(/^([A-Z]+)(\d+)$/);
+    if (!match) {
+      throw new Error("Invalid Excel reference format.");
+    }
+    const columnLetters = match[1];
+    const row = match[2];
+
+    let col = 0;
+    for (let i = 0; i < columnLetters.length; i++) {
+      col *= 26;
+      col += columnLetters.charCodeAt(i) - 65 + 1;
+    }
+
+    return `_${row}_${col}`;
+  }
+
+  function transformObjectKeys(obj) {
+    const transformedObj = {};
+    for (const [key, value] of Object.entries(obj)) {
+      const newKey = excelReferenceToCellId(key);
+      transformedObj[newKey] = value;
+    }
+    return transformedObj;
+  }
+
+  const handleWebSocketData = (data) => {
+    try {
+      const parsedData = JSON.parse(data); // Parse the WebSocket data
+      const transformedData = transformObjectKeys(parsedData); // Transform the keys
+
+      if (JSON.stringify(transformedData) !== "{}") {
+        // Use the function form of setGridDataTest to access the latest state
+        setGridDataTest((prevGridData) => {
+          const updatedData = prevGridData.map((item) => ({
+            ...item,
+            cellData: item.cellData.map((cell) => {
+              if (
+                transformedData.hasOwnProperty(cell.cellId) ||
+                transformedData.hasOwnProperty(cell.aliasId)
+              ) {
+                return {
+                  ...cell,
+                  value:
+                    transformedData[cell.cellId] !== undefined
+                      ? transformedData[cell.cellId]
+                      : transformedData[cell.aliasId],
+                };
+              }
+              return cell;
+            }),
+          }));
+
+          console.log("Updated grid data:", updatedData);
+          return updatedData; // Return the updated state
+        });
+      } else {
+        console.log("No data to update from WebSocket.");
+      }
+    } catch (error) {
+      console.error("Error processing WebSocket data:", error);
+    }
+  };
+
+  const startRecognition = () => {
+    const speechConfig = SpeechSDK.SpeechConfig.fromSubscription(
+      subscriptionKey,
+      serviceRegion
+    );
+
+    speechConfig.speechRecognitionLanguage = "en-IN";
+
+    const audioConfig = SpeechSDK.AudioConfig.fromDefaultMicrophoneInput();
+    const speechRecognizer = new SpeechSDK.SpeechRecognizer(
+      speechConfig,
+      audioConfig
+    );
+
+    setRecognizer(speechRecognizer);
+
+    speechRecognizer.recognizing = (s, e) => {
+      setInterimResult(e.result.text);
+    };
+
+    speechRecognizer.recognized = (s, e) => {
+      if (e.result.reason === SpeechSDK.ResultReason.RecognizedSpeech) {
+        const finalText = e.result.text;
+        setTranscription((prev) => `${prev} ${finalText}`);
+        setInterimResult("");
+
+        if (socket && socket.readyState === WebSocket.OPEN) {
+          socket.send(finalText);
+          console.log("Sent to WebSocket:", finalText);
+        }
+      } else if (e.result.reason === SpeechSDK.ResultReason.NoMatch) {
+        console.log("No speech recognized.");
+      }
+    };
+
+    speechRecognizer.startContinuousRecognitionAsync();
+  };
+
+  const stopRecognition = () => {
+    if (recognizer) {
+      recognizer.stopContinuousRecognitionAsync(() => {
+        console.log("Recognition stopped.");
+        setRecognizer(null);
+        setInterimResult("");
+        setTranscription("");
+      });
+    }
+  };
+
+  const toggleSwitch = () => {
     const newState = !isDay;
     console.log("Toggle state:", newState);
-
     setIsPublicAccess(newState);
     setIsDay(newState);
 
     if (newState) {
-      try {
-        console.log("Requesting microphone access...");
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: true,
-        });
-        setMediaStream(stream);
-
-        // Start recording
-        const mediaRecorder = new MediaRecorder(stream);
-        setRecorder(mediaRecorder);
-
-        const chunks = [];
-        mediaRecorder.ondataavailable = (event) => {
-          chunks.push(event.data);
-        };
-
-        mediaRecorder.onstop = () => {
-          const blob = new Blob(chunks, { type: "audio/webm" });
-          setAudioBlob(blob);
-          console.log("Recording saved.");
-          //   downloadAudio(blob); // Save the recording
-        };
-
-        mediaRecorder.start();
-        console.log("Microphone enabled and recording started.");
-
-        // Initialize speech recognition
-        const SpeechRecognition =
-          window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRecognition) {
-          console.error(
-            "Speech Recognition API is not supported in this browser."
-          );
-          return;
-        }
-
-        const recognitionInstance = new SpeechRecognition();
-        setRecognition(recognitionInstance);
-        recognitionInstance.lang = "en-US"; // Set language
-        recognitionInstance.continuous = true; // Keep listening
-        recognitionInstance.interimResults = true; // Get partial results
-
-        recognitionInstance.onresult = (event) => {
-          const interimTranscription = Array.from(event.results)
-            .map((result) => result[0].transcript)
-            .join(" ");
-          setTranscription(interimTranscription);
-          console.log("Transcription:", interimTranscription);
-        };
-
-        recognitionInstance.start();
-        console.log("Speech recognition started.");
-      } catch (error) {
-        console.error("Failed to enable the microphone:", error.message);
-      }
+      startRecognition();
     } else {
-      console.log("Disabling microphone...");
-
-      // Stop speech recognition
-      if (recognition) {
-        recognition.stop();
-        setTranscription();
-        console.log("Speech recognition stopped.");
-      }
-
-      // Stop recording
-      if (recorder && recorder.state !== "inactive") {
-        recorder.stop();
-        console.log("Recording stopped.");
-      }
-
-      // Stop microphone stream
-      if (mediaStream) {
-        mediaStream.getTracks().forEach((track) => track.stop());
-        setMediaStream(null);
-      }
+      stopRecognition();
     }
-  };
-
-  const downloadAudio = (blob) => {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.style.display = "none";
-    a.href = url;
-    a.download = "recording.webm"; // File name for the recording
-    document.body.appendChild(a);
-    a.click();
-    URL.revokeObjectURL(url);
   };
 
   return (
@@ -127,10 +184,15 @@ const SwitchMicButton = ({
           {isDay ? onLabel : offLabel}
         </span>
       </div>
-      <div>
-        {/* <h3>Live Transcription:</h3> */}
-        {/* <p>{transcription}</p> */}
-      </div>
+      {isDay && (
+        <div className="transcription-container">
+          <p>Transcription:</p>
+          <div className="transcription-text">
+            {transcription}{" "}
+            <span className="interim-text">{interimResult}</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

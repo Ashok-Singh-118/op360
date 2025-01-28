@@ -60,4 +60,8 @@
     right: 15px; /* Opposite side for night */
     color: #2c3e50;
   }
+  .interim-text {
+    color: gray;
+    font-style: italic;
+  }
   
