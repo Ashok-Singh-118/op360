@@ -27,7 +27,7 @@ const SwitchMicButton = ({
   // Initialize WebSocket
   useEffect(() => {
     console.log("I M IN USE_EFFECT");
-    const ws = new WebSocket("ws://192.168.68.68:5000/ws");
+    const ws = new WebSocket("ws://op360.greenware.app:5000/ws");
     ws.onopen = () => {
       console.log("WebSocket connection established.");
     };

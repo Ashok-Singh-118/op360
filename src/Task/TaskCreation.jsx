@@ -84,6 +84,13 @@ import {
   getAllGroupDetails, // Function to fetch all group details.
 } from "../UserModuleUpdated/UsermoduleApi"; // Importing user module-related API functions from the UsermoduleApi module.
 import CustomNode from "./CustomNode";
+import SwitchButton from "../Logbook Configure/SwitchButton";
+import MicIcon from "@mui/icons-material/Mic";
+import MicOffIcon from "@mui/icons-material/MicOff";
+import GroupIcon from "@mui/icons-material/Group";
+import PersonIcon from "@mui/icons-material/Person";
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import AccessAlarmIcon from "@mui/icons-material/AccessAlarm";
 
 export default function TaskCreation({ dbTaskDetails }) {
   // Main function component for Task Creation, takes dbTaskDetails as a prop.
@@ -107,6 +114,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [minutes, setMinutes] = useState(0); // State to store the input minutes value.
   const [hours, setHours] = useState(0); // State to store the input hours value.
   const [buffer, setBuffer] = useState(0); // State to store buffer time for the task or activity.
+  const [enforceStartDuration, setEnforceStartDuration] = useState(0); // State to store buffer time for the task or activity.
   const [taskTotalDuration, setTaskTotalDuration] = useState(0); // State to store the total calculated duration of the task.
   const [assetGroups, setAssetGroups] = useState([]); // State to store the list of asset groups.
   const [taskList, setTaskList] = useState([]); // State to store the list of tasks.
@@ -139,7 +147,7 @@ export default function TaskCreation({ dbTaskDetails }) {
   const [selectedGroups, setSelectedGroups] = useState(""); // State to store the selected groups.
   const [activeStep, setActiveStep] = useState(0); // State to control the current active step in a stepper component.
   const [logbookIdListMap, setLogbookIdListMap] = useState([]); // State to store the map of logbook IDs.
-  const [activeIndex, setActiveIndex] = useState(0); // State to control the active index in a tab view or stepper.
+  const [activeIndex, setActiveIndex] = useState(1); // State to control the active index in a tab view or stepper.
 
   const [initXpos, setInitXpos] = useState(0); // State to store the initial X position for graphical components.
   const [initYpos, setInitYpos] = useState(0); // State to store the initial Y position for graphical components.
@@ -153,6 +161,8 @@ export default function TaskCreation({ dbTaskDetails }) {
   const debounceTimeout = useRef(null); // Ref for managing debounce timeouts.
   const [nameError, setNameError] = useState(false); // State to track whether there's an error in the task name.
   const [abbrError, setAbbrError] = useState(false); // State to track whether there's an error in the activity abbreviation.
+
+  const [isPublicAccess, setIsPublicAccess] = useState(false);
 
   const theme = useTheme(); // Hook to access the current theme settings.
   const isMobile = useMediaQuery(theme.breakpoints.down("sm")); // Hook to detect if the screen size is mobile based on the theme's breakpoints.
@@ -292,6 +302,13 @@ export default function TaskCreation({ dbTaskDetails }) {
   }, [selectedAssetGroup]); // Runs this effect whenever `selectedAssetGroup` changes.
 
   // Objective: This useEffect is used to filter group details based on the selected node and update the group list accordingly.
+  // useEffect(() => {
+  //   if (isPublicAccess) {
+  //     setEnforceStartDuration(0);
+  //   } else {
+  //     setBuffer(0);
+  //   }
+  // }, [isPublicAccess]); // Runs this effect whenever `selectedAssetGroup` changes.
 
   useEffect(() => {
     async function filterGroupsById() {
@@ -1288,6 +1305,7 @@ export default function TaskCreation({ dbTaskDetails }) {
             : activityLogbook,
         enforce: checked,
         buffer: buffer,
+        enforceStartDuration: enforceStartDuration,
         duration: duration,
         minutes: minutes,
         hours: hours,
@@ -1332,6 +1350,8 @@ export default function TaskCreation({ dbTaskDetails }) {
     setHours(0);
     setMinutes(0);
     setBuffer(0);
+    setIsPublicAccess(false);
+    setEnforceStartDuration(0);
     setAssetLogbookData([]);
     setWithoutAssetLogbookData([]);
     setSelectedLogbooks("");
@@ -1398,12 +1418,16 @@ export default function TaskCreation({ dbTaskDetails }) {
     );
 
     if (foundActivity) {
+      // console.log("My Found Activity : ", foundActivity);
+      // console.log("withoutAssetLogbookData : ", withoutAssetLogbookData);
       // Populate the activity abbreviation and other properties for editing
       setActivityAbbr(foundActivity.actAbrv);
       setActivityName(foundActivity.activityName);
 
       setMinutes(foundActivity.duration % 60);
       setBuffer(foundActivity.buffer);
+      setIsPublicAccess(foundActivity?.enforceStartDuration > 0 ? true : false);
+      setEnforceStartDuration(foundActivity.enforceStartDuration);
       setChecked(foundActivity.enforce);
       setHours(Math.floor(foundActivity.duration / 60));
       setDlgVisible(true);
@@ -1541,6 +1565,7 @@ export default function TaskCreation({ dbTaskDetails }) {
             : activityLogbook,
         enforce: checked,
         buffer: buffer,
+        enforceStartDuration: enforceStartDuration,
         duration: duration,
         minutes: minutes,
         hours: hours,
@@ -1661,6 +1686,8 @@ export default function TaskCreation({ dbTaskDetails }) {
     setHours(0);
     setMinutes(0);
     setBuffer(0);
+    setIsPublicAccess(false);
+    setEnforceStartDuration(0);
     setAssetLogbookData([]);
     setSelectedLogbooks("");
     setChecked();
@@ -2410,6 +2437,11 @@ export default function TaskCreation({ dbTaskDetails }) {
                                   header="Buffer(Minutes)"
                                   sortable
                                 />
+                                <Column
+                                  field="enforceStartDuration"
+                                  header="Enforce start(Minutes)"
+                                  sortable
+                                />
                                 {/* <Column
                                   field="enforce"
                                   header="Enforce"
@@ -2586,7 +2618,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                               />
                             </DataTable>
                           )}
-                          {withoutAssetLogbookData?.length !== 0 && ( // Check if there are existing groups without asset logbooks
+                          {withoutAssetLogbookData?.groups !== undefined && ( // Check if there are existing groups without asset logbooks
                             <DataTable
                               showGridlines // Show gridlines in the table
                               className="UserInfoTableStyle dataTableStyle" // Custom styles for table
@@ -2681,24 +2713,63 @@ export default function TaskCreation({ dbTaskDetails }) {
                             </div>
                           </div>
                         </Fieldset>
-                        <Fieldset
-                          className="fieldSetStyle" // Custom styles for fieldset
-                          style={{ marginTop: "0.5rem" }} // Margin on top
-                          legend="Buffer(minutes)" // Legend for the fieldset
-                        >
-                          <div className="flex-auto">
-                            <InputNumber
-                              inputStyle={{ width: "100%" }} // Full width input
-                              inputId="minmax-buttons" // Input ID
-                              value={buffer} // Controlled value for buffer
-                              onValueChange={(e) => setBuffer(e.value)} // Update buffer on change
-                              mode="decimal" // Decimal mode for input
-                              showButtons // Show increment/decrement buttons
-                              min={0} // Minimum value
-                              // max={100} // Maximum value
-                            />
-                          </div>
-                        </Fieldset>
+                        <br></br>
+                        <SwitchButton
+                          isPublicAccess={isPublicAccess}
+                          setIsPublicAccess={setIsPublicAccess}
+                          offLabel="Buffer"
+                          onLabel="Enforce"
+                          OffIcon={AccessTimeIcon}
+                          OnIcon={AccessAlarmIcon}
+                          setBuffer={setBuffer}
+                          setEnforceStartDuration={setEnforceStartDuration}
+                        />
+                        {!isPublicAccess && (
+                          <>
+                            <Fieldset
+                              className="fieldSetStyle" // Custom styles for fieldset
+                              style={{ marginTop: "0.5rem" }} // Margin on top
+                              legend="Buffer(minutes)" // Legend for the fieldset
+                            >
+                              <div className="flex-auto">
+                                <InputNumber
+                                  inputStyle={{ width: "100%" }} // Full width input
+                                  inputId="minmax-buttons" // Input ID
+                                  value={buffer} // Controlled value for buffer
+                                  onValueChange={(e) => setBuffer(e.value)} // Update buffer on change
+                                  mode="decimal" // Decimal mode for input
+                                  showButtons // Show increment/decrement buttons
+                                  min={0} // Minimum value
+                                  // max={100} // Maximum value
+                                />
+                              </div>
+                            </Fieldset>
+                          </>
+                        )}
+                        {isPublicAccess && (
+                          <>
+                            <Fieldset
+                              className="fieldSetStyle" // Custom styles for fieldset
+                              style={{ marginTop: "0.5rem" }} // Margin on top
+                              legend="Enforce(minutes)" // Legend for the fieldset
+                            >
+                              <div className="flex-auto">
+                                <InputNumber
+                                  inputStyle={{ width: "100%" }} // Full width input
+                                  inputId="minmax-buttons" // Input ID
+                                  value={enforceStartDuration} // Controlled value for enforce
+                                  onValueChange={(e) =>
+                                    setEnforceStartDuration(e.value)
+                                  } // Update enforce on change
+                                  mode="decimal" // Decimal mode for input
+                                  showButtons // Show increment/decrement buttons
+                                  min={0} // Minimum value
+                                  // max={100} // Maximum value
+                                />
+                              </div>
+                            </Fieldset>
+                          </>
+                        )}
                         <br />
                         <div
                           style={{
@@ -2804,7 +2875,10 @@ export default function TaskCreation({ dbTaskDetails }) {
                           onTabChange={handleTabChange} // Handler for tab change
                           className="tabViewStyle" // Custom styles for tab view
                         >
-                          <TabPanel header="With Asset">
+                          <TabPanel
+                            header="With Asset"
+                            disabled={treeData === null}
+                          >
                             {" "}
                             {/* Tab panel for assets */}
                             <div>

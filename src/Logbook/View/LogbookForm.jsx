@@ -186,21 +186,58 @@ function LogbookForm({ logData }) {
    * @param {Array} gridDataTest - The current grid data array containing cell information.
    * @param {Function} setGridDataTest - The state updater function to update the grid data.
    */
-  const onBooleanChange = (e, elem, gridDataTest, setGridDataTest) => {
-    setGridDataTest((prevArray) => {
-      return prevArray.map((item) => ({
-        ...item,
-        cellData: item.cellData.map((cell) => {
-          if (cell.cellId === elem.cellId) {
-            return {
-              ...cell,
-              tickVal: e.target.checked,
-            };
-          }
-          return cell;
-        }),
-      }));
-    });
+  const onBooleanChange = async (e, elem, gridDataTest, setGridDataTest) => {
+    console.log("elem in onBooleanChane  : ", elem);
+    // setGridDataTest((prevArray) => {
+    //   return prevArray.map((item) => ({
+    //     ...item,
+    //     cellData: item.cellData.map((cell) => {
+    //       if (cell.cellId === elem.cellId) {
+    //         console.log("boolean Cell ",{
+    //           ...cell,
+    //           // tickVal: e.target.checked,
+    //           value : e.target.checked,
+    //         })
+    //         return {
+    //           ...cell,
+    //           // tickVal: e.target.checked,
+    //           value : e.target.checked,
+    //         };
+
+    //       }
+    //       return cell;
+    //     }),
+    //   }));
+    // });
+
+    let updatedGridDataTest = gridDataTest.map((item) => ({
+      ...item,
+      cellData: item.cellData.map((cell) => {
+        if (cell.cellId === elem.cellId) {
+          // console.log("text value : ", e.target.value);
+          console.log("boolean Cell ", {
+            ...cell,
+            // tickVal: e.target.checked,
+            value: e.target.checked,
+          });
+          return {
+            ...cell,
+            value: e.target.checked,
+          };
+        }
+        return cell;
+      }),
+    }));
+    console.log("Updated grid data for text _3_2 : ", updatedGridDataTest);
+    await setGridDataTest(updatedGridDataTest);
+
+    if (elem.dependentFields) {
+      updatedGridDataTest = await processDependentFields(
+        elem.dependentFields,
+        updatedGridDataTest
+      );
+      setGridDataTest(updatedGridDataTest);
+    }
   };
 
   /**
@@ -2984,8 +3021,8 @@ function LogbookForm({ logData }) {
                         element.disabled =
                           disabled === 1 ||
                           disabled === "1" ||
-                          disabled === "true" ||
-                          disabled === "" ||
+                          disabled?.toLocaleLowerCase() === "true" ||
+                          // disabled === "" ||
                           disabled === true;
                         console.log("final disable status : ", disabled);
                       }
@@ -3754,7 +3791,8 @@ function LogbookForm({ logData }) {
                   {elem.editable && elem.fieldType === "Boolean" && (
                     <Checkbox
                       title={elem.aliasId}
-                      checked={elem.tickVal || false}
+                      // checked={elem.tickVal || false}
+                      checked={elem.value || false}
                       onChange={(e) =>
                         onBooleanChange(e, elem, gridDataTest, setGridDataTest)
                       }

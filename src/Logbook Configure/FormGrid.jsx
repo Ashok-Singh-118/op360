@@ -1724,7 +1724,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
             setSwitchStates({});
             setShowCheckbox(false);
             handleCancelCopyMode();
-            // setSelectedCells(new Set());
+            setSelectedCells(new Set());
             setResultArray([]);
           }}
         >
