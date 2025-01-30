@@ -340,6 +340,7 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
         // Step 1: Calculate the total duration for each sequence
         const sequenceDurationMap = activityList.reduce((acc, activity) => {
           const { sequence, duration, buffer,enforceStartDuration } = activity;
+          console.log('Enforce Start Duration:',enforceStartDuration,'Activity',activity);
           const totalDuration = duration + buffer +enforceStartDuration; // Add buffer to duration directly
           acc[sequence] = Math.max(acc[sequence] || 0, totalDuration); // Track the highest duration for the sequence
           return acc;
@@ -351,7 +352,7 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
           0
         );
       
-// console.log("Task Total Duration (with buffers):", total_activity_duration);
+console.log("Task Total Duration (with buffers):", total_activity_duration);
       
         return total_activity_duration;
       }
