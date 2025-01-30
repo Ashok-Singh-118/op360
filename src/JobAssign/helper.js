@@ -165,6 +165,7 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
             obj.actvtCount || 0,
             obj.actFile || null,
             obj.buffer || 0,
+            obj.enforceStartDuration || 0,
             obj.delayDueToBuffer || null,
             obj.enforce || false,
             obj.selectedAssetList || null,
@@ -181,7 +182,7 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
 /**
  * Creates an activity object with the specified attributes.
  */
-   export function createActivity(taskId, taskName, jobId, activityId, activityName, sequence, logbook, duration, xPos, yPos, performer, approver, scheduledActivityStartTime, scheduledActivityEndTime, actualActivityStartTime, actualActivityEndTime, notBelongToPerformer, notBelongToApprover, actvityStatus, isActvityBtnDisableOnCompletion, isActvityBtnDisbleForActvtOrder, actAbrv, available, performerAvlReasons, assetAvailable, assetAvlReasons, actualActvtyStrt, actualActvtEnd, reviewerActivityStartTime, reviewerActivityStopTime, remarks, assetId, assetName, assetIDList, assetNameList, groupOrDept, groupOrDeptName, performerType, getGroupOrDeptWisePerformer, completedActivity, pendingActivity, rejectedActivity, date, actvtCount, actFile, buffer, delayDueToBuffer, enforce, selectedAssetList, selectedAssetIdsList,activityUserGroupList,
+   export function createActivity(taskId, taskName, jobId, activityId, activityName, sequence, logbook, duration, xPos, yPos, performer, approver, scheduledActivityStartTime, scheduledActivityEndTime, actualActivityStartTime, actualActivityEndTime, notBelongToPerformer, notBelongToApprover, actvityStatus, isActvityBtnDisableOnCompletion, isActvityBtnDisbleForActvtOrder, actAbrv, available, performerAvlReasons, assetAvailable, assetAvlReasons, actualActvtyStrt, actualActvtEnd, reviewerActivityStartTime, reviewerActivityStopTime, remarks, assetId, assetName, assetIDList, assetNameList, groupOrDept, groupOrDeptName, performerType, getGroupOrDeptWisePerformer, completedActivity, pendingActivity, rejectedActivity, date, actvtCount, actFile, buffer,enforceStartDuration, delayDueToBuffer, enforce, selectedAssetList, selectedAssetIdsList,activityUserGroupList,
         activityDepartment,filterSelection) {
         return {
             taskId: taskId,
@@ -231,6 +232,7 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
             actvtCount: actvtCount,
             actFile: actFile,
             buffer: buffer,
+            enforceStartDuration: enforceStartDuration,
             delayDueToBuffer: delayDueToBuffer,
             enforce: enforce,
             selectedAssetList: selectedAssetList,

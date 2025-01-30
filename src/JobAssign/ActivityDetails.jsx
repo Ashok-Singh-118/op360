@@ -551,8 +551,7 @@ const handleFilterChange=(row,index,radioValue)=>
 
   return (
     <>
-     
-{/* The main parent div that returns the ActivityDetails component  */}
+      {/* The main parent div that returns the ActivityDetails component  */}
       <div
         style={{
           display: "flex",
@@ -561,7 +560,6 @@ const handleFilterChange=(row,index,radioValue)=>
           marginTop: "10px",
         }}
       >
-       
         <div>
           <Chip
             sx={{ fontWeight: "bold" }}
@@ -588,49 +586,61 @@ const handleFilterChange=(row,index,radioValue)=>
                 <StyledTableCell align="center">Activity Name</StyledTableCell>
                 {/* <StyledTableCell align="center">User Available</StyledTableCell> */}
                 <StyledTableCell align="center">Performer Type</StyledTableCell>
-                <StyledTableCell align="center" >
-                  <div style={{display:"flex",justifyContent: "center",alignItems:"center"}}>
-                  <span>Performer</span>
-                  {(currentActivityDetailsObject[0].performer.length > 0 ||
-                    currentActivityDetailsObject[0].groupOrDeptName.length >
-                      0) && (
-                    <div>
-                      <Tooltip
-                        title="Copy to all Performers"
-                        placement="top-start"
-                      >
-                        <IconButton
-                          color="primary"
-                          variant="outlined"
-                          onClick={handleCopyFirstRowPerformer}
+                <StyledTableCell align="center">
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <span>Performer</span>
+                    {(currentActivityDetailsObject[0].performer.length > 0 ||
+                      currentActivityDetailsObject[0].groupOrDeptName.length >
+                        0) && (
+                      <div>
+                        <Tooltip
+                          title="Copy to all Performers"
+                          placement="top-start"
                         >
-                          <ContentCopyIcon />
-                        </IconButton>
-                      </Tooltip>
-                    </div>
-                  )}
+                          <IconButton
+                            color="primary"
+                            variant="outlined"
+                            onClick={handleCopyFirstRowPerformer}
+                          >
+                            <ContentCopyIcon />
+                          </IconButton>
+                        </Tooltip>
+                      </div>
+                    )}
                   </div>
                 </StyledTableCell>
                 <StyledTableCell align="center">
-                <div style={{display:"flex",justifyContent: "center",alignItems:"center"}}>
-                <span>Approver</span>
-                { currentActivityDetailsObject[0].approver.length > 0 && (
-                          <div>
-                            <Tooltip
-                              title="Copy to all Approvers"
-                              placement="top-start"
-                            >
-                              <IconButton
-                                color="primary"
-                                variant="outlined"
-                                onClick={handleCopyFirstRowApprover}
-                              >
-                                <ContentCopyIcon />
-                              </IconButton>
-                            </Tooltip>
-                          </div>
-                        )}
-                        </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <span>Approver</span>
+                    {currentActivityDetailsObject[0].approver.length > 0 && (
+                      <div>
+                        <Tooltip
+                          title="Copy to all Approvers"
+                          placement="top-start"
+                        >
+                          <IconButton
+                            color="primary"
+                            variant="outlined"
+                            onClick={handleCopyFirstRowApprover}
+                          >
+                            <ContentCopyIcon />
+                          </IconButton>
+                        </Tooltip>
+                      </div>
+                    )}
+                  </div>
                 </StyledTableCell>
 
                 <StyledTableCell align="center">Select Asset</StyledTableCell>
@@ -655,14 +665,19 @@ const handleFilterChange=(row,index,radioValue)=>
                       {/* Bold sequence */}
                       {/* showing the buffer if present */}
                       <Tooltip
-                        title={
-                          // `Duration (minutes) : ${row.duration}` +
-                          row.buffer === 0
-                            ? ""
-                            : `Buffer (minutes) : ${row.buffer}`
-                        }
-                        placement="top-start"
-                      >
+  title={
+    row.buffer === 0 && row.enforceStartDuration === 0 ? (
+      ""
+    ) : (
+      <div style={{ backgroundColor: "white", padding: "5px", borderRadius: "5px", color: "black" }}>
+        {row.buffer > 0 && `Buffer: ${row.buffer} min`}
+        {/* {row.buffer > 0 && row.enforceStartDuration > 0 && " | "} */}
+        {row.enforceStartDuration > 0 && `Enforced Duration: ${row.enforceStartDuration} min`}
+      </div>
+    )
+  }
+  placement="top-start"
+>
                         <Chip
                           size="small"
                           color="info"
@@ -678,8 +693,7 @@ const handleFilterChange=(row,index,radioValue)=>
                   </StyledTableCell>
 
                   <StyledTableCell align="center">
-                    <ButtonGroup
-                    >
+                    <ButtonGroup>
                       <Tooltip title="Individuals">
                         <IconButton
                           size="small"
@@ -713,15 +727,12 @@ const handleFilterChange=(row,index,radioValue)=>
                           </IconButton>
                         </Tooltip>
                       )}
-
-                     
                     </ButtonGroup>
                   </StyledTableCell>
 
                   <StyledTableCell align="center">
-                    <div style={{ display: "flex",justifyContent:"center" }}>
+                    <div style={{ display: "flex", justifyContent: "center" }}>
                       {row?.filterSelection === "individuals" && (
-                        
                         <Dropdown
                           options={row.performerStatusList}
                           value={row.performer}
@@ -894,14 +905,13 @@ const handleFilterChange=(row,index,radioValue)=>
                               )}
                             </div>
                           )}
-                          valueTemplate={(option) =>
+                          valueTemplate={(option) => (
                             <UserValueTemplate
                               option={option}
                               defaultValue={"Performer"}
                               statusVisible={true}
-                              />
-
-                          }
+                            />
+                          )}
                           optionLabel="userName"
                           filter
                           // optionLabel={"userName"}
@@ -952,8 +962,6 @@ const handleFilterChange=(row,index,radioValue)=>
                       )}
                       {/* if the filterSelection is of type group then the below field will br rendered */}
                       {row?.filterSelection?.toLowerCase() === "usergroup" && (
-                       
-
                         <Dropdown
                           style={{ maxWidth: isMobile ? "200px" : "" }}
                           value={row.groupOrDeptName}
@@ -969,13 +977,10 @@ const handleFilterChange=(row,index,radioValue)=>
                           onClick={(e) => e.preventDefault()}
                         />
                       )}
-                                        </div>
+                    </div>
                   </StyledTableCell>
                   <StyledTableCell align="center">
-                   
-                    <div style={{ display: "flex",justifyContent:"center" }}>
-                     
-
+                    <div style={{ display: "flex", justifyContent: "center" }}>
                       <Dropdown
                         options={approverList}
                         value={row.approver}
@@ -989,7 +994,6 @@ const handleFilterChange=(row,index,radioValue)=>
                           validationForActivityDetails && row.approver === ""
                         }
                         style={{ maxWidth: isMobile ? "160px" : "250px" }}
-                        
                         itemTemplate={(option) => (
                           <div>
                             <span style={{ fontWeight: "bold" }}>
@@ -1003,7 +1007,7 @@ const handleFilterChange=(row,index,radioValue)=>
                             )}
                           </div>
                         )}
-                        valueTemplate={(option) =>
+                        valueTemplate={(option) => (
                           // option ? (
                           //   <div className="flex align-items-center">
                           //     <span style={{ fontWeight: "bold" }}>
@@ -1020,23 +1024,20 @@ const handleFilterChange=(row,index,radioValue)=>
                           //   <span>Select Approver</span> // Display when no option is selected
                           // )
                           <UserValueTemplate
-                          option={option}
-                              defaultValue={"Approver"}
-                              statusVisible={false}
+                            option={option}
+                            defaultValue={"Approver"}
+                            statusVisible={false}
                           />
-                        }
+                        )}
                         optionLabel="userName"
                         filter
                         // optionLabel={"userName"}
                         clearIcon
                       />
-                    
                     </div>
                   </StyledTableCell>
 
                   <StyledTableCell align="center">
-                   
-                   
                     {/* Asset selection */}
                     <PrimeReactDropdown
                       className="w-full"
@@ -1066,7 +1067,7 @@ const handleFilterChange=(row,index,radioValue)=>
                               />
                             ) : (
                               // If not available, display the tooltip with the reasons
-                             
+
                               <div style={{ width: "10%", cursor: "pointer" }}>
                                 <CancelIcon
                                   fontSize="small"
@@ -1220,9 +1221,8 @@ const handleFilterChange=(row,index,radioValue)=>
             </TableBody>
           </Table>
         </TableContainer>
-      ) :
-      //Skeleton loader for the table
-      (
+      ) : (
+        //Skeleton loader for the table
         <div>
           <DataTable value={[...Array(5)]} className="p-datatable-striped">
             <Column
