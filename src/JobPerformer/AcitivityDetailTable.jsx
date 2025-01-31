@@ -940,7 +940,7 @@ export default function ActivityDetailTable({
                               (row.expectedStartTimeForBuffer &&
                                 row.expectedStartTimeForBuffer?.getTime() >
                                   new Date().getTime()) //disable button during buffer time
-                                  || (row.enforceStartDuration>0 && new Date(row.scheduledStart).getTime()>new Date().getTime())
+                                  || (row.enforceStart && new Date(row.scheduledStart).getTime()>new Date().getTime())
                                 
                             }
                           >
@@ -1410,7 +1410,7 @@ export default function ActivityDetailTable({
                                 (row.expectedStartTimeForBuffer &&
                                   row.expectedStartTimeForBuffer?.getTime() >
                                     new Date().getTime()) //disable button during buffer time
-                                    || (row.enforceStartDuration>0 && new Date(row.scheduledStart).getTime()>new Date().getTime())
+                                    || (row.enforceStart && new Date(row.scheduledStart).getTime()>new Date().getTime())
                                 
                               }
                             >
@@ -1889,7 +1889,7 @@ export default function ActivityDetailTable({
                                 (row.expectedStartTimeForBuffer &&
                                   row.expectedStartTimeForBuffer?.getTime() >
                                     new Date().getTime()) //disable the button in the buffer duration
-                                  || (row.enforceStartDuration>0 && new Date(row.scheduledStart).getTime()>new Date().getTime())
+                                  || (row.enforceStart && new Date(row.scheduledStart).getTime()>new Date().getTime())
                                 }
                             >
                               <>

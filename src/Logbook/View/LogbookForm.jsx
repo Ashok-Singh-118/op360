@@ -1180,6 +1180,37 @@ function LogbookForm({ logData }) {
     }));
     setGridDataTest(updatedGridDataTest);
 
+    // if (elem.globalExpressionLogic) {
+    //   // Get SQL query result
+    //   const sql = await findSQL(
+    //     elem.globalExpressionLogic,
+    //     elem,
+    //     updatedGridDataTest
+    //   );
+    //   const sqltest = await getQueryResultForGlobalCellUpdate(sql);
+    //   console.log("sql query => ", sql, "sql result => ", sqltest);
+
+    //   // Update cell values based on SQL test result
+    //   updatedGridDataTest = updatedGridDataTest.map((item) => ({
+    //     ...item,
+    //     cellData: item.cellData.map((cell) => {
+    //       if (
+    //         sqltest.hasOwnProperty(cell.cellId) ||
+    //         sqltest.hasOwnProperty(cell.aliasId)
+    //       ) {
+    //         return {
+    //           ...cell,
+    //           value:
+    //             sqltest[cell.cellId] !== undefined
+    //               ? sqltest[cell.cellId]
+    //               : sqltest[cell.aliasId],
+    //         };
+    //       }
+    //       return cell;
+    //     }),
+    //   }));
+    //   setGridDataTest(updatedGridDataTest);
+    // }
     if (elem.globalExpressionLogic) {
       // Get SQL query result
       const sql = await findSQL(
@@ -1198,6 +1229,7 @@ function LogbookForm({ logData }) {
             sqltest.hasOwnProperty(cell.cellId) ||
             sqltest.hasOwnProperty(cell.aliasId)
           ) {
+            // console.log("cell.aliasId", cell.aliasId);
             return {
               ...cell,
               value:
@@ -1209,7 +1241,27 @@ function LogbookForm({ logData }) {
           return cell;
         }),
       }));
-      setGridDataTest(updatedGridDataTest);
+
+      await setGridDataTest(updatedGridDataTest);
+      console.log("before calling the passive value change");
+      await updatedGridDataTest.forEach((item) => ({
+        ...item,
+        cellData: item.cellData.forEach(async (cell) => {
+          if (
+            sqltest.hasOwnProperty(cell.cellId) ||
+            sqltest.hasOwnProperty(cell.aliasId)
+          ) {
+            await onPassiveFieldChange(
+              // await onPassiveFieldChangeDep
+              cell,
+              updatedGridDataTest,
+              setGridDataTest,
+              pollObj,
+              setPollObj
+            );
+          }
+        }),
+      }));
     }
 
     // if (elem.dependentFields) {
@@ -1968,13 +2020,273 @@ function LogbookForm({ logData }) {
    * @param {Array} updatedGridDataTest - The current grid data array containing cell information.
    * @param {Function} setGridDataTest - The state updater function to update the grid data.
    */
+  // const onDepenedentCellUpdate = async (
+  //   // cell,
+  //   itm,
+  //   updatedGridDataTest,
+  //   setGridDataTest
+  // ) => {
+  //   console.log("onDepenedentCellUpdate call");
+  //   for (const item of updatedGridDataTest) {
+  //     for (const element of item.cellData) {
+  //       if (element.cellId === itm.cellId) {
+  //         if (element.fieldType === "API") {
+  //           const apiStartExp = await findSQL(
+  //             element.pollStartExpressionLogic,
+  //             element,
+  //             updatedGridDataTest
+  //           );
+  //           if (eval(apiStartExp)) {
+  //             const api = await findSQL(
+  //               element.apiUrl,
+  //               element,
+  //               updatedGridDataTest
+  //             );
+  //             console.log("api ", element.apiUrl, api);
+  //             const restData = await getRestData(api);
+  //             // const restData = await getRestData(
+  //             //   "http://localhost:8080/api/randomdata"
+  //             // );
+  //             element.value = restData;
+  //           }
+  //         } else {
+  //           if (
+  //             element.depExpressionLogic !== null &&
+  //             element.depExpressionLogic.trim() !== ""
+  //           ) {
+  //             // console.log("element.depSql", element.depSql);
+  //             let sql = await findSQL(
+  //               element.depExpressionLogic,
+  //               element,
+  //               updatedGridDataTest
+  //             );
+  //             console.log("New SQL : ", sql);
+  //             if (sql) {
+  //               if (element.fieldType === "Dropdown") {
+  //                 // console.log("cellId", element.cellId);
+  //                 // console.log("dependent", element.dependent);
+  //                 // console.log("element.depSql", element.depSql);
+  //                 let sqlRes = await getQueryResult(sql);
+  //                 element.dropDownFields = sqlRes;
+  //               } else if (element.fieldType === "Number") {
+  //                 let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+  //                 element.value = Object.values(sqlRes)[0];
+  //                 // element.value = "45";
+  //                 // if (sqlRes.length > 0) {
+  //                 //   element.setNumVal(parseFloat(element.value));
+  //                 // } else {
+  //                 //   element.setNumVal(0.0);
+  //                 // }
+  //               } else {
+  //                 let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+  //                 console.log("New SQL RS : ", sqlRes);
+  //                 console.log(
+  //                   "element.depExpressionType",
+  //                   element.depExpressionType
+  //                 );
+  //                 if (element.depExpressionType === "Expression") {
+  //                   console.log("element", element);
+  //                   // change the logic later.
+  //                   let val = await findCellValue(
+  //                     element.cellId,
+  //                     element,
+  //                     updatedGridDataTest
+  //                   );
+  //                   element.value = eval(val);
+  //                 } else {
+  //                   console.log("else call ");
+  //                   if (sqlRes) {
+  //                     console.log(
+  //                       "Object.values(sqlRes)[0]; : ",
+  //                       Object.values(sqlRes)[0]
+  //                     );
+
+  //                     element.value = Object.values(sqlRes)[0];
+
+  //                     const updatedData = updatedGridDataTest?.map((form) => ({
+  //                       ...form,
+  //                       cellData: form.cellData.map(
+  //                         (c) =>
+  //                           c.cellId === element.cellId
+  //                             ? {
+  //                                 ...c,
+  //                                 value: Object.values(sqlRes)[0],
+  //                                 // aliasId: Object.values(sqlRes)[0],
+  //                               } // Update the object with the new cellName
+  //                             : c // Keep the original object if condition is not met
+  //                       ),
+  //                     }));
+  //                     console.log("final updated data : ", updatedData);
+
+  //                     setGridDataTest(updatedData);
+  //                   } else {
+  //                     element.value = "please debug";
+  //                   }
+  //                   // console.log(
+  //                   //   "Object.values(sqlRes)[0]",
+  //                   //   Object.values(sqlRes)[0]
+  //                   // );
+  //                 }
+  //               }
+  //             }
+  //           }
+  //           console.log("my cell Dep : ", element);
+  //           if (
+  //             element.disableExpressionLogic &&
+  //             element.disableExpressionLogic.trim().length > 0
+  //           ) {
+  //             console.log("Statement is true");
+  //             if (element.disabledExpType === "Expression") {
+  //               console.log("Expression is true: ", element);
+  //               let exp = await findSQL(
+  //                 element.disableExpressionLogic,
+  //                 element,
+  //                 updatedGridDataTest
+  //               );
+  //               console.log("final disable exp element : ", element);
+  //               console.log("final disable exp : ", exp);
+  //               let expop = eval(exp);
+
+  //               console.log("my expop : ", expop);
+  //               console.log(
+  //                 "my expop status : ",
+  //                 expop === "1" || expop ? true : false
+  //               );
+  //               element.disabled = expop === "1" || expop ? true : false;
+  //               const updatedData = updatedGridDataTest?.map((form) => ({
+  //                 ...form,
+  //                 cellData: form.cellData.map(
+  //                   (c) =>
+  //                     c.cellId === element.cellId
+  //                       ? {
+  //                           ...c,
+  //                           disabled: expop === "1" || expop ? true : false,
+  //                         } // Update the object with the new cellName
+  //                       : c // Keep the original object if condition is not met
+  //                 ),
+  //               }));
+  //               console.log("final updated data : ", updatedData);
+
+  //               setGridDataTest(updatedData);
+  //             } else {
+  //               let disableSql = element.disableExpressionLogic.trim();
+  //               console.log("disable sql : ", disableSql);
+  //               if (disableSql.length) {
+  //                 let sql = await findSQL(
+  //                   element.disableExpressionLogic,
+  //                   element,
+  //                   updatedGridDataTest
+  //                 );
+  //                 console.log("outer final sql is : ", sql);
+  //                 let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+  //                 console.log("my new sqlRes : ", sqlRes);
+  //                 let disabled = sqlRes ? Object.values(sqlRes)[0] : 0;
+  //                 console.log("disabled : ", disabled);
+  //                 element.disabled =
+  //                   disabled === 1 ||
+  //                   disabled === "1" ||
+  //                   disabled === "true" ||
+  //                   disabled === true;
+  //                 console.log(
+  //                   "disabeled status : ",
+  //                   disabled === 1 ||
+  //                     disabled === "1" ||
+  //                     disabled === "true" ||
+  //                     disabled === true
+  //                 );
+  //                 console.log("final element : ", element);
+  //                 const updatedData = updatedGridDataTest?.map((form) => ({
+  //                   ...form,
+  //                   cellData: form.cellData.map(
+  //                     (c) =>
+  //                       c.cellId === element.cellId
+  //                         ? {
+  //                             ...c,
+  //                             disabled:
+  //                               disabled === 1 ||
+  //                               disabled === "1" ||
+  //                               disabled === "true" ||
+  //                               disabled === "" ||
+  //                               disabled === true,
+  //                           } // Update the object with the new cellName
+  //                         : c // Keep the original object if condition is not met
+  //                   ),
+  //                 }));
+  //                 console.log("final updated data : ", updatedData);
+
+  //                 setGridDataTest(updatedData);
+  //               }
+  //             }
+  //           }
+
+  //           console.log("my dep cell : ", element);
+  //           let restDataForApi = null;
+  //           if (element.globalCellExpType !== "SQL" && element.apiUrl) {
+  //             console.log("Element in condition:", element);
+
+  //             const api = await findSQL(
+  //               element.apiUrl,
+  //               element,
+  //               updatedGridDataTest
+  //             );
+  //             console.log(
+  //               "API URL for global cell:",
+  //               api.replace(/'([^']*)'/g, "$1")
+  //             );
+  //             if (api)
+  //               restDataForApi = await getRestData(
+  //                 api.replace(/'([^']*)'/g, "$1")
+  //               );
+  //             console.log("API response:", restDataForApi);
+
+  //             // gridDataTest.forEach((item) => {
+  //             //   item.cellData.forEach((element) => {
+  //             //     // console.log("cell testing : ", cell);
+  //             //     // cell.aliasId = "Ashok";
+  //             //     if (restDataForApi) {
+  //             //       if (restDataForApi[element.cellId]) {
+  //             //         // return {
+  //             //         //   ...cell,
+  //             //         //   value: restData[cell.cellId], // Set the value to the corresponding value from restData
+  //             //         // };
+  //             //         console.log("element present in api : ", element);
+  //             //         element.aliasId = restDataForApi[element.cellId];
+  //             //         element.value = restDataForApi[element.cellId];
+  //             //       }
+  //             //     }
+  //             //   });
+  //             // });
+  //           }
+  //           const updatedData = updatedGridDataTest?.map((form) => ({
+  //             ...form,
+  //             cellData: form.cellData.map((cell) => {
+  //               if (restDataForApi && restDataForApi[cell.cellId]) {
+  //                 console.log("Element present in API:", cell);
+  //                 return {
+  //                   ...cell,
+  //                   aliasId: restDataForApi[cell.cellId], // Update aliasId
+  //                   value: restDataForApi[cell.cellId], // Update value
+  //                 };
+  //               }
+  //               return cell; // Return the cell unchanged if no match is found
+  //             }),
+  //           }));
+  //           console.log("my gridDatates for test : ", updatedData);
+
+  //           console.log("my gridDatates api: ", restDataForApi);
+  //           setGridDataTest(updatedData);
+  //         }
+  //       }
+  //     }
+  //   }
+  // };
+
   const onDepenedentCellUpdate = async (
-    // cell,
     itm,
     updatedGridDataTest,
     setGridDataTest
   ) => {
-    console.log("onDepenedentCellUpdate call");
+    console.log("onDependentCellUpdate call");
     for (const item of updatedGridDataTest) {
       for (const element of item.cellData) {
         if (element.cellId === itm.cellId) {
@@ -1992,9 +2304,6 @@ function LogbookForm({ logData }) {
               );
               console.log("api ", element.apiUrl, api);
               const restData = await getRestData(api);
-              // const restData = await getRestData(
-              //   "http://localhost:8080/api/randomdata"
-              // );
               element.value = restData;
             }
           } else {
@@ -2002,7 +2311,6 @@ function LogbookForm({ logData }) {
               element.depExpressionLogic !== null &&
               element.depExpressionLogic.trim() !== ""
             ) {
-              // console.log("element.depSql", element.depSql);
               let sql = await findSQL(
                 element.depExpressionLogic,
                 element,
@@ -2011,20 +2319,11 @@ function LogbookForm({ logData }) {
               console.log("New SQL : ", sql);
               if (sql) {
                 if (element.fieldType === "Dropdown") {
-                  // console.log("cellId", element.cellId);
-                  // console.log("dependent", element.dependent);
-                  // console.log("element.depSql", element.depSql);
                   let sqlRes = await getQueryResult(sql);
                   element.dropDownFields = sqlRes;
                 } else if (element.fieldType === "Number") {
                   let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
                   element.value = Object.values(sqlRes)[0];
-                  // element.value = "45";
-                  // if (sqlRes.length > 0) {
-                  //   element.setNumVal(parseFloat(element.value));
-                  // } else {
-                  //   element.setNumVal(0.0);
-                  // }
                 } else {
                   let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
                   console.log("New SQL RS : ", sqlRes);
@@ -2034,7 +2333,6 @@ function LogbookForm({ logData }) {
                   );
                   if (element.depExpressionType === "Expression") {
                     console.log("element", element);
-                    // change the logic later.
                     let val = await findCellValue(
                       element.cellId,
                       element,
@@ -2048,32 +2346,23 @@ function LogbookForm({ logData }) {
                         "Object.values(sqlRes)[0]; : ",
                         Object.values(sqlRes)[0]
                       );
-
                       element.value = Object.values(sqlRes)[0];
-
                       const updatedData = updatedGridDataTest?.map((form) => ({
                         ...form,
-                        cellData: form.cellData.map(
-                          (c) =>
-                            c.cellId === element.cellId
-                              ? {
-                                  ...c,
-                                  value: Object.values(sqlRes)[0],
-                                  // aliasId: Object.values(sqlRes)[0],
-                                } // Update the object with the new cellName
-                              : c // Keep the original object if condition is not met
+                        cellData: form.cellData.map((c) =>
+                          c.cellId === element.cellId
+                            ? {
+                                ...c,
+                                value: Object.values(sqlRes)[0],
+                              }
+                            : c
                         ),
                       }));
                       console.log("final updated data : ", updatedData);
-
                       setGridDataTest(updatedData);
                     } else {
                       element.value = "please debug";
                     }
-                    // console.log(
-                    //   "Object.values(sqlRes)[0]",
-                    //   Object.values(sqlRes)[0]
-                    // );
                   }
                 }
               }
@@ -2094,7 +2383,6 @@ function LogbookForm({ logData }) {
                 console.log("final disable exp element : ", element);
                 console.log("final disable exp : ", exp);
                 let expop = eval(exp);
-
                 console.log("my expop : ", expop);
                 console.log(
                   "my expop status : ",
@@ -2103,18 +2391,16 @@ function LogbookForm({ logData }) {
                 element.disabled = expop === "1" || expop ? true : false;
                 const updatedData = updatedGridDataTest?.map((form) => ({
                   ...form,
-                  cellData: form.cellData.map(
-                    (c) =>
-                      c.cellId === element.cellId
-                        ? {
-                            ...c,
-                            disabled: expop === "1" || expop ? true : false,
-                          } // Update the object with the new cellName
-                        : c // Keep the original object if condition is not met
+                  cellData: form.cellData.map((c) =>
+                    c.cellId === element.cellId
+                      ? {
+                          ...c,
+                          disabled: expop === "1" || expop ? true : false,
+                        }
+                      : c
                   ),
                 }));
                 console.log("final updated data : ", updatedData);
-
                 setGridDataTest(updatedData);
               } else {
                 let disableSql = element.disableExpressionLogic.trim();
@@ -2145,84 +2431,34 @@ function LogbookForm({ logData }) {
                   console.log("final element : ", element);
                   const updatedData = updatedGridDataTest?.map((form) => ({
                     ...form,
-                    cellData: form.cellData.map(
-                      (c) =>
-                        c.cellId === element.cellId
-                          ? {
-                              ...c,
-                              disabled:
-                                disabled === 1 ||
-                                disabled === "1" ||
-                                disabled === "true" ||
-                                disabled === "" ||
-                                disabled === true,
-                            } // Update the object with the new cellName
-                          : c // Keep the original object if condition is not met
+                    cellData: form.cellData.map((c) =>
+                      c.cellId === element.cellId
+                        ? {
+                            ...c,
+                            disabled:
+                              disabled === 1 ||
+                              disabled === "1" ||
+                              disabled === "true" ||
+                              disabled === "" ||
+                              disabled === true,
+                          }
+                        : c
                     ),
                   }));
                   console.log("final updated data : ", updatedData);
-
                   setGridDataTest(updatedData);
                 }
               }
             }
-
-            console.log("my dep cell : ", element);
-            let restDataForApi = null;
-            if (element.globalCellExpType !== "SQL" && element.apiUrl) {
-              console.log("Element in condition:", element);
-
-              const api = await findSQL(
-                element.apiUrl,
-                element,
-                updatedGridDataTest
-              );
-              console.log(
-                "API URL for global cell:",
-                api.replace(/'([^']*)'/g, "$1")
-              );
-              if (api)
-                restDataForApi = await getRestData(
-                  api.replace(/'([^']*)'/g, "$1")
+            if (element.dependentFields?.length) {
+              for (const dependentItm of element.dependentFields) {
+                await onDepenedentCellUpdate(
+                  dependentItm,
+                  updatedGridDataTest,
+                  setGridDataTest
                 );
-              console.log("API response:", restDataForApi);
-
-              // gridDataTest.forEach((item) => {
-              //   item.cellData.forEach((element) => {
-              //     // console.log("cell testing : ", cell);
-              //     // cell.aliasId = "Ashok";
-              //     if (restDataForApi) {
-              //       if (restDataForApi[element.cellId]) {
-              //         // return {
-              //         //   ...cell,
-              //         //   value: restData[cell.cellId], // Set the value to the corresponding value from restData
-              //         // };
-              //         console.log("element present in api : ", element);
-              //         element.aliasId = restDataForApi[element.cellId];
-              //         element.value = restDataForApi[element.cellId];
-              //       }
-              //     }
-              //   });
-              // });
+              }
             }
-            const updatedData = updatedGridDataTest?.map((form) => ({
-              ...form,
-              cellData: form.cellData.map((cell) => {
-                if (restDataForApi && restDataForApi[cell.cellId]) {
-                  console.log("Element present in API:", cell);
-                  return {
-                    ...cell,
-                    aliasId: restDataForApi[cell.cellId], // Update aliasId
-                    value: restDataForApi[cell.cellId], // Update value
-                  };
-                }
-                return cell; // Return the cell unchanged if no match is found
-              }),
-            }));
-            console.log("my gridDatates for test : ", updatedData);
-
-            console.log("my gridDatates api: ", restDataForApi);
-            setGridDataTest(updatedData);
           }
         }
       }
@@ -3021,7 +3257,7 @@ function LogbookForm({ logData }) {
                         element.disabled =
                           disabled === 1 ||
                           disabled === "1" ||
-                          disabled?.toLocaleLowerCase() === "true" ||
+                          disabled === "true" ||
                           // disabled === "" ||
                           disabled === true;
                         console.log("final disable status : ", disabled);

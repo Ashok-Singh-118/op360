@@ -1,19 +1,21 @@
-import { DatePicker, LocalizationProvider } from "@mui/x-date-pickers";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { Calendar } from "primereact/calendar";
 import dayjs from "dayjs";
+import customParseFormat from "dayjs/plugin/customParseFormat";
 import React, { useEffect } from "react";
+
+// Extend dayjs with the customParseFormat plugin
+dayjs.extend(customParseFormat);
 
 function DateField({ elem, onDateChange, setGridDataTest, gridDataTest }) {
   console.log("elem.value : ", elem.value);
+
+  // Try to parse the date explicitly using dayjs with customParseFormat plugin
+  const parsedDate = dayjs(elem.value, ["DD-MM-YYYY", "YYYY-MM-DD"], true); // Allow parsing both formats
   console.log(
-    "new Date(dayjs(elem.value)) : ",
-    dayjs(elem.value).format("YYYY-MM-DD")
+    "Parsed date : ",
+    parsedDate.isValid() ? parsedDate.format("YYYY-MM-DD") : "Invalid Date"
   );
-  console.log(
-    "new Date(dayjs(new Date()) : ",
-    dayjs(new Date()).format("YYYY-MM-DD")
-  );
+
   useEffect(() => {
     if (gridDataTest) {
       let updatedGridDataTest = gridDataTest.map((item) => ({
@@ -23,52 +25,33 @@ function DateField({ elem, onDateChange, setGridDataTest, gridDataTest }) {
             return {
               ...cell,
               value: elem.value
-                ? dayjs(elem.value).format("YYYY-MM-DD")
+                ? parsedDate.isValid()
+                  ? parsedDate.format("YYYY-MM-DD")
+                  : dayjs(new Date()).format("YYYY-MM-DD")
                 : dayjs(new Date()).format("YYYY-MM-DD"),
             };
           }
           return cell;
         }),
       }));
-      console.log("Updated grid data for date :  ", updatedGridDataTest);
+      console.log("Updated grid data for date: ", updatedGridDataTest);
       setGridDataTest(updatedGridDataTest);
     }
   }, []);
+
   return (
     <>
-      {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <DatePicker
-          label="Date picker"
-          // defaultValue={dayjs(elem.date)}
-          // value={dayjs(elem.value) || null}
-          defaultValue={dayjs(elem.value) || null}
-          onChange={onDateChange}
-          // renderInput={(params) => (
-          //   <TextField {...params} required={elem.requiredfield} />
-          // )}
-          disabled={!elem.editable || elem.disabled}
-          format={
-            elem.datepattern.trim() === ""
-              ? "DD-MM-YYYY"
-              : elem.datepattern.replaceAll("/", "-").toUpperCase()
-          }
-          openTo="day"
-        />
-      </LocalizationProvider> */}
       <Calendar
         value={
-          elem.value ? new Date(dayjs(elem.value)) : new Date(dayjs(new Date()))
+          parsedDate.isValid()
+            ? new Date(parsedDate)
+            : new Date(dayjs(new Date()))
         }
         onChange={onDateChange}
         showIcon
         disabled={!elem.editable || elem.disabled}
         dateFormat="dd-mm-yy"
         required={elem.requiredfield}
-        // dateFormat={
-        //   elem.datepattern.trim() === ""
-        //     ? "dd-mm-yy"
-        //     : elem.datepattern.replaceAll("/", "-").toUpperCase()
-        // }
       />
     </>
   );
