@@ -135,6 +135,7 @@ import DangerousIcon from "@mui/icons-material/Dangerous";
 import { EventSourcePolyfill } from "event-source-polyfill";
 import { Calendar } from "primereact/calendar";
 import { Dialog } from "primereact/dialog";
+import JobOverview from "./JobOverview";
 
 //** */ PLEASE ADD 'BETTER COMMENTS' EXTENSION FOR BETTER READABILITY
 
@@ -1378,7 +1379,7 @@ console.log('eventSource.readyState',eventSource.readyState)
 
       return; //* returning concluding the save for multiple jobs
     }
-    
+    console.log('Final Job :',finalJob);
     //* when a single job need to be processed
     const success = await updateJobAndActivity(finalJob);
 
@@ -2546,6 +2547,7 @@ console.log('eventSource.readyState',eventSource.readyState)
                     disabled={activeStep === 0}
                     onClick={handleBack}
                     sx={{ mr: 1 }}
+                    variant="contained"
                   >
                     Back
                   </Button>
@@ -2611,6 +2613,7 @@ console.log('eventSource.readyState',eventSource.readyState)
                       />
                     </Grid>
                     {/* if isRepeatChecked is true then the RepeatJob jsx will be rendered */}
+                    {<JobOverview activityList={currentActivityDetailsObject} setActivityList={setCurrentActivityDetailsObject}/>}
                     {isRepeatChecked && (
                       <RepeatJob
                         {...repeatJobProps}
@@ -2632,6 +2635,7 @@ console.log('eventSource.readyState',eventSource.readyState)
                   disabled={activeStep === 0}
                   onClick={handleBack}
                   sx={{ mr: 1 }}
+                  variant="contained"
                 >
                   Back
                 </Button>

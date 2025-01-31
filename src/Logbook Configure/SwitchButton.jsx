@@ -8,8 +8,8 @@ const SwitchButton = ({
   setIsPublicAccess,
   offLabel = "OFF", // Default label for the day
   onLabel = "ON", // Default label for the night
-  OffIcon,
-  OnIcon,
+  OffIcon=GroupIcon,
+  OnIcon=PersonIcon,
   setBuffer,
   setEnforceStartDuration,
 }) => {

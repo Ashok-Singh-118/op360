@@ -216,6 +216,10 @@ background-color: rgb(255, 0, 0) !important;
   padding: 0.2rem;
 }
 
+.forToggleButton.p-fieldset.p-fieldset-toggleable .p-fieldset-legend a{
+  padding: 0 !important;
+}
+
 
 
 
@@ -273,6 +277,10 @@ background-color: rgb(255, 0, 0) !important;
   background-color: #43a047 !important;
   border-color: #43a047 !important;
   color: white !important;
+}
+
+.toggle-button-default .p-button{ 
+  color: rgb(0, 0, 0) !important;
 }
 .toggle-button-inactive .pi-times{
   color: white !important;

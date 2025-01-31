@@ -666,13 +666,12 @@ const handleFilterChange=(row,index,radioValue)=>
                       {/* showing the buffer if present */}
                       <Tooltip
   title={
-    row.buffer === 0 && row.enforceStartDuration === 0 ? (
+    row.buffer === 0 ? (
       ""
     ) : (
       <div style={{ backgroundColor: "white", padding: "5px", borderRadius: "5px", color: "black" }}>
-        {row.buffer > 0 && `Buffer: ${row.buffer} min`}
+        { `Buffer: ${row.buffer} min`}
         {/* {row.buffer > 0 && row.enforceStartDuration > 0 && " | "} */}
-        {row.enforceStartDuration > 0 && `Enforced Duration: ${row.enforceStartDuration} min`}
       </div>
     )
   }
