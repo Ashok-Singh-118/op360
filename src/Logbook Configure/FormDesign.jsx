@@ -201,7 +201,7 @@ const FormDesign = ({
   const handleCellCSSChange = (e) => setCellCSS(e.target.value);
   const handleFieldChange = (e) => {
     setSelectedFieldType(e.value);
-
+    setEditable(true);
     setFormValues({
       ...formValues,
       datepattern:
