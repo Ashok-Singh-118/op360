@@ -548,7 +548,7 @@ function Login() {
                           marginTop="0.55rem"
                           //background="red"
                         >
-                          <Typography whiteSpace={"nowrap"}>
+                          <Typography fontSize={".95rem"} whiteSpace={"nowrap"}>
                             Tenant :{" "}
                           </Typography>
                           <Chip
