@@ -674,6 +674,8 @@ console.log('eventSource.readyState',eventSource.readyState)
         return rest;
       }); //! this is necessary to remove some custom properties which was used in the ActivityDetails  page
 
+      console.log("Updated Activity List : ",updatedCopyActivityDetailsObject)
+
     let currentTaskObj = createTask(
       //**  Creating Task
       null,
@@ -2613,7 +2615,7 @@ console.log('eventSource.readyState',eventSource.readyState)
                       />
                     </Grid>
                     {/* if isRepeatChecked is true then the RepeatJob jsx will be rendered */}
-                    {<JobOverview activityList={currentActivityDetailsObject} setActivityList={setCurrentActivityDetailsObject}/>}
+                    {<JobOverview activityList={currentActivityDetailsObject} setActivityList={setCurrentActivityDetailsObject} setFinalJob={setFinalJob}/>}
                     {isRepeatChecked && (
                       <RepeatJob
                         {...repeatJobProps}
