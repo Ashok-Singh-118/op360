@@ -19,7 +19,7 @@ import { ToggleButton } from 'primereact/togglebutton';
  * @returns {JSX.Element} A JSX element representing the job overview
  */
 
-export default function JobOverview({activityList:updatedActivityList,setActivityList,setFinalJob}) {
+export default function JobOverview({activityList:updatedActivityList,setActivityList,setFinalJob,finalJob}) {
     const activityList =updatedActivityList;
 
     return (
@@ -73,25 +73,33 @@ export default function JobOverview({activityList:updatedActivityList,setActivit
                                                          offIcon="pi pi-stop-circle"
                                                         checked={activity.enforceStart}
                                                         onChange={(e) => {
-                                                            console.log('Previous Activity list:',activityList);
+                                                            console.log('Previous Activity list:', activityList);
                                                             console.log("Enforce Start Value:", e.value);
+                                                            console.log('Final Job:', finalJob);
                                                           
-                                                            setActivityList((prevState) => {
-                                                              const updatedList = prevState.map((act) =>
+                                                            setActivityList((prevActivityList) => {
+                                                              const updatedList = prevActivityList.map((act) =>
                                                                 act.activityId === activity.activityId
                                                                   ? { ...act, enforceStart: e.value }
                                                                   : act
                                                               );
                                                           
                                                               console.log("Updated Activity List:", updatedList); // Log before updating state
-                                                              setFinalJob((prevState) => ({
-                                                                ...prevState,
-                                                                activityList: updatedList,
+                                                          
+                                                              // Use the updated list inside setFinalJob
+                                                              setFinalJob((prevFinalJob) => ({
+                                                                ...prevFinalJob,
+                                                                task: {
+                                                                  ...prevFinalJob.task, // Preserve other properties inside task
+                                                                  activityList: updatedList, // Update activityList
+                                                                },
                                                               }));
-                                                              return updatedList;
                                                               
+                                                          
+                                                              return updatedList;
                                                             });
                                                           }}
+                                                          
                                                           
                                                       />
                                                       </div>

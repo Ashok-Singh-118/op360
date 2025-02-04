@@ -2615,7 +2615,7 @@ console.log('eventSource.readyState',eventSource.readyState)
                       />
                     </Grid>
                     {/* if isRepeatChecked is true then the RepeatJob jsx will be rendered */}
-                    {<JobOverview activityList={currentActivityDetailsObject} setActivityList={setCurrentActivityDetailsObject} setFinalJob={setFinalJob}/>}
+                    {<JobOverview activityList={currentActivityDetailsObject} setActivityList={setCurrentActivityDetailsObject} setFinalJob={setFinalJob} finalJob={finalJob}/>}
                     {isRepeatChecked && (
                       <RepeatJob
                         {...repeatJobProps}
