@@ -155,27 +155,27 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
       // setSelectedCells(updatedSelectedCells);
       console.log("selectedCells.length : ", Array.from(selectedCells).length);
       if (withToggle === true) {
-        // if (Array.from(selectedCells).length === 0) {
-        //   console.log("I am True");
-        //   sheetDetails.forEach((form) => {
-        //     form.cellInfo.forEach((sheetCell) => {
-        //       if (
-        //         sheetCell.dependentFields &&
-        //         sheetCell.dependentFields.some(
-        //           (depField) => depField.cellId === clickedCell.cellId
-        //         )
-        //       ) {
-        //         console.log("sheetCell : ", sheetCell);
-        //         selectedCells.add(sheetCell.cellId); // Directly add the dependent field's cellId to the set
-        //       }
-        //     });
-        //   });
+        if (Array.from(selectedCells).length === 0) {
+          console.log("I am True");
+          sheetDetails.forEach((form) => {
+            form.cellInfo.forEach((sheetCell) => {
+              if (
+                sheetCell.dependentFields &&
+                sheetCell.dependentFields.some(
+                  (depField) => depField.cellId === clickedCell.cellId
+                )
+              ) {
+                console.log("sheetCell : ", sheetCell);
+                selectedCells.add(sheetCell.cellId); // Directly add the dependent field's cellId to the set
+              }
+            });
+          });
 
-        //   console.log("Selected Cell on Clicked : ", selectedCells);
+          console.log("Selected Cell on Clicked : ", selectedCells);
 
-        //   // Update the state with the updated selectedCells set
-        //   setSelectedCells(new Set(selectedCells));
-        // }
+          // Update the state with the updated selectedCells set
+          setSelectedCells(new Set(selectedCells));
+        }
 
         sheetDetails.forEach((form) => {
           form.cellInfo.forEach((cell) => {
@@ -1148,7 +1148,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                                           setClickedCell(cell);
                                           // setClickedCellForIcon(cell);
                                           setVisible(true);
-
+                                          setWithToggle(true);
                                           console.log("Clicked Cell : ", cell);
                                         }
                                       }}
@@ -1306,7 +1306,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                                       setClickedCell(cell);
                                       // setClickedCellForIcon(cell);
                                       setVisible(true);
-
+                                      setWithToggle(true);
                                       console.log("Clicked Cell : ", cell);
                                       setToggledCell(null);
                                       console.log(
