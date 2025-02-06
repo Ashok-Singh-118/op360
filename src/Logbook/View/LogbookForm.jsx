@@ -231,12 +231,24 @@ function LogbookForm({ logData }) {
     console.log("Updated grid data for text _3_2 : ", updatedGridDataTest);
     await setGridDataTest(updatedGridDataTest);
 
+    // if (elem.dependentFields) {
+    //   updatedGridDataTest = await processDependentFields(
+    //     elem.dependentFields,
+    //     updatedGridDataTest
+    //   );
+    //   setGridDataTest(updatedGridDataTest);
+    // }
     if (elem.dependentFields) {
-      updatedGridDataTest = await processDependentFields(
-        elem.dependentFields,
-        updatedGridDataTest
+      console.log("dependent Persent ");
+      elem.dependentFields.forEach(
+        async (itm, idx) =>
+          await onDepenedentCellUpdate(
+            //cell,
+            itm,
+            updatedGridDataTest,
+            setGridDataTest
+          )
       );
-      setGridDataTest(updatedGridDataTest);
     }
   };
 
@@ -334,6 +346,7 @@ function LogbookForm({ logData }) {
       // Format the components into 'YYYY-MM-DD HH:mm:ss' format
       // formattedDate = dayjs(new Date(e["$d"])).format("YYYY-MM-DD HH:mm:ss"); // For MUI
       formattedDate = dayjs(new Date(e.value)).format("YYYY-MM-DD HH:mm:ss"); // For PrimeReact
+      console.log("My Formated Date : ", formattedDate);
     }
 
     console.log(formattedDate);
@@ -483,70 +496,81 @@ function LogbookForm({ logData }) {
       }));
     }
 
+    // if (elem.dependentFields) {
+    //   elem.dependentFields.map(async (item, index) => {
+    //     if (item.depExpressionLogic) {
+    //       if (item.depExpressionType === "Expression") {
+    //         const sql = await findSQL(
+    //           item.depExpressionLogic,
+    //           item,
+    //           updatedGridDataTest
+    //         );
+    //         let val = eval(sql);
+    //         await setGridDataTest((prevArray) => {
+    //           return prevArray.map((itm) => ({
+    //             ...itm,
+    //             cellData: itm.cellData.map((cell) => {
+    //               if (cell.cellId === item.cellId) {
+    //                 return {
+    //                   ...cell,
+    //                   value: val,
+    //                 };
+    //               }
+    //               return cell;
+    //             }),
+    //           }));
+    //         });
+    //       } else {
+    //         const sql = await findSQL(
+    //           item.depExpressionLogic,
+    //           item,
+    //           updatedGridDataTest
+    //         );
+    //         const sqlres =
+    //           item.fieldType === "Dropdown"
+    //             ? await getQueryResult(sql)
+    //             : await getQueryResultForGlobalCellUpdate(sql);
+    //         // if (sqlres === null) {
+    //         //   console.log("fieldType", item.fieldType);
+    //         //   console.log("sql", sql);
+    //         //   console.log("sqlres", sqlres);
+    //         // }
+    //         updatedGridDataTest = updatedGridDataTest.map((i) => ({
+    //           ...i,
+    //           cellData: i.cellData.map((cell) => {
+    //             if (cell.cellId === item.cellId) {
+    //               if (item.fieldType === "Dropdown") {
+    //                 return {
+    //                   ...cell,
+    //                   dropDownFields: sqlres,
+    //                 };
+    //               } else {
+    //                 return {
+    //                   ...cell,
+    //                   value: sqlres === null ? " " : Object.values(sqlres)[0],
+    //                 };
+    //               }
+    //             }
+    //             return cell;
+    //           }),
+    //         }));
+    //         setGridDataTest(updatedGridDataTest);
+    //       }
+    //     }
+    //   });
+    // }
     if (elem.dependentFields) {
-      elem.dependentFields.map(async (item, index) => {
-        if (item.depExpressionLogic) {
-          if (item.depExpressionType === "Expression") {
-            const sql = await findSQL(
-              item.depExpressionLogic,
-              item,
-              updatedGridDataTest
-            );
-            let val = eval(sql);
-            await setGridDataTest((prevArray) => {
-              return prevArray.map((itm) => ({
-                ...itm,
-                cellData: itm.cellData.map((cell) => {
-                  if (cell.cellId === item.cellId) {
-                    return {
-                      ...cell,
-                      value: val,
-                    };
-                  }
-                  return cell;
-                }),
-              }));
-            });
-          } else {
-            const sql = await findSQL(
-              item.depExpressionLogic,
-              item,
-              updatedGridDataTest
-            );
-            const sqlres =
-              item.fieldType === "Dropdown"
-                ? await getQueryResult(sql)
-                : await getQueryResultForGlobalCellUpdate(sql);
-            // if (sqlres === null) {
-            //   console.log("fieldType", item.fieldType);
-            //   console.log("sql", sql);
-            //   console.log("sqlres", sqlres);
-            // }
-            updatedGridDataTest = updatedGridDataTest.map((i) => ({
-              ...i,
-              cellData: i.cellData.map((cell) => {
-                if (cell.cellId === item.cellId) {
-                  if (item.fieldType === "Dropdown") {
-                    return {
-                      ...cell,
-                      dropDownFields: sqlres,
-                    };
-                  } else {
-                    return {
-                      ...cell,
-                      value: sqlres === null ? " " : Object.values(sqlres)[0],
-                    };
-                  }
-                }
-                return cell;
-              }),
-            }));
-            setGridDataTest(updatedGridDataTest);
-          }
-        }
-      });
+      console.log("dependent Persent ");
+      elem.dependentFields.forEach(
+        async (itm, idx) =>
+          await onDepenedentCellUpdate(
+            //cell,
+            itm,
+            updatedGridDataTest,
+            setGridDataTest
+          )
+      );
     }
-
     console.log("my elem : ", elem);
 
     if (
@@ -648,22 +672,6 @@ function LogbookForm({ logData }) {
     setPollObj
   ) => {
     console.log("inside the text change ");
-    // await setGridDataTest((prevArray) => {
-    //   return prevArray.map((item) => ({
-    //     ...item,
-    //     cellData: item.cellData.map((cell) => {
-    //       if (cell.cellId === elem.cellId) {
-    //         return {
-    //           ...cell,
-    //           value: e.target.value,
-    //         };
-    //       }
-    //       return cell;
-    //     }),
-    //   }));
-    // });
-
-    // Update the cell value in the gridDataTest
     let updatedGridDataTest = gridDataTest.map((item) => ({
       ...item,
       cellData: item.cellData.map((cell) => {
@@ -679,20 +687,6 @@ function LogbookForm({ logData }) {
     }));
     console.log("Updated grid data for text _3_2 : ", updatedGridDataTest);
     await setGridDataTest(updatedGridDataTest);
-
-    // console.log("before calling the passive value change");
-    // await updatedGridDataTest.forEach((item) => ({
-    //   ...item,
-    //   cellData: item.cellData.forEach(async (cell) => {
-    //     await onPassiveFieldChange(
-    //       cell,
-    //       updatedGridDataTest,
-    //       setGridDataTest,
-    //       pollObj,
-    //       setPollObj
-    //     );
-    //   }),
-    // }));
 
     console.log("my elim : ", elem);
 
@@ -748,57 +742,6 @@ function LogbookForm({ logData }) {
         }),
       }));
     }
-
-    // if (elem.dependentFields) {
-    //   elem.dependentFields.map(async (item, index) => {
-    //     if (item.depExpressionLogic) {
-    //       const sql = await findSQL(
-    //         item.depExpressionLogic,
-    //         item,
-    //         updatedGridDataTest
-    //       );
-    //       const sqlres =
-    //         item.fieldType === "Dropdown"
-    //           ? await getQueryResult(sql)
-    //           : await getQueryResultForGlobalCellUpdate(sql);
-    //       // if (sqlres === null) {
-    //       //   console.log("fieldType", item.fieldType);
-    //       //   console.log("sql", sql);
-    //       //   console.log("sqlres", sqlres);
-    //       // }
-    //       updatedGridDataTest = updatedGridDataTest.map((i) => ({
-    //         ...i,
-    //         cellData: i.cellData.map((cell) => {
-    //           if (cell.cellId === item.cellId) {
-    //             if (item.fieldType === "Dropdown") {
-    //               return {
-    //                 ...cell,
-    //                 dropDownFields: sqlres,
-    //               };
-    //             } else {
-    //               return {
-    //                 ...cell,
-    //                 value: sqlres === null ? " " : Object.values(sqlres)[0],
-    //               };
-    //             }
-    //           }
-    //           return cell;
-    //         }),
-    //       }));
-    //       setGridDataTest(updatedGridDataTest);
-    //     }
-    //   });
-    // }
-
-    //Added for chaining Dependents
-    if (elem.dependentFields) {
-      updatedGridDataTest = await processDependentFields(
-        elem.dependentFields,
-        updatedGridDataTest
-      );
-      setGridDataTest(updatedGridDataTest);
-    }
-
     if (elem.dependentFields) {
       console.log("dependent Persent ");
       elem.dependentFields.forEach(
@@ -915,12 +858,6 @@ function LogbookForm({ logData }) {
               return poll;
             })
           );
-          // setPollObj((prevPollObj) => ({
-          //   ...prevPollObj,
-          //   autoRefresh: false,
-          //   // refreshInterval: pollObj.cell.refreshInterval,
-          //   // cell: element,
-          // }));
         }
       }
     });
@@ -1309,13 +1246,26 @@ function LogbookForm({ logData }) {
 
     //for the dep fileds with the chanining
 
+    // if (elem.dependentFields) {
+    //   console.log("Elem inside depFiedls : ", elem);
+    //   updatedGridDataTest = await processDependentFields(
+    //     elem.dependentFields,
+    //     updatedGridDataTest
+    //   );
+    //   setGridDataTest(updatedGridDataTest);
+    // }
+
     if (elem.dependentFields) {
-      console.log("Elem inside depFiedls : ", elem);
-      updatedGridDataTest = await processDependentFields(
-        elem.dependentFields,
-        updatedGridDataTest
+      console.log("dependent Persent ");
+      elem.dependentFields.forEach(
+        async (itm, idx) =>
+          await onDepenedentCellUpdate(
+            //cell,
+            itm,
+            updatedGridDataTest,
+            setGridDataTest
+          )
       );
-      setGridDataTest(updatedGridDataTest);
     }
 
     pollObj.forEach(async (item, index) => {
@@ -2284,9 +2234,25 @@ function LogbookForm({ logData }) {
   const onDepenedentCellUpdate = async (
     itm,
     updatedGridDataTest,
-    setGridDataTest
+    setGridDataTest,
+    path = [] // Add path parameter to track cell dependency path
   ) => {
     console.log("onDependentCellUpdate call");
+
+    // Add current cellId to the path
+    path.push(itm.cellId);
+
+    // Check for circular dependency
+    if (path.filter((id) => id === itm.cellId).length > 1) {
+      // If the current cellId is already in the path, it's a circular dependency
+      alert(`Circular Dependency Detected! Full path: ${path.join(" -> ")}`);
+      console.log(
+        `Circular Dependency Detected! Full path: ${path.join(" -> ")}`
+      );
+      return; // Exit the function to prevent further recursion
+    }
+
+    // Loop through the grid data to find the dependent cell
     for (const item of updatedGridDataTest) {
       for (const element of item.cellData) {
         if (element.cellId === itm.cellId) {
@@ -2327,12 +2293,7 @@ function LogbookForm({ logData }) {
                 } else {
                   let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
                   console.log("New SQL RS : ", sqlRes);
-                  console.log(
-                    "element.depExpressionType",
-                    element.depExpressionType
-                  );
                   if (element.depExpressionType === "Expression") {
-                    console.log("element", element);
                     let val = await findCellValue(
                       element.cellId,
                       element,
@@ -2340,25 +2301,16 @@ function LogbookForm({ logData }) {
                     );
                     element.value = eval(val);
                   } else {
-                    console.log("else call ");
                     if (sqlRes) {
-                      console.log(
-                        "Object.values(sqlRes)[0]; : ",
-                        Object.values(sqlRes)[0]
-                      );
                       element.value = Object.values(sqlRes)[0];
                       const updatedData = updatedGridDataTest?.map((form) => ({
                         ...form,
                         cellData: form.cellData.map((c) =>
                           c.cellId === element.cellId
-                            ? {
-                                ...c,
-                                value: Object.values(sqlRes)[0],
-                              }
+                            ? { ...c, value: Object.values(sqlRes)[0] }
                             : c
                         ),
                       }));
-                      console.log("final updated data : ", updatedData);
                       setGridDataTest(updatedData);
                     } else {
                       element.value = "please debug";
@@ -2367,95 +2319,61 @@ function LogbookForm({ logData }) {
                 }
               }
             }
-            console.log("my cell Dep : ", element);
+
+            // Handle disableExpressionLogic
             if (
               element.disableExpressionLogic &&
               element.disableExpressionLogic.trim().length > 0
             ) {
-              console.log("Statement is true");
               if (element.disabledExpType === "Expression") {
-                console.log("Expression is true: ", element);
                 let exp = await findSQL(
                   element.disableExpressionLogic,
                   element,
                   updatedGridDataTest
                 );
-                console.log("final disable exp element : ", element);
-                console.log("final disable exp : ", exp);
                 let expop = eval(exp);
-                console.log("my expop : ", expop);
-                console.log(
-                  "my expop status : ",
-                  expop === "1" || expop ? true : false
-                );
                 element.disabled = expop === "1" || expop ? true : false;
                 const updatedData = updatedGridDataTest?.map((form) => ({
                   ...form,
                   cellData: form.cellData.map((c) =>
                     c.cellId === element.cellId
-                      ? {
-                          ...c,
-                          disabled: expop === "1" || expop ? true : false,
-                        }
+                      ? { ...c, disabled: expop === "1" || expop }
                       : c
                   ),
                 }));
-                console.log("final updated data : ", updatedData);
                 setGridDataTest(updatedData);
               } else {
                 let disableSql = element.disableExpressionLogic.trim();
-                console.log("disable sql : ", disableSql);
                 if (disableSql.length) {
                   let sql = await findSQL(
                     element.disableExpressionLogic,
                     element,
                     updatedGridDataTest
                   );
-                  console.log("outer final sql is : ", sql);
                   let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
-                  console.log("my new sqlRes : ", sqlRes);
                   let disabled = sqlRes ? Object.values(sqlRes)[0] : 0;
-                  console.log("disabled : ", disabled);
-                  element.disabled =
-                    disabled === 1 ||
-                    disabled === "1" ||
-                    disabled === "true" ||
-                    disabled === true;
-                  console.log(
-                    "disabeled status : ",
-                    disabled === 1 ||
-                      disabled === "1" ||
-                      disabled === "true" ||
-                      disabled === true
-                  );
-                  console.log("final element : ", element);
+                  element.disabled = disabled === 1 || disabled === "1";
                   const updatedData = updatedGridDataTest?.map((form) => ({
                     ...form,
                     cellData: form.cellData.map((c) =>
                       c.cellId === element.cellId
-                        ? {
-                            ...c,
-                            disabled:
-                              disabled === 1 ||
-                              disabled === "1" ||
-                              disabled === "true" ||
-                              disabled === "" ||
-                              disabled === true,
-                          }
+                        ? { ...c, disabled: disabled === 1 || disabled === "1" }
                         : c
                     ),
                   }));
-                  console.log("final updated data : ", updatedData);
                   setGridDataTest(updatedData);
                 }
               }
             }
+
+            // Handle dependent fields recursively
             if (element.dependentFields?.length) {
               for (const dependentItm of element.dependentFields) {
                 await onDepenedentCellUpdate(
                   dependentItm,
                   updatedGridDataTest,
-                  setGridDataTest
+                  setGridDataTest,
+                  [...path] // Pass the updated path with current cellId
                 );
               }
             }
@@ -2489,41 +2407,35 @@ function LogbookForm({ logData }) {
     updatedGridDataTest,
     setGridDataTest,
     pollObj,
-    setPollObj
+    setPollObj,
+    path = []
   ) => {
     console.log("Inside the passive value");
     console.log("passive value cell  : ", cell);
-    if (cell.dependentFields) {
-      cell.dependentFields.forEach(
-        async (itm, idx) =>
-          await onDepenedentCellUpdate(
-            // cell,
-            itm,
-            updatedGridDataTest,
-            setGridDataTest
-          )
+
+    // Add the current cell to the path
+    path.push(cell.cellId);
+
+    // Check for circular dependency by verifying if the cellId already exists in the path
+    if (path.filter((id) => id === cell.cellId).length > 1) {
+      console.error(
+        "Circular dependency detected! Full path:",
+        path.join(" -> ")
       );
+      alert(`Circular dependency detected! Full path: ${path.join(" -> ")}`);
+      return; // Stop further recursion
     }
-    // Update cell values based on SQL test result
-    // let updatedGridDataTest = updatedGridDataTest.map((item) => ({
-    //   ...item,
-    //   cellData: item.cellData.map((cell) => {
-    //     if (
-    //       sqltest.hasOwnProperty(cell.cellId) ||
-    //       sqltest.hasOwnProperty(cell.aliasId)
-    //     ) {
-    //       return {
-    //         ...cell,
-    //         value:
-    //           sqltest[cell.cellId] !== undefined
-    //             ? sqltest[cell.cellId]
-    //             : sqltest[cell.aliasId],
-    //       };
-    //     }
-    //     return cell;
-    //   }),
-    // }));
-    // setGridDataTest(updatedGridDataTest);
+
+    if (cell.dependentFields) {
+      for (const itm of cell.dependentFields) {
+        await onDepenedentCellUpdate(
+          itm,
+          updatedGridDataTest,
+          setGridDataTest,
+          [...path] // Pass the updated path with current cellId
+        );
+      }
+    }
   };
 
   const onPassiveFieldChangeDep = async (
@@ -3618,8 +3530,8 @@ function LogbookForm({ logData }) {
           <SwitchMicButton
             isPublicAccess={isPublicAccess}
             setIsPublicAccess={setIsPublicAccess}
-            offLabel="Mic OFF"
-            onLabel="Mic ON"
+            offLabel="Mic OFF (Beta)"
+            onLabel="Mic ON (Beta)"
             OffIcon={MicOffIcon}
             OnIcon={MicIcon}
             updatedGridDataTest={gridDataTest}

@@ -715,7 +715,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                     className="LogbookGridStyle"
                   >
                     {/* <h3> Below Mic is just for testing</h3> */}
-                    <MicSwitch
+                    {/* <MicSwitch
                       isPublicAccess={false}
                       setIsPublicAccess={setIsPublicAccess}
                       offLabel="Mic OFF"
@@ -724,7 +724,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                       OnIcon={MicIcon}
                       // updatedGridDataTest={gridDataTest}
                       // setGridDataTest={setGridDataTest}
-                    />
+                    /> */}
                     <PickListDemo
                       data={sheetDetails}
                       textAreaValue={textAreaValue}

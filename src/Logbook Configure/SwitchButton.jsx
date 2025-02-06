@@ -8,10 +8,8 @@ const SwitchButton = ({
   setIsPublicAccess,
   offLabel = "OFF", // Default label for the day
   onLabel = "ON", // Default label for the night
-  OffIcon=GroupIcon,
-  OnIcon=PersonIcon,
-  setBuffer,
-  setEnforceStartDuration,
+  OffIcon = GroupIcon,
+  OnIcon = PersonIcon,
 }) => {
   console.log("My public Access : ", isPublicAccess);
   const [isDay, setIsDay] = useState(isPublicAccess);
@@ -20,11 +18,6 @@ const SwitchButton = ({
     console.log("My toggle : ", !isDay);
     setIsPublicAccess(!isDay);
     setIsDay(!isDay);
-    if (!isDay) {
-      setEnforceStartDuration(0);
-    } else {
-      setBuffer(0);
-    }
   };
 
   return (

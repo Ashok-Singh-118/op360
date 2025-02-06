@@ -1,6 +1,7 @@
 import HomeIcon from "@mui/icons-material/Home"; // Importing Home icon from Material-UI icons library for UI navigation or home button.
 import { useMemo } from "react";
 import {
+  Avatar,
   Badge,
   Chip, // Importing Chip component for displaying small information or tags.
   CircularProgress, // Importing CircularProgress component for showing loading indicators.
@@ -34,7 +35,7 @@ import { InputText } from "primereact/inputtext"; // Importing InputText compone
 import { Sidebar } from "primereact/sidebar"; // Importing Sidebar component from PrimeReact for creating side navigation or panels.
 import { TabPanel, TabView } from "primereact/tabview"; // Importing TabPanel and TabView components from PrimeReact for tabbed interfaces.
 import { ToggleButton } from "primereact/togglebutton"; // Importing ToggleButton component from PrimeReact for toggle buttons.
-
+import InfoIcon from "@mui/icons-material/Info";
 import ReactFlow, { // Importing ReactFlow for visualizing flow diagrams with nodes and edges.
   Background, // Importing Background component from ReactFlow for grid or background visuals.
   Controls, // Importing Controls component from ReactFlow for zoom and pan controls.
@@ -2437,11 +2438,11 @@ export default function TaskCreation({ dbTaskDetails }) {
                                   header="Buffer(Minutes)"
                                   sortable
                                 />
-                                <Column
+                                {/* <Column
                                   field="enforceStartDuration"
                                   header="Enforce start(Minutes)"
                                   sortable
-                                />
+                                /> */}
                                 {/* <Column
                                   field="enforce"
                                   header="Enforce"
@@ -2498,6 +2499,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                     </StepperPanel>
                   </Stepper>
                   <Sidebar
+                    className="SidebarHeader"
                     header={
                       updatedActivityName && (
                         <div
@@ -2532,7 +2534,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                     }
                     visible={dlgVisible} // Control visibility of sidebar
                     position="right" // Sidebar positioned on the right
-                    style={{ width: isMobile ? "90%" : "28rem" }} // Width of the sidebar
+                    style={{ padding: 0, width: isMobile ? "90%" : "28rem" }} // Width of the sidebar
                     onHide={() => {
                       // Handler for closing the sidebar
                       if (!dlgVisible) return; // Prevent action if dialog is not visible
@@ -2541,45 +2543,79 @@ export default function TaskCreation({ dbTaskDetails }) {
                   >
                     <center>
                       <div>
-                        <TextField
-                          id="outlined-basic"
-                          style={{ marginTop: "10px" }} // Margin on top
-                          label="Activity Name" // Label for input
-                          variant="outlined" // Outlined variant for input
-                          required // Mark as required
-                          error={nameError} // Show error state if nameError is true
-                          value={activityName} // Controlled value for input
-                          onChange={(e) => setActivityName(e.target.value)} // Update activity name on change
-                          helperText={
-                            // Helper text for error messages
-                            nameError
-                              ? "This activity name already exists." // Error message for existing name
-                              : ""
+                        <br />
+                        <Badge
+                          badgeContent={
+                            <>
+                              <Tooltip title="Activity Name" placement="top">
+                                <InfoIcon
+                                  sx={{ color: "#607d8b" }}
+                                  fontSize="small"
+                                />
+                              </Tooltip>
+                            </>
                           }
-                        />
-
+                        >
+                          <TextField
+                            id="outlined-basic"
+                            style={{ marginTop: "10px" }} // Margin on top
+                            label="Activity Name" // Label for input
+                            variant="outlined" // Outlined variant for input
+                            required // Mark as required
+                            error={nameError} // Show error state if nameError is true
+                            value={activityName} // Controlled value for input
+                            onChange={(e) => setActivityName(e.target.value)} // Update activity name on change
+                            helperText={
+                              // Helper text for error messages
+                              nameError
+                                ? "This activity name already exists." // Error message for existing name
+                                : ""
+                            }
+                          />
+                        </Badge>
                         <br />
                         <br />
-
-                        <TextField
-                          id="outlined-basic"
-                          style={{ marginTop: "10px" }} // Margin on top
-                          label="Activity Identifier" // Label for identifier input
-                          variant="outlined" // Outlined variant for input
-                          required // Mark as required
-                          error={abbrError} // Show error state if abbrError is true
-                          value={activityAbbr} // Controlled value for input
-                          onChange={(e) => setActivityAbbr(e.target.value)} // Update activity abbreviation on change
-                          helperText={
-                            // Helper text for error messages
-                            abbrError
-                              ? activityAbbr.length > 6
-                                ? "Abbreviation cannot exceed 6 characters." // Error message for length violation
-                                : "This abbreviation already exists." // Error message for existing abbreviation
-                              : ""
+                        <Badge
+                          badgeContent={
+                            <>
+                              <Tooltip
+                                title={
+                                  <span>
+                                    Set an activity indicator related to the
+                                    activity name, <br />
+                                    with an identifier name of up to 6
+                                    characters.
+                                  </span>
+                                }
+                                placement="top"
+                              >
+                                <InfoIcon
+                                  sx={{ color: "#607d8b" }}
+                                  fontSize="small"
+                                />
+                              </Tooltip>
+                            </>
                           }
-                        />
-
+                        >
+                          <TextField
+                            id="outlined-basic"
+                            style={{ marginTop: "10px" }} // Margin on top
+                            label="Activity Identifier" // Label for identifier input
+                            variant="outlined" // Outlined variant for input
+                            required // Mark as required
+                            error={abbrError} // Show error state if abbrError is true
+                            value={activityAbbr} // Controlled value for input
+                            onChange={(e) => setActivityAbbr(e.target.value)} // Update activity abbreviation on change
+                            helperText={
+                              // Helper text for error messages
+                              abbrError
+                                ? activityAbbr.length > 6
+                                  ? "Abbreviation cannot exceed 6 characters." // Error message for length violation
+                                  : "This abbreviation already exists." // Error message for existing abbreviation
+                                : ""
+                            }
+                          />
+                        </Badge>
                         <br />
                         <br />
                         <Button
@@ -2639,82 +2675,103 @@ export default function TaskCreation({ dbTaskDetails }) {
                             </DataTable>
                           )}
                         </div>
-                        <Fieldset
-                          className="fieldSetStyle" // Custom styles for fieldset
-                          style={{ marginTop: "0.5rem" }} // Margin on top
-                          legend="Duration" // Legend for the fieldset
+                        <Badge
+                          badgeContent={
+                            <>
+                              <Tooltip
+                                title={
+                                  <span>
+                                    Set a duration <br /> for the activity
+                                  </span>
+                                }
+                                placement="top"
+                              >
+                                <InfoIcon
+                                  sx={{ color: "#607d8b" }}
+                                  fontSize="small"
+                                />
+                              </Tooltip>
+                            </>
+                          }
                         >
-                          <div
-                            style={{
-                              display: "flex", // Flexbox layout for duration inputs
-                              alignItems: "center", // Center alignment for items
-                              columnGap: "1rem", // Gap between columns
-                              justifyContent: "space-between", // Space between items
-                            }}
+                          <Fieldset
+                            className="fieldSetStyle" // Custom styles for fieldset
+                            style={{ marginTop: "0.5rem" }} // Margin on top
+                            legend="Duration" // Legend for the fieldset
                           >
-                            <div>
-                              <label
-                                htmlFor="minmax-buttons" // Label for hours input
-                                className="font-bold block" // Bold font style
-                                style={{
-                                  fontSize: "0.9rem", // Font size
-                                  marginBottom: "0.5rem", // Margin on bottom
-                                }}
-                              >
-                                Hours
-                              </label>
-                              <InputNumber
-                                className="widthSet" // Custom width for input
-                                inputStyle={{ width: "100px" }} // Input width
-                                inputId="minmax-buttons" // Input ID
-                                variant="filled" // Filled variant for input
-                                value={hours} // Controlled value for hours
-                                onValueChange={(e) => setHours(e.value)} // Update hours on change
-                                mode="decimal" // Decimal mode for input
-                                showButtons // Show increment/decrement buttons
-                                min={0} // Minimum value
-                                max={8760} // Maximum value (hours in a year)
-                              />
+                            <div
+                              style={{
+                                display: "flex", // Flexbox layout for duration inputs
+                                alignItems: "center", // Center alignment for items
+                                columnGap: "1rem", // Gap between columns
+                                justifyContent: "space-between", // Space between items
+                              }}
+                            >
+                              <div>
+                                <label
+                                  htmlFor="minmax-buttons" // Label for hours input
+                                  className="font-bold block" // Bold font style
+                                  style={{
+                                    fontSize: "0.9rem", // Font size
+                                    marginBottom: "0.5rem", // Margin on bottom
+                                  }}
+                                >
+                                  Hours
+                                </label>
+                                <InputNumber
+                                  className="widthSet" // Custom width for input
+                                  inputStyle={{ width: "100px" }} // Input width
+                                  inputId="minmax-buttons" // Input ID
+                                  variant="filled" // Filled variant for input
+                                  value={hours} // Controlled value for hours
+                                  onValueChange={(e) => setHours(e.value)} // Update hours on change
+                                  mode="decimal" // Decimal mode for input
+                                  showButtons // Show increment/decrement buttons
+                                  min={0} // Minimum value
+                                  max={8760} // Maximum value (hours in a year)
+                                />
+                              </div>
+                              <div>
+                                <label
+                                  htmlFor="minmax-buttons" // Label for minutes input
+                                  className="font-bold block" // Bold font style
+                                  style={{
+                                    fontSize: "0.9rem", // Font size
+                                    marginBottom: "0.5rem", // Margin on bottom
+                                  }}
+                                >
+                                  Minutes
+                                </label>
+                                <InputNumber
+                                  required // Mark as required
+                                  className="widthSet" // Custom width for input
+                                  inputStyle={{ width: "100px" }} // Input width
+                                  inputId="minmax-buttons" // Input ID
+                                  value={minutes} // Controlled value for minutes
+                                  onValueChange={(e) => {
+                                    const newValue = e.value; // New value from input
+                                    if (newValue > 59) {
+                                      // Limit minutes to 59 max
+                                      setMinutes(59);
+                                    } else if (newValue < 1) {
+                                      // Set minimum minutes to 0
+                                      setMinutes(0);
+                                    } else {
+                                      setMinutes(newValue); // Update minutes
+                                    }
+                                  }}
+                                  mode="decimal" // Decimal mode for input
+                                  showButtons // Show increment/decrement buttons
+                                  min={0} // Minimum value
+                                  max={59} // Maximum value (minutes)
+                                />
+                              </div>
                             </div>
-                            <div>
-                              <label
-                                htmlFor="minmax-buttons" // Label for minutes input
-                                className="font-bold block" // Bold font style
-                                style={{
-                                  fontSize: "0.9rem", // Font size
-                                  marginBottom: "0.5rem", // Margin on bottom
-                                }}
-                              >
-                                Minutes
-                              </label>
-                              <InputNumber
-                                required // Mark as required
-                                className="widthSet" // Custom width for input
-                                inputStyle={{ width: "100px" }} // Input width
-                                inputId="minmax-buttons" // Input ID
-                                value={minutes} // Controlled value for minutes
-                                onValueChange={(e) => {
-                                  const newValue = e.value; // New value from input
-                                  if (newValue > 59) {
-                                    // Limit minutes to 59 max
-                                    setMinutes(59);
-                                  } else if (newValue < 1) {
-                                    // Set minimum minutes to 0
-                                    setMinutes(0);
-                                  } else {
-                                    setMinutes(newValue); // Update minutes
-                                  }
-                                }}
-                                mode="decimal" // Decimal mode for input
-                                showButtons // Show increment/decrement buttons
-                                min={0} // Minimum value
-                                max={59} // Maximum value (minutes)
-                              />
-                            </div>
-                          </div>
-                        </Fieldset>
-                        <br></br>
-                        <SwitchButton
+                          </Fieldset>
+                        </Badge>
+                        <br />
+                        <br />
+                        {/* <SwitchButton
                           isPublicAccess={isPublicAccess}
                           setIsPublicAccess={setIsPublicAccess}
                           offLabel="Buffer"
@@ -2723,31 +2780,53 @@ export default function TaskCreation({ dbTaskDetails }) {
                           OnIcon={AccessAlarmIcon}
                           setBuffer={setBuffer}
                           setEnforceStartDuration={setEnforceStartDuration}
-                        />
-                        {!isPublicAccess && (
-                          <>
-                            <Fieldset
-                              className="fieldSetStyle" // Custom styles for fieldset
-                              style={{ marginTop: "0.5rem" }} // Margin on top
-                              legend="Buffer(minutes)" // Legend for the fieldset
-                            >
-                              <div className="flex-auto">
-                                <InputNumber
-                                  inputStyle={{ width: "100%" }} // Full width input
-                                  inputId="minmax-buttons" // Input ID
-                                  value={buffer} // Controlled value for buffer
-                                  onValueChange={(e) => setBuffer(e.value)} // Update buffer on change
-                                  mode="decimal" // Decimal mode for input
-                                  showButtons // Show increment/decrement buttons
-                                  min={0} // Minimum value
-                                  // max={100} // Maximum value
+                        /> */}
+                        <Badge
+                          badgeContent={
+                            <>
+                              <Tooltip
+                                title={
+                                  <span>
+                                    Set a buffer time for <br /> a particular
+                                    activity
+                                  </span>
+                                }
+                                placement="top"
+                              >
+                                <InfoIcon
+                                  sx={{ color: "#607d8b" }}
+                                  fontSize="small"
                                 />
-                              </div>
-                            </Fieldset>
-                          </>
-                        )}
-                        {isPublicAccess && (
+                              </Tooltip>
+                            </>
+                          }
+                        >
+                          <Fieldset
+                            className="fieldSetStyle" // Custom styles for fieldset
+                            style={{ marginTop: "0.5rem" }} // Margin on top
+                            legend="Buffer(minutes)" // Legend for the fieldset
+                          >
+                            <div className="flex-auto">
+                              <InputNumber
+                                inputStyle={{ width: "100%" }} // Full width input
+                                inputId="minmax-buttons" // Input ID
+                                value={buffer} // Controlled value for buffer
+                                onValueChange={(e) => setBuffer(e.value)} // Update buffer on change
+                                mode="decimal" // Decimal mode for input
+                                showButtons // Show increment/decrement buttons
+                                min={0} // Minimum value
+                                // max={100} // Maximum value
+                              />
+                            </div>
+                          </Fieldset>
+                        </Badge>
+                        {/* {isPublicAccess && (
                           <>
+                          <Badge  badgeContent={<>
+                          <Tooltip title="buffer" placement="top">
+                          <InfoIcon sx={{color:"#607d8b"}} fontSize="small" />
+                          </Tooltip>
+                          </>}>
                             <Fieldset
                               className="fieldSetStyle" // Custom styles for fieldset
                               style={{ marginTop: "0.5rem" }} // Margin on top
@@ -2768,31 +2847,50 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 />
                               </div>
                             </Fieldset>
+                            </Badge>
                           </>
-                        )}
-                        <br />
-                        <div
-                          style={{
-                            display: "flex", // Flexbox layout for toggle
-                            alignItems: "center", // Center alignment for items
-                            columnGap: "1rem", // Gap between columns
-                            justifyContent: "center", // Center alignment for container
-                          }}
+                        )} */}
+                        <br /> <br />
+                        <Badge
+                          badgeContent={
+                            <>
+                              <Tooltip title="Enforce" placement="top">
+                                <InfoIcon
+                                  sx={{ color: "#607d8b" }}
+                                  fontSize="small"
+                                />
+                              </Tooltip>
+                            </>
+                          }
                         >
-                          <label className="font-bold block">Enforce</label>
-                          <ToggleButton
-                            onLabel="Yes" // Label for the toggle when on
-                            offLabel="No" // Label for the toggle when off
-                            size="small" // Small toggle button size
-                            onIcon="pi pi-check" // Icon when toggle is on
-                            offIcon="pi pi-times" // Icon when toggle is off
-                            checked={checked} // Control checked state
-                            onChange={(e) => setChecked(e.value)} // Update checked state on change
-                            className="w-6rem" // Custom width for toggle button
-                          />
-                        </div>
+                          <div
+                            style={{
+                              display: "flex", // Flexbox layout for toggle
+                              alignItems: "center", // Center alignment for items
+                              columnGap: "1rem", // Gap between columns
+                              justifyContent: "center", // Center alignment for container
+                            }}
+                          >
+                            <label className="font-bold block">Enforce</label>
+                            <ToggleButton
+                              onLabel="Yes" // Label for the toggle when on
+                              offLabel="No" // Label for the toggle when off
+                              size="small" // Small toggle button size
+                              onIcon="pi pi-check" // Icon when toggle is on
+                              offIcon="pi pi-times" // Icon when toggle is off
+                              checked={checked} // Control checked state
+                              onChange={(e) => setChecked(e.value)} // Update checked state on change
+                              // className="w-6rem" // Custom width for toggle button
+                              className={
+                                checked
+                                  ? "toggle-button-activeNew "
+                                  : "toggle-button-inactiveNew"
+                              }
+                            />
+                          </div>
+                        </Badge>
                         <br />
-
+                        <br />
                         {buttonShow ? ( // Conditional rendering based on buttonShow state
                           <Button
                             label="Add Activity" // Button label
