@@ -82,6 +82,11 @@ background-color: rgb(255, 0, 0) !important;
   display: none;
 }
 
+.SidebarHeader.p-sidebar .p-sidebar-header{
+  padding: 0.2rem !important;
+  border-bottom: 1px solid #eee8e8;
+}
+
 
 
 
@@ -278,7 +283,22 @@ background-color: rgb(255, 0, 0) !important;
   border-color: #43a047 !important;
   color: white !important;
 }
-
+.toggle-button-activeNew .p-button{
+  background-color: #43a047 !important;
+  border-color: #43a047 !important;
+  color: white !important;
+  padding: 0.2rem 0.6rem;
+  font-size: 1rem;
+  border-radius: 0.5rem;
+}
+.toggle-button-inactiveNew .p-button{
+  background-color: #ff1744 !important;
+  border-color: #ff1744 !important;
+  color: white !important;
+  padding: 0.2rem 0.6rem;
+  font-size: 1rem;
+  border-radius: 0.5rem;
+}
 .toggle-button-default .p-button{ 
   color: rgb(0, 0, 0) !important;
 }

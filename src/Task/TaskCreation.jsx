@@ -1,6 +1,7 @@
 import HomeIcon from "@mui/icons-material/Home"; // Importing Home icon from Material-UI icons library for UI navigation or home button.
 import { useMemo } from "react";
 import {
+  Avatar,
   Badge,
   Chip, // Importing Chip component for displaying small information or tags.
   CircularProgress, // Importing CircularProgress component for showing loading indicators.
@@ -34,7 +35,7 @@ import { InputText } from "primereact/inputtext"; // Importing InputText compone
 import { Sidebar } from "primereact/sidebar"; // Importing Sidebar component from PrimeReact for creating side navigation or panels.
 import { TabPanel, TabView } from "primereact/tabview"; // Importing TabPanel and TabView components from PrimeReact for tabbed interfaces.
 import { ToggleButton } from "primereact/togglebutton"; // Importing ToggleButton component from PrimeReact for toggle buttons.
-
+import InfoIcon from '@mui/icons-material/Info';
 import ReactFlow, { // Importing ReactFlow for visualizing flow diagrams with nodes and edges.
   Background, // Importing Background component from ReactFlow for grid or background visuals.
   Controls, // Importing Controls component from ReactFlow for zoom and pan controls.
@@ -2497,7 +2498,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                       </div>
                     </StepperPanel>
                   </Stepper>
-                  <Sidebar
+                  <Sidebar className="SidebarHeader"
                     header={
                       updatedActivityName && (
                         <div
@@ -2532,7 +2533,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                     }
                     visible={dlgVisible} // Control visibility of sidebar
                     position="right" // Sidebar positioned on the right
-                    style={{ width: isMobile ? "90%" : "28rem" }} // Width of the sidebar
+                    style={{ padding:0 , width: isMobile ? "90%" : "28rem" }} // Width of the sidebar
                     onHide={() => {
                       // Handler for closing the sidebar
                       if (!dlgVisible) return; // Prevent action if dialog is not visible
@@ -2541,6 +2542,14 @@ export default function TaskCreation({ dbTaskDetails }) {
                   >
                     <center>
                       <div>
+                        <br />
+                        
+                        
+                        <Badge  badgeContent={<>
+                          <Tooltip title="Activity Name" placement="top">
+                          <InfoIcon sx={{color:"#607d8b"}} fontSize="small" />
+                          </Tooltip>
+                          </>}>
                         <TextField
                           id="outlined-basic"
                           style={{ marginTop: "10px" }} // Margin on top
@@ -2557,10 +2566,22 @@ export default function TaskCreation({ dbTaskDetails }) {
                               : ""
                           }
                         />
+</Badge>
 
                         <br />
                         <br />
+                        <Badge  badgeContent={<>
+                          <Tooltip title={
+        <span>
+          
+          Set an activity indicator related to the activity name, <br />
+          with an identifier name of up to 6 characters.
 
+        </span>
+      } placement="top">
+                          <InfoIcon sx={{color:"#607d8b"}} fontSize="small" />
+                          </Tooltip>
+                          </>}>
                         <TextField
                           id="outlined-basic"
                           style={{ marginTop: "10px" }} // Margin on top
@@ -2579,7 +2600,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                               : ""
                           }
                         />
-
+</Badge>
                         <br />
                         <br />
                         <Button
@@ -2639,6 +2660,15 @@ export default function TaskCreation({ dbTaskDetails }) {
                             </DataTable>
                           )}
                         </div>
+                        <Badge  badgeContent={<>
+                          <Tooltip title= {
+        <span>
+        Set a duration <br /> for the activity
+        </span>
+      } placement="top">
+                          <InfoIcon sx={{color:"#607d8b"}} fontSize="small" />
+                          </Tooltip>
+                          </>}>
                         <Fieldset
                           className="fieldSetStyle" // Custom styles for fieldset
                           style={{ marginTop: "0.5rem" }} // Margin on top
@@ -2713,8 +2743,9 @@ export default function TaskCreation({ dbTaskDetails }) {
                             </div>
                           </div>
                         </Fieldset>
-                        <br></br>
-                        <SwitchButton
+                        </Badge>
+                       <br/><br/>
+                        {/* <SwitchButton
                           isPublicAccess={isPublicAccess}
                           setIsPublicAccess={setIsPublicAccess}
                           offLabel="Buffer"
@@ -2723,9 +2754,18 @@ export default function TaskCreation({ dbTaskDetails }) {
                           OnIcon={AccessAlarmIcon}
                           setBuffer={setBuffer}
                           setEnforceStartDuration={setEnforceStartDuration}
-                        />
-                        {!isPublicAccess && (
-                          <>
+                        /> */}
+                         
+                          
+                          <Badge  badgeContent={<>
+                          <Tooltip title={
+        <span>
+         Set a buffer time for <br/> a particular activity
+        </span>
+      } placement="top">
+                          <InfoIcon sx={{color:"#607d8b"}} fontSize="small" />
+                          </Tooltip>
+                          </>}>
                             <Fieldset
                               className="fieldSetStyle" // Custom styles for fieldset
                               style={{ marginTop: "0.5rem" }} // Margin on top
@@ -2744,10 +2784,16 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 />
                               </div>
                             </Fieldset>
-                          </>
-                        )}
-                        {isPublicAccess && (
+                            </Badge>
+                          
+                        
+                        {/* {isPublicAccess && (
                           <>
+                          <Badge  badgeContent={<>
+                          <Tooltip title="buffer" placement="top">
+                          <InfoIcon sx={{color:"#607d8b"}} fontSize="small" />
+                          </Tooltip>
+                          </>}>
                             <Fieldset
                               className="fieldSetStyle" // Custom styles for fieldset
                               style={{ marginTop: "0.5rem" }} // Margin on top
@@ -2768,9 +2814,15 @@ export default function TaskCreation({ dbTaskDetails }) {
                                 />
                               </div>
                             </Fieldset>
+                            </Badge>
                           </>
-                        )}
-                        <br />
+                        )} */}
+                        <br />   <br /> 
+                        <Badge  badgeContent={<>
+                          <Tooltip title="Enforce" placement="top">
+                          <InfoIcon sx={{color:"#607d8b"}} fontSize="small" />
+                          </Tooltip>
+                          </>}>
                         <div
                           style={{
                             display: "flex", // Flexbox layout for toggle
@@ -2788,11 +2840,13 @@ export default function TaskCreation({ dbTaskDetails }) {
                             offIcon="pi pi-times" // Icon when toggle is off
                             checked={checked} // Control checked state
                             onChange={(e) => setChecked(e.value)} // Update checked state on change
-                            className="w-6rem" // Custom width for toggle button
+                           // className="w-6rem" // Custom width for toggle button
+                           className={checked ? "toggle-button-activeNew " : "toggle-button-inactiveNew"}
                           />
                         </div>
+                        </Badge>
                         <br />
-
+                        <br /> 
                         {buttonShow ? ( // Conditional rendering based on buttonShow state
                           <Button
                             label="Add Activity" // Button label
