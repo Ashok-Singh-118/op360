@@ -216,7 +216,7 @@ export default function SelfJobTable({
           sx={{
             maxHeight: 1000,
             border: "1px solid #e0e0e0",
-            boxShadow: "none",
+            boxShadow: "none",scrollbarWidth: 'none'
           }}
         >
           <Table aria-label="table" stickyHeader>

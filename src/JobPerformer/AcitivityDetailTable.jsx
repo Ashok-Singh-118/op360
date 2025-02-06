@@ -629,7 +629,7 @@ export default function ActivityDetailTable({
         <Box>
           <TableContainer
             className="dataTableStyle"
-            sx={{ maxHeight: 425 }}
+            sx={{ maxHeight: 425,scrollbarWidth: 'none' }}
             component={Paper}
           >
             <Table stickyHeader>
@@ -1102,7 +1102,7 @@ export default function ActivityDetailTable({
         <Box>
           <TableContainer
             className="dataTableStyle"
-            sx={{ maxHeight: 425 }}
+            sx={{ maxHeight: 425,scrollbarWidth: 'none' }}
             component={Paper}
           >
             <Table stickyHeader>
@@ -1583,7 +1583,7 @@ export default function ActivityDetailTable({
         <Box>
           <TableContainer
             className="dataTableStyle"
-            sx={{ maxHeight: 425 }}
+            sx={{ maxHeight: 425,scrollbarWidth: 'none' }}
             component={Paper}
           >
             <Table stickyHeader>

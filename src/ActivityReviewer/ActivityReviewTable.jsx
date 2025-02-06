@@ -541,7 +541,7 @@ export default function ActivityReviewTable({
           sx={{
             maxHeight: 600, //set the max height of the table container
             border: "1px solid #e0e0e0", //set the border details of the table
-            boxShadow: "none",
+            boxShadow: "none",scrollbarWidth: 'none'
           }}
         >
           <Table aria-label="table" stickyHeader>
@@ -568,14 +568,14 @@ export default function ActivityReviewTable({
                 <TableCell align="center" className="MuiDatatableTableHeader">
                   <Typography className="MuiDatatableTableHeader-Font">
                     <span style={{ display: "grid" }}>
-                      <span>Schedule Start Time</span> <span>vs Stop Time</span>
+                      Scheduled Start vs Stop Time
                     </span>
                   </Typography>
                 </TableCell>
                 <TableCell align="center" className="MuiDatatableTableHeader">
                   <Typography className="MuiDatatableTableHeader-Font">
                     <span style={{ display: "grid" }}>
-                      <span>Actual Start Time</span> <span>vs Stop Time</span>
+                      Actual Start vs Stop Time
                     </span>
                   </Typography>
                 </TableCell>
@@ -617,12 +617,8 @@ export default function ActivityReviewTable({
                       return <TableRow key={activityIndex}>
                         <TableCell align="center">
                           <Tooltip title={row.jobID} placement="right">
-                            <Typography
-                              sx={{ fontSize: "0.9rem", fontWeight: 600 }}
-                            >
-                              {" "}
-                              {row.jobName}
-                            </Typography>
+                            <Chip
+                              label={row.jobName}/>
                           </Tooltip>
                         </TableCell>
                         <TableCell align="center">
