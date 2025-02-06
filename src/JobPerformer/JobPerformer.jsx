@@ -831,7 +831,7 @@ const JobPerformer = () => {
                                                 "Current Activity"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled in current date"
+                                                "The activities scheduled within 12 hours"
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -844,7 +844,7 @@ const JobPerformer = () => {
                                                 "Current Activity"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled in current date"
+                                                "The activities scheduled within 12 hours"
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -942,7 +942,7 @@ const JobPerformer = () => {
                                                 "Upcoming Activity"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled in upcoming dates"
+                                                "The activities scheduled for upcoming days (after 12 hours)"
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -954,7 +954,7 @@ const JobPerformer = () => {
                                                 "Upcoming Activity"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled in upcoming dates"
+                                                "The activities scheduled for upcoming days (after 12 hours)"
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
