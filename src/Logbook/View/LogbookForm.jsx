@@ -3296,8 +3296,11 @@ function LogbookForm({ logData }) {
               }
             });
           });
+
           console.log("Data for the gridDataTest => ", data);
-          setGridDataTest(data);
+          dependentCallsFromUseEffect(data);
+
+          // setGridDataTest(data);
           // setGridDataCopy(data);
           // const maxCol = Math.max(
           //   ...data.map((item) =>
@@ -3315,9 +3318,35 @@ function LogbookForm({ logData }) {
       }
     }
     console.log("Transaction Data : ", transactionData);
-
     fetchData();
   }, []);
+
+  const dependentCallsFromUseEffect = async (data) => {
+    for (const item of data) {
+      for (const element of item.cellData) {
+        if (element.dependentFields) {
+          const updatedGridDataTest = await processDependentFields(
+            element.dependentFields,
+            data
+          );
+          setGridDataTest(updatedGridDataTest);
+        }
+
+        if (element.dependentFields) {
+          console.log("dependent Present");
+
+          await Promise.all(
+            element.dependentFields.map(
+              async (itm) =>
+                await onDepenedentCellUpdate(itm, data, setGridDataTest)
+            )
+          );
+        }
+      }
+    }
+
+    setGridDataTest(data); // Ensure this is not overwriting the async updates above
+  };
 
   const fillCell = (logData) => {
     console.log("in cell Fill : ", logData);

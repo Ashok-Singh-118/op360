@@ -1,11 +1,19 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { Button } from "primereact/button";
 import { InputText } from "primereact/inputtext";
 
 const DropdownTable = ({ items, setItems }) => {
+  useEffect(() => {
+    const updatedItems = items.map((data, index) => {
+      return { ...data, id: index + 1 };
+    });
+
+    setItems(updatedItems);
+  }, []);
   // Add a new row with default values
+  console.log("My Items in dropdown ", items);
   const addItem = () => {
     setItems([
       ...items,
@@ -33,14 +41,24 @@ const DropdownTable = ({ items, setItems }) => {
   };
 
   // Cell editor for text input (ItemLabel and ItemValue)
-  const textEditor = (options) => {
+  const textEditor = (option) => {
     return (
       <InputText
         type="text"
-        value={options.value}
-        onChange={(e) => options.editorCallback(e.target.value)}
+        value={option.value}
+        onChange={(e) => option.editorCallback(e.target.value)}
         autoFocus
-        onFocus={(e) => e.target.select()} // Automatically selects the existing text
+        onFocus={(e) => {
+          e.target.select(); // No need to store in a variable if not used
+
+          const updatedItems = items.map((data, index) => ({
+            ...data,
+            id: index + 1,
+          }));
+
+          setItems(updatedItems);
+        }}
+        // Automatically selects the existing text
       />
     );
   };
