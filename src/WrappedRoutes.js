@@ -149,7 +149,7 @@ const userHasPageAccess = async () => {
       console.log("Current Path : ", current_path);
       const index = allotedPages.findIndex(
         //the index of the page is  fetched from the array
-        (data) => data.toLowerCase() === current_path
+        (data) => data.toLowerCase() === current_path.toLowerCase()
       );
       const is_current_path_report=current_path.startsWith("/workflow/reportview")
       if (index === -1 && !is_current_path_report) {
