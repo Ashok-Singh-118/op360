@@ -3298,9 +3298,9 @@ function LogbookForm({ logData }) {
           });
 
           console.log("Data for the gridDataTest => ", data);
-          dependentCallsFromUseEffect(data);
+          // dependentCallsFromUseEffect(data);
 
-          // setGridDataTest(data);
+          setGridDataTest(data);
           // setGridDataCopy(data);
           // const maxCol = Math.max(
           //   ...data.map((item) =>
