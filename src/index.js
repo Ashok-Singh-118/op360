@@ -4,6 +4,7 @@ import "./index.css";
 
 import reportWebVitals from "./reportWebVitals";
 import {  RotatingTriangles, ThreeDots } from "react-loader-spinner";
+import ErrorBoundary from "./ErrorBoundary";
 
 
 const logsVisible=process.env.REACT_APP_LOGS_ENV;
@@ -38,7 +39,9 @@ const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
   // <React.StrictMode>
   <Suspense fallback={<Loading />}>
+    <ErrorBoundary>
       <App />
+      </ErrorBoundary>
     </Suspense>
   //  </React.StrictMode>
 );
