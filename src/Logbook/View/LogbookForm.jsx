@@ -97,6 +97,7 @@ function LogbookForm({ logData }) {
   if (logData) state = {};
 
   console.log("state", state);
+  console.log("My logData : ", logData, { depth: true });
 
   const jobId = state[process.env.REACT_APP_JOBID];
   const activityId = state[process.env.REACT_APP_ACTIVITYID];
@@ -231,13 +232,13 @@ function LogbookForm({ logData }) {
     console.log("Updated grid data for text _3_2 : ", updatedGridDataTest);
     await setGridDataTest(updatedGridDataTest);
 
-    // if (elem.dependentFields) {
-    //   updatedGridDataTest = await processDependentFields(
-    //     elem.dependentFields,
-    //     updatedGridDataTest
-    //   );
-    //   setGridDataTest(updatedGridDataTest);
-    // }
+    if (elem.dependentFields) {
+      updatedGridDataTest = await processDependentFields(
+        elem.dependentFields,
+        updatedGridDataTest
+      );
+      setGridDataTest(updatedGridDataTest);
+    }
     if (elem.dependentFields) {
       console.log("dependent Persent ");
       elem.dependentFields.forEach(
@@ -1246,14 +1247,14 @@ function LogbookForm({ logData }) {
 
     //for the dep fileds with the chanining
 
-    // if (elem.dependentFields) {
-    //   console.log("Elem inside depFiedls : ", elem);
-    //   updatedGridDataTest = await processDependentFields(
-    //     elem.dependentFields,
-    //     updatedGridDataTest
-    //   );
-    //   setGridDataTest(updatedGridDataTest);
-    // }
+    if (elem.dependentFields) {
+      console.log("Elem inside depFiedls : ", elem);
+      updatedGridDataTest = await processDependentFields(
+        elem.dependentFields,
+        updatedGridDataTest
+      );
+      setGridDataTest(updatedGridDataTest);
+    }
 
     if (elem.dependentFields) {
       console.log("dependent Persent ");
@@ -1448,7 +1449,7 @@ function LogbookForm({ logData }) {
             return Number(val);
           } else {
             // console.log("Value Incoming --> ", val);
-            if (val === null) {
+            if (!val) {
               // console.log("When null  ---> ", "'" + null + "'");
               return "'" + null + "'";
             }
@@ -1456,6 +1457,7 @@ function LogbookForm({ logData }) {
             //   "String Val  --> ",
             //   "'" + val.toString().replaceAll("'", "''") + "'"
             // );
+
             return "'" + val.toString().replaceAll("'", "''") + "'";
           }
         }
@@ -2876,6 +2878,7 @@ function LogbookForm({ logData }) {
         );
       }
       if (data) {
+        console.log("Logbook Final Data : ", data);
         const maxCol = Math.max(
           ...data?.flatMap((item) => item.cellData.map((cell) => cell.colNum))
         );
@@ -3112,6 +3115,7 @@ function LogbookForm({ logData }) {
                       data
                     );
                     console.log("My apiStartExp : ", apiStartExp);
+                    console.log("My Statement : ", eval(apiStartExp));
                     if (eval(apiStartExp)) {
                       const api = await findSQL(element.apiUrl, element, data);
                       console.log("api ", element.apiUrl, api);
@@ -3122,15 +3126,15 @@ function LogbookForm({ logData }) {
                       element.value = restData;
                     }
                     //else part added by the ASHOK
-                    else {
-                      const api = await findSQL(element.apiUrl, element, data);
-                      console.log("api ", element.apiUrl, api);
-                      const restData = await getRestData(api);
-                      // const restData = await getRestData(
-                      //   "http://localhost:8080/api/randomdata"
-                      // );
-                      element.value = restData;
-                    }
+                    // else {
+                    //   const api = await findSQL(element.apiUrl, element, data);
+                    //   console.log("api ", element.apiUrl, api);
+                    //   const restData = await getRestData(api);
+                    //   // const restData = await getRestData(
+                    //   //   "http://localhost:8080/api/randomdata"
+                    //   // );
+                    //   element.value = restData;
+                    // }
                   }
                   console.log("element in transaction : ", element);
                   if (
@@ -3292,7 +3296,10 @@ function LogbookForm({ logData }) {
               }
             });
           });
+
           console.log("Data for the gridDataTest => ", data);
+          // dependentCallsFromUseEffect(data);
+
           setGridDataTest(data);
           // setGridDataCopy(data);
           // const maxCol = Math.max(
@@ -3311,9 +3318,35 @@ function LogbookForm({ logData }) {
       }
     }
     console.log("Transaction Data : ", transactionData);
-
     fetchData();
   }, []);
+
+  const dependentCallsFromUseEffect = async (data) => {
+    for (const item of data) {
+      for (const element of item.cellData) {
+        if (element.dependentFields) {
+          const updatedGridDataTest = await processDependentFields(
+            element.dependentFields,
+            data
+          );
+          setGridDataTest(updatedGridDataTest);
+        }
+
+        if (element.dependentFields) {
+          console.log("dependent Present");
+
+          await Promise.all(
+            element.dependentFields.map(
+              async (itm) =>
+                await onDepenedentCellUpdate(itm, data, setGridDataTest)
+            )
+          );
+        }
+      }
+    }
+
+    setGridDataTest(data); // Ensure this is not overwriting the async updates above
+  };
 
   const fillCell = (logData) => {
     console.log("in cell Fill : ", logData);
@@ -3530,8 +3563,8 @@ function LogbookForm({ logData }) {
           <SwitchMicButton
             isPublicAccess={isPublicAccess}
             setIsPublicAccess={setIsPublicAccess}
-            offLabel="Mic OFF (Beta)"
-            onLabel="Mic ON (Beta)"
+            offLabel="Mic OFF"
+            onLabel="Mic ON"
             OffIcon={MicOffIcon}
             OnIcon={MicIcon}
             updatedGridDataTest={gridDataTest}
@@ -3555,7 +3588,8 @@ function LogbookForm({ logData }) {
                   {/* This icon will render only if the cell has transaction data */}
                   {Object.keys(transactionData).length !== 0 &&
                     elem.editable &&
-                    elem.fieldType !== "Image" && (
+                    elem.fieldType !== "Image" &&
+                    elem.fieldType !== "Button" && (
                       <AccessTimeIcon
                         onClick={(e) =>
                           handleOpen(

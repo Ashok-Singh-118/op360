@@ -151,7 +151,8 @@ const userHasPageAccess = async () => {
         //the index of the page is  fetched from the array
         (data) => data.toLowerCase() === current_path
       );
-      if (index === -1) {
+      const is_current_path_report=current_path.startsWith("/workflow/reportview")
+      if (index === -1 && !is_current_path_report) {
         //if the  index  is not found then it will be -1, then the user will be navigated to '/restricted'
         navigate("/restricted");
       }
