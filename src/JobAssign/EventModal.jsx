@@ -656,6 +656,7 @@ export default function EventModal({
             {dayjs(eventJobDetails.scheduledJobStartTime).format('D MMM YY h:mm A')+"weekdays"+eventJobDetails.weekdays}
             </div> */}
               <FormControl
+              disabled
                 error={
                   (eventJobDetails.weekdays === "5" &&
                     (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 ||

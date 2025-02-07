@@ -136,10 +136,11 @@ import { EventSourcePolyfill } from "event-source-polyfill";
 import { Calendar } from "primereact/calendar";
 import { Dialog } from "primereact/dialog";
 import JobOverview from "./JobOverview";
+import JobOverviewForMobile from "./JobOverviewForMobile";
 
 //** */ PLEASE ADD 'BETTER COMMENTS' EXTENSION FOR BETTER READABILITY
 
-const steps = ["Job Details", "Activity Details", "Repeat Jobs"]; //** the steps header while assigning a job through the dialog
+const steps = ["Job Details", "Activity Details","Job Overview","Repeat Jobs"]; //** the steps header while assigning a job through the dialog
 
 
 
@@ -448,7 +449,12 @@ const JobAssign = () => {
         try {
           
             const newJobs = JSON.parse(event.data); // Assuming the server sends JSON data
-// console.log("New job data received:", newJobs);
+          //   console.log("New job data received:"); // Logs the message and object
+          //   console.dir(newJobs, { depth: null }); // Expands object fully
+          //  console.log("New job data received:", JSON.stringify(newJobs, null, 2));
+           
+
+
          if (newJobs) {
           // console.warn('Main Jobs are updated')
            fetchAllCalendarEvents(newJobs);
@@ -911,9 +917,16 @@ console.log('eventSource.readyState',eventSource.readyState)
         setSnackbarOpen(true);
         return;
       }
+      console.log('Active Step proceeding')
       setActiveStep((prevActiveStep) => prevActiveStep + 1); //** proceeding to next step */
       // }
     }
+
+    if (activeStep > 1) {
+      //* this is for the third step
+      setActiveStep((prevActiveStep) => prevActiveStep + 1); //** proceeding to next step */
+    }
+
   };
 
   /**
@@ -2569,7 +2582,51 @@ console.log('eventSource.readyState',eventSource.readyState)
               </React.Fragment>
             </motion.div>
           )}
-          {activeStep === 2 && (
+         {activeStep === 2 && <>
+         {isMobile?<JobOverviewForMobile 
+         activityList={currentActivityDetailsObject} 
+         setActivityList={setCurrentActivityDetailsObject} 
+         setFinalJob={setFinalJob}
+          finalJob={finalJob}/>
+          :
+         <JobOverview 
+         activityList={currentActivityDetailsObject} 
+         setActivityList={setCurrentActivityDetailsObject} 
+         setFinalJob={setFinalJob}
+          finalJob={finalJob}/>}
+
+
+          <Box
+                  sx={{
+                    display: "flex",
+                    flexDirection: "row",
+                    pt: 2,
+                  }}
+                >
+                  {/* Button for going tot the previous step */}
+                  <Button
+                    color="info"
+                    disabled={activeStep === 0}
+                    onClick={handleBack}
+                    sx={{ mr: 1 }}
+                    variant="contained"
+                  >
+                    Back
+                  </Button>
+                  <Box sx={{ flex: "1 1 auto" }} />
+
+                  {/* Button for going to nextStep */}
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    onClick={handleNext}
+                    // disabled={!currentActivityDetailsObject || (currentActivityDetailsObject?.length === 0 && activeStep === 1)}
+
+                  >
+                    {activeStep === steps.length - 1 ? "Finish" : "Next"}
+                  </Button>
+                </Box></>}
+          {activeStep === 3 && (
             <React.Fragment>
               {isMobile && (
                 <div
@@ -2615,7 +2672,7 @@ console.log('eventSource.readyState',eventSource.readyState)
                       />
                     </Grid>
                     {/* if isRepeatChecked is true then the RepeatJob jsx will be rendered */}
-                    {<JobOverview activityList={currentActivityDetailsObject} setActivityList={setCurrentActivityDetailsObject} setFinalJob={setFinalJob} finalJob={finalJob}/>}
+                    {/* {<JobOverview activityList={currentActivityDetailsObject} setActivityList={setCurrentActivityDetailsObject} setFinalJob={setFinalJob} finalJob={finalJob}/>} */}
                     {isRepeatChecked && (
                       <RepeatJob
                         {...repeatJobProps}
