@@ -232,7 +232,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       const group_array = tableForm?.userGroup?.split(",");
       console.log("Group Array : ", group_array);
       setDepartment(tableForm?.department);
-      setTextAreaValue(tableForm?.tableSQL);
+      setTextAreaValue(tableForm?.saveSQL);
       setGroup(group_array);
       setDocumentId(tableForm?.documentId);
       setformatID(tableForm?.formatID);
@@ -251,7 +251,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       const group_array = form?.userGroup?.split(",");
       console.log("Group Array ", form?.userGroup?.split(","));
       setDepartment(form?.department);
-      setTextAreaValue(form?.tableSQL);
+      setTextAreaValue(form?.saveSQL);
       setGroup(group_array);
       setDocumentId(form?.documentId);
       setformatID(form?.formatID);
