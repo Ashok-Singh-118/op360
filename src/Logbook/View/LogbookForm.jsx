@@ -129,6 +129,7 @@ function LogbookForm({ logData }) {
   });
   const [selectedFileContent, setSelectedFileContent] = useState(null);
   const [isPublicAccess, setIsPublicAccess] = useState(false);
+  const [loading, setLoading] = useState(false);
   // const [pollObj, setPollObj] = useState([
   // {
   //   autoRefresh: false,
@@ -2514,6 +2515,7 @@ function LogbookForm({ logData }) {
     setPollObj
   ) => {
     console.log("elemrnt for button click : ", elem);
+
     if (elem.buttonLogic) {
       const sql = await findSQL(elem.buttonLogic, elem, gridDataTest);
       console.log("sql query for button click : ", sql);
@@ -2653,6 +2655,153 @@ function LogbookForm({ logData }) {
         //   }),
         // }));
       }
+    }
+
+    if (elem.buttonType === "Rest API") {
+      if (elem.apiUrl) {
+        console.log("Element in condition:", elem);
+        let sqltest = null;
+        let updatedGridDataTest;
+        const api = await findSQL(elem.apiUrl, elem, gridDataTest);
+        console.log(
+          "API URL for global cell:",
+          api.replace(/'([^']*)'/g, "$1")
+        );
+        if (api) sqltest = await getRestData(api.replace(/'([^']*)'/g, "$1"));
+        console.log("API response:", sqltest);
+
+        if (sqltest) {
+          updatedGridDataTest = gridDataTest.map((item) => ({
+            ...item,
+            cellData: item.cellData.map((cell) => {
+              if (
+                sqltest.hasOwnProperty(cell.cellId) ||
+                sqltest.hasOwnProperty(cell.aliasId)
+              ) {
+                return {
+                  ...cell,
+                  value:
+                    sqltest[cell.cellId] !== undefined
+                      ? sqltest[cell.cellId]
+                      : sqltest[cell.aliasId],
+                };
+              }
+              return cell;
+            }),
+          }));
+          // console.log(first)
+          await setGridDataTest(updatedGridDataTest);
+
+          await gridDataTest.forEach((item) => ({
+            ...item,
+            cellData: item.cellData.forEach(async (cell) => {
+              if (
+                sqltest.hasOwnProperty(cell.cellId) ||
+                sqltest.hasOwnProperty(cell.aliasId)
+              ) {
+                await onPassiveFieldChange(
+                  cell,
+                  updatedGridDataTest,
+                  setGridDataTest,
+                  pollObj,
+                  setPollObj
+                );
+              }
+            }),
+          }));
+
+          pollObj.forEach(async (item, index) => {
+            if (item.cell && item.cell.pollStartExpType === "Expression") {
+              let startExp = await findSQL(
+                item.cell.pollStartExpressionLogic,
+                item.cell,
+                updatedGridDataTest
+              );
+              let stopExp = await findSQL(
+                item.cell.pollStopExpressionLogic,
+                item.cell,
+                updatedGridDataTest
+              );
+
+              if (eval(startExp)) {
+                console.log("exppollstart", eval(startExp), startExp);
+                setPollObj((prevPollObj) =>
+                  prevPollObj.map((poll) => {
+                    if (poll.cell.cellId === item.cell.cellId) {
+                      return {
+                        ...poll,
+                        autoRefresh: true,
+                        pollInterval: poll.cell.pollInterval,
+                      };
+                    }
+                    return poll;
+                  })
+                );
+                // setPollObj((prevPollObj) => ({
+                //   ...prevPollObj,
+                //   autoRefresh: true,
+                //   refreshInterval: pollObj.cell.refreshInterval,
+                //   // cell: element,
+                // }));
+              }
+
+              if (eval(stopExp)) {
+                console.log("exppollstop", eval(stopExp), stopExp);
+                setPollObj((prevPollObj) =>
+                  prevPollObj.map((poll) => {
+                    if (poll.cell.cellId === item.cell.cellId) {
+                      return {
+                        ...poll,
+                        autoRefresh: false,
+                      };
+                    }
+                    return poll;
+                  })
+                );
+                // setPollObj((prevPollObj) => ({
+                //   ...prevPollObj,
+                //   autoRefresh: false,
+                //   // refreshInterval: pollObj.cell.refreshInterval,
+                //   // cell: element,
+                // }));
+              }
+            }
+          });
+        }
+
+        // gridDataTest.forEach((item) => {
+        //   item.cellData.forEach((element) => {
+        //     // console.log("cell testing : ", cell);
+        //     // cell.aliasId = "Ashok";
+        //     if (restDataForApi) {
+        //       if (restDataForApi[element.cellId]) {
+        //         // return {
+        //         //   ...cell,
+        //         //   value: restData[cell.cellId], // Set the value to the corresponding value from restData
+        //         // };
+        //         console.log("element present in api : ", element);
+        //         element.aliasId = restDataForApi[element.cellId];
+        //         element.value = restDataForApi[element.cellId];
+        //       }
+        //     }
+        //   });
+        // });
+      }
+      // const updatedData = updatedGridDataTest?.map((form) => ({
+      //   ...form,
+      //   cellData: form.cellData.map((cell) => {
+      //     if (restDataForApi && restDataForApi[cell.cellId]) {
+      //       console.log("Element present in API:", cell);
+      //       return {
+      //         ...cell,
+      //         aliasId: restDataForApi[cell.cellId], // Update aliasId
+      //         value: restDataForApi[cell.cellId], // Update value
+      //       };
+      //     }
+      //     return cell; // Return the cell unchanged if no match is found
+      //   }),
+      // }));
+      // console.log("my gridDatates for test : ", updatedData);
     }
   };
 
@@ -2859,6 +3008,7 @@ function LogbookForm({ logData }) {
   // }) {
 
   useEffect(() => {
+    setLoading(true);
     /**
      * Fetches the cell information based on the form name and version number.
      * If logData is available, it is used. Otherwise, it fetches the cell information
@@ -3316,6 +3466,7 @@ function LogbookForm({ logData }) {
       } else {
         console.log("Logbook not found ! ");
       }
+      setLoading(false);
     }
     console.log("Transaction Data : ", transactionData);
     fetchData();
@@ -3346,6 +3497,7 @@ function LogbookForm({ logData }) {
     }
 
     setGridDataTest(data); // Ensure this is not overwriting the async updates above
+    setLoading(false);
   };
 
   const fillCell = (logData) => {
@@ -3570,6 +3722,9 @@ function LogbookForm({ logData }) {
             updatedGridDataTest={gridDataTest}
             setGridDataTest={setGridDataTest}
           />
+          {loading && (
+            <i className="pi pi-spin pi-cog" style={{ fontSize: "2rem" }}></i>
+          )}
           <br></br>
           <Grid style={containerStyle}>
             {gridDataTest.map((item, index) =>
