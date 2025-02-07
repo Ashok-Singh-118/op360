@@ -3112,6 +3112,7 @@ function LogbookForm({ logData }) {
                       data
                     );
                     console.log("My apiStartExp : ", apiStartExp);
+                    console.log("My Statement : ", eval(apiStartExp));
                     if (eval(apiStartExp)) {
                       const api = await findSQL(element.apiUrl, element, data);
                       console.log("api ", element.apiUrl, api);
@@ -3122,15 +3123,15 @@ function LogbookForm({ logData }) {
                       element.value = restData;
                     }
                     //else part added by the ASHOK
-                    else {
-                      const api = await findSQL(element.apiUrl, element, data);
-                      console.log("api ", element.apiUrl, api);
-                      const restData = await getRestData(api);
-                      // const restData = await getRestData(
-                      //   "http://localhost:8080/api/randomdata"
-                      // );
-                      element.value = restData;
-                    }
+                    // else {
+                    //   const api = await findSQL(element.apiUrl, element, data);
+                    //   console.log("api ", element.apiUrl, api);
+                    //   const restData = await getRestData(api);
+                    //   // const restData = await getRestData(
+                    //   //   "http://localhost:8080/api/randomdata"
+                    //   // );
+                    //   element.value = restData;
+                    // }
                   }
                   console.log("element in transaction : ", element);
                   if (
@@ -3530,8 +3531,8 @@ function LogbookForm({ logData }) {
           <SwitchMicButton
             isPublicAccess={isPublicAccess}
             setIsPublicAccess={setIsPublicAccess}
-            offLabel="Mic OFF (Beta)"
-            onLabel="Mic ON (Beta)"
+            offLabel="Mic OFF"
+            onLabel="Mic ON"
             OffIcon={MicOffIcon}
             OnIcon={MicIcon}
             updatedGridDataTest={gridDataTest}
@@ -3555,7 +3556,8 @@ function LogbookForm({ logData }) {
                   {/* This icon will render only if the cell has transaction data */}
                   {Object.keys(transactionData).length !== 0 &&
                     elem.editable &&
-                    elem.fieldType !== "Image" && (
+                    elem.fieldType !== "Image" &&
+                    elem.fieldType !== "Button" && (
                       <AccessTimeIcon
                         onClick={(e) =>
                           handleOpen(
