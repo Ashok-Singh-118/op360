@@ -480,7 +480,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
 
         <div>
           {/* Red delete icon */}
-          <Tooltip title={"Delete Logbook"}>
+          {/* <Tooltip title={"Delete Logbook"}>
             <button
               onClick={() => {
                 setDelOpen(true);
@@ -496,7 +496,8 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
             >
               <span className="pi pi-trash"></span>
             </button>
-          </Tooltip>
+          </Tooltip> */}
+
           {/* Colorful rectangular View Logbook button */}
           <button
             className="p-button p-link mr-4"
