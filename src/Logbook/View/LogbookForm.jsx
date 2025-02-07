@@ -97,6 +97,7 @@ function LogbookForm({ logData }) {
   if (logData) state = {};
 
   console.log("state", state);
+  console.log("My logData : ", logData, { depth: true });
 
   const jobId = state[process.env.REACT_APP_JOBID];
   const activityId = state[process.env.REACT_APP_ACTIVITYID];
@@ -231,13 +232,13 @@ function LogbookForm({ logData }) {
     console.log("Updated grid data for text _3_2 : ", updatedGridDataTest);
     await setGridDataTest(updatedGridDataTest);
 
-    // if (elem.dependentFields) {
-    //   updatedGridDataTest = await processDependentFields(
-    //     elem.dependentFields,
-    //     updatedGridDataTest
-    //   );
-    //   setGridDataTest(updatedGridDataTest);
-    // }
+    if (elem.dependentFields) {
+      updatedGridDataTest = await processDependentFields(
+        elem.dependentFields,
+        updatedGridDataTest
+      );
+      setGridDataTest(updatedGridDataTest);
+    }
     if (elem.dependentFields) {
       console.log("dependent Persent ");
       elem.dependentFields.forEach(
@@ -1246,14 +1247,14 @@ function LogbookForm({ logData }) {
 
     //for the dep fileds with the chanining
 
-    // if (elem.dependentFields) {
-    //   console.log("Elem inside depFiedls : ", elem);
-    //   updatedGridDataTest = await processDependentFields(
-    //     elem.dependentFields,
-    //     updatedGridDataTest
-    //   );
-    //   setGridDataTest(updatedGridDataTest);
-    // }
+    if (elem.dependentFields) {
+      console.log("Elem inside depFiedls : ", elem);
+      updatedGridDataTest = await processDependentFields(
+        elem.dependentFields,
+        updatedGridDataTest
+      );
+      setGridDataTest(updatedGridDataTest);
+    }
 
     if (elem.dependentFields) {
       console.log("dependent Persent ");
@@ -1448,7 +1449,7 @@ function LogbookForm({ logData }) {
             return Number(val);
           } else {
             // console.log("Value Incoming --> ", val);
-            if (val === null) {
+            if (!val) {
               // console.log("When null  ---> ", "'" + null + "'");
               return "'" + null + "'";
             }
@@ -1456,6 +1457,7 @@ function LogbookForm({ logData }) {
             //   "String Val  --> ",
             //   "'" + val.toString().replaceAll("'", "''") + "'"
             // );
+
             return "'" + val.toString().replaceAll("'", "''") + "'";
           }
         }
@@ -2876,6 +2878,7 @@ function LogbookForm({ logData }) {
         );
       }
       if (data) {
+        console.log("Logbook Final Data : ", data);
         const maxCol = Math.max(
           ...data?.flatMap((item) => item.cellData.map((cell) => cell.colNum))
         );
