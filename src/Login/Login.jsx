@@ -654,6 +654,9 @@ function Login() {
                     }}
                     onClick={async () => {
                       if (username && (!tenant || tenant == null)) {
+                        handleClick();
+                        setSnackbarText("Select a Tenant");
+                        setsnackbarSeverity("error");
                         // Call fetchUserWiseTenant if username is filled
                         fetchUserWiseTenant();
                       }
