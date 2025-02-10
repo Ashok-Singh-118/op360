@@ -63,19 +63,22 @@ const DropdownTable = ({ items, setItems }) => {
     );
   };
   return (
-    <div>
+    <div  style={{marginBottom:"0.5rem"}}>
       <DataTable
         header={
           <Button
             label="Add Item"
             icon="pi pi-plus"
+            size="small"
             onClick={addItem}
-            style={{ width: "150px" }}
+            style={{ width: "135px" }}
           />
         }
         value={items}
         editMode="cell"
         emptyMessage="No items found."
+        className="primereactDatatableStyle"
+
       >
         <Column
           field="itemLabel"
