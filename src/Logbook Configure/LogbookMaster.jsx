@@ -49,6 +49,9 @@ const LogbookMaster = () => {
   const [isViewLogbook, setIsViewLogbook] = useState(false);
   const [loader, setLoader] = useState(false);
   const [logData, setLogData] = useState([]);
+
+  const [rowId, setRowId] = useState(false);
+  const [loading, setLoading] = useState(false);
   useEffect(() => {
     setLoader(true);
     getAllForms();
@@ -256,7 +259,11 @@ const LogbookMaster = () => {
 
   const viewBodyTemplate = (rowData) => (
     <Button
-      icon="pi pi-eye"
+      icon={
+        loading && rowData.formID === rowId
+          ? "pi pi-spin pi-spinner-dotted"
+          : "pi pi-eye"
+      }
       rounded
       text
       // style={{ background: "#e3f2fd" }}
@@ -266,6 +273,8 @@ const LogbookMaster = () => {
   );
 
   const handleViewButtonClick = async (rowData) => {
+    setLoading(true);
+    setRowId(rowData.formID);
     console.log("Form data: ", rowData);
 
     if (rowData === null) {
@@ -294,6 +303,7 @@ const LogbookMaster = () => {
 
       setLogData(allCellData);
       setIsViewLogbook(true);
+      setLoading(false);
     } catch (error) {
       console.error("Error fetching or processing cell data: ", error);
       handleError(error);
@@ -593,7 +603,7 @@ const LogbookMaster = () => {
             header={""}
             visible={isViewLogbook}
             maximizable
-            maskClassName={isTab ? "":"zindexforDailog"}
+            maskClassName={isTab ? "" : "zindexforDailog"}
             maskStyle={{ zIndex: "310 !important" }}
             style={{ width: "90%", height: "90%", margin: "auto" }}
             onHide={() => {

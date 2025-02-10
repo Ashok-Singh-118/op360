@@ -471,7 +471,7 @@ const FormDesign = ({
                 <label htmlFor="DecimalPoints">Decimal Places</label>
               </div>
               <div style={{ width: "65%" }}>
-                <InputNumber
+                {/* <InputNumber
                   id="DecimalPoints"
                   value={formValues.decimalPoints}
                   onValueChange={(e) =>
@@ -484,6 +484,25 @@ const FormDesign = ({
                   // maxFractionDigits={formValues.decimalPoints}
                   // min={-998}
                   // max={999}
+                /> */}
+                <InputNumber
+                  id="DecimalPoints"
+                  value={formValues.decimalPoints}
+                  onValueChange={(e) => {
+                    // Ensure decimalPoints is always >= 2
+                    let newDecimalPoints = Math.max(Math.round(e.value), 2); // Ensure value is >= 2
+                    setFormValues({
+                      ...formValues,
+                      decimalPoints: newDecimalPoints,
+                    });
+                  }}
+                  placeholder="Default : 2"
+                  showButtons
+                  useGrouping={false}
+                  min={0} // Ensure no negative values are allowed
+                  max={20} // Ensure max value is 20
+                  // minFractionDigits={2}
+                  maxFractionDigits={Math.max(formValues.decimalPoints, 2)} // Ensure maxFractionDigits is >= 2
                 />
               </div>
             </div>

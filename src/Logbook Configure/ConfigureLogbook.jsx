@@ -5,7 +5,13 @@ import React, { useEffect, useRef, useState } from "react";
 import GroupIcon from "@mui/icons-material/Group";
 import PersonIcon from "@mui/icons-material/Person";
 
-import { Avatar, Container, IconButton, Tooltip } from "@mui/material";
+import {
+  Avatar,
+  CircularProgress,
+  Container,
+  IconButton,
+  Tooltip,
+} from "@mui/material";
 import axios from "axios";
 import { Panel } from "primereact/panel";
 import FormGrid from "./FormGrid";
@@ -604,6 +610,17 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     <>
       {!showCreation ? (
         <Container sx={{ margin: "auto 70px", maxWidth: "95% !important" }}>
+          {sheetDetails.length === 0 && tableForm !== null && (
+            <div
+              style={{
+                display: "flex",
+                alignContent: "center",
+                justifyContent: "center",
+              }}
+            >
+              <CircularProgress size="3rem" />
+            </div>
+          )}
           {!isFileUploaded && tableForm === null ? (
             // Show file upload component if no file uploaded
             <FileUpload
