@@ -57,7 +57,7 @@ const PickListDemo = ({
   };
 
   return (
-    <div style={{ display: "flex", gap: "20px" }}>
+    <div style={{ display: "flex", gap: "10px" }}>
       <div>
         <span className="font-bold text-sm">Click on dependent fields to add in the SQL</span>
         <ListBox

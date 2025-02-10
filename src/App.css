@@ -121,6 +121,10 @@ background-color: rgb(255, 0, 0) !important;
   border: 1px solid #e5e7eb;
   font-size: 0.87rem;
 }
+.primereactDatatableStyle{
+  border-left: 1px solid #e5e7eb;
+  border-right: 1px solid #e5e7eb;
+}
 .dataTableStyle.MuiPaper-root-MuiTableContainer-root{
   border: 1px solid #e5e7eb;
   font-size: 0.87rem;
