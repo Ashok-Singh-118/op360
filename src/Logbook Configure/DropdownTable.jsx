@@ -97,6 +97,10 @@ const DropdownTable = ({ items, setItems }) => {
           body={(rowData) => (
             <Button
               icon="pi pi-trash"
+              outlined
+              text
+              raised
+              rounded
               className="p-button-danger"
               onClick={() => deleteItem(rowData)}
             />
