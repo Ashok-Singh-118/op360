@@ -109,6 +109,8 @@ const DocumentForm = ({
   //   },
   // ];
 
+  
+
   return (
     <Grid container spacing={2}>
       {/* Department Dropdown */}
@@ -142,15 +144,15 @@ const DocumentForm = ({
             optionValue="groupID"
             options={groups}
             onChange={(e) => setGroup(e.value)}
-            placeholder="Select Groups"
-            filter
-            filterBy="label"
-            showClear
-            display="comma" // Display selected items as chips
+              placeholder="Select Groups"
+              filter
+            //filterBy="label"
+              showClear
+              display="comma" // Display selected items as chips
             //maxSelectedLabels={2} // Show only 3 chip
-           //selectedItemsLabel="2"
+            //selectedItemsLabel="2"
              className="mutiSelectStyle"
-            
+             focusOnHover={false}
           />
         </div>
       </Grid>

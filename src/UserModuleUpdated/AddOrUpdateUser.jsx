@@ -1450,6 +1450,7 @@ export default function AddOrUpdateUser() {
                     display="chip"
                     invalid={tabValidations && userDetails.group.length === 0}
                     optionLabel="groupName"
+                    focusOnHover={false}
                   />
                 </Grid>
                 <Grid
