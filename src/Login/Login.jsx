@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect } from "react";
 // Importing React library, along with 'useEffect' hook, which allows performing side effects in the component.
-import loginVideo from "./loginVideo.mp4";
+
 import {
   Button,
   Container,
@@ -726,7 +726,7 @@ function Login() {
                       // zIndex: -1, // Places the video behind any other content
                     }}
                   >
-                    <source src={loginVideo} type="video/mp4" />
+                    <source src={"/loginVideo.mp4"} type="video/mp4" />
                     {/* Your browser does not support the video tag. */}
                   </video>
                   {/* Additional content can be placed here */}

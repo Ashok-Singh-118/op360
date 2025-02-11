@@ -4,7 +4,7 @@ import CardMedia from "@mui/material/CardMedia"; // Importing CardMedia for disp
 import Chip from "@mui/material/Chip"; // Importing Chip component for displaying small, styled elements such as tags or labels
 import Stack from "@mui/material/Stack"; // Importing Stack for flexible vertical or horizontal layout of components
 import TextField from "@mui/material/TextField"; // Importing TextField component for input fields
-import scanImg from "./resources/scan.jpg"; // Importing an image to use in the component from the local resources folder
+// import scanImg from "/public/scan.jpg"; // Importing an image to use in the component from the local resources folder
 
 import DisabledByDefaultRoundedIcon from "@mui/icons-material/DisabledByDefaultRounded"; // Importing a specific rounded icon from Material Icons library
 import SendIcon from "@mui/icons-material/Send"; // Importing Send icon to indicate sending actions, typically for buttons
@@ -668,7 +668,7 @@ export default function SelfJobCreation() {
                       marginRight: "auto",
                       marginTop: "0.8rem",
                     }}
-                    image={scanImg}
+                    image={"/scan.jpg"}
                     title="scanner"
                   />
                 </Grid>
