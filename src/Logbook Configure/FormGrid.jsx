@@ -6,6 +6,7 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import ContentPasteIcon from "@mui/icons-material/ContentPaste";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import { Button } from "primereact/button";
+import { Button as MuiButton } from "@mui/material";
 import { InputSwitch } from "primereact/inputswitch";
 import DateField from "../components/shared/DateField/DateField.component";
 import { Checkbox } from "primereact/checkbox";
@@ -18,6 +19,7 @@ import TimeField from "../components/shared/DateField/TimeField.component";
 import Dropdown from "../components/shared/Dropdown/Dropdown.component";
 import FileDownloadComponent from "./FileDownloadComponent";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
+import DownloadForOfflineIcon from "@mui/icons-material/DownloadForOffline";
 import Tooltip from "@mui/material/Tooltip";
 const parseCssString = (cssString) => {
   return cssString
@@ -885,6 +887,11 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                         <span
                           style={{ fontWeight: 500, fontSize: "0.87rem" }}
                           onMouseOver={() => {
+                            console.log(
+                              "My SheetDetails need : ",
+                              sheetDetails
+                            );
+
                             const filteredArray = [];
                             const selectedCells = new Set();
                             sheetDetails.forEach((form) => {
@@ -1122,9 +1129,37 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                               //     window.open(`http://${cell.url}`, "_blank")
                               //   }
                               // />
-                              <FileDownloadComponent
-                                byteArray={cell.fileContent}
-                              />
+
+                              <MuiButton
+                                // disabled={
+                                //   elem.fileContent === null ||
+                                //   elem.fileContent === undefined ||
+                                //   elem.fileContent === ""
+                                // }
+                                variant="contained"
+                                color="success"
+                                startIcon={<DownloadForOfflineIcon />}
+                                // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
+                                // onClick={(e) =>
+                                //   handleDownloadButton(
+                                //     e,
+                                //     elem,
+                                //     gridDataTest,
+                                //     setGridDataTest,
+                                //     pollObj,
+                                //     setPollObj
+                                //   )
+                                // }
+                                // onClick={() =>
+                                //   handleDownloadTest(elem, gridDataTest, setGridDataTest)
+                                // }
+                              >
+                                Download
+                              </MuiButton>
+
+                              // <FileDownloadComponent
+                              //   byteArray={cell.fileContent}
+                              // />
                             )}
                           </div>
                         </Grid>
