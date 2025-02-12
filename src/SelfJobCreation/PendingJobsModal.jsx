@@ -204,32 +204,32 @@ export default function PendingJobsModal({
 
       // console.log("New Auto Job Object : ", newAutoJob);
       const success = await createNewAutoJob(newAutoJob);
-      const currentTransactionData = await getAllTransactions(
-        generateJobId,
-        generateActivityId,
-        pendingJobDetailsForSelectedAsset.formname,
-        pendingJobDetailsForSelectedAsset.logbookversion
-      );
+      // const currentTransactionData = await getAllTransactions(
+      //   generateJobId,
+      //   generateActivityId,
+      //   pendingJobDetailsForSelectedAsset.formname,
+      //   pendingJobDetailsForSelectedAsset.logbookversion
+      // );
       // console.log('Current Transaction Data : ',currentTransactionData)
-      if (!currentTransactionData) {
-        // console.error('Transaction Data fetch failed !')
-        setSnackbarMessage("Error !");
-        setSnackbarSeverity("error");
-        setSnackbarOpen(true);
-        return;
-      }
+      // if (!currentTransactionData) {
+      //   // console.error('Transaction Data fetch failed !')
+      //   setSnackbarMessage("Error !");
+      //   setSnackbarSeverity("error");
+      //   setSnackbarOpen(true);
+      //   return;
+      // }
       if (success) {
         //* Setting the local variables for logbook
-        localStorage.setItem("jobId", generateJobId);
-        localStorage.setItem("activityId", generateActivityId);
-        localStorage.setItem(
-          "formName",
-          pendingJobDetailsForSelectedAsset.formname
-        );
-        localStorage.setItem(
-          "versionNumber",
-          pendingJobDetailsForSelectedAsset.logbookversion
-        );
+        // localStorage.setItem("jobId", generateJobId);
+        // localStorage.setItem("activityId", generateActivityId);
+        // localStorage.setItem(
+        //   "formName",
+        //   pendingJobDetailsForSelectedAsset.formname
+        // );
+        // localStorage.setItem(
+        //   "versionNumber",
+        //   pendingJobDetailsForSelectedAsset.logbookversion
+        // );
         //Set LocalVariables
         const lgbook_lv=getLocalVariablesForSelfJob(
           // A similar new job is getting created
@@ -294,41 +294,41 @@ export default function PendingJobsModal({
     // console.log("handleContinuePreviousLogbook() called ");
     // console.log('Current transaction : ',transactionData)
 
-    const currentData = {
-      jobId: pendingJobDetailsForSelectedAsset.jobid,
-      activityId: pendingJobDetailsForSelectedAsset.activityid,
-      userId: pendingJobDetailsForSelectedAsset.performer, //userId will be the performer right
-      formName: pendingJobDetailsForSelectedAsset.formname,
-      versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
-      transactionData:
-        transactionData.length > 0
-          ? transactionData[transactionData.length - 1]
-          : {},
-    };
+    // const currentData = {
+    //   jobId: pendingJobDetailsForSelectedAsset.jobid,
+    //   activityId: pendingJobDetailsForSelectedAsset.activityid,
+    //   userId: pendingJobDetailsForSelectedAsset.performer, //userId will be the performer right
+    //   formName: pendingJobDetailsForSelectedAsset.formname,
+    //   versionNumber: pendingJobDetailsForSelectedAsset.logbookversion,
+    //   transactionData:
+    //     transactionData.length > 0
+    //       ? transactionData[transactionData.length - 1]
+    //       : {},
+    // };
     // console.log("Current Data : ", currentData);
 
-    let data = await getAllCellInfoByFormNameAndVersion(
-      // A logbook check is made  whether that logbook exists or not
-      pendingJobDetailsForSelectedAsset.formname,
-      pendingJobDetailsForSelectedAsset.logbookversion
-    );
+    // let data = await getAllCellInfoByFormNameAndVersion(
+    //   // A logbook check is made  whether that logbook exists or not
+    //   pendingJobDetailsForSelectedAsset.formname,
+    //   pendingJobDetailsForSelectedAsset.logbookversion
+    // );
     // console.log("Cell Details of Form : ", data);
-    if (data) {
-      localStorage.setItem("jobId", pendingJobDetailsForSelectedAsset.jobid);
-      localStorage.setItem(
-        "activityId",
-        pendingJobDetailsForSelectedAsset.activityid
-      );
-      localStorage.setItem(
-        "formName",
-        pendingJobDetailsForSelectedAsset.formname
-      );
-      localStorage.setItem(
-        "versionNumber",
-        pendingJobDetailsForSelectedAsset.logbookversion
-      );
+    // if (data) {
+      // localStorage.setItem("jobId", pendingJobDetailsForSelectedAsset.jobid);
+      // localStorage.setItem(
+      //   "activityId",
+      //   pendingJobDetailsForSelectedAsset.activityid
+      // );
+      // localStorage.setItem(
+      //   "formName",
+      //   pendingJobDetailsForSelectedAsset.formname
+      // );
+      // localStorage.setItem(
+      //   "versionNumber",
+      //   pendingJobDetailsForSelectedAsset.logbookversion
+      // );
       //Set Localvariables
-     const lgbook_lv= getLocalVariablesForSelfJob(
+     const logbook_lv= getLocalVariablesForSelfJob(
         pendingJobDetailsForSelectedAsset.jobid,
         pendingJobDetailsForSelectedAsset.activityid,
         pendingJobDetailsForSelectedAsset.jobname,
@@ -357,15 +357,15 @@ export default function PendingJobsModal({
       navigate(
         "/workflow/LogbookForm"
           , {
-           state: lgbook_lv
+           state: logbook_lv
          }
       );
-    } else {
-      // console.log("Logbook not found ! ");
-      setSnackbarMessage("Logbook Not found !");
-      setSnackbarSeverity("error");
-      setSnackbarOpen(true);
-    }
+    // } else {
+    //   // console.log("Logbook not found ! ");
+    //   setSnackbarMessage("Logbook Not found !");
+    //   setSnackbarSeverity("error");
+    //   setSnackbarOpen(true);
+    // }
   };
 
   return (

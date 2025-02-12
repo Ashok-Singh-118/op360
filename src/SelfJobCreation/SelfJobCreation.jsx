@@ -535,28 +535,28 @@ export default function SelfJobCreation() {
 
     // console.log("New Auto Job Object : ", newAutoJob);
     const success = await createNewAutoJob(newAutoJob);
-    const currentTransactionData = await getAllTransactions(
-      generateJobId,
-      generateActivityId,
-      currentLogbookInfo.formName,
-      currentLogbookInfo.versionNumber
-    );
+    // const currentTransactionData = await getAllTransactions(
+    //   generateJobId,
+    //   generateActivityId,
+    //   currentLogbookInfo.formName,
+    //   currentLogbookInfo.versionNumber
+    // );
     // console.log("Current Transaction Data from API : ", currentTransactionData);
-    if (!currentTransactionData) {
-      // console.error("Transaction Data fetch failed !");
-      setSnackbarMessage("Error !");
-      setSnackbarSeverity("error");
-      setSnackbarOpen(true);
-      return;
-    }
+    // if (!currentTransactionData) {
+    //   // console.error("Transaction Data fetch failed !");
+    //   setSnackbarMessage("Error !");
+    //   setSnackbarSeverity("error");
+    //   setSnackbarOpen(true);
+    //   return;
+    // }
     if (success) {
       //* if the autojob is created successfully then setting the values for the logbook accordingly
-      localStorage.setItem("jobId", generateJobId);
-      localStorage.setItem("activityId", generateActivityId);
-      localStorage.setItem("formName", currentLogbookInfo.formName);
-      localStorage.setItem("versionNumber", currentLogbookInfo.versionNumber);
+      // localStorage.setItem("jobId", generateJobId);
+      // localStorage.setItem("activityId", generateActivityId);
+      // localStorage.setItem("formName", currentLogbookInfo.formName);
+      // localStorage.setItem("versionNumber", currentLogbookInfo.versionNumber);
       //Setting Local Variables
-     const lgbook_lv= getLocalVariablesForSelfJob(
+     const logbook_lv= getLocalVariablesForSelfJob(
         generateJobId,
         generateActivityId,
         currentAutoJobName,
@@ -572,7 +572,7 @@ export default function SelfJobCreation() {
       navigate(
         "/workflow/LogbookForm"
           , {
-          state: lgbook_lv,
+          state: logbook_lv,
         }
       );
     } else {
