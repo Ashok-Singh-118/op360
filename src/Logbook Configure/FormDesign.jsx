@@ -293,8 +293,8 @@ const FormDesign = ({
   // Save cell details and dropDownFields
   const saveCellDetails = () => {
     console.log("My file content : ", formValues.fileContent);
-    console.log("Length : ", formValues.fileContent.length);
-    debugger;
+    console.log("Length : ", formValues.fileContent?.length);
+    // debugger;
     if (!cellName?.trim()) {
       setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
       setSnackbarText("Cell Name Should not be blank"); // Set success message for snackbar
@@ -344,7 +344,7 @@ const FormDesign = ({
     setClickedCell(updatedCell);
     setClickedCellForIcon(updatedCell);
     console.log("Updated Cell : ", updatedCell);
-    debugger;
+    // debugger;
     setVisible(false);
     // setClickedCell(null);
     // setToggledCell(null);

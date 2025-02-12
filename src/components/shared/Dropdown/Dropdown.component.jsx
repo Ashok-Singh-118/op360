@@ -25,8 +25,8 @@
 
 // export default Dropdown;
 
-import { FormControl, InputLabel, MenuItem, Select } from "@mui/material";
 import React from "react";
+import { Dropdown  as PrimeReactDropdwon} from 'primereact/dropdown';
 
 function Dropdown({ elem, onCellValueChange }) {
   return (
@@ -54,7 +54,7 @@ function Dropdown({ elem, onCellValueChange }) {
           ))}
         </Select>
       </FormControl> */}
-      <Select
+      {/* <Select
         value={elem.value || ""}
         onChange={onCellValueChange}
         title={elem.aliasId}
@@ -73,7 +73,14 @@ function Dropdown({ elem, onCellValueChange }) {
             {itm.itemLabel}
           </MenuItem>
         ))}
-      </Select>
+      </Select> */}
+
+
+      <PrimeReactDropdwon value={elem.value || ''} placeholder="Select One" onChange={onCellValueChange} required={elem.requiredfield}
+      options={elem?.dropDownFields} optionLabel="itemLabel" optionValue="itemValue" disabled={elem.disabled} filter focusOnHover={false}
+       />
+
+     
     </>
   );
 }
