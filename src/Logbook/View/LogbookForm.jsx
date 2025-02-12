@@ -4521,70 +4521,52 @@ function LogbookForm({ logData }) {
   // // Now muiStyles contains the converted styles
   // console.log(muiStyles);
   const createFile = (byteArray) => {
-    let parsedByteArray;
-
-    if (typeof byteArray === "string") {
-      // Decode base64 string into a byte array
-      const binaryString = atob(byteArray);
-      parsedByteArray = new Uint8Array(binaryString.length);
-      for (let i = 0; i < binaryString.length; i++) {
-        parsedByteArray[i] = binaryString.charCodeAt(i);
-      }
-    } else if (Array.isArray(byteArray)) {
-      // If byteArray is already an array of numbers
-      parsedByteArray = new Uint8Array(byteArray);
-    }
-
-    if (parsedByteArray) {
+    if (byteArray) {
       let mimeType = "application/octet-stream"; // Default MIME type
 
-      // Check for PDF magic number (0x25 0x50 = %PDF)
-      if (parsedByteArray[0] === 0x25 && parsedByteArray[1] === 0x50) {
-        mimeType = "application/pdf";
-      }
-      // Check for ZIP file magic number (0x50 0x4b = PK)
-      else if (parsedByteArray[0] === 0x50 && parsedByteArray[1] === 0x4b) {
-        // Further check for Excel by checking the magic number and content
-        if (parsedByteArray[2] === 0x03 && parsedByteArray[3] === 0x04) {
+      if (byteArray[0] === 0x25 && byteArray[1] === 0x50) {
+        mimeType = "application/pdf"; // PDF file
+      } else if (byteArray[0] === 0x50 && byteArray[1] === 0x4b) {
+        if (byteArray[2] === 0x03 && byteArray[3] === 0x04) {
           mimeType =
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"; // .xlsx MIME type
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"; // .docx
         } else {
-          mimeType = "application/zip"; // Default ZIP MIME type
+          mimeType = "application/zip";
         }
-      }
-      // Handle image formats (e.g., .jpg, .png, .gif)
-      else if (parsedByteArray[0] === 0xff && parsedByteArray[1] === 0xd8) {
-        mimeType = "image/jpeg";
-      } else if (parsedByteArray[0] === 0x89 && parsedByteArray[1] === 0x50) {
-        mimeType = "image/png";
-      } else if (parsedByteArray[0] === 0x47 && parsedByteArray[1] === 0x49) {
-        mimeType = "image/gif";
+      } else if (
+        byteArray[0] === 0xd0 &&
+        byteArray[1] === 0xcf &&
+        byteArray[2] === 0x11 &&
+        byteArray[3] === 0xe0
+      ) {
+        mimeType = "application/msword"; // .doc (older format)
+      } else if (byteArray[0] === 0xff && byteArray[1] === 0xd8) {
+        mimeType = "image/jpeg"; // JPEG image
+      } else if (byteArray[0] === 0x89 && byteArray[1] === 0x50) {
+        mimeType = "image/png"; // PNG image
+      } else if (byteArray[0] === 0x47 && byteArray[1] === 0x49) {
+        mimeType = "image/gif"; // GIF image
       }
 
-      // Create a Blob and File object
-      const blob = new Blob([parsedByteArray], { type: mimeType });
-      let fileName = "downloaded-file";
+      const blob = new Blob([new Uint8Array(byteArray)], { type: mimeType });
+      let fileName = "uploaded-file";
 
-      // Handle the file extension based on MIME type
       if (mimeType === "application/pdf") {
         fileName += ".pdf";
       } else if (
         mimeType ===
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       ) {
-        fileName += ".xlsx";
+        fileName += ".docx";
+      } else if (mimeType === "application/msword") {
+        fileName += ".doc";
       } else if (mimeType === "application/zip") {
         fileName += ".zip";
-      } else if (mimeType === "image/jpeg") {
-        fileName += ".jpg";
-      } else if (mimeType === "image/png") {
-        fileName += ".png";
-      } else if (mimeType === "image/gif") {
-        fileName += ".gif";
       }
 
       const fileFromProps = new File([blob], fileName, { type: mimeType });
       return fileFromProps;
+      // setShowUpload(false);
     }
   };
 
@@ -4599,13 +4581,49 @@ function LogbookForm({ logData }) {
       if (sqlRes) {
         const file = createFile(Object.values(sqlRes)[0]);
         if (file) {
+          console.log("File for download:", file); // Debugging to check the file object
+
           // Create a Blob with the correct MIME type
           const blob = new Blob([file], { type: file.type });
 
+          let fileName = file.name; // Declare fileName with 'let' since we might modify it
+
+          // Handle extension based on MIME type if the file doesn't already have one
+          if (!fileName.includes(".")) {
+            if (file.type === "application/pdf") {
+              fileName += ".pdf";
+            } else if (file.type === "application/msword") {
+              fileName += ".doc";
+            } else if (
+              file.type ===
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            ) {
+              fileName += ".docx";
+            } else if (file.type === "application/vnd.ms-excel") {
+              fileName += ".xls";
+            } else if (
+              file.type ===
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            ) {
+              fileName += ".xlsx";
+            } else if (file.type === "image/jpeg") {
+              fileName += ".jpg";
+            } else if (file.type === "image/png") {
+              fileName += ".png";
+            } else if (file.type === "image/gif") {
+              fileName += ".gif";
+            } else if (file.type === "application/zip") {
+              fileName += ".zip";
+            } else {
+              fileName += ".bin";
+            }
+          }
+
+          // Create an object URL and trigger the download
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = file.name; // Set the download filename
+          a.download = fileName; // Set the download filename
           a.click();
           URL.revokeObjectURL(url); // Cleanup
         }
@@ -4613,13 +4631,49 @@ function LogbookForm({ logData }) {
     } else {
       const file = createFile(elem?.fileContent);
       if (file) {
+        console.log("File for download:", file); // Debugging to check the file object
+
         // Create a Blob with the correct MIME type
         const blob = new Blob([file], { type: file.type });
 
+        let fileName = file.name; // Declare fileName with 'let' since we might modify it
+
+        // Handle extension based on MIME type if the file doesn't already have one
+        if (!fileName.includes(".")) {
+          if (file.type === "application/pdf") {
+            fileName += ".pdf";
+          } else if (file.type === "application/msword") {
+            fileName += ".doc";
+          } else if (
+            file.type ===
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          ) {
+            fileName += ".docx";
+          } else if (file.type === "application/vnd.ms-excel") {
+            fileName += ".xls";
+          } else if (
+            file.type ===
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          ) {
+            fileName += ".xlsx";
+          } else if (file.type === "image/jpeg") {
+            fileName += ".jpg";
+          } else if (file.type === "image/png") {
+            fileName += ".png";
+          } else if (file.type === "image/gif") {
+            fileName += ".gif";
+          } else if (file.type === "application/zip") {
+            fileName += ".zip";
+          } else {
+            fileName += ".bin";
+          }
+        }
+
+        // Create an object URL and trigger the download
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = file.name; // Set the download filename
+        a.download = fileName; // Set the download filename
         a.click();
         URL.revokeObjectURL(url); // Cleanup
       }
@@ -4727,7 +4781,7 @@ function LogbookForm({ logData }) {
                       //   elem.fileContent === ""
                       // }
                       variant="contained"
-                      color="primary"
+                      color="success"
                       startIcon={<DownloadForOfflineIcon />}
                       // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
                       // onClick={(e) =>

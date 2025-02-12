@@ -647,6 +647,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                     }))}
                     onChange={(e) => setSelectedSheet(e.value)}
                     placeholder="Select a Sheet"
+                    filter
                   />
                 </div>
               )}

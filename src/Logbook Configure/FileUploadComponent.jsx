@@ -9,41 +9,42 @@ const FileUploadComponent = ({ byteArray, onFileUpload }) => {
     if (byteArray) {
       let mimeType = "application/octet-stream"; // Default MIME type
 
-      // Check for PDF magic number (0x25 0x50 = %PDF)
       if (byteArray[0] === 0x25 && byteArray[1] === 0x50) {
-        mimeType = "application/pdf";
-      }
-      // Check for ZIP file magic number (0x50 0x4b = PK)
-      else if (byteArray[0] === 0x50 && byteArray[1] === 0x4b) {
-        // Further check for Excel by checking the magic number and content
+        mimeType = "application/pdf"; // PDF file
+      } else if (byteArray[0] === 0x50 && byteArray[1] === 0x4b) {
         if (byteArray[2] === 0x03 && byteArray[3] === 0x04) {
           mimeType =
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"; // .xlsx MIME type
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"; // .docx
         } else {
-          mimeType = "application/zip"; // Default ZIP MIME type
+          mimeType = "application/zip";
         }
-      }
-      // Handle image formats (e.g., .jpg, .png, .gif)
-      else if (byteArray[0] === 0xff && byteArray[1] === 0xd8) {
-        mimeType = "image/jpeg";
+      } else if (
+        byteArray[0] === 0xd0 &&
+        byteArray[1] === 0xcf &&
+        byteArray[2] === 0x11 &&
+        byteArray[3] === 0xe0
+      ) {
+        mimeType = "application/msword"; // .doc (older format)
+      } else if (byteArray[0] === 0xff && byteArray[1] === 0xd8) {
+        mimeType = "image/jpeg"; // JPEG image
       } else if (byteArray[0] === 0x89 && byteArray[1] === 0x50) {
-        mimeType = "image/png";
+        mimeType = "image/png"; // PNG image
       } else if (byteArray[0] === 0x47 && byteArray[1] === 0x49) {
-        mimeType = "image/gif";
+        mimeType = "image/gif"; // GIF image
       }
 
-      // Create a Blob and File object using `let` for mutable variables
       const blob = new Blob([new Uint8Array(byteArray)], { type: mimeType });
-      let fileName = "uploaded-file"; // Use 'let' for the file name
+      let fileName = "uploaded-file";
 
-      // Handle the file extension based on MIME type
       if (mimeType === "application/pdf") {
         fileName += ".pdf";
       } else if (
         mimeType ===
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       ) {
-        fileName += ".xlsx";
+        fileName += ".docx";
+      } else if (mimeType === "application/msword") {
+        fileName += ".doc";
       } else if (mimeType === "application/zip") {
         fileName += ".zip";
       }
@@ -87,23 +88,30 @@ const FileUploadComponent = ({ byteArray, onFileUpload }) => {
       if (!fileName.includes(".")) {
         if (file.type === "application/pdf") {
           fileName += ".pdf";
+        } else if (file.type === "application/msword") {
+          fileName += ".doc";
+        } else if (
+          file.type ===
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        ) {
+          fileName += ".docx";
         } else if (file.type === "application/vnd.ms-excel") {
-          fileName += ".xls"; // For older Excel files (.xls)
+          fileName += ".xls";
         } else if (
           file.type ===
           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         ) {
-          fileName += ".xlsx"; // For newer Excel files (.xlsx)
+          fileName += ".xlsx";
         } else if (file.type === "image/jpeg") {
-          fileName += ".jpg"; // For JPEG images
+          fileName += ".jpg";
         } else if (file.type === "image/png") {
-          fileName += ".png"; // For PNG images
+          fileName += ".png";
         } else if (file.type === "image/gif") {
-          fileName += ".gif"; // For GIF images
+          fileName += ".gif";
         } else if (file.type === "application/zip") {
-          fileName += ".zip"; // For ZIP files
+          fileName += ".zip";
         } else {
-          fileName += ".bin"; // Fallback for binary files
+          fileName += ".bin";
         }
       }
 
@@ -211,7 +219,7 @@ const FileUploadComponent = ({ byteArray, onFileUpload }) => {
       {file && !showUpload && (
         <div style={styles.fileInfoContainer}>
           <p>
-            Selected File: <span style={styles.fileName}>{file.name}</span>
+            Selected File: <span style={styles.fileName}>{file?.name}</span>
           </p>
           <button
             onClick={handleDownload}

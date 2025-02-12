@@ -292,6 +292,9 @@ const FormDesign = ({
 
   // Save cell details and dropDownFields
   const saveCellDetails = () => {
+    console.log("My file content : ", formValues.fileContent);
+    console.log("Length : ", formValues.fileContent.length);
+    debugger;
     if (!cellName?.trim()) {
       setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
       setSnackbarText("Cell Name Should not be blank"); // Set success message for snackbar
@@ -318,7 +321,7 @@ const FormDesign = ({
       apiBody: formValues.apiBody,
       apiMethod: formValues.apiMethod,
       apiUrl: formValues.apiUrl,
-      imagePath: formValues.imagePath, // Save image name with extension
+      // imagePath: formValues.imagePath, // Save image name with extension
       imgHeight: formValues.imgHeight, // Save imgHeight
       imgWidth: formValues.imgWidth, // Save imgWidth
       fileContent: formValues.fileContent, // Save image as byte array
@@ -341,6 +344,7 @@ const FormDesign = ({
     setClickedCell(updatedCell);
     setClickedCellForIcon(updatedCell);
     console.log("Updated Cell : ", updatedCell);
+    debugger;
     setVisible(false);
     // setClickedCell(null);
     // setToggledCell(null);
