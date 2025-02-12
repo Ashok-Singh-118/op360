@@ -46,7 +46,7 @@ import debounce from "lodash.debounce";
 
 import CloseIcon from "@mui/icons-material/Close";
 
-import Operations360logo from "../Image/logo.png"; // Importing the logo of the application to be displayed on the login page.
+// import Operations360logo from "../Image/logo.png"; // Importing the logo of the application to be displayed on the login page.
 // import Greenwavelogo from "../Image/gw-logo.png";
 import { useState } from "react"; // Importing 'useState' hook from React to manage component-level state variables.
 
@@ -472,7 +472,7 @@ function Login() {
 
                       <img
                         style={{ width: "30px", height: "30px" }}
-                        src={Operations360logo} // Source of the company logo
+                        src={"/logo.png"} // Source of the company logo
                         alt="Operations360 Logo" // No alternate text
                       />
                     </Box>

@@ -54,7 +54,7 @@ const GreenwaveComponent = () => {
         >
           <img
             style={{ width: "30px", height: "30px" }}
-            src={Greenwavelogo}
+            src={"/gw-logo.png"}
             alt="Greenwave Logo"
           />
         </motion.a>
