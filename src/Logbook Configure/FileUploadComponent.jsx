@@ -6,54 +6,47 @@ const FileUploadComponent = ({ byteArray, onFileUpload }) => {
   const [showUpload, setShowUpload] = useState(true);
 
   useEffect(() => {
-    if (byteArray) {
-      let mimeType = "application/octet-stream"; // Default MIME type
+    if (!byteArray || file) return; // Prevent infinite loops
 
-      if (byteArray[0] === 0x25 && byteArray[1] === 0x50) {
-        mimeType = "application/pdf"; // PDF file
-      } else if (byteArray[0] === 0x50 && byteArray[1] === 0x4b) {
-        if (byteArray[2] === 0x03 && byteArray[3] === 0x04) {
-          mimeType =
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"; // .docx
-        } else {
-          mimeType = "application/zip";
-        }
-      } else if (
-        byteArray[0] === 0xd0 &&
-        byteArray[1] === 0xcf &&
-        byteArray[2] === 0x11 &&
-        byteArray[3] === 0xe0
-      ) {
-        mimeType = "application/msword"; // .doc (older format)
-      } else if (byteArray[0] === 0xff && byteArray[1] === 0xd8) {
-        mimeType = "image/jpeg"; // JPEG image
-      } else if (byteArray[0] === 0x89 && byteArray[1] === 0x50) {
-        mimeType = "image/png"; // PNG image
-      } else if (byteArray[0] === 0x47 && byteArray[1] === 0x49) {
-        mimeType = "image/gif"; // GIF image
+    let mimeType = "application/octet-stream"; // Default MIME type
+    let fileName = "uploaded-file"; // Default file name
+
+    if (byteArray[0] === 0x25 && byteArray[1] === 0x50) {
+      mimeType = "application/pdf";
+      fileName += ".pdf";
+    } else if (byteArray[0] === 0x50 && byteArray[1] === 0x4b) {
+      mimeType = "application/zip";
+      fileName += ".zip";
+
+      const byteString = String.fromCharCode(...byteArray);
+
+      if (byteString.includes("word/document.xml")) {
+        mimeType =
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        fileName = "uploaded-file.docx";
+      } else if (byteString.includes("xl/workbook.xml")) {
+        mimeType =
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        fileName = "uploaded-file.xlsx";
       }
-
-      const blob = new Blob([new Uint8Array(byteArray)], { type: mimeType });
-      let fileName = "uploaded-file";
-
-      if (mimeType === "application/pdf") {
-        fileName += ".pdf";
-      } else if (
-        mimeType ===
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-      ) {
-        fileName += ".docx";
-      } else if (mimeType === "application/msword") {
-        fileName += ".doc";
-      } else if (mimeType === "application/zip") {
-        fileName += ".zip";
-      }
-
-      const fileFromProps = new File([blob], fileName, { type: mimeType });
-      setFile(fileFromProps);
-      setShowUpload(false);
+    } else if (byteArray[0] === 0xd0 && byteArray[1] === 0xcf) {
+      mimeType = "application/msword";
+      fileName += ".doc";
+    } else if (byteArray[0] === 0xff && byteArray[1] === 0xd8) {
+      mimeType = "image/jpeg";
+      fileName += ".jpg";
+    } else if (byteArray[0] === 0x89 && byteArray[1] === 0x50) {
+      mimeType = "image/png";
+      fileName += ".png";
     }
-  }, [byteArray]);
+
+    const blob = new Blob([new Uint8Array(byteArray)], { type: mimeType });
+    const newFile = new File([blob], fileName, { type: mimeType });
+
+    setFile(newFile); // ✅ This will only run once
+
+    setShowUpload(false);
+  }, [byteArray]); // ✅ Removed `file` from dependencies to prevent looping
 
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
@@ -63,15 +56,39 @@ const FileUploadComponent = ({ byteArray, onFileUpload }) => {
 
       const reader = new FileReader();
       reader.onload = (e) => {
-        const arrayBuffer = e.target.result; // File content as ArrayBuffer
-        const byteArray = Array.from(new Uint8Array(arrayBuffer)); // Convert to plain byte array
+        const arrayBuffer = e.target.result;
+        const byteArray = Array.from(new Uint8Array(arrayBuffer));
+
+        let mimeType = selectedFile.type || "application/octet-stream"; // Default MIME type
+        let fileName = selectedFile.name;
+
+        // Ensure proper extension for Excel files
+        if (
+          mimeType === "application/zip" ||
+          mimeType === "application/octet-stream"
+        ) {
+          if (fileName.endsWith(".xlsx")) {
+            mimeType =
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+          } else if (fileName.endsWith(".docx")) {
+            mimeType =
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+          }
+        }
+
+        // Create new File with the corrected MIME type
+        const correctedFile = new File([selectedFile], fileName, {
+          type: mimeType,
+        });
+
+        setFile(correctedFile);
 
         if (onFileUpload) {
-          // Pass byte array and the File object to the parent
-          onFileUpload(byteArray, selectedFile);
+          onFileUpload(byteArray, correctedFile);
         }
       };
-      reader.readAsArrayBuffer(selectedFile); // Read the file as ArrayBuffer
+
+      reader.readAsArrayBuffer(selectedFile); // Read file as ArrayBuffer
     }
   };
 
@@ -95,7 +112,12 @@ const FileUploadComponent = ({ byteArray, onFileUpload }) => {
           "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         ) {
           fileName += ".docx";
-        } else if (file.type === "application/vnd.ms-excel") {
+        } else if (
+          file.type === "application/vnd.ms-excel" ||
+          file.type === "application/excel" ||
+          file.type === "application/x-excel" ||
+          file.type === "application/x-msexcel"
+        ) {
           fileName += ".xls";
         } else if (
           file.type ===
@@ -111,7 +133,7 @@ const FileUploadComponent = ({ byteArray, onFileUpload }) => {
         } else if (file.type === "application/zip") {
           fileName += ".zip";
         } else {
-          fileName += ".bin";
+          fileName += ".bin"; // Default fallback
         }
       }
 

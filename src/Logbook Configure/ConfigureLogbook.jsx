@@ -39,6 +39,7 @@ import SwitchMicButton from "./SwitchMicButton";
 import MicIcon from "@mui/icons-material/Mic";
 import MicOffIcon from "@mui/icons-material/MicOff";
 import MicSwitch from "./MicSwitch";
+import ExcelDownloader from "./ExcelDownloader";
 const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   console.log("tableForm : ", tableForm);
   const [isFileUploaded, setIsFileUploaded] = useState(false);
@@ -585,6 +586,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
             }}
             // onClick={handleViewLogbook} // Uncomment and implement your click handler
           /> */}
+          <ExcelDownloader data={sheetDetails}></ExcelDownloader>
 
           {(tableForm?.publicAccess === true ||
             (tableForm?.publicAccess === false &&

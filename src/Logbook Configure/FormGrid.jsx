@@ -1119,7 +1119,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                               />
                             )}
                             {/* {cell.fieldType === "File" && ( */}
-                            {cell.fieldType === "File" && cell.fileContent && (
+                            {cell.fieldType === "File" && (
                               // <Button
                               //   iconPos="right"
                               //   icon={"pi pi-external-link"}
@@ -1154,7 +1154,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                                 //   handleDownloadTest(elem, gridDataTest, setGridDataTest)
                                 // }
                               >
-                                Download
+                                File
                               </MuiButton>
 
                               // <FileDownloadComponent

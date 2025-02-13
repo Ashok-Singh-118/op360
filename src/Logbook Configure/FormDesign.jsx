@@ -292,8 +292,8 @@ const FormDesign = ({
 
   // Save cell details and dropDownFields
   const saveCellDetails = () => {
-    console.log("My file content : ", formValues.fileContent);
-    console.log("Length : ", formValues.fileContent?.length);
+    // console.log("My file content : ", formValues.fileContent);
+    // console.log("Length : ", formValues.fileContent?.length);
     // debugger;
     if (!cellName?.trim()) {
       setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)

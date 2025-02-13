@@ -26,7 +26,7 @@
 // export default Dropdown;
 
 import React from "react";
-import { Dropdown  as PrimeReactDropdwon} from 'primereact/dropdown';
+import { Dropdown as PrimeReactDropdwon } from "primereact/dropdown";
 
 function Dropdown({ elem, onCellValueChange }) {
   return (
@@ -75,12 +75,19 @@ function Dropdown({ elem, onCellValueChange }) {
         ))}
       </Select> */}
 
-
-      <PrimeReactDropdwon value={elem.value || ''} placeholder="Select One" onChange={onCellValueChange} required={elem.requiredfield}
-      options={elem?.dropDownFields} optionLabel="itemLabel" optionValue="itemValue" disabled={elem.disabled} filter focusOnHover={false}
-       />
-
-     
+      <PrimeReactDropdwon
+        value={elem.value || ""}
+        placeholder="Select One"
+        onChange={onCellValueChange}
+        required={elem.requiredfield}
+        options={elem?.dropDownFields}
+        optionLabel="itemLabel"
+        optionValue="itemValue"
+        disabled={elem.disabled}
+        filter
+        focusOnHover={false}
+        showClear
+      />
     </>
   );
 }
