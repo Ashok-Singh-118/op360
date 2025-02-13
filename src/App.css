@@ -166,7 +166,9 @@ background-color: rgb(255, 0, 0) !important;
   background-color:#495c81;
   padding: 0.5rem 0.5rem;
 }
-
+.MuiDatatableBodyPadding.MuiTableCell-root{
+  padding: 0.5rem;
+}
 
 
 .HeaderStyle.p-column-filter-menu {

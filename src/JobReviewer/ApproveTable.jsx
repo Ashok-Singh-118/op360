@@ -292,14 +292,10 @@ const handleTerminateJobConfirm=()=>{
                   Weekdays
                 </Typography>
               </TableCell>
-              <TableCell align="center" className="MuiDatatableTableHeader">
+              
+              <TableCell align="center" className="MuiDatatableTableHeader" >
                 <Typography className="MuiDatatableTableHeader-Font">
-                  Schedule Start Time
-                </Typography>
-              </TableCell>
-              <TableCell align="center" className="MuiDatatableTableHeader">
-                <Typography className="MuiDatatableTableHeader-Font">
-                  Schedule Stop Time
+                Schedule Start Time vs Stop Time	
                 </Typography>
               </TableCell>
 
@@ -333,7 +329,7 @@ const handleTerminateJobConfirm=()=>{
                       padding: "10px",
                     }}
                   >
-                    <TableCell sx={styles.tableCell} width="10px">
+                    <TableCell sx={styles.tableCell} width="10px" className="MuiDatatableBodyPadding">
                       <IconButton
                         aria-label="expand row"
                         size="small"
@@ -346,7 +342,7 @@ const handleTerminateJobConfirm=()=>{
                         )}
                       </IconButton>
                     </TableCell>
-                    <TableCell sx={styles.tableCell} align="center">
+                    <TableCell sx={styles.tableCell} align="center" className="MuiDatatableBodyPadding">
                       <Tooltip title={row.jobID} placement="top">
                         <div style={{ display: "flex", flexDirection: "row",alignContent:"center",justifyContent: "center"}}>
                           <Chip label={row.jobName}></Chip>
@@ -358,26 +354,26 @@ const handleTerminateJobConfirm=()=>{
                         </div>
                       </Tooltip>
                     </TableCell>
-                    <TableCell sx={styles.tableCell} align="center">
+                    <TableCell sx={styles.tableCell} align="center" className="MuiDatatableBodyPadding">
                       <ActivityProgress activityList={row.task.activityList} />
                       {/* Show the progress of the job using prime react's component*/}
                     </TableCell>
-                    <TableCell sx={styles.tableCell} align="center">
+                    <TableCell sx={styles.tableCell} align="center" className="MuiDatatableBodyPadding">
                       {row.groupId === null ? (
                         ""
                       ) : (
-                        <Chip variant="filled" label={row.groupId} />
+                        <Typography sx={{fontSize:"0.8rem"}}>{row.groupId}</Typography>  
                       )}
                       {/* Show the groupId in a chip if it is not null */}
                     </TableCell>
-                    <TableCell sx={styles.tableCell} align="center">
+                    <TableCell sx={styles.tableCell} align="center" className="MuiDatatableBodyPadding">
                       <Chip
                         size="small"
                         label={row.priority}
                         color={
-                          row.priority === "Critical"
+                          row.priority.toLowerCase() === "critical"
                             ? "error"
-                            : row.priority === "Normal"
+                            : row.priority.toLowerCase() === "Normal"
                             ? "info"
                             : "warning"
                         }
@@ -385,23 +381,37 @@ const handleTerminateJobConfirm=()=>{
                       
                       {/* Show the priority in a chip */}
                     </TableCell>
-                    <TableCell sx={styles.tableCell} align="center">
+                    <TableCell sx={styles.tableCell} align="center" className="MuiDatatableBodyPadding">
                       <Chip
                         size="small"
+                        //sx={{height:"38px"}}
                         label={row.weekdays===5?'Except Saturday Sunday':row.weekdays===6?'Except Sunday':'All'}
                        
                       />
+                      
                       </TableCell>
-                    <TableCell sx={styles.tableCell} align="center">
-                      {formatDatetime(row.scheduledJobStartTime)}
-                      {/* Function to format datetime */}
-                    </TableCell>
-                    <TableCell sx={styles.tableCell} align="center">
-                      {formatDatetime(row.scheduledJobEndTime)}
+                    
+                    <TableCell sx={styles.tableCell} align="center"  className="MuiDatatableBodyPadding">
+                      
+                      <>
+                                        <p
+                                          style={{
+                                            margin: "0 0 4px 0",
+                                            padding: 0,
+                                          }}
+                                        >
+                                          {/* convert date time to a given format */}
+                                          {formatDatetime(row.scheduledJobStartTime)}
+                                        </p>
+                                        <p style={{ margin: 0, padding: 0 }}>
+                                          {/* convert date time to a given format */}
+                                          {formatDatetime(row.scheduledJobEndTime)}
+                                        </p>
+                                      </>
                       {/* Function to format datetime */}
                     </TableCell>
 
-                    <TableCell sx={styles.tableCell} align="center">
+                    <TableCell sx={styles.tableCell} align="center" className="MuiDatatableBodyPadding">
                       
                       <>
                         {/* Display job status using prime react icons. Different icons for different status */}
@@ -527,34 +537,37 @@ const handleTerminateJobConfirm=()=>{
                         )}
                       </>
                     </TableCell>
-                    <TableCell sx={styles.tableCell} align="center">
+                    <TableCell sx={styles.tableCell} align="center" className="MuiDatatableBodyPadding">
                       {/* table cell which contains the buttons to approve or reject a job */}
                       {row.reviewStarted &&
                         row.jobStatus !== "Review Started" &&
                         row.jobStatus !== "Completed" &&
                         row.jobStatus !== "Rejected" && (
-                          <Box sx={{ display: "flex", flexDirection: "row" }}>
+                          <Box sx={{ display: "flex", flexDirection: "row",columnGap:"0.3rem" }}>
                             <Tooltip title="Approve" placement="top">
                               <IconButton
-                                color="success"
+                               sx={{background:"#e5f3e7"}}
                                 onClick={() =>
                                   handleDialogOpen(row, "Completed")
                                 }
                                 disabled={isDisabled.includes(row)}
                               >
-                                <DoneIcon />
+                                <DoneIcon sx={{fontSize:"1.15rem"}}/>
                               </IconButton>
                             </Tooltip>
                             {/* Display the button to approve the job if the job status is not completed or rejected */}
                             <Tooltip title="Reject" placement="top">
                               <IconButton
-                                color="error"
+                              //size="small"
+                               // variant="contained"
+                                sx={{background:"#fff0f3"}}
+
                                 onClick={() =>
                                   handleDialogOpen(row, "Rejected")
                                 }
                                 disabled={isDisabled.includes(row)}
                               >
-                                <CancelIcon />
+                                <CancelIcon sx={{color:"#ff5a5f",fontSize:"1.2rem"}}/>
                               </IconButton>
                             </Tooltip>
                             {/* Display the button to reject the job if the job status is not completed or rejected */}
@@ -563,15 +576,17 @@ const handleTerminateJobConfirm=()=>{
                         )}
                     </TableCell>
                     
-                    <TableCell align="center" sx={styles.tableCell} >
+                    <TableCell align="center" sx={styles.tableCell} className="MuiDatatableBodyPadding">
                           {/* If actiivity status is review started then show cloud download icon to download the file */}
                           {row.jobStatus === "Started"  && (
                           
                               <IconButton
+                              size="small"
                                 variant="contained"
+                                sx={{background:"#fff0f3"}}
                                  onClick={() =>handleTerminateJobDialog(row)}
                               >
-                                <StopIcon color="error" />
+                                <StopIcon sx={{color:"#ff5a5f"}}/>
                               </IconButton>
                              )}
                         </TableCell>

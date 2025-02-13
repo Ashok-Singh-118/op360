@@ -95,7 +95,7 @@ const JobReviewer = () => {
     <div>
       <>
         {/* Container which wraps the jobs to review */}
-        <Container maxWidth="lg">
+        <Container maxWidth="lg" sx={{padding:0}}>
           <Grid container columnSpacing={2}></Grid>
           <Grid container mt={3}>
             <Grid item xs={12}>

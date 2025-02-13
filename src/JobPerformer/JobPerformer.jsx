@@ -563,27 +563,28 @@ const JobPerformer = () => {
 
   //Component to be dispayed on ui
   return (
-    <div>
+    <div >
       {/* Grid to wrap the calendar and tab */}
-      <Grid container>
+      <Grid container >
         <Grid item xs={12}>
           <Container maxWidth="lg" sx={{ padding: isMobile ? 0 : "" }}>
-            <Grid container spacing={1} mt={isMobile ? 1 : 3}>
+            <Grid container spacing={1} mt={isMobile ? 1 : 0}>
               <Grid item xs={12}>
                 {!isMobile && (
-                  <PaddedPaper elevation={3}>
+                  <PaddedPaper elevation={3} sx={{padding:"0.2rem 0.8rem"}}>
                     <Box
                       sx={{
                         display: "flex",
                         flexDirection: "row",
                         justifyContent: "space-between",
+                        alignItems:"center"
                       }}
                     >
                       {/* Chip to show the selected date */}
                       {!showCalendar && (
-                        <Chip label={<>Jobs To Perform {selectedDate}</>} />
+                        <Chip size="small" label={<>Jobs To Perform {selectedDate}</>} />
                       )}
-                      {showCalendar && <Chip label="Calendar View" />}
+                      {showCalendar && <Chip size="small" label="Calendar View" />}
                       <Box
                         className="tooltipbox"
                         sx={{ display: "flex", flexDirection: "column" }}
@@ -616,19 +617,19 @@ const JobPerformer = () => {
                 )}
                 {!isMobile && (
                   <Fab
-                    size="medium"
+                    size="small"
                     color="primary"
                     variant="extended"
                     sx={{
                       position: "fixed",
-                      right: "3%",
-                      bottom: "8%",
+                      right: "2%",
+                      bottom: "3%",
                     }}
                     onClick={() => {
                       setStatsModal(true);
                     }}
                   >
-                    <ViewComfyIcon sx={{ mr: 1 }} />
+                    <ViewComfyIcon sx={{ mr: 1,fontSize:"1.2rem" }} />
                     View Stats
                   </Fab>
                 )}
@@ -734,7 +735,7 @@ const JobPerformer = () => {
                                   onChange={(event, newValue) =>
                                     setTabvalue(newValue)
                                   }
-                                  visibleScrollbar
+                                  //visibleScrollbar
                                   variant="scrollable"
                                   scrollButtons="auto"
                                   aria-label="scrollable auto tabs example"
@@ -759,7 +760,7 @@ const JobPerformer = () => {
                                           >
                                             <Typography
                                               sx={{
-                                                fontSize: "0.85rem",
+                                                fontSize: "0.75rem",
                                                 fontWeight: "600",
                                               }}
                                             >
@@ -796,7 +797,7 @@ const JobPerformer = () => {
                                                   op.current.toggle(e)
                                                 }
                                               >
-                                                <InfoIcon />
+                                                <InfoIcon  sx={{fontSize:"1.1rem"}}/>
                                               </IconButton>{" "}
                                               Enforced Activities
                                             </Typography>

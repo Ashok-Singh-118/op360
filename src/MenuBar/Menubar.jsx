@@ -8,7 +8,8 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight"; // Right chevro
 import LogoutIcon from "@mui/icons-material/Logout"; // Logout icon
 import MenuIcon from "@mui/icons-material/Menu"; // Menu icon
 import { motion } from "framer-motion";
-
+import PersonIcon from "@mui/icons-material/Person";
+import KeyIcon from '@mui/icons-material/Key';
 // Importing Material-UI components
 import {
   Avatar, // Component for displaying user avatars
@@ -1083,7 +1084,19 @@ export default function MiniDrawer({ children }) {
                       alignItems: "center",
                     }}
                   >
-                    <Tooltip title={newCurrentUser} placement="right">
+                    <Tooltip title={
+                      <div style={{ display: "grid", gap: "8px" }}>
+                      <Box display="flex" alignItems="center" gap={1} >
+                        <PersonIcon  sx={{fontSize:"1.2rem"}}/>
+                        <Typography sx={{fontSize:"0.9rem"}}>{newCurrentUser}</Typography>
+                      </Box>
+                      <Box display="flex" alignItems="center" gap={1}>
+                        <KeyIcon sx={{fontSize:"1.2rem"}}/>
+                        <Typography sx={{fontSize:"0.9rem"}}>{tenantId}</Typography>
+                      </Box>
+                    </div>
+                      } 
+                      placement="right">
                       <Avatar
                         sx={{
                           width: 35,
@@ -1104,6 +1117,7 @@ export default function MiniDrawer({ children }) {
                     }}
                     primary={
                       <>
+                      <Tooltip title={tenantId} placement="right">
                         <Button
                           disabled={!open}
                           size="small"
@@ -1114,10 +1128,13 @@ export default function MiniDrawer({ children }) {
                             color: "white",
                             borderRadius: "1rem",
                             whiteSpace: "pre-line",
+                            fontSize: "0.75rem",
                           }}
                         >
                           {newCurrentUser}
                         </Button>
+                        </Tooltip>
+                        <Typography sx={{color:"white"}}>{tenantId}</Typography>
                       </>
                     }
                   />

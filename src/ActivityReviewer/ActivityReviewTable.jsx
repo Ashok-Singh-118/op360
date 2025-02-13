@@ -19,7 +19,9 @@ import {
   InputAdornment, // Component for adding adornments to inputs
   Tooltip as MuiTooltip, // Tooltip component for additional information on hover
   TextField, // Component for text input fields
-  Tooltip, // Tooltip component (imported as a different name)
+  Tooltip,
+  useMediaQuery,
+  useTheme, // Tooltip component (imported as a different name)
 } from "@mui/material";
 
 // Importing additional Material-UI components for layout and structure
@@ -119,7 +121,9 @@ export default function ActivityReviewTable({
   const [modalInfo, setModalInfo] = useState(null);
   const [openSnackbar,setOpenSnackbar]=useState(false)
   const [terminateActivity,setTerminateActivity]=useState(null)
-
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const isTab=useMediaQuery(theme.breakpoints.down("md"));
   const op = useRef(null);
   const navigate = useNavigate(); //React hook to navigate to a given page
   //function to fetch decrypted tenant from local storage
@@ -541,7 +545,9 @@ export default function ActivityReviewTable({
           sx={{
             maxHeight: 600, //set the max height of the table container
             border: "1px solid #e0e0e0", //set the border details of the table
-            boxShadow: "none",scrollbarWidth: 'none'
+            boxShadow: "none",scrollbarWidth: 'none',
+
+            borderRadius:0
           }}
         >
           <Table aria-label="table" stickyHeader>
@@ -615,13 +621,14 @@ export default function ActivityReviewTable({
                     {row.task.activityList.map((activity, activityIndex) => {
                       
                       return <TableRow key={activityIndex}>
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           <Tooltip title={row.jobID} placement="right">
                             <Chip
+                            size="medium"
                               label={row.jobName}/>
                           </Tooltip>
                         </TableCell>
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           <Tooltip title={activity.logbook}>
                             <div
                               style={{
@@ -637,12 +644,13 @@ export default function ActivityReviewTable({
                                 <Chip
                                   label={activity.activityName}
                                   color="info"
+                                  size="medium"
                                   onClick={() => {
                                     handleLinkClick(row, activity);
                                   }}
                                 ></Chip>
                               ) : (
-                                <Chip label={activity.activityName}></Chip>
+                                <Chip  size="medium" label={activity.activityName}></Chip>
                               )}
                               {/* if the activity is enforced then display a badge */}
                               {activity.enforce === true && (
@@ -653,7 +661,7 @@ export default function ActivityReviewTable({
                             </div>
                           </Tooltip>
                         </TableCell>
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           <Tooltip
                             title={
                               activity.performer?.length > 0
@@ -711,7 +719,7 @@ export default function ActivityReviewTable({
                             </Badge>
                           </Tooltip>
                         </TableCell>
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {/* Scheduled Start and End Time */}
                           <>
                             <p style={{ margin: "0 0 4px 0", padding: 0 }}>
@@ -727,7 +735,7 @@ export default function ActivityReviewTable({
                           </>
                         </TableCell>
 
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {/* Actual Start and End Time */}
                           {/* If activity.actualActivityStartTime or activity.actualActivityEndTime is null, show "---" */}
                           {/* Otherwise, format the datetime and display it */}
@@ -749,7 +757,7 @@ export default function ActivityReviewTable({
                           </>
                         </TableCell>
 
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {/*
                           Display the activity status as a button with a background color based on the status
 
@@ -888,7 +896,7 @@ export default function ActivityReviewTable({
                             )}
                           </>
                         </TableCell>
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {/* If actiivity status is review started then show cloud download icon to download the file */}
                           {activity.actvityStatus === "Review Started" &&
                             activity.activityFileData !== null &&
@@ -906,7 +914,7 @@ export default function ActivityReviewTable({
                               </IconButton>
                             )}
                         </TableCell>
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {activity.remarks && (
                             <IconButton
                               onClick={(e) => {
@@ -921,7 +929,7 @@ export default function ActivityReviewTable({
                             </IconButton>
                           )}
                         </TableCell>
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {/* Button to start review if activity is sent for approval */}
                           {activity.actvityStatus === "Sent For Approval" && (
                             <Button
@@ -987,7 +995,7 @@ export default function ActivityReviewTable({
                             </Box>
                           )}
                         </TableCell>
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {/* If actiivity status is review started then show cloud download icon to download the file */}
                           {activity.actvityStatus === "Started"  && (
                           

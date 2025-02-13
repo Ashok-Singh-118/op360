@@ -150,6 +150,7 @@ const ApiRequestForm = ({ formValues, setFormValues, cell, depDataList }) => {
                         width: "80px",
                         height: "30px",
                         padding: "0",
+                        textTransform:"capitalize"
                       }}
                     />
                   </div>
@@ -200,7 +201,7 @@ const ApiRequestForm = ({ formValues, setFormValues, cell, depDataList }) => {
           />
         )}
       </div> */}
-      <br></br>
+      {/* <br></br> */}
       {/* Corrected */}
       <div>
         <SnackbarComponent

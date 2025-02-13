@@ -3,7 +3,9 @@ import {
   Badge, // Badge component for displaying notifications or status
   CircularProgress, // CircularProgress component for loading indicators
   Container, Snackbar, // Container component for layout purposes
-  Typography, // Typography component for text styling
+  Typography,
+  useMediaQuery,
+  useTheme, // Typography component for text styling
 } from "@mui/material";
 
 // Importing Paper component for creating a paper-like surface
@@ -55,7 +57,9 @@ export default function ActivityReviewer() {
   const [isDisabled, setDisabled] = useState([]); //state to hold the rows whose buttons are disabled
   const [renderTrigger, setRenderTrigger] = useState(0); //state to render useEffect when  changed
   const [isActivityReviewer, setIsActivityReviewer] = useState(0); //state to change tabs from activities to review and  self jobs to review
-
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const isTab=useMediaQuery(theme.breakpoints.down("md"));
   //Function to fetch the pages alloted to the user and navigate to restricted page if the current page is not alloted
   const fetchAllotedPages = async () => {
     const allotedPages = await fetchAllotedPagesByUserId();
@@ -119,7 +123,7 @@ export default function ActivityReviewer() {
   }, []);
 
   return (
-    <Container>
+    < >
       {/* Display spinner when data is still loading */}
       {showpipispinner && (
         <div
@@ -134,7 +138,7 @@ export default function ActivityReviewer() {
         </div>
       )}
       {!showpipispinner && (
-        <Container maxWidth="xl" style={{ padding: "0 !important" }}>
+        <Container maxWidth="lg" style={{ padding: "0 !important" }}>
           {" "}
           {/* Container which wraps the activity review tab and self jobs to review tab*/}
           <TabView
@@ -194,6 +198,6 @@ export default function ActivityReviewer() {
         </Container>
       )}
       
-    </Container>
+    </>
   );
 }
