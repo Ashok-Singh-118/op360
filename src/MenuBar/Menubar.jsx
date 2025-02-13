@@ -306,10 +306,11 @@ export default function MiniDrawer({ children }) {
 
   React.useEffect(() => {
     fetchAllMenuInformation();
-    const interval = setInterval(() => {
-      fetchAllMenuInformation();
-    }, 5000);
-    return () => clearInterval(interval);
+    // const interval = setInterval(() => {
+    //   fetchAllMenuInformation();
+    //   console.log('Fetching Menu Information');
+    // }, 5000);
+    // return () => clearInterval(interval);
   }, []);
 
   //Functions
