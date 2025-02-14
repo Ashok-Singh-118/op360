@@ -54,11 +54,13 @@ import {
   SaveTransaction,
   getAllCellInfoByFormNameAndVersion,
   getAllTransactions,
+  getAttachmentsByTransactionId,
   getCellEditHistory,
   getFormInfoByFormName,
   getQueryResult,
   getQueryResultForGlobalCellUpdate,
   getRestData,
+  handleSaveTransactionAttachment,
 } from "../LogbookApi";
 import LogbookSkeleton from "./LogbookSkeleton";
 import FileDownloadComponent from "../../Logbook Configure/FileDownloadComponent";
@@ -1379,7 +1381,7 @@ function LogbookForm({ logData }) {
         if (cell.cellId === elem.cellId) {
           return {
             ...cell,
-            value: e.target.value,
+            value: e.target.value === undefined ? "" : e.target.value,
           };
         }
         return cell;
@@ -1936,6 +1938,20 @@ function LogbookForm({ logData }) {
   ) => {
     e.preventDefault();
 
+    // const newCellObj = {};
+    // gridDataTest.forEach((item) => {
+    //   item.cellData.forEach((cell) => {
+    //     if (cell.cellId !== null && cell.fieldType !== "File") {
+    //       newCellObj[cell.cellId] = {
+    //         ...(newCellObj[cell.cellId] || {}),
+    //         remarks: cell.remarks || "NA",
+    //         value: cell.value,
+    //         disabled: cell.disabled,
+    //       };
+    //     }
+    //   });
+    // });
+
     const newCellObj = {};
     gridDataTest.forEach((item) => {
       item.cellData.forEach((cell) => {
@@ -1944,6 +1960,13 @@ function LogbookForm({ logData }) {
             ...(newCellObj[cell.cellId] || {}),
             remarks: cell.remarks || "NA",
             value: cell.value,
+            disabled: cell.disabled,
+          };
+        } else if (cell.fieldType === "File") {
+          newCellObj[cell.cellId] = {
+            ...(newCellObj[cell.cellId] || {}),
+            remarks: cell.remarks || "NA",
+            value: "Blob_File",
             disabled: cell.disabled,
           };
         }
@@ -2225,6 +2248,42 @@ function LogbookForm({ logData }) {
       ""
     );
     console.log(userRemarks);
+    console.log("My newTransacData data in saveDraft : ", newTransacData);
+
+    const blobFileList = [];
+
+    // Iterate through the data object to get the Blob_File values
+    for (const key in newTransacData) {
+      if (newTransacData[key].value === "Blob_File") {
+        // Initialize the object with the cellId and value
+        const cellInfo = {
+          cellId: key,
+          value: "Blob_File",
+          transactionId: tId,
+          jobId: jobId,
+          activityId: activityId,
+          formName: formName,
+          formversion: versionNumber,
+        };
+
+        // Find the aliasId from the sheetDetails array
+        for (const sheet of gridDataTest) {
+          for (const cell of sheet.cellData) {
+            if (cell.cellId === key) {
+              // Add aliasId to the object if cellId matches
+              cellInfo.aliasId = cell.aliasId;
+              cellInfo.fileContent = cell.fileContent;
+              break; // Exit the loop once the aliasId is found
+            }
+          }
+        }
+
+        // Push the object with the aliasId into the blobFileList
+        blobFileList.push(cellInfo);
+      }
+    }
+
+    console.log("My Blob List : ", blobFileList);
 
     const obj = {
       transactionId: tId,
@@ -2241,10 +2300,11 @@ function LogbookForm({ logData }) {
       // cellAliasId: "string",
       userRemarks: userRemarks,
     };
-
-    setRemarkDiag(false);
     const status = await SaveTransaction(obj); //save the transaction to DB as draft
+    const status1 = await handleSaveTransactionAttachment(blobFileList);
     console.log(status);
+    console.log(status1);
+    setRemarkDiag(false);
   };
 
   /**
@@ -2687,6 +2747,15 @@ function LogbookForm({ logData }) {
     for (const item of updatedGridDataTest) {
       for (const element of item.cellData) {
         if (element.cellId === itm.cellId) {
+          if (element.fieldType === "Image") {
+            let sql = await findSQL(
+              element.depExpressionLogic,
+              element,
+              updatedGridDataTest
+            );
+            let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+            element.fileContent = Object.values(sqlRes)[0];
+          }
           if (element.fieldType === "API") {
             if (element.pollStartExpType === "Expression") {
               const apiStartExp = await findSQL(
@@ -2694,6 +2763,7 @@ function LogbookForm({ logData }) {
                 element,
                 updatedGridDataTest
               );
+
               if (eval(apiStartExp)) {
                 const api = await findSQL(
                   element.apiUrl,
@@ -3891,6 +3961,9 @@ function LogbookForm({ logData }) {
               ? transactData[transactData.length - 1]
               : {};
           console.log("dataCheck => ", transactionDataCheck);
+          const attachmentTransactionData = await getAttachmentsByTransactionId(
+            transactionDataCheck?.transactionId
+          );
           setTransactionData(transactionDataCheck);
 
           console.log("Current Form Details : ", data, formName, versionNumber);
@@ -3917,6 +3990,18 @@ function LogbookForm({ logData }) {
                         data
                       );
                       if (sql) {
+                        if (element.fieldType === "Image") {
+                          let sqlRes = await getQueryResultForGlobalCellUpdate(
+                            sql
+                          );
+                          element.fileContent = Object.values(sqlRes)[0];
+                        }
+                        if (element.fieldType === "File") {
+                          let sqlRes = await getQueryResultForGlobalCellUpdate(
+                            sql
+                          );
+                          element.fileContent = Object.values(sqlRes)[0];
+                        }
                         if (element.fieldType === "Dropdown") {
                           // console.log("cellId", element.cellId);
                           // console.log("dependent", element.dependent);
@@ -4302,27 +4387,70 @@ function LogbookForm({ logData }) {
             //   }
             // }
 
+            // if (Object.keys(transactionDataCheck).length !== 0) {
+            //   console.log("transactionDataCheck => ", transactionDataCheck);
+            //   console.log("transactionDataCheck file : ",attachmentTransactionData)
+            //   data = data.map((item) => ({
+            //     ...item,
+            //     cellData: item.cellData.map((cell) => {
+            //       if (
+            //         transactionDataCheck.logbookData.hasOwnProperty(cell.cellId)
+            //       ) {
+            //         if (
+            //           transactionDataCheck.logbookData[cell.cellId].value !==
+            //             null ||
+            //           transactionDataCheck.logbookData[cell.cellId].disabled
+            //         ) {
+            //           // console.log("transaction data cell Id => ", cell.cellId);
+            //           return {
+            //             ...cell,
+            //             value:
+            //               transactionDataCheck.logbookData[cell.cellId].value,
+            //             disabled:
+            //               transactionDataCheck.logbookData[cell.cellId]
+            //                 .disabled,
+            //           };
+            //         }
+            //       }
+            //       return cell;
+            //     }),
+            //   }));
+            // }
+
             if (Object.keys(transactionDataCheck).length !== 0) {
               console.log("transactionDataCheck => ", transactionDataCheck);
+
               data = data.map((item) => ({
                 ...item,
                 cellData: item.cellData.map((cell) => {
                   if (
                     transactionDataCheck.logbookData.hasOwnProperty(cell.cellId)
                   ) {
-                    if (
-                      transactionDataCheck.logbookData[cell.cellId].value !==
-                        null ||
-                      transactionDataCheck.logbookData[cell.cellId].disabled
-                    ) {
-                      // console.log("transaction data cell Id => ", cell.cellId);
+                    const logbookCell =
+                      transactionDataCheck.logbookData[cell.cellId];
+
+                    if (logbookCell.value === "Blob_File") {
+                      // Find the matching attachment for the cellId
+                      const attachment = attachmentTransactionData.find(
+                        (attachment) => attachment.cellId === cell.cellId
+                      );
+
+                      if (attachment) {
+                        // Replace value with the fileContent (pdf, photo, etc.)
+                        return {
+                          ...cell,
+                          fileContent: attachment.fileContent,
+                          disabled: logbookCell.disabled,
+                        };
+                      }
+                    }
+
+                    if (logbookCell.value !== null || logbookCell.disabled) {
+                      // If the value is not 'Blob_File', update normally
                       return {
                         ...cell,
-                        value:
-                          transactionDataCheck.logbookData[cell.cellId].value,
-                        disabled:
-                          transactionDataCheck.logbookData[cell.cellId]
-                            .disabled,
+                        value: logbookCell.value,
+                        disabled: logbookCell.disabled,
                       };
                     }
                   }
@@ -4691,14 +4819,32 @@ function LogbookForm({ logData }) {
     };
   };
 
-  const handleFileUpload = (byteArray, fileName) => {
+  const handleFileUpload = async (
+    byteArray,
+    fileName,
+    elem,
+    gridDataTest,
+    setGridDataTest
+  ) => {
+    console.log("<My elem : ", elem);
     console.log("byte Array : ", byteArray);
     console.log("My file Name : ", fileName);
-    // setFormValues({
-    //   ...formValues,
-    //   fileContent: byteArray, // Save byte array to state
-    //   // imagePath: fileName, // Save file name
-    // });
+
+    let updatedGridDataTest = gridDataTest.map((item) => ({
+      ...item,
+      cellData: item.cellData.map((cell) => {
+        if (cell.cellId === elem.cellId) {
+          // console.log("text value : ", e.target.value);
+          return {
+            ...cell,
+            fileContent: byteArray,
+          };
+        }
+        return cell;
+      }),
+    }));
+    console.log("Updated grid data for text _3_2 : ", updatedGridDataTest);
+    await setGridDataTest(updatedGridDataTest);
   };
   return gridDataTest?.length > 0 ? (
     <>
@@ -4755,7 +4901,8 @@ function LogbookForm({ logData }) {
                   {Object.keys(transactionData).length !== 0 &&
                     elem.editable &&
                     elem.fieldType !== "Image" &&
-                    elem.fieldType !== "Button" && (
+                    elem.fieldType !== "Button" &&
+                    elem.fieldType !== "File" && (
                       <AccessTimeIcon
                         onClick={(e) =>
                           handleOpen(
@@ -4796,32 +4943,33 @@ function LogbookForm({ logData }) {
                   {/* {File Only download at the time of the perform} */}
                   {elem.fieldType === "File" && elem.editable === false && (
                     // <FileDownloadComponent byteArray={elem?.fileContent} />
-                    <Button
-                      // disabled={
-                      //   elem.fileContent === null ||
-                      //   elem.fileContent === undefined ||
-                      //   elem.fileContent === ""
-                      // }
-                      variant="contained"
-                      color="success"
-                      startIcon={<DownloadForOfflineIcon />}
-                      // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
-                      // onClick={(e) =>
-                      //   handleDownloadButton(
-                      //     e,
-                      //     elem,
-                      //     gridDataTest,
-                      //     setGridDataTest,
-                      //     pollObj,
-                      //     setPollObj
-                      //   )
-                      // }
-                      onClick={() =>
-                        handleDownloadTest(elem, gridDataTest, setGridDataTest)
-                      }
-                    >
-                      Download
-                    </Button>
+                    // <Button
+                    //   // disabled={
+                    //   //   elem.fileContent === null ||
+                    //   //   elem.fileContent === undefined ||
+                    //   //   elem.fileContent === ""
+                    //   // }
+                    //   variant="contained"
+                    //   color="success"
+                    //   startIcon={<DownloadForOfflineIcon />}
+                    //   // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
+                    //   // onClick={(e) =>
+                    //   //   handleDownloadButton(
+                    //   //     e,
+                    //   //     elem,
+                    //   //     gridDataTest,
+                    //   //     setGridDataTest,
+                    //   //     pollObj,
+                    //   //     setPollObj
+                    //   //   )
+                    //   // }
+                    //   onClick={() =>
+                    //     handleDownloadTest(elem, gridDataTest, setGridDataTest)
+                    //   }
+                    // >
+                    //   Download
+                    // </Button>
+                    <FileDownloadComponent byteArray={elem.fileContent} />
                   )}
                   {/* {File can be replace at the time of the perform} */}
                   {elem.fieldType === "File" && elem.editable === true && (
@@ -4856,7 +5004,15 @@ function LogbookForm({ logData }) {
                     <FileUploadComponent
                       byteArray={elem?.fileContent ? elem?.fileContent : null}
                       // fileName={formValues.imagePath}
-                      onFileUpload={handleFileUpload}
+                      onFileUpload={(byteArray, file) =>
+                        handleFileUpload(
+                          byteArray,
+                          file,
+                          elem,
+                          gridDataTest,
+                          setGridDataTest
+                        )
+                      }
                     />
                   )}
                   {/* {selectedFileContent && (

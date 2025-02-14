@@ -6,48 +6,87 @@ const FileUploadComponent = ({ byteArray, onFileUpload }) => {
   const [showUpload, setShowUpload] = useState(true);
 
   useEffect(() => {
-    if (!byteArray || file) return; // Prevent infinite loops
+    if (byteArray) {
+      let uint8Array;
 
-    let mimeType = "application/octet-stream"; // Default MIME type
-    let fileName = "uploaded-file"; // Default file name
-
-    if (byteArray[0] === 0x25 && byteArray[1] === 0x50) {
-      mimeType = "application/pdf";
-      fileName += ".pdf";
-    } else if (byteArray[0] === 0x50 && byteArray[1] === 0x4b) {
-      mimeType = "application/zip";
-      fileName += ".zip";
-
-      const byteString = String.fromCharCode(...byteArray);
-
-      if (byteString.includes("word/document.xml")) {
-        mimeType =
-          "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-        fileName = "uploaded-file.docx";
-      } else if (byteString.includes("xl/workbook.xml")) {
-        mimeType =
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-        fileName = "uploaded-file.xlsx";
+      if (typeof byteArray === "string") {
+        // Decode Base64 string into Uint8Array
+        const binaryString = atob(byteArray);
+        uint8Array = new Uint8Array(binaryString.length);
+        for (let i = 0; i < binaryString.length; i++) {
+          uint8Array[i] = binaryString.charCodeAt(i);
+        }
+      } else if (Array.isArray(byteArray)) {
+        // Convert number array into Uint8Array
+        uint8Array = new Uint8Array(byteArray);
+      } else {
+        console.error("Invalid file content format.");
+        return;
       }
-    } else if (byteArray[0] === 0xd0 && byteArray[1] === 0xcf) {
-      mimeType = "application/msword";
-      fileName += ".doc";
-    } else if (byteArray[0] === 0xff && byteArray[1] === 0xd8) {
-      mimeType = "image/jpeg";
-      fileName += ".jpg";
-    } else if (byteArray[0] === 0x89 && byteArray[1] === 0x50) {
-      mimeType = "image/png";
-      fileName += ".png";
+
+      let mimeType = "application/octet-stream"; // Default MIME type
+      let fileExtension = "bin"; // Default extension
+
+      // Detect file type by magic numbers
+      if (uint8Array[0] === 0x25 && uint8Array[1] === 0x50) {
+        mimeType = "application/pdf";
+        fileExtension = "pdf"; // PDF
+      } else if (
+        uint8Array[0] === 0xd0 &&
+        uint8Array[1] === 0xcf &&
+        uint8Array[2] === 0x11 &&
+        uint8Array[3] === 0xe0
+      ) {
+        mimeType = "application/msword"; // .doc (Older format)
+        fileExtension = "doc";
+      } else if (
+        uint8Array[0] === 0xd0 &&
+        uint8Array[1] === 0xcf &&
+        uint8Array[2] === 0x11 &&
+        uint8Array[3] === 0xe0
+      ) {
+        mimeType = "application/vnd.ms-excel"; // .xls (Older format)
+        fileExtension = "xls";
+      } else if (uint8Array[0] === 0xff && uint8Array[1] === 0xd8) {
+        mimeType = "image/jpeg";
+        fileExtension = "jpg"; // JPEG
+      } else if (uint8Array[0] === 0x89 && uint8Array[1] === 0x50) {
+        mimeType = "image/png";
+        fileExtension = "png"; // PNG
+      } else if (uint8Array[0] === 0x47 && uint8Array[1] === 0x49) {
+        mimeType = "image/gif";
+        fileExtension = "gif"; // GIF
+      } else if (uint8Array[0] === 0x50 && uint8Array[1] === 0x4b) {
+        // ZIP-based formats (.docx, .xlsx, .pptx)
+        const textDecoder = new TextDecoder();
+        const zipContent = textDecoder.decode(uint8Array);
+
+        if (zipContent.includes("word/")) {
+          mimeType =
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"; // .docx
+          fileExtension = "docx";
+        } else if (zipContent.includes("xl/")) {
+          mimeType =
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"; // .xlsx
+          fileExtension = "xlsx";
+        } else if (zipContent.includes("ppt/")) {
+          mimeType =
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation"; // .pptx
+          fileExtension = "pptx";
+        } else {
+          mimeType = "application/zip";
+          fileExtension = "zip";
+        }
+      }
+
+      const blob = new Blob([uint8Array], { type: mimeType });
+      const fileName = `downloaded-file.${fileExtension}`;
+      const fileFromProps = new File([blob], fileName, { type: mimeType });
+
+      setFile(fileFromProps);
+      setShowUpload(false);
     }
-
-    const blob = new Blob([new Uint8Array(byteArray)], { type: mimeType });
-    const newFile = new File([blob], fileName, { type: mimeType });
-
-    setFile(newFile); // ✅ This will only run once
-
-    setShowUpload(false);
-  }, [byteArray]); // ✅ Removed `file` from dependencies to prevent looping
-
+  }, [byteArray]);
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (selectedFile) {
@@ -112,12 +151,7 @@ const FileUploadComponent = ({ byteArray, onFileUpload }) => {
           "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         ) {
           fileName += ".docx";
-        } else if (
-          file.type === "application/vnd.ms-excel" ||
-          file.type === "application/excel" ||
-          file.type === "application/x-excel" ||
-          file.type === "application/x-msexcel"
-        ) {
+        } else if (file.type === "application/vnd.ms-excel") {
           fileName += ".xls";
         } else if (
           file.type ===
@@ -133,7 +167,7 @@ const FileUploadComponent = ({ byteArray, onFileUpload }) => {
         } else if (file.type === "application/zip") {
           fileName += ".zip";
         } else {
-          fileName += ".bin"; // Default fallback
+          fileName += ".bin";
         }
       }
 

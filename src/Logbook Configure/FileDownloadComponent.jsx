@@ -7,51 +7,83 @@ const FileDownloadComponent = ({ byteArray }) => {
 
   useEffect(() => {
     if (byteArray) {
-      let mimeType = "application/octet-stream"; // Default MIME type
+      let uint8Array;
 
-      if (byteArray[0] === 0x25 && byteArray[1] === 0x50) {
-        mimeType = "application/pdf"; // PDF file
-      } else if (byteArray[0] === 0x50 && byteArray[1] === 0x4b) {
-        if (byteArray[2] === 0x03 && byteArray[3] === 0x04) {
+      if (typeof byteArray === "string") {
+        // Decode Base64 string into Uint8Array
+        const binaryString = atob(byteArray);
+        uint8Array = new Uint8Array(binaryString.length);
+        for (let i = 0; i < binaryString.length; i++) {
+          uint8Array[i] = binaryString.charCodeAt(i);
+        }
+      } else if (Array.isArray(byteArray)) {
+        // Convert number array into Uint8Array
+        uint8Array = new Uint8Array(byteArray);
+      } else {
+        console.error("Invalid file content format.");
+        return;
+      }
+
+      let mimeType = "application/octet-stream"; // Default MIME type
+      let fileExtension = "bin"; // Default extension
+
+      // Detect file type by magic numbers
+      if (uint8Array[0] === 0x25 && uint8Array[1] === 0x50) {
+        mimeType = "application/pdf";
+        fileExtension = "pdf"; // PDF
+      } else if (
+        uint8Array[0] === 0xd0 &&
+        uint8Array[1] === 0xcf &&
+        uint8Array[2] === 0x11 &&
+        uint8Array[3] === 0xe0
+      ) {
+        mimeType = "application/msword"; // .doc (Older format)
+        fileExtension = "doc";
+      } else if (
+        uint8Array[0] === 0xd0 &&
+        uint8Array[1] === 0xcf &&
+        uint8Array[2] === 0x11 &&
+        uint8Array[3] === 0xe0
+      ) {
+        mimeType = "application/vnd.ms-excel"; // .xls (Older format)
+        fileExtension = "xls";
+      } else if (uint8Array[0] === 0xff && uint8Array[1] === 0xd8) {
+        mimeType = "image/jpeg";
+        fileExtension = "jpg"; // JPEG
+      } else if (uint8Array[0] === 0x89 && uint8Array[1] === 0x50) {
+        mimeType = "image/png";
+        fileExtension = "png"; // PNG
+      } else if (uint8Array[0] === 0x47 && uint8Array[1] === 0x49) {
+        mimeType = "image/gif";
+        fileExtension = "gif"; // GIF
+      } else if (uint8Array[0] === 0x50 && uint8Array[1] === 0x4b) {
+        // ZIP-based formats (.docx, .xlsx, .pptx)
+        const textDecoder = new TextDecoder();
+        const zipContent = textDecoder.decode(uint8Array);
+
+        if (zipContent.includes("word/")) {
           mimeType =
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document"; // .docx
+          fileExtension = "docx";
+        } else if (zipContent.includes("xl/")) {
+          mimeType =
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"; // .xlsx
+          fileExtension = "xlsx";
+        } else if (zipContent.includes("ppt/")) {
+          mimeType =
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation"; // .pptx
+          fileExtension = "pptx";
         } else {
           mimeType = "application/zip";
+          fileExtension = "zip";
         }
-      } else if (
-        byteArray[0] === 0xd0 &&
-        byteArray[1] === 0xcf &&
-        byteArray[2] === 0x11 &&
-        byteArray[3] === 0xe0
-      ) {
-        mimeType = "application/msword"; // .doc (older format)
-      } else if (byteArray[0] === 0xff && byteArray[1] === 0xd8) {
-        mimeType = "image/jpeg"; // JPEG image
-      } else if (byteArray[0] === 0x89 && byteArray[1] === 0x50) {
-        mimeType = "image/png"; // PNG image
-      } else if (byteArray[0] === 0x47 && byteArray[1] === 0x49) {
-        mimeType = "image/gif"; // GIF image
       }
 
-      const blob = new Blob([new Uint8Array(byteArray)], { type: mimeType });
-      let fileName = "uploaded-file";
-
-      if (mimeType === "application/pdf") {
-        fileName += ".pdf";
-      } else if (
-        mimeType ===
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-      ) {
-        fileName += ".docx";
-      } else if (mimeType === "application/msword") {
-        fileName += ".doc";
-      } else if (mimeType === "application/zip") {
-        fileName += ".zip";
-      }
-
+      const blob = new Blob([uint8Array], { type: mimeType });
+      const fileName = `downloaded-file.${fileExtension}`;
       const fileFromProps = new File([blob], fileName, { type: mimeType });
+
       setFile(fileFromProps);
-      // setShowUpload(false);
     }
   }, [byteArray]);
 

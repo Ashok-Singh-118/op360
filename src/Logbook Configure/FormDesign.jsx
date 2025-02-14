@@ -321,7 +321,7 @@ const FormDesign = ({
       apiBody: formValues.apiBody,
       apiMethod: formValues.apiMethod,
       apiUrl: formValues.apiUrl,
-      // imagePath: formValues.imagePath, // Save image name with extension
+      imagePath: formValues.imagePath, // Save image name with extension
       imgHeight: formValues.imgHeight, // Save imgHeight
       imgWidth: formValues.imgWidth, // Save imgWidth
       fileContent: formValues.fileContent, // Save image as byte array
@@ -357,11 +357,11 @@ const FormDesign = ({
   };
   const handleFileUpload = (byteArray, fileName) => {
     console.log("byte Array : ", byteArray);
-    console.log("My file Name : ", fileName);
+    console.log("My file Name : ", fileName?.name);
     setFormValues({
       ...formValues,
       fileContent: byteArray, // Save byte array to state
-      // imagePath: fileName, // Save file name
+      imagePath: fileName?.name, // Save file name
     });
   };
   const renderDynamicField = () => {
@@ -740,7 +740,7 @@ const FormDesign = ({
                 byteArray={
                   selectedFieldType === "File" ? formValues.fileContent : null
                 }
-                // fileName={formValues.imagePath}
+                fileName={formValues.imagePath}
                 onFileUpload={handleFileUpload}
               />
             )}
@@ -999,283 +999,16 @@ const FormDesign = ({
           </div> */}
 
           <div>
-            {selectedFieldType !== "Image" && (
-              <>
-                {selectedFieldType !== "URL" && (
-                  <Accordion
-                    className="custom-accordion"
-                    // activeIndex={0}
-                  >
-                    {/* Button Logic */}
-                    {selectedFieldType === "Button" && (
-                      <AccordionTab
-                        header={
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              fontSize: "0.9rem",
-                            }}
-                          >
-                            <i
-                              className="pi pi-lightbulb"
-                              style={{ marginRight: "10px" }}
-                            />
-                            Button Configuration
-                          </div>
-                        }
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: "1rem",
-                            padding: "1rem",
-                            borderRadius: "8px",
-                            background: "#f9f9f9",
-                          }}
-                        >
-                          <div
-                            className="card flex justify-content-start"
-                            style={{
-                              display: "flex",
-                              justifyContent: "flex-end",
-                            }}
-                          >
-                            <SelectButton
-                              style={{
-                                width: "25rem", // Reduced width for a smaller area
-                                borderRadius: "4px",
-                              }}
-                              value={buttonType}
-                              onChange={handleButtonExpressionTypeChange}
-                              options={buttonOptions}
-                              className="p-button-raised SelectButtonStyle"
-                            />
-                          </div>
-                          {buttonType !== "Rest API" && (
-                            <div className="p-field">
-                              {
-                                //cell?.dependent === true &&
-                                depDataList?.length !== 0 && (
-                                  <PickListDemo
-                                    depData={depDataList}
-                                    textAreaValue={buttonLogic}
-                                    setTextAreaValue={setButtonLogic}
-                                  ></PickListDemo>
-                                )
-                              }
-                              {depDataList?.length === 0 && (
-                                <InputTextarea
-                                  value={buttonLogic}
-                                  onChange={handlebuttonLogicChange}
-                                  placeholder="Write your button configuration logic here"
-                                  rows={5}
-                                  style={{
-                                    borderRadius: "8px",
-                                    border: "1px solid #ddd",
-                                    boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
-                                  }}
-                                />
-                              )}
-                            </div>
-                          )}
-                          {buttonType === "Rest API" && (
-                            <>
-                              <ApiRequestForm
-                                formValues={formValues}
-                                setFormValues={setFormValues}
-                                // validateJson={validateJson}
-                                cell={cell}
-                                depDataList={depDataList}
-                              ></ApiRequestForm>
-                            </>
-                          )}
-                        </div>
-                      </AccordionTab>
-                    )}
-                    {/* Configure Value Expression */}
-                    {selectedFieldType !== "Button" && (
-                      <AccordionTab
-                        header={
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              fontSize: "0.9rem",
-                            }}
-                          >
-                            {selectedFieldType === "Dropdown" ? (
-                              <>
-                                <i
-                                  className="pi pi-list"
-                                  style={{ marginRight: "10px" }}
-                                />
-                                Dropdown SQL
-                              </>
-                            ) : (
-                              <>
-                                <i
-                                  className="pi pi-sliders-h"
-                                  style={{ marginRight: "10px" }}
-                                />
-                                Configure Value
-                              </>
-                            )}
-                          </div>
-                        }
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: "1rem",
-                            padding: "1rem",
-                            borderRadius: "8px",
-                            background: "#f9f9f9",
-                          }}
-                        >
-                          {selectedFieldType !== "Dropdown" && (
-                            <div
-                              className="card flex justify-content-start"
-                              style={{
-                                display: "flex",
-                                justifyContent: "flex-end",
-                              }}
-                            >
-                              <SelectButton
-                                style={{
-                                  width: "12rem", // Reduced width for a smaller area
-                                  borderRadius: "4px",
-                                }}
-                                value={depExpressionType}
-                                onChange={(e) => {
-                                  setDepExpressionType(e.value);
-                                }}
-                                options={options}
-                                className="p-button-raised SelectButtonStyle"
-                              />
-                            </div>
-                          )}
-                          <div className="p-field">
-                            {depDataList?.length === 0 && (
-                              <InputTextarea
-                                value={valueExpression}
-                                onChange={handleValueExpressionChange}
-                                placeholder="Write your query here (avoid newlines)"
-                                rows={5}
-                                style={{
-                                  borderRadius: "8px",
-                                  border: "1px solid #ddd",
-                                  boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
-                                }}
-                              />
-                            )}
-                            {
-                              //cell?.dependent === true &&
-                              depDataList?.length !== 0 && (
-                                <PickListDemo
-                                  depData={depDataList}
-                                  textAreaValue={valueExpression}
-                                  setTextAreaValue={setValueExpression}
-                                ></PickListDemo>
-                              )
-                            }
-                          </div>
-                        </div>
-                      </AccordionTab>
-                    )}
-
-                    {/* Configure All Cell Update SQL */}
-                    {selectedFieldType !== "Button" && (
-                      <AccordionTab
-                        header={
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              fontSize: "0.9rem",
-                            }}
-                          >
-                            <i
-                              className="pi pi-database"
-                              style={{ marginRight: "10px" }}
-                            />
-                            {`Global cell update (logic configuration for 'onChange' event to update
-                          other cells)`}
-                          </div>
-                        }
-                      >
-                        <div
-                          style={{
-                            padding: "1rem",
-                            background: "#f9f9f9",
-                            borderRadius: "8px",
-                          }}
-                        >
-                          <div
-                            className="card flex justify-content-start"
-                            style={{
-                              display: "flex",
-                              justifyContent: "flex-end",
-                              marginBottom: "10px",
-                            }}
-                          >
-                            <SelectButton
-                              style={{
-                                width: "12rem", // Reduced width for a smaller area
-                                borderRadius: "4px",
-                              }}
-                              value={globalCellExpType}
-                              onChange={handleGlobalExpressionTypeChange}
-                              options={globalCellOptions}
-                              className="p-button-raised SelectButtonStyle"
-                            />
-                          </div>
-                          {globalCellExpType === "SQL" && (
-                            <div className="p-field">
-                              {depDataList?.length === 0 && (
-                                <InputTextarea
-                                  value={cellUpdateSQL}
-                                  onChange={handleCellUpdateSQLChange}
-                                  placeholder="Write SQL query here"
-                                  rows={5}
-                                  style={{
-                                    borderRadius: "8px",
-                                    border: "1px solid #ddd",
-                                    boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
-                                  }}
-                                />
-                              )}
-                              {
-                                //cell?.dependent === true &&
-                                depDataList?.length !== 0 && (
-                                  <PickListDemo
-                                    depData={depDataList}
-                                    textAreaValue={cellUpdateSQL}
-                                    setTextAreaValue={setCellUpdateSQL}
-                                  ></PickListDemo>
-                                )
-                              }
-                            </div>
-                          )}
-                          {globalCellExpType === "Rest API" && (
-                            <>
-                              <ApiRequestForm
-                                formValues={formValues}
-                                setFormValues={setFormValues}
-                                // validateJson={validateJson}
-                                cell={cell}
-                                depDataList={depDataList}
-                              ></ApiRequestForm>
-                            </>
-                          )}
-                        </div>
-                      </AccordionTab>
-                    )}
-                    {/* Disabled Condition */}
+            {/* {selectedFieldType !== "Image" && ( */}
+            <>
+              {selectedFieldType !== "URL" && (
+                <Accordion
+                  className="custom-accordion"
+                  // activeIndex={0}
+                >
+                  {/* Button Logic */}
+                  {selectedFieldType === "Button" && (
                     <AccordionTab
-                      className="accordionTabStyle"
                       header={
                         <div
                           style={{
@@ -1285,10 +1018,10 @@ const FormDesign = ({
                           }}
                         >
                           <i
-                            className="pi pi-ban"
+                            className="pi pi-lightbulb"
                             style={{ marginRight: "10px" }}
                           />
-                          Disabled Condition
+                          Button Configuration
                         </div>
                       }
                     >
@@ -1311,22 +1044,125 @@ const FormDesign = ({
                         >
                           <SelectButton
                             style={{
-                              width: "12rem", // Reduced width for a smaller area
+                              width: "25rem", // Reduced width for a smaller area
                               borderRadius: "4px",
-                              padding: "0.2rem",
                             }}
-                            value={disabledExpType}
-                            onChange={handleDisabledExpressionTypeChange}
-                            options={options}
+                            value={buttonType}
+                            onChange={handleButtonExpressionTypeChange}
+                            options={buttonOptions}
                             className="p-button-raised SelectButtonStyle"
                           />
                         </div>
-                        {depDataList?.length === 0 && (
+                        {buttonType !== "Rest API" && (
                           <div className="p-field">
+                            {
+                              //cell?.dependent === true &&
+                              depDataList?.length !== 0 && (
+                                <PickListDemo
+                                  depData={depDataList}
+                                  textAreaValue={buttonLogic}
+                                  setTextAreaValue={setButtonLogic}
+                                ></PickListDemo>
+                              )
+                            }
+                            {depDataList?.length === 0 && (
+                              <InputTextarea
+                                value={buttonLogic}
+                                onChange={handlebuttonLogicChange}
+                                placeholder="Write your button configuration logic here"
+                                rows={5}
+                                style={{
+                                  borderRadius: "8px",
+                                  border: "1px solid #ddd",
+                                  boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
+                                }}
+                              />
+                            )}
+                          </div>
+                        )}
+                        {buttonType === "Rest API" && (
+                          <>
+                            <ApiRequestForm
+                              formValues={formValues}
+                              setFormValues={setFormValues}
+                              // validateJson={validateJson}
+                              cell={cell}
+                              depDataList={depDataList}
+                            ></ApiRequestForm>
+                          </>
+                        )}
+                      </div>
+                    </AccordionTab>
+                  )}
+                  {/* Configure Value Expression */}
+                  {selectedFieldType !== "Button" && (
+                    <AccordionTab
+                      header={
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            fontSize: "0.9rem",
+                          }}
+                        >
+                          {selectedFieldType === "Dropdown" ? (
+                            <>
+                              <i
+                                className="pi pi-list"
+                                style={{ marginRight: "10px" }}
+                              />
+                              Dropdown SQL
+                            </>
+                          ) : (
+                            <>
+                              <i
+                                className="pi pi-sliders-h"
+                                style={{ marginRight: "10px" }}
+                              />
+                              Configure Value
+                            </>
+                          )}
+                        </div>
+                      }
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: "1rem",
+                          padding: "1rem",
+                          borderRadius: "8px",
+                          background: "#f9f9f9",
+                        }}
+                      >
+                        {selectedFieldType !== "Dropdown" && (
+                          <div
+                            className="card flex justify-content-start"
+                            style={{
+                              display: "flex",
+                              justifyContent: "flex-end",
+                            }}
+                          >
+                            <SelectButton
+                              style={{
+                                width: "12rem", // Reduced width for a smaller area
+                                borderRadius: "4px",
+                              }}
+                              value={depExpressionType}
+                              onChange={(e) => {
+                                setDepExpressionType(e.value);
+                              }}
+                              options={options}
+                              className="p-button-raised SelectButtonStyle"
+                            />
+                          </div>
+                        )}
+                        <div className="p-field">
+                          {depDataList?.length === 0 && (
                             <InputTextarea
-                              value={desableExp}
-                              onChange={handleDesableExpChange}
-                              placeholder="Write your disabled condition here"
+                              value={valueExpression}
+                              onChange={handleValueExpressionChange}
+                              placeholder="Write your query here (avoid newlines)"
                               rows={5}
                               style={{
                                 borderRadius: "8px",
@@ -1334,25 +1170,189 @@ const FormDesign = ({
                                 boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
                               }}
                             />
-                          </div>
-                        )}
-                        {
-                          //cell?.dependent === true &&
-                          depDataList?.length !== 0 && (
-                            <PickListDemo
-                              depData={depDataList}
-                              textAreaValue={desableExp}
-                              setTextAreaValue={setDesableExp}
-                              disabledArea={true}
-                            ></PickListDemo>
-                          )
-                        }
+                          )}
+                          {
+                            //cell?.dependent === true &&
+                            depDataList?.length !== 0 && (
+                              <PickListDemo
+                                depData={depDataList}
+                                textAreaValue={valueExpression}
+                                setTextAreaValue={setValueExpression}
+                              ></PickListDemo>
+                            )
+                          }
+                        </div>
                       </div>
                     </AccordionTab>
-                  </Accordion>
-                )}
-              </>
-            )}
+                  )}
+
+                  {/* Configure All Cell Update SQL */}
+                  {selectedFieldType !== "Button" && (
+                    <AccordionTab
+                      header={
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            fontSize: "0.9rem",
+                          }}
+                        >
+                          <i
+                            className="pi pi-database"
+                            style={{ marginRight: "10px" }}
+                          />
+                          {`Global cell update (logic configuration for 'onChange' event to update
+                          other cells)`}
+                        </div>
+                      }
+                    >
+                      <div
+                        style={{
+                          padding: "1rem",
+                          background: "#f9f9f9",
+                          borderRadius: "8px",
+                        }}
+                      >
+                        <div
+                          className="card flex justify-content-start"
+                          style={{
+                            display: "flex",
+                            justifyContent: "flex-end",
+                            marginBottom: "10px",
+                          }}
+                        >
+                          <SelectButton
+                            style={{
+                              width: "12rem", // Reduced width for a smaller area
+                              borderRadius: "4px",
+                            }}
+                            value={globalCellExpType}
+                            onChange={handleGlobalExpressionTypeChange}
+                            options={globalCellOptions}
+                            className="p-button-raised SelectButtonStyle"
+                          />
+                        </div>
+                        {globalCellExpType === "SQL" && (
+                          <div className="p-field">
+                            {depDataList?.length === 0 && (
+                              <InputTextarea
+                                value={cellUpdateSQL}
+                                onChange={handleCellUpdateSQLChange}
+                                placeholder="Write SQL query here"
+                                rows={5}
+                                style={{
+                                  borderRadius: "8px",
+                                  border: "1px solid #ddd",
+                                  boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
+                                }}
+                              />
+                            )}
+                            {
+                              //cell?.dependent === true &&
+                              depDataList?.length !== 0 && (
+                                <PickListDemo
+                                  depData={depDataList}
+                                  textAreaValue={cellUpdateSQL}
+                                  setTextAreaValue={setCellUpdateSQL}
+                                ></PickListDemo>
+                              )
+                            }
+                          </div>
+                        )}
+                        {globalCellExpType === "Rest API" && (
+                          <>
+                            <ApiRequestForm
+                              formValues={formValues}
+                              setFormValues={setFormValues}
+                              // validateJson={validateJson}
+                              cell={cell}
+                              depDataList={depDataList}
+                            ></ApiRequestForm>
+                          </>
+                        )}
+                      </div>
+                    </AccordionTab>
+                  )}
+                  {/* Disabled Condition */}
+                  <AccordionTab
+                    className="accordionTabStyle"
+                    header={
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          fontSize: "0.9rem",
+                        }}
+                      >
+                        <i
+                          className="pi pi-ban"
+                          style={{ marginRight: "10px" }}
+                        />
+                        Disabled Condition
+                      </div>
+                    }
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "1rem",
+                        padding: "1rem",
+                        borderRadius: "8px",
+                        background: "#f9f9f9",
+                      }}
+                    >
+                      <div
+                        className="card flex justify-content-start"
+                        style={{
+                          display: "flex",
+                          justifyContent: "flex-end",
+                        }}
+                      >
+                        <SelectButton
+                          style={{
+                            width: "12rem", // Reduced width for a smaller area
+                            borderRadius: "4px",
+                            padding: "0.2rem",
+                          }}
+                          value={disabledExpType}
+                          onChange={handleDisabledExpressionTypeChange}
+                          options={options}
+                          className="p-button-raised SelectButtonStyle"
+                        />
+                      </div>
+                      {depDataList?.length === 0 && (
+                        <div className="p-field">
+                          <InputTextarea
+                            value={desableExp}
+                            onChange={handleDesableExpChange}
+                            placeholder="Write your disabled condition here"
+                            rows={5}
+                            style={{
+                              borderRadius: "8px",
+                              border: "1px solid #ddd",
+                              boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
+                            }}
+                          />
+                        </div>
+                      )}
+                      {
+                        //cell?.dependent === true &&
+                        depDataList?.length !== 0 && (
+                          <PickListDemo
+                            depData={depDataList}
+                            textAreaValue={desableExp}
+                            setTextAreaValue={setDesableExp}
+                            disabledArea={true}
+                          ></PickListDemo>
+                        )
+                      }
+                    </div>
+                  </AccordionTab>
+                </Accordion>
+              )}
+            </>
+            {/* )} */}
           </div>
 
           {/* Auto Refresh Field Section */}
