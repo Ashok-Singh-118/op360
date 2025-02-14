@@ -301,3 +301,52 @@ export const getRestData = async (url) => {
     return null;
   }
 };
+
+//added for save transaction file as blob
+export const handleSaveTransactionAttachment = async (dataLocal) => {
+  try {
+    // console.log("dataLocal for Post : ", dataLocal); // Log the data being sent
+    // console.log("dataLocal for Post as JSON : ", JSON.stringify(dataLocal)); // Log the JSON string of the data
+    const tenantId = getTenantID(); // Retrieve the tenant ID
+    const response = await axios.post(
+      `${process.env.REACT_APP_LOGBOOK}/logbook/saveTransactionAttachment/${tenantId}`, // Construct the API URL
+      dataLocal, // Data to be sent in the request body
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization header
+        },
+      }
+    );
+    // console.log("status : ", response.status); // Log the response status
+    return response.status; // Return the response status
+  } catch (error) {
+    console.error("Error posting data:", error); // Log any errors that occur
+  }
+}; 
+
+export const getAttachmentsByTransactionId = async (transactionId) => {
+  // !need to import later on
+  try {
+    const tenantId = getTenantID(); // Retrieve the tenant ID
+    // console.log(
+    //   "Connect : ",
+    //   `${process.env.REACT_APP_TASKAPI}/task/acivityConnections/${taskId}/${tenantId}`
+    // ); // Log the API URL
+
+    const response = await axios.get(
+      `${process.env.REACT_APP_LOGBOOK}/logbook/getTransactionAttachment/${transactionId}/${tenantId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization header
+        },
+      }
+    );
+    if (response.data) {
+      // console.log("ConnectionList  : ", response.data); // Log the fetched connection list
+      return response.data; // Return the connection list
+    }
+  } catch (error) {
+    console.error("Error fetching Asset Groups List with versions:", error); // Log any errors that occur
+    // return null;
+  }
+};
