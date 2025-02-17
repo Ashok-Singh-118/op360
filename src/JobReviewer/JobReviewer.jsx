@@ -4,7 +4,9 @@ import {
   Container, // A responsive fixed-width container
   Grid, // A grid layout component for responsive design
   Paper, // A component that provides a material design paper effect
-  styled, // A utility for creating styled components
+  styled,
+  useMediaQuery,
+  useTheme, // A utility for creating styled components
 } from "@mui/material"; // Importing Material-UI components
 import React, { useEffect, useState } from "react"; // Importing React and hooks for managing component lifecycle and state
 import { useLocation, useNavigate } from "react-router-dom"; // Importing hooks for routing and navigation
@@ -32,7 +34,9 @@ const JobReviewer = () => {
   const [showpipispinner, setShowpipispinner] = useState(true); //state to show spinner before data load
   const [isDisabled, setDisabled] = useState([]); //state to disable a row when a button is clicked for that row
   const [renderTrigger, setRenderTrigger] = useState(0); //state to render useeffect when a row is updated
-
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const isTab = useMediaQuery(theme.breakpoints.down("md"));
   //Function to fetch the pages alloted to the user and navigate to restricted page if the current page is not alloted
   const fetchAllotedPages = async () => {
     const allotedPages = await fetchAllotedPagesByUserId();
@@ -95,9 +99,9 @@ const JobReviewer = () => {
     <div>
       <>
         {/* Container which wraps the jobs to review */}
-        <Container maxWidth="lg" sx={{padding:0}}>
+        <Container maxWidth="lg" sx={{padding:'0 !important'}}>
           <Grid container columnSpacing={2}></Grid>
-          <Grid container mt={3}>
+          <Grid container mt={isMobile||isTab? 0: 3}>
             <Grid item xs={12}>
               {showpipispinner ? (
                 <div style={{display: "grid",justifyItems: "center",height: "80vh",alignItems: "center"}}>

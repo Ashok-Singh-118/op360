@@ -138,7 +138,7 @@ export default function ActivityReviewer() {
         </div>
       )}
       {!showpipispinner && (
-        <Container maxWidth="lg" style={{ padding: "0 !important" }}>
+        <Container maxWidth="lg" sx={{ padding: "0 !important", }}>
           {" "}
           {/* Container which wraps the activity review tab and self jobs to review tab*/}
           <TabView

@@ -5,7 +5,7 @@ import DoneIcon from "@mui/icons-material/Done"; // Icon to indicate completion
 import GroupIcon from "@mui/icons-material/Group"; // Icon representing a group of people
 import PersonIcon from "@mui/icons-material/Person"; // Icon representing a single person
 import SearchIcon from "@mui/icons-material/Search"; // Icon for search functionality
-import StopIcon from '@mui/icons-material/Stop';
+import StopIcon from "@mui/icons-material/Stop";
 // Importing custom components and API functions
 import EmailJobReview from "../Email Template/EmailJobReview"; // Component for reviewing email activity
 import { sendEmail } from "../JobAssign/JobAssignAPI"; // Function to send emails related to job assignments
@@ -119,12 +119,13 @@ export default function ActivityReviewTable({
   const [valueHandleConfirm, setValueHandleConfirm] = useState(null); //state to hold the approved or rejected status of an activity
   const [confirmLabel, setConfirmLabel] = useState(null); //state to hold the label of the confirmation popup
   const [modalInfo, setModalInfo] = useState(null);
-  const [openSnackbar,setOpenSnackbar]=useState(false)
-  const [terminateActivity,setTerminateActivity]=useState(null)
+  const [openSnackbar, setOpenSnackbar] = useState(false);
+  const [terminateActivity, setTerminateActivity] = useState(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const isTab=useMediaQuery(theme.breakpoints.down("md"));
+  const isTab = useMediaQuery(theme.breakpoints.down("md"));
   const op = useRef(null);
+
   const navigate = useNavigate(); //React hook to navigate to a given page
   //function to fetch decrypted tenant from local storage
   const getTenantID = () => {
@@ -145,20 +146,22 @@ export default function ActivityReviewTable({
           value.toLowerCase().includes(filter.toLowerCase()) //Matches the values based on the value  of the filter
       );
     }
-  }); 
+  });
   //function to open popup to confirm whether to terminate the activity or not
-  const handleTerminateActivityDialog=(row,activity)=>{
-    setTerminateActivity({activity:activity,job:row})
-    
-  }
+  const handleTerminateActivityDialog = (row, activity) => {
+    setTerminateActivity({ activity: activity, job: row });
+  };
   //function to terminate the activity
-  const handleTerminateActivityConfirm=()=>{
-    handleApproveReject(terminateActivity.job,terminateActivity.activity,'Aborted')
-    setTerminateActivity(null)
-  }
+  const handleTerminateActivityConfirm = () => {
+    handleApproveReject(
+      terminateActivity.job,
+      terminateActivity.activity,
+      "Aborted"
+    );
+    setTerminateActivity(null);
+  };
   //Function called when activities to be reviewed is confirmed
   const handleConfirm = () => {
-    
     handleApproveReject(
       jobHandleConfirm,
       activityHandleConfirm,
@@ -242,26 +245,26 @@ export default function ActivityReviewTable({
    */
 
   const handleDialogOpen = (job, activity, value) => {
-    const notDisabledApprovedReject =
-                      JSON.parse(
-                        localStorage.getItem(
-                          "notDisabledApprovedReject"
-                        )
-                      );
+    const notDisabledApprovedReject = JSON.parse(
+      localStorage.getItem("notDisabledApprovedReject")
+    );
 
     const isApprovedReject = notDisabledApprovedReject?.some(
       (obj) => obj.jobId === job.jobID && obj.activityId === activity.activityId
     );
-    
-    if(!isApprovedReject &&
-      !(activity.logbook === null || 
-        activity.logbook === undefined || 
-        activity.logbook.length === 0))
-        {
-          setOpenSnackbar(true)
-        return
-        }
-    
+
+    if (
+      !isApprovedReject &&
+      !(
+        activity.logbook === null ||
+        activity.logbook === undefined ||
+        activity.logbook.length === 0
+      )
+    ) {
+      setOpenSnackbar(true);
+      return;
+    }
+
     setOpenDialog(true); //set the state to open the dialog box
     setJobHandleConfirm(job); //set the state which holds the job whose activity is to be updated
     setActivityHandleConfirm(activity); //set the state which holds the activities whose  status is to be updated
@@ -545,9 +548,10 @@ export default function ActivityReviewTable({
           sx={{
             maxHeight: 600, //set the max height of the table container
             border: "1px solid #e0e0e0", //set the border details of the table
-            boxShadow: "none",scrollbarWidth: 'none',
+            boxShadow: "none",
+            scrollbarWidth: "none",
 
-            borderRadius:0
+            borderRadius: 0,
           }}
         >
           <Table aria-label="table" stickyHeader>
@@ -561,7 +565,11 @@ export default function ActivityReviewTable({
                   </Typography>
                 </TableCell>
                 <TableCell align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
+                  <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                     Activity Name
                   </Typography>
                 </TableCell>
@@ -572,18 +580,40 @@ export default function ActivityReviewTable({
                 </TableCell>
 
                 <TableCell align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    <span style={{ display: "grid" }}>
+                  <Tooltip
+                    title={
+                      isMobile || isTab
+                        ? "Schedule Start Time vs Stop Time"
+                        : ""
+                    }
+                    placement="top"
+                  >
+                    <Typography
+                      className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }
+                    >
                       Scheduled Start vs Stop Time
-                    </span>
-                  </Typography>
+                    </Typography>
+                  </Tooltip>
                 </TableCell>
                 <TableCell align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
-                    <span style={{ display: "grid" }}>
+                  <Tooltip
+                    title={isMobile || isTab ? "Actual Start vs Stop Time" : ""}
+                    placement="top"
+                  >
+                    <Typography
+                      className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }
+                    >
                       Actual Start vs Stop Time
-                    </span>
-                  </Typography>
+                    </Typography>
+                  </Tooltip>
                 </TableCell>
                 <TableCell align="center" className="MuiDatatableTableHeader">
                   <Typography className="MuiDatatableTableHeader-Font">
@@ -606,7 +636,11 @@ export default function ActivityReviewTable({
                   </Typography>
                 </TableCell>
                 <TableCell align="center" className="MuiDatatableTableHeader">
-                  <Typography className="MuiDatatableTableHeader-Font">
+                  <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                     Abort Activity
                   </Typography>
                 </TableCell>
@@ -619,146 +653,168 @@ export default function ActivityReviewTable({
                   <React.Fragment key={index}>
                     {/* iterate through each activity in the row to display it in the table row */}
                     {row.task.activityList.map((activity, activityIndex) => {
-                      
-                      return <TableRow key={activityIndex}>
-                        <TableCell align="center" className="MuiDatatableBodyPadding">
-                          <Tooltip title={row.jobID} placement="right">
-                            <Chip
-                            size="medium"
-                              label={row.jobName}/>
-                          </Tooltip>
-                        </TableCell>
-                        <TableCell align="center" className="MuiDatatableBodyPadding">
-                          <Tooltip title={activity.logbook}>
-                            <div
-                              style={{
-                                display: "flex",
-                                flexDirection: "row",
-                                justifyContent: "center",
-                              }}
-                            >
-                              {/* if the activity status is review started then activate the logbook, if there is an active logbook present */}
-                              {activity.actvityStatus === "Review Started" &&
-                              activity.logbook !== null &&
-                              activity.logbook !== "" ? (
-                                <Chip
-                                  label={activity.activityName}
-                                  color="info"
-                                  size="medium"
-                                  onClick={() => {
-                                    handleLinkClick(row, activity);
-                                  }}
-                                ></Chip>
-                              ) : (
-                                <Chip  size="medium" label={activity.activityName}></Chip>
-                              )}
-                              {/* if the activity is enforced then display a badge */}
-                              {activity.enforce === true && (
-                                <Tooltip title="Enforced" placement="right">
-                                  <Badge color="warning" variant="dot"></Badge>
-                                </Tooltip>
-                              )}
-                            </div>
-                          </Tooltip>
-                        </TableCell>
-                        <TableCell align="center" className="MuiDatatableBodyPadding">
-                          <Tooltip
-                            title={
-                              activity.performer?.length > 0
-                                ? activity.performer
-                                : activity.groupOrDeptName
-                            }
+                      return (
+                        <TableRow key={activityIndex}>
+                          <TableCell
+                            align="center"
+                            className="MuiDatatableBodyPadding"
                           >
-                            <Badge
-                              sx={{
-                                "& .MuiBadge-badge": {
-                                  backgroundColor:
-                                    activity.performerType === "Performer"
-                                      ? "#29b6f6"
-                                      : "#ff9800",
-                                },
-                              }}
-                              overlap="circular"
-                              badgeContent={
-                                activity.performerType === "Performer" ? (
-                                  <PersonIcon
-                                    sx={{
-                                      fontSize: "0.65rem",
-                                      background: "#29b6f6",
-                                      color: "white",
-                                    }}
-                                  />
-                                ) : (
-                                  <GroupIcon
-                                    sx={{
-                                      fontSize: "0.65rem",
-                                      color: "white",
-                                    }}
-                                  />
-                                )
-                              }
-                            >
-                              {/* Display the initial of the performer or group name in Avatar */}
-                              <Avatar
-                                sx={{
-                                  bgcolor:
-                                    activity.performerType === "Performer"
-                                      ? "#29b6f6"
-                                      : "#ff9800",
-                                }}
+                            <Tooltip title={row.jobID} placement="right">
+                              <Chip size="medium" label={row.jobName} />
+                            </Tooltip>
+                          </TableCell>
+                          <TableCell
+                            align="center"
+                            className="MuiDatatableBodyPadding"
+                          >
+                            <Tooltip title={activity.logbook}>
+                              <div
                                 style={{
-                                  width: "30px",
-                                  height: "30px",
-                                  fontSize: "0.85rem",
+                                  display: "flex",
+                                  flexDirection: "row",
+                                  justifyContent: "center",
                                 }}
                               >
-                                {activity.performer?.length > 0
-                                  ? deriveInitials(activity.performer)
-                                  : deriveInitials(activity.groupOrDeptName)}
-                              </Avatar>
-                            </Badge>
-                          </Tooltip>
-                        </TableCell>
-                        <TableCell align="center" className="MuiDatatableBodyPadding">
-                          {/* Scheduled Start and End Time */}
-                          <>
-                            <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-                              {formatDatetime(
-                                activity.scheduledActivityStartTime
-                              )}
-                            </p>
-                            <p style={{ margin: 0, padding: 0 }}>
-                              {formatDatetime(
-                                activity.scheduledActivityEndTime
-                              )}
-                            </p>
-                          </>
-                        </TableCell>
+                                {/* if the activity status is review started then activate the logbook, if there is an active logbook present */}
+                                {activity.actvityStatus === "Review Started" &&
+                                activity.logbook !== null &&
+                                activity.logbook !== "" ? (
+                                  <Chip
+                                    label={activity.activityName}
+                                    color="info"
+                                    size="medium"
+                                    onClick={() => {
+                                      handleLinkClick(row, activity);
+                                    }}
+                                  ></Chip>
+                                ) : (
+                                  <Chip
+                                    size="medium"
+                                    label={activity.activityName}
+                                  ></Chip>
+                                )}
+                                {/* if the activity is enforced then display a badge */}
+                                {activity.enforce === true && (
+                                  <Tooltip title="Enforced" placement="right">
+                                    <Badge
+                                      color="warning"
+                                      variant="dot"
+                                    ></Badge>
+                                  </Tooltip>
+                                )}
+                              </div>
+                            </Tooltip>
+                          </TableCell>
+                          <TableCell
+                            align="center"
+                            className="MuiDatatableBodyPadding"
+                          >
+                            <Tooltip
+                              title={
+                                activity.performer?.length > 0
+                                  ? activity.performer
+                                  : activity.groupOrDeptName
+                              }
+                            >
+                              <Badge
+                                sx={{
+                                  "& .MuiBadge-badge": {
+                                    backgroundColor:
+                                      activity.performerType === "Performer"
+                                        ? "#29b6f6"
+                                        : "#ff9800",
+                                  },
+                                }}
+                                overlap="circular"
+                                badgeContent={
+                                  activity.performerType === "Performer" ? (
+                                    <PersonIcon
+                                      sx={{
+                                        fontSize: "0.65rem",
+                                        background: "#29b6f6",
+                                        color: "white",
+                                      }}
+                                    />
+                                  ) : (
+                                    <GroupIcon
+                                      sx={{
+                                        fontSize: "0.65rem",
+                                        color: "white",
+                                      }}
+                                    />
+                                  )
+                                }
+                              >
+                                {/* Display the initial of the performer or group name in Avatar */}
+                                <Avatar
+                                  sx={{
+                                    bgcolor:
+                                      activity.performerType === "Performer"
+                                        ? "#29b6f6"
+                                        : "#ff9800",
+                                  }}
+                                  style={{
+                                    width: "30px",
+                                    height: "30px",
+                                    fontSize: "0.85rem",
+                                  }}
+                                >
+                                  {activity.performer?.length > 0
+                                    ? deriveInitials(activity.performer)
+                                    : deriveInitials(activity.groupOrDeptName)}
+                                </Avatar>
+                              </Badge>
+                            </Tooltip>
+                          </TableCell>
+                          <TableCell
+                            align="center"
+                            className="MuiDatatableBodyPadding"
+                          >
+                            {/* Scheduled Start and End Time */}
+                            <>
+                              <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+                                {formatDatetime(
+                                  activity.scheduledActivityStartTime
+                                )}
+                              </p>
+                              <p style={{ margin: 0, padding: 0 }}>
+                                {formatDatetime(
+                                  activity.scheduledActivityEndTime
+                                )}
+                              </p>
+                            </>
+                          </TableCell>
 
-                        <TableCell align="center" className="MuiDatatableBodyPadding">
-                          {/* Actual Start and End Time */}
-                          {/* If activity.actualActivityStartTime or activity.actualActivityEndTime is null, show "---" */}
-                          {/* Otherwise, format the datetime and display it */}
-                          <>
-                            <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-                              {activity.actualActivityStartTime === null
-                                ? "---"
-                                : formatDatetime(
-                                    activity.actualActivityStartTime
-                                  )}
-                            </p>
-                            <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-                              {activity.actualActivityEndTime === null
-                                ? "---"
-                                : formatDatetime(
-                                    activity.actualActivityEndTime
-                                  )}
-                            </p>
-                          </>
-                        </TableCell>
+                          <TableCell
+                            align="center"
+                            className="MuiDatatableBodyPadding"
+                          >
+                            {/* Actual Start and End Time */}
+                            {/* If activity.actualActivityStartTime or activity.actualActivityEndTime is null, show "---" */}
+                            {/* Otherwise, format the datetime and display it */}
+                            <>
+                              <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+                                {activity.actualActivityStartTime === null
+                                  ? "---"
+                                  : formatDatetime(
+                                      activity.actualActivityStartTime
+                                    )}
+                              </p>
+                              <p style={{ margin: "0 0 4px 0", padding: 0 }}>
+                                {activity.actualActivityEndTime === null
+                                  ? "---"
+                                  : formatDatetime(
+                                      activity.actualActivityEndTime
+                                    )}
+                              </p>
+                            </>
+                          </TableCell>
 
-                        <TableCell align="center" className="MuiDatatableBodyPadding">
-                          {/*
+                          <TableCell
+                            align="center"
+                            className="MuiDatatableBodyPadding"
+                          >
+                            {/*
                           Display the activity status as a button with a background color based on the status
 
                           The colors are as follows:
@@ -769,247 +825,254 @@ export default function ActivityReviewTable({
                           Review Started: light gray
                           Not Started: light gray
                           */}
-                          <>
-                            {activity.actvityStatus === "Completed" ? (
-                              /* This condition checks if the activity status is "Completed", if yes then 
+                            <>
+                              {activity.actvityStatus === "Completed" ? (
+                                /* This condition checks if the activity status is "Completed", if yes then 
                             it displays a button with a check icon and a light blue background color*/
-                              <MuiTooltip title="Completed" placement="right">
-                                <PrimeReactButton
-                                  icon="pi pi-check"
-                                  rounded
-                                  text
-                                  raised
-                                  //size="small"
-                                  style={{
-                                    height: "2.2rem",
-                                    width: "2.2rem",
-                                    cursor: "default",
-                                    boxShadow: "none",
-                                    background: "#e3f2fd",
-                                  }}
-                                  aria-label="Filter"
-                                />
-                              </MuiTooltip>
-                            ) : activity.actvityStatus === "Rejected" ? (
-                              // Tooltip for indicating "Rejected" status
-                              <MuiTooltip title="Rejected" placement="right">
-                                {/* Button with a "times" icon to represent rejection */}
-                                <PrimeReactButton
-                                  icon="pi pi-times" // Icon for rejection
-                                  rounded // Button with rounded corners
-                                  text // Text-styled button
-                                  raised // Elevated button appearance
-                                  severity="danger" // Indicates danger or error
-                                  style={{
-                                    height: "2.2rem", // Button height
-                                    width: "2.2rem", // Button width
-                                    cursor: "default", // Default cursor style
-                                    boxShadow: "none", // No shadow
-                                    background: "#fce4ec", // Light pink background color
-                                  }}
-                                />
-                              </MuiTooltip>
-                            ) : //If the activity status is Sent For Approval display one type of icon in activity status
-                            activity.actvityStatus === "Sent For Approval" ? (
-                              <MuiTooltip
-                                title="Sent For Approval"
-                                placement="right"
-                              >
-                                <PrimeReactButton
-                                  icon="pi pi-send"
-                                  rounded
-                                  text
-                                  raised
-                                  // size="small"
-                                  severity="success"
-                                  style={{
-                                    height: "2.2rem",
-                                    width: "2.2rem",
-                                    cursor: "default",
-                                    boxShadow: "none",
-                                    background: "#e8f5e9",
-                                  }}
-                                />
-                              </MuiTooltip>
-                            ) : activity.actvityStatus === "Started" ? (
-                              <MuiTooltip title="Started" placement="right">
-                                <PrimeReactButton
-                                  icon="pi pi-play"
-                                  rounded
-                                  text
-                                  raised
-                                  size="small"
-                                  severity="help"
-                                  style={{
-                                    height: "2.2rem",
-                                    width: "2.2rem",
-                                    cursor: "default",
-                                    boxShadow: "none",
-                                    background: "#ede7f6",
-                                  }}
-                                />
-                              </MuiTooltip>
-                            ) : //If the activity status is Review Started display one type of icon in activity status
+                                <MuiTooltip title="Completed" placement="right">
+                                  <PrimeReactButton
+                                    icon="pi pi-check"
+                                    rounded
+                                    text
+                                    raised
+                                    //size="small"
+                                    style={{
+                                      height: "2.2rem",
+                                      width: "2.2rem",
+                                      cursor: "default",
+                                      boxShadow: "none",
+                                      background: "#e3f2fd",
+                                    }}
+                                    aria-label="Filter"
+                                  />
+                                </MuiTooltip>
+                              ) : activity.actvityStatus === "Rejected" ? (
+                                // Tooltip for indicating "Rejected" status
+                                <MuiTooltip title="Rejected" placement="right">
+                                  {/* Button with a "times" icon to represent rejection */}
+                                  <PrimeReactButton
+                                    icon="pi pi-times" // Icon for rejection
+                                    rounded // Button with rounded corners
+                                    text // Text-styled button
+                                    raised // Elevated button appearance
+                                    severity="danger" // Indicates danger or error
+                                    style={{
+                                      height: "2.2rem", // Button height
+                                      width: "2.2rem", // Button width
+                                      cursor: "default", // Default cursor style
+                                      boxShadow: "none", // No shadow
+                                      background: "#fce4ec", // Light pink background color
+                                    }}
+                                  />
+                                </MuiTooltip>
+                              ) : //If the activity status is Sent For Approval display one type of icon in activity status
+                              activity.actvityStatus === "Sent For Approval" ? (
+                                <MuiTooltip
+                                  title="Sent For Approval"
+                                  placement="right"
+                                >
+                                  <PrimeReactButton
+                                    icon="pi pi-send"
+                                    rounded
+                                    text
+                                    raised
+                                    // size="small"
+                                    severity="success"
+                                    style={{
+                                      height: "2.2rem",
+                                      width: "2.2rem",
+                                      cursor: "default",
+                                      boxShadow: "none",
+                                      background: "#e8f5e9",
+                                    }}
+                                  />
+                                </MuiTooltip>
+                              ) : activity.actvityStatus === "Started" ? (
+                                <MuiTooltip title="Started" placement="right">
+                                  <PrimeReactButton
+                                    icon="pi pi-play"
+                                    rounded
+                                    text
+                                    raised
+                                    size="small"
+                                    severity="help"
+                                    style={{
+                                      height: "2.2rem",
+                                      width: "2.2rem",
+                                      cursor: "default",
+                                      boxShadow: "none",
+                                      background: "#ede7f6",
+                                    }}
+                                  />
+                                </MuiTooltip>
+                              ) : //If the activity status is Review Started display one type of icon in activity status
 
-                            activity.actvityStatus === "Review Started" ? (
-                              <MuiTooltip
-                                title="Review Started"
-                                placement="right"
-                              >
-                                <PrimeReactButton
-                                  icon="pi pi-file-check"
-                                  rounded
-                                  text
-                                  raised
-                                  severity="secondary"
-                                  style={{
-                                    height: "2.2rem",
-                                    width: "2.2rem",
-                                    cursor: "default",
-                                    boxShadow: "none",
-                                    background: "#e0e0e0",
-                                  }}
-                                />
-                              </MuiTooltip>
-                            ) : //If the activity status is Not Started display one type of icon in activity status
+                              activity.actvityStatus === "Review Started" ? (
+                                <MuiTooltip
+                                  title="Review Started"
+                                  placement="right"
+                                >
+                                  <PrimeReactButton
+                                    icon="pi pi-file-check"
+                                    rounded
+                                    text
+                                    raised
+                                    severity="secondary"
+                                    style={{
+                                      height: "2.2rem",
+                                      width: "2.2rem",
+                                      cursor: "default",
+                                      boxShadow: "none",
+                                      background: "#e0e0e0",
+                                    }}
+                                  />
+                                </MuiTooltip>
+                              ) : //If the activity status is Not Started display one type of icon in activity status
 
-                            activity.actvityStatus === "Not Started" ? (
-                              <MuiTooltip title="Not Started" placement="right">
-                                <PrimeReactButton
-                                  icon="pi pi-stopwatch"
-                                  rounded
-                                  text
-                                  raised
-                                  //size="small"
-                                  //severity="secondary"
-                                  style={{
-                                    height: "2.2rem",
-                                    width: "2.2rem",
-                                    cursor: "default",
-                                    boxShadow: "none",
-                                    background: "#eeeeee",
-                                  }}
-                                />
-                              </MuiTooltip>
-                            ) : (
-                              ""
-                            )}
-                          </>
-                        </TableCell>
-                        <TableCell align="center" className="MuiDatatableBodyPadding">
-                          {/* If actiivity status is review started then show cloud download icon to download the file */}
-                          {activity.actvityStatus === "Review Started" &&
-                            activity.activityFileData !== null &&
-                            activity.activityFileData !== undefined && (
-                              <IconButton
-                                variant="contained"
-                                onClick={() =>
-                                  handleDownloadBlob(
-                                    activity.activityFileData,
-                                    activity.actFile
-                                  )
-                                }
-                              >
-                                <CloudDownloadIcon color="success" />
-                              </IconButton>
-                            )}
-                        </TableCell>
-                        <TableCell align="center" className="MuiDatatableBodyPadding">
-                          {activity.remarks && (
-                            <IconButton
-                              onClick={(e) => {
-                                setModalInfo({
-                                  header: "Reviewer Remarks",
-                                  content: activity.remarks,
-                                });
-                                op.current.toggle(e);
-                              }}
-                            >
-                              <VisibilityIcon />
-                            </IconButton>
-                          )}
-                        </TableCell>
-                        <TableCell align="center" className="MuiDatatableBodyPadding">
-                          {/* Button to start review if activity is sent for approval */}
-                          {activity.actvityStatus === "Sent For Approval" && (
-                            <Button
-                              variant="contained"
-                              color="info"
-                              size="small"
-                              onClick={() => handleReview(row, activity)}
-                              disabled={isDisabled.includes(activity)} //disable those activities which are in isDisabled array
-                            >
-                              <Typography fontSize="10px">
-                                Start Review
-                              </Typography>
-                            </Button>
-                          )}
-                          {/* Buttons to approve or reject if activity is in review started status */}
-                          {activity.actvityStatus === "Review Started" && (
-                            <Box
-                              sx={{
-                                display: "flex",
-                                flexDirection: "row",
-                              }}
-                            >
-                              <Tooltip title="Approve">
+                              activity.actvityStatus === "Not Started" ? (
+                                <MuiTooltip
+                                  title="Not Started"
+                                  placement="right"
+                                >
+                                  <PrimeReactButton
+                                    icon="pi pi-stopwatch"
+                                    rounded
+                                    text
+                                    raised
+                                    //size="small"
+                                    //severity="secondary"
+                                    style={{
+                                      height: "2.2rem",
+                                      width: "2.2rem",
+                                      cursor: "default",
+                                      boxShadow: "none",
+                                      background: "#eeeeee",
+                                    }}
+                                  />
+                                </MuiTooltip>
+                              ) : (
+                                ""
+                              )}
+                            </>
+                          </TableCell>
+                          <TableCell
+                            align="center"
+                            className="MuiDatatableBodyPadding"
+                          >
+                            {/* If actiivity status is review started then show cloud download icon to download the file */}
+                            {activity.actvityStatus === "Review Started" &&
+                              activity.activityFileData !== null &&
+                              activity.activityFileData !== undefined && (
                                 <IconButton
                                   variant="contained"
-                                  color="success"
-                                  onClick={() => {
-                                    handleDialogOpen(
-                                      row,
-                                      activity,
-                                      "Completed"
-                                    ); // function to open dialog to confirm acceptance
-                                  }}
-                                  disabled={
-                                      isDisabled.includes(activity)   
-                                      
-                                    }
+                                  onClick={() =>
+                                    handleDownloadBlob(
+                                      activity.activityFileData,
+                                      activity.actFile
+                                    )
+                                  }
                                 >
-                                  <DoneIcon />
+                                  <CloudDownloadIcon color="success" />
                                 </IconButton>
-                              </Tooltip>
-                              <Tooltip title="Reject">
-                                <IconButton
-                                  color="error"
-                                  onClick={
-                                    () =>{
-                                     
+                              )}
+                          </TableCell>
+                          <TableCell
+                            align="center"
+                            className="MuiDatatableBodyPadding"
+                          >
+                            {activity.remarks && (
+                              <IconButton
+                                onClick={(e) => {
+                                  setModalInfo({
+                                    header: "Reviewer Remarks",
+                                    content: activity.remarks,
+                                  });
+                                  op.current.toggle(e);
+                                }}
+                              >
+                                <VisibilityIcon />
+                              </IconButton>
+                            )}
+                          </TableCell>
+                          <TableCell
+                            align="center"
+                            className="MuiDatatableBodyPadding"
+                          >
+                            {/* Button to start review if activity is sent for approval */}
+                            {activity.actvityStatus === "Sent For Approval" && (
+                              <Button
+                                variant="contained"
+                                color="info"
+                                size="small"
+                                onClick={() => handleReview(row, activity)}
+                                disabled={isDisabled.includes(activity)} //disable those activities which are in isDisabled array
+                              >
+                                <Typography fontSize="10px">
+                                  Start Review
+                                </Typography>
+                              </Button>
+                            )}
+                            {/* Buttons to approve or reject if activity is in review started status */}
+                            {activity.actvityStatus === "Review Started" && (
+                              <Box
+                                sx={{
+                                  display: "flex",
+                                  flexDirection: "row",
+                                }}
+                              >
+                                <Tooltip title="Approve">
+                                  <IconButton
+                                    variant="contained"
+                                    color="success"
+                                    onClick={() => {
+                                      handleDialogOpen(
+                                        row,
+                                        activity,
+                                        "Completed"
+                                      ); // function to open dialog to confirm acceptance
+                                    }}
+                                    disabled={isDisabled.includes(activity)}
+                                  >
+                                    <DoneIcon />
+                                  </IconButton>
+                                </Tooltip>
+                                <Tooltip title="Reject">
+                                  <IconButton
+                                    color="error"
+                                    onClick={() => {
                                       handleDialogOpen(
                                         row,
                                         activity,
                                         "Rejected"
-                                      ) // function to open dialog to confirm rejection
-                                    }
-                                    }
-                                  disabled={
-                                    isDisabled.includes(activity)   
-                                    
-                                    }
-                                >
-                                  <CloseIcon />
-                                </IconButton>
-                              </Tooltip>
-                            </Box>
-                          )}
-                        </TableCell>
-                        <TableCell align="center" className="MuiDatatableBodyPadding">
-                          {/* If actiivity status is review started then show cloud download icon to download the file */}
-                          {activity.actvityStatus === "Started"  && (
-                          
+                                      ); // function to open dialog to confirm rejection
+                                    }}
+                                    disabled={isDisabled.includes(activity)}
+                                  >
+                                    <CloseIcon />
+                                  </IconButton>
+                                </Tooltip>
+                              </Box>
+                            )}
+                          </TableCell>
+                          <TableCell
+                            align="center"
+                            className="MuiDatatableBodyPadding"
+                          >
+                            {/* If actiivity status is review started then show cloud download icon to download the file */}
+                            {activity.actvityStatus === "Started" && (
                               <IconButton
                                 variant="contained"
-                                 onClick={() =>handleTerminateActivityDialog(row,activity)}
+                                onClick={() =>
+                                  handleTerminateActivityDialog(row, activity)
+                                }
                               >
                                 <StopIcon color="error" />
                               </IconButton>
-                             )}
-                        </TableCell>
-                        
-                      </TableRow>
-              })}
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </React.Fragment>
                 );
               })}
@@ -1025,12 +1088,21 @@ export default function ActivityReviewTable({
             remarks={remarks}
             setRemarks={setRemarks}
           />
-          <ActivityTerminationDialog row={terminateActivity} setRow={setTerminateActivity} handleTerminateActivityConfirm={handleTerminateActivityConfirm}/>
+          <ActivityTerminationDialog
+            row={terminateActivity}
+            setRow={setTerminateActivity}
+            handleTerminateActivityConfirm={handleTerminateActivityConfirm}
+          />
         </TableContainer>
       </Panel>
       {/* Panel to display information on hover or on click */}
       <OverlayPanel ref={op}>{modalInfo?.content}</OverlayPanel>
-      <SnackbarComponent openPopup={openSnackbar} setOpenPopup={setOpenSnackbar}snackbarSeverity={'error'} dialogMessage={"Logbook review is still pending"} />
+      <SnackbarComponent
+        openPopup={openSnackbar}
+        setOpenPopup={setOpenSnackbar}
+        snackbarSeverity={"error"}
+        dialogMessage={"Logbook review is still pending"}
+      />
     </Box>
   );
 }

@@ -34,7 +34,9 @@ import {
   TableRow, // Row in the table
   TextField, // Input field component
   Tooltip, // Component for displaying tooltips
-  Typography, // Component for text styling
+  Typography,
+  useMediaQuery, // Component for text styling
+  useTheme
 } from "@mui/material"; // Importing Material-UI components
 import AddCircleIcon from "@mui/icons-material/AddCircle"; //Mui's circle icon
 
@@ -106,6 +108,9 @@ export default function ActivityDetailTable({
   const [confirmationRow, setConfirmationRow] = useState(null); //state to hold confirmation row
   const [modalInfo, setModalInfo] = useState(null); //state to hold modal info
   const op = useRef(null);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const isTab = useMediaQuery(theme.breakpoints.down("md"));
 
   // const [expectedUpcomingActivities,setExpectedUpcomingActivities]=useState(null)
   const navigate = useNavigate(); //React hook to navigate to a page
@@ -644,7 +649,11 @@ export default function ActivityDetailTable({
                     align="center"
                     className="MuiDatatableTableHeader"
                   >
-                    <Typography className="MuiDatatableTableHeader-Font">
+                    <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                       Job Name
                     </Typography>
                   </BoldTableCell>
@@ -654,7 +663,11 @@ export default function ActivityDetailTable({
                     align="center"
                     className="MuiDatatableTableHeader"
                   >
-                    <Typography className="MuiDatatableTableHeader-Font">
+                    <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                       Activity Name
                     </Typography>
                   </BoldTableCell>{" "}
@@ -664,10 +677,16 @@ export default function ActivityDetailTable({
                     align="center"
                     className="MuiDatatableTableHeader"
                   >
-                    <Typography className="MuiDatatableTableHeader-Font">
+                     <Tooltip title={isMobile||isTab?"Schedule Start Time vs Stop Time":""} placement="top">
+                    <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                       {/* Custom component to display table header in bold */}
                       Scheduled Start vs Stop Time
                     </Typography>
+                    </Tooltip>
                   </BoldTableCell>
                   {/* <BoldTableCell align="center" >
                     Scheduled End Time
@@ -677,7 +696,11 @@ export default function ActivityDetailTable({
                     align="center"
                     className="MuiDatatableTableHeader"
                   >
-                    <Typography className="MuiDatatableTableHeader-Font">
+                    <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                       Activity Status
                     </Typography>
                   </BoldTableCell>{" "}
@@ -687,9 +710,15 @@ export default function ActivityDetailTable({
                     align="center"
                     className="MuiDatatableTableHeader"
                   >
-                    <Typography className="MuiDatatableTableHeader-Font">
+                     <Tooltip title={isMobile||isTab?" Actual Start vs Stop Time":""} placement="top">
+                    <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                       Actual Start vs Stop Time
                     </Typography>
+                    </Tooltip>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
                   {/* <BoldTableCell align="center" className="MuiDatatableTableHeader">Actual End</BoldTableCell> */}
@@ -750,7 +779,7 @@ export default function ActivityDetailTable({
                       </TableCell>
 
                       <TableCell align="center" className="MuiDatatableBodyPadding">
-                        <div style={{ display: "flex", flexDirection: "row" }}>
+                        <div style={{ display: "flex", flexDirection: "row",alignContent:"center",justifyContent:"center" }}>
                           {row.activityStatus === "Started" &&
                           row.logbook !== undefined &&
                           row.logbook !== null &&
@@ -1117,7 +1146,11 @@ export default function ActivityDetailTable({
                     align="center"
                     className="MuiDatatableTableHeader"
                   >
-                    <Typography className="MuiDatatableTableHeader-Font">
+                    <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                       Job Name
                     </Typography>
                   </BoldTableCell>
@@ -1127,7 +1160,11 @@ export default function ActivityDetailTable({
                     align="center"
                     className="MuiDatatableTableHeader"
                   >
-                    <Typography className="MuiDatatableTableHeader-Font">
+                    <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                       Activity Name
                     </Typography>
                   </BoldTableCell>{" "}
@@ -1137,9 +1174,15 @@ export default function ActivityDetailTable({
                     align="center"
                     className="MuiDatatableTableHeader"
                   >
-                    <Typography className="MuiDatatableTableHeader-Font">
+                     <Tooltip title={isMobile||isTab?"Schedule Start Time vs Stop Time":""} placement="top">
+                    <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                       Scheduled Start vs Stop Time
                     </Typography>
+                    </Tooltip>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
                   {/* <BoldTableCell align="center" >
@@ -1150,7 +1193,11 @@ export default function ActivityDetailTable({
                     align="center"
                     className="MuiDatatableTableHeader"
                   >
-                    <Typography className="MuiDatatableTableHeader-Font">
+                    <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                       Activity Status
                     </Typography>
                   </BoldTableCell>{" "}
@@ -1160,9 +1207,15 @@ export default function ActivityDetailTable({
                     align="center"
                     className="MuiDatatableTableHeader"
                   >
-                    <Typography className="MuiDatatableTableHeader-Font">
+                     <Tooltip title={isMobile||isTab?" Actual Start vs Stop Time":""} placement="top">
+                    <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                       Actual Start vs Stop Time
                     </Typography>
+                    </Tooltip>
                   </BoldTableCell>{" "}
                   {/* Custom component to display table header in bold */}
                   <BoldTableCell
@@ -1203,7 +1256,7 @@ export default function ActivityDetailTable({
                   (row, index) =>
                     row.performerType === "Performer" && (
                       <TableRow key={index}>
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           <Tooltip title={row.jobid} placement="right">
                             <Typography
                               sx={{
@@ -1218,9 +1271,9 @@ export default function ActivityDetailTable({
                           </Tooltip>
                         </TableCell>
 
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           <div
-                            style={{ display: "flex", flexDirection: "row" }}
+                            style={{ display: "flex", flexDirection: "row",alignContent:"center",justifyContent:"center" }}
                           >
                             {row.activityStatus === "Started" &&
                             row.logbook !== undefined &&
@@ -1249,7 +1302,7 @@ export default function ActivityDetailTable({
                           </div>
                         </TableCell>
                         {/* Table cell to show schedued start and end time */}
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {
                             <>
                               <p style={{ margin: "0 0 4px 0", padding: 0 }}>
@@ -1262,7 +1315,7 @@ export default function ActivityDetailTable({
                           }
                         </TableCell>
 
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {
                             // table cell to display activity status
                             <Chip
@@ -1287,7 +1340,7 @@ export default function ActivityDetailTable({
                             ></Chip>
                           }
                         </TableCell>
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {
                             <>
                               <p style={{ margin: "0 0 4px 0", padding: 0 }}>
@@ -1300,7 +1353,7 @@ export default function ActivityDetailTable({
                           }
                         </TableCell>
                         {/* Table cell to upload and down a file */}
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {/**Table cell to upload and download file for a given activity */}
                           {row.activityStatus === "Started" && (
                             <Tooltip
@@ -1361,7 +1414,7 @@ export default function ActivityDetailTable({
                               </Tooltip>
                             )}
                         </TableCell>
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {/* Display an eye icon which will show remarks ,if remarks is present */}
                           {row?.remarks?.length > 0 && (
                             <IconButton
@@ -1377,7 +1430,7 @@ export default function ActivityDetailTable({
                             </IconButton>
                           )}
                         </TableCell>
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           <div>
                             <Button
                               variant="contained"
@@ -1598,7 +1651,11 @@ export default function ActivityDetailTable({
                     align="center"
                     className="MuiDatatableTableHeader"
                   >
-                    <Typography className="MuiDatatableTableHeader-Font">
+                    <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                       Job Name
                     </Typography>
                   </BoldTableCell>
@@ -1608,7 +1665,11 @@ export default function ActivityDetailTable({
                     align="center"
                     className="MuiDatatableTableHeader"
                   >
-                    <Typography className="MuiDatatableTableHeader-Font">
+                    <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                       Activity Name
                     </Typography>
                   </BoldTableCell>
@@ -1619,9 +1680,15 @@ export default function ActivityDetailTable({
                     className="MuiDatatableTableHeader"
                   >
                     {/* Custom component to display table header in bold */}
-                    <Typography className="MuiDatatableTableHeader-Font">
+                    <Tooltip title={isMobile||isTab?"Schedule Start Time vs Stop Time":""} placement="top">
+                    <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                       Scheduled Start vs Stop Time
                     </Typography>
+                    </Tooltip>
                   </BoldTableCell>
 
                   <BoldTableCell
@@ -1629,7 +1696,11 @@ export default function ActivityDetailTable({
                     align="center"
                     className="MuiDatatableTableHeader"
                   >
-                    <Typography className="MuiDatatableTableHeader-Font">
+                    <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                       Activity Status
                     </Typography>
                   </BoldTableCell>
@@ -1639,9 +1710,15 @@ export default function ActivityDetailTable({
                     align="center"
                     className="MuiDatatableTableHeader"
                   >
-                    <Typography className="MuiDatatableTableHeader-Font">
+                     <Tooltip title={isMobile||isTab?" Actual Start vs Stop Time":""} placement="top">
+                    <Typography className={
+                        isMobile || isTab
+                          ? "MuiDatatableTableHeader-Font ellipsisText"
+                          : "MuiDatatableTableHeader-Font"
+                      }>
                       Actual Start vs Stop Time
                     </Typography>
+                    </Tooltip>
                   </BoldTableCell>
                   {/* <BoldTableCell align="center" className="MuiDatatableTableHeader">Actual End</BoldTableCell> */}
                   <BoldTableCell
@@ -1679,7 +1756,7 @@ export default function ActivityDetailTable({
                   (row, index) =>
                     row.performerType === "Group" && (
                       <TableRow key={index}>
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           <Tooltip title={row.jobid} placement="right">
                             <Typography
                               sx={{
@@ -1694,9 +1771,9 @@ export default function ActivityDetailTable({
                           </Tooltip>
                         </TableCell>
 
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           <div
-                            style={{ display: "flex", flexDirection: "row" }}
+                            style={{ display: "flex", flexDirection: "row",justifyContent:"center" }}
                           >
                             {/* activate the logbook only when the activity is started and logbook is not null */}
                             {row.activityStatus === "Started" &&
@@ -1726,7 +1803,7 @@ export default function ActivityDetailTable({
                           </div>
                         </TableCell>
                         {/* Table cell to show scheduled start and end time */}
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {
                             <>
                               <p style={{ margin: "0 0 4px 0", padding: 0 }}>
@@ -1739,7 +1816,7 @@ export default function ActivityDetailTable({
                           }
                         </TableCell>
 
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {
                             // table cell to display activity status
                             <Chip
@@ -1763,7 +1840,7 @@ export default function ActivityDetailTable({
                             ></Chip>
                           }
                         </TableCell>
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {
                             <>
                               <p style={{ margin: "0 0 4px 0", padding: 0 }}>
@@ -1776,7 +1853,7 @@ export default function ActivityDetailTable({
                           }
                         </TableCell>
                         {/* Table cell to upload and down a file */}
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {row.activityStatus === "Started" && (
                             <Tooltip
                               title={
@@ -1837,7 +1914,7 @@ export default function ActivityDetailTable({
                               </Tooltip>
                             )}
                         </TableCell>
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           {/* <Typography>{row.remarks}</Typography> */}
                           {/* Display an eye icon which will show remarks ,if remarks is present */}
                           {row?.remarks?.length > 0 && (
@@ -1855,7 +1932,7 @@ export default function ActivityDetailTable({
                           )}
                         </TableCell>
                         {/* Table cell to show the button which can start or stop the activity */}
-                        <TableCell align="center">
+                        <TableCell align="center" className="MuiDatatableBodyPadding">
                           <div
                           // style={{display:'flex', flexDirection:'row'}}
                           >
