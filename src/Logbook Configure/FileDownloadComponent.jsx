@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 
-const FileDownloadComponent = ({ byteArray }) => {
+const FileDownloadComponent = ({ byteArray, fileNamePath }) => {
   console.log("My byte Array for download: ", byteArray);
   const [file, setFile] = useState(null);
 
@@ -80,7 +80,10 @@ const FileDownloadComponent = ({ byteArray }) => {
       }
 
       const blob = new Blob([uint8Array], { type: mimeType });
-      const fileName = `downloaded-file.${fileExtension}`;
+      const fileName =
+        fileNamePath === undefined || fileNamePath === null
+          ? file?.name
+          : fileNamePath;
       const fileFromProps = new File([blob], fileName, { type: mimeType });
 
       setFile(fileFromProps);
@@ -172,7 +175,6 @@ const FileDownloadComponent = ({ byteArray }) => {
       {file ? (
         <div style={styles.fileInfoContainer}>
           <p>
-            File ready to download:{" "}
             <span style={styles.fileName}>{file.name}</span>
           </p>
           <button

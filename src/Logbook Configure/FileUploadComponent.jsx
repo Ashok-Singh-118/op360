@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 
-const FileUploadComponent = ({ byteArray, onFileUpload }) => {
+const FileUploadComponent = ({ byteArray, onFileUpload, fileNamePath }) => {
+  // console.log("My File Nam ein Component : ", fileNamePath);
   const [file, setFile] = useState(null);
   const [showUpload, setShowUpload] = useState(true);
 
@@ -80,7 +81,12 @@ const FileUploadComponent = ({ byteArray, onFileUpload }) => {
       }
 
       const blob = new Blob([uint8Array], { type: mimeType });
-      const fileName = `downloaded-file.${fileExtension}`;
+      //  const fileName = `downloaded-file.${fileExtension}`;
+      //  const fileName = `${fileNamePath}.${fileExtension}`;
+      const fileName =
+        fileNamePath === undefined || fileNamePath === null
+          ? file.name
+          : fileNamePath;
       const fileFromProps = new File([blob], fileName, { type: mimeType });
 
       setFile(fileFromProps);
@@ -90,6 +96,7 @@ const FileUploadComponent = ({ byteArray, onFileUpload }) => {
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (selectedFile) {
+      console.log("Selected File : ", selectedFile);
       setFile(selectedFile);
       setShowUpload(false);
 
@@ -119,10 +126,11 @@ const FileUploadComponent = ({ byteArray, onFileUpload }) => {
         const correctedFile = new File([selectedFile], fileName, {
           type: mimeType,
         });
-
+        console.log("correctedFile on onload : ", correctedFile);
         setFile(correctedFile);
 
         if (onFileUpload) {
+          console.log("correctedFile : ", correctedFile);
           onFileUpload(byteArray, correctedFile);
         }
       };
@@ -137,7 +145,7 @@ const FileUploadComponent = ({ byteArray, onFileUpload }) => {
 
       // Create a Blob with the correct MIME type
       const blob = new Blob([file], { type: file.type });
-
+      console.log("CLg File : ", file);
       let fileName = file.name; // Declare fileName with 'let' since we might modify it
 
       // Handle extension based on MIME type if the file doesn't already have one
@@ -275,6 +283,7 @@ const FileUploadComponent = ({ byteArray, onFileUpload }) => {
       {file && !showUpload && (
         <div style={styles.fileInfoContainer}>
           <p>
+            {console.log(" Selected File: in return : ", file)}
             Selected File: <span style={styles.fileName}>{file?.name}</span>
           </p>
           <button

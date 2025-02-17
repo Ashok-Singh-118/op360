@@ -740,7 +740,7 @@ const FormDesign = ({
                 byteArray={
                   selectedFieldType === "File" ? formValues.fileContent : null
                 }
-                fileName={formValues.imagePath}
+                fileNamePath={formValues.imagePath}
                 onFileUpload={handleFileUpload}
               />
             )}
