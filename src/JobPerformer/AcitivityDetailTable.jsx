@@ -560,8 +560,8 @@ export default function ActivityDetailTable({
           display: "flex", //flexbox layout
           flexDirection: "row", //direction row
           justifyContent: "space-between", //the items are positioned evenly
-          paddingBottom: "1rem",
-          paddingTop: "1rem",
+          paddingBottom: "0.7rem",
+          paddingTop: "0.7rem",
         }}
       >
         <TextField
@@ -732,8 +732,8 @@ export default function ActivityDetailTable({
                     index //iterate through the filtered rows to display the table rows
                   ) => (
                     <TableRow key={index}>
-                      <TableCell align="center">
-                        <div style={{ display: "flex", flexDirection: "row" }}>
+                      <TableCell align="center" className="MuiDatatableBodyPadding">
+                        <div style={{ display: "flex", flexDirection: "row",justifyContent:"center" }}>
                           <Tooltip title={row.jobid} placement="right">
                             <Typography
                               sx={{
@@ -749,7 +749,7 @@ export default function ActivityDetailTable({
                         </div>
                       </TableCell>
 
-                      <TableCell align="center">
+                      <TableCell align="center" className="MuiDatatableBodyPadding">
                         <div style={{ display: "flex", flexDirection: "row" }}>
                           {row.activityStatus === "Started" &&
                           row.logbook !== undefined &&
@@ -778,7 +778,7 @@ export default function ActivityDetailTable({
                           {/**Badge to show if activity is enforced */}
                         </div>
                       </TableCell>
-                      <TableCell align="center">
+                      <TableCell align="center" className="MuiDatatableBodyPadding">
                         {/** show scheduled start and end time */}
                         {
                           <>
@@ -792,7 +792,7 @@ export default function ActivityDetailTable({
                         }
                       </TableCell>
                       {/**table cell to show activity status, the color of the chip is changed based on status */}
-                      <TableCell align="center">
+                      <TableCell align="center" className="MuiDatatableBodyPadding">
                         {
                           // table cell to display activity status
                           <Chip
@@ -817,7 +817,7 @@ export default function ActivityDetailTable({
                         }
                       </TableCell>
                       {/* table cell to show actual start and end time */}
-                      <TableCell align="center">
+                      <TableCell align="center" className="MuiDatatableBodyPadding">
                         {
                           <>
                             <p style={{ margin: "0 0 4px 0", padding: 0 }}>
@@ -830,7 +830,7 @@ export default function ActivityDetailTable({
                         }
                       </TableCell>
                       {/* Table cell to upload and down a file */}
-                      <TableCell align="center">
+                      <TableCell align="center" className="MuiDatatableBodyPadding">
                         {row.activityStatus === "Started" && (
                           <Tooltip
                             title={
@@ -891,7 +891,7 @@ export default function ActivityDetailTable({
                             </Tooltip>
                           )}
                       </TableCell>
-                      <TableCell align="center">
+                      <TableCell align="center" className="MuiDatatableBodyPadding">
                         {row?.remarks?.length > 0 && (
                           <IconButton
                             onClick={(e) => {
@@ -907,7 +907,7 @@ export default function ActivityDetailTable({
                         )}
                       </TableCell>
                       {/* Table cell to show buttons to start or stop the activity */}
-                      <TableCell align="center">
+                      <TableCell align="center" className="MuiDatatableBodyPadding">
                         <div>
                           <Button
                             variant="contained"

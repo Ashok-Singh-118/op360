@@ -1134,7 +1134,7 @@ export default function MiniDrawer({ children }) {
                           {newCurrentUser}
                         </Button>
                         </Tooltip>
-                        <Typography sx={{color:"white"}}>{tenantId}</Typography>
+                        
                       </>
                     }
                   />

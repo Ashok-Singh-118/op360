@@ -818,7 +818,7 @@ const JobPerformer = () => {
                                       >
                                         <Typography
                                           sx={{
-                                            fontSize: "0.85rem",
+                                            fontSize: "0.75rem",
                                             fontWeight: "600",
                                           }}
                                         >
@@ -853,7 +853,7 @@ const JobPerformer = () => {
                                               op.current.toggle(e)
                                             }
                                           >
-                                            <InfoIcon />
+                                            <InfoIcon sx={{fontSize:"1.1rem"}}/>
                                           </IconButton>
                                           Current Activities
                                         </Typography>
@@ -872,7 +872,7 @@ const JobPerformer = () => {
                                       >
                                         <Typography
                                           sx={{
-                                            fontSize: "0.85rem",
+                                            fontSize: "0.75rem",
                                             fontWeight: "600",
                                           }}
                                         >
@@ -909,7 +909,7 @@ const JobPerformer = () => {
                                               op.current.toggle(e)
                                             }
                                           >
-                                            <InfoIcon />
+                                            <InfoIcon sx={{fontSize:"1.1rem"}}/>
                                           </IconButton>
                                           Pending Activities
                                         </Typography>
@@ -929,7 +929,7 @@ const JobPerformer = () => {
                                       >
                                         <Typography
                                           sx={{
-                                            fontSize: "0.85rem",
+                                            fontSize: "0.75rem",
                                             fontWeight: "600",
                                           }}
                                         >
@@ -963,7 +963,7 @@ const JobPerformer = () => {
                                               op.current.toggle(e)
                                             }
                                           >
-                                            <InfoIcon />
+                                            <InfoIcon sx={{fontSize:"1.1rem"}}/>
                                           </IconButton>
                                           Upcoming Activities
                                         </Typography>
@@ -983,7 +983,7 @@ const JobPerformer = () => {
                                         >
                                           <Typography
                                             sx={{
-                                              fontSize: "0.85rem",
+                                              fontSize: "0.75rem",
                                               fontWeight: "600",
                                             }}
                                           >
@@ -1018,7 +1018,7 @@ const JobPerformer = () => {
                                                 op.current.toggle(e)
                                               }
                                             >
-                                              <InfoIcon />
+                                              <InfoIcon sx={{fontSize:"1.1rem"}}/>
                                             </IconButton>
                                             Activities Getting Reviewed
                                           </Typography>
