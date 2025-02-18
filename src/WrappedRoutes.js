@@ -152,7 +152,8 @@ const userHasPageAccess = async () => {
         (data) => data.toLowerCase() === current_path.toLowerCase()
       );
       const is_current_path_report=current_path.startsWith("/workflow/reportview")
-      if (index === -1 && !is_current_path_report) {
+      const is_current_path_logbook=current_path.startsWith("/workflow/LogbookForm") // Considering the user is in the logbook page and refreshes the page
+      if (index === -1 && !is_current_path_report && !is_current_path_logbook) {
         //if the  index  is not found then it will be -1, then the user will be navigated to '/restricted'
         navigate("/restricted");
       }
