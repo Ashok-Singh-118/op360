@@ -623,6 +623,9 @@ function Login() {
                             onMouseDown={() => setShowPassword(true)} // Show password when holding
                             onMouseUp={() => setShowPassword(false)} // Hide password when released
                             onMouseLeave={() => setShowPassword(false)} // Hide password if the mouse leaves the button
+                            onTouchStart={() => setShowPassword(true)} // Show password when touched (Mobile)
+                            onTouchEnd={() => setShowPassword(false)} // Hide password when touch ends (Mobile)
+
                           >
                             {showPassword ? (
                               <Visibility fontSize="small" />
