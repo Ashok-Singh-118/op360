@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 
 const FileDownloadComponent = ({ byteArray, fileNamePath }) => {
-  console.log("My byte Array for download: ", byteArray);
+  // console.log("My byte Array for download: ", byteArray);
   const [file, setFile] = useState(null);
 
   useEffect(() => {
@@ -92,7 +92,7 @@ const FileDownloadComponent = ({ byteArray, fileNamePath }) => {
 
   const handleDownload = () => {
     if (file) {
-      console.log("File for download:", file); // Debugging to check the file object
+      // console.log("File for download:", file); // Debugging to check the file object
 
       // Create a Blob with the correct MIME type
       const blob = new Blob([file], { type: file.type });

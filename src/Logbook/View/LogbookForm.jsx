@@ -31,7 +31,7 @@ import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import DownloadForOfflineIcon from "@mui/icons-material/DownloadForOffline";
 import dayjs from "dayjs";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { updateJobStatus } from "../../ActivityReviewer/ActivityReviewerAPI";
 import CommentBox from "../../components/shared/CommentBox/CommentBox.component";
@@ -4876,34 +4876,30 @@ function LogbookForm({ logData }) {
     };
   };
 
-  const handleFileUpload = async (
+  const handleFileUpload = (
     byteArray,
-    fileName,
+    file,
     elem,
     gridDataTest,
     setGridDataTest
   ) => {
-    console.log("<My elem : ", elem);
-    console.log("byte Array : ", byteArray);
-    console.log("My file Name : ", fileName?.name);
-
-    let updatedGridDataTest = gridDataTest.map((item) => ({
+    console.log("Elem in handleFileUpload : ", elem);
+    const updatedGridDataTest = gridDataTest.map((item) => ({
       ...item,
       cellData: item.cellData.map((cell) => {
         if (cell.cellId === elem.cellId) {
-          // console.log("text value : ", e.target.value);
           return {
             ...cell,
             fileContent: byteArray,
-            imagePath: fileName?.name,
+            imagePath: file?.name ? file?.name : "",
           };
         }
         return cell;
       }),
     }));
-    console.log("Updated grid data for text _3_2 : ", updatedGridDataTest);
-    await setGridDataTest(updatedGridDataTest);
+    setGridDataTest(updatedGridDataTest);
   };
+
   return gridDataTest?.length > 0 ? (
     <>
       <div style={{ marginLeft: "3rem" }}>
@@ -5062,20 +5058,27 @@ function LogbookForm({ logData }) {
                     //   Download
                     // </Button>
 
-                    <FileUploadComponent
-                      byteArray={elem?.fileContent ? elem?.fileContent : null}
-                      // fileName={formValues.imagePath}
-                      onFileUpload={(byteArray, file) =>
-                        handleFileUpload(
-                          byteArray,
-                          file,
-                          elem,
-                          gridDataTest,
-                          setGridDataTest
-                        )
-                      }
-                      fileNamePath={elem.imagePath}
-                    />
+                    <div
+                    // style={{ background: "red" }}
+                    // onClick={() => {
+                    //   console.log("div element : ", elem);
+                    // }}
+                    >
+                      <FileUploadComponent
+                        elem={elem}
+                        byteArray={elem?.fileContent ? elem?.fileContent : null}
+                        onFileUpload={(byteArray, file) =>
+                          handleFileUpload(
+                            byteArray,
+                            file,
+                            elem, // This should refer to the clicked elem
+                            gridDataTest,
+                            setGridDataTest
+                          )
+                        }
+                        fileNamePath={elem.imagePath}
+                      />
+                    </div>
                   )}
                   {/* {selectedFileContent && (
                     <FileDownloadComponent byteArray={selectedFileContent} />
