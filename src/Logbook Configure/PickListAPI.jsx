@@ -157,7 +157,7 @@ const PickListAPI = ({
 `}
               onFocus={() => setActiveTextArea("textArea2")} // Set active text area
               onChange={(e) => setTextAreaValue2(e.target.value)}
-              onKeyDown={handleKeyDown} // Add event listener to block the Enter key
+              // onKeyDown={handleKeyDown} // Add event listener to block the Enter key
               rows={14}
               cols={30}
               style={{

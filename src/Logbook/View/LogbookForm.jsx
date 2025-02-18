@@ -644,7 +644,7 @@ function LogbookForm({ logData }) {
     }
 
     //added by Ashok
-    pollObj.forEach(async (item, index) => {
+    pollObj?.forEach(async (item, index) => {
       console.log("first cell poll : ", item.cell);
       if (item.cell && item.cell.pollStartExpType === "Expression") {
         let startExp = await findSQL(
@@ -804,10 +804,23 @@ function LogbookForm({ logData }) {
   };
 
   const onValueNumberChange = (e, elem, gridDataTest, setGridDataTest) => {
+    console.log("Elem for number : ", elem);
+    let value = e.target.value;
+
+    // Restrict the number of decimal points based on elem.decimalPoints
+    if (elem.decimalPoints !== undefined && elem.decimalPoints > 0) {
+      // Create a regex pattern to allow the number up to the decimal limit
+      const regex = new RegExp(`^\\d*(\\.\\d{0,${elem.decimalPoints}})?$`);
+      if (!regex.test(value)) {
+        // If the value doesn't match the pattern, revert to the previous value
+        return;
+      }
+    }
+
     const updatedGridDataTest = gridDataTest.map((item) => ({
       ...item,
       cellData: item.cellData.map((cell) =>
-        cell.cellId === elem.cellId ? { ...cell, value: e.target.value } : cell
+        cell.cellId === elem.cellId ? { ...cell, value: value } : cell
       ),
     }));
 

@@ -59,13 +59,15 @@ const PickListDemo = ({
   return (
     <div style={{ display: "flex", gap: "10px" }}>
       <div>
-        <span className="font-bold text-sm">Click on dependent fields to add in the SQL</span>
+        <span className="font-bold text-sm">
+          Click on dependent fields to add in the SQL
+        </span>
         <ListBox
-         listStyle={{ height: '398px',width:"300px" }}
+          listStyle={{ height: "398px", width: "300px" }}
           style={{
-           //maxHeight: "400px", // Set the height to match the ListBox
-           //overflow: "scroll",
-          marginTop:"1rem"
+            //maxHeight: "400px", // Set the height to match the ListBox
+            //overflow: "scroll",
+            marginTop: "1rem",
           }}
           options={listBoxData} // Use the transformed data
           filter // Enable filtering
@@ -85,7 +87,6 @@ const PickListDemo = ({
                 marginBottom: "1px", // Add spacing between items
               }}
             >
-            
               <span>{option.label}</span>
               <i
                 className="pi pi-angle-right"
@@ -111,7 +112,7 @@ const PickListDemo = ({
           value={textAreaValue}
           placeholder="Please don't use newline in the query. Make sure the query is in a single line."
           onChange={(e) => setTextAreaValue(e.target.value)}
-          onKeyDown={handleKeyDown} // Add event listener to block the Enter key
+          // onKeyDown={handleKeyDown} // Add event listener to block the Enter key
           rows={28}
           // cols={30}
           style={{
@@ -119,7 +120,7 @@ const PickListDemo = ({
             resize: "none",
             height: "470px", // Set the height to match the ListBox
             // backgroundColor: "red",
-            marginTop:"1rem"
+            marginTop: "1rem",
           }}
         />
       </div>
