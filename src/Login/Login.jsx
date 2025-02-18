@@ -197,7 +197,7 @@ function Login() {
     const allPages = await fetchAllPageDetails();
     const requiredPage = allPages?.find(
       (data) =>
-        data.aliasName.toLowerCase() === loggedIn.workFlowHomePage.toLowerCase()
+        data.page.toLowerCase() === loggedIn.workFlowHomePage.toLowerCase()
     )?.pageUrl;
 
     if (requiredPage) {
