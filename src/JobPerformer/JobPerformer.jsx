@@ -115,6 +115,7 @@ const JobPerformer = () => {
   const theme = useTheme();
   // Checking if the screen size is mobile based on theme breakpoints
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const isTab = useMediaQuery(theme.breakpoints.down("md"));
   /**
    *
    * Function called when a date is clicked or on interval call

@@ -11,7 +11,9 @@ import {
   InputAdornment, // Component for adding adornments to input fields
   Tooltip as MuiTooltip, // Tooltip component from Material-UI, renamed to MuiTooltip
   TextField, // Component for input fields
-  Tooltip, // Tooltip component from Material-UI
+  Tooltip,
+  useMediaQuery,
+  useTheme, // Tooltip component from Material-UI
 } from "@mui/material";
 
 import StopIcon from '@mui/icons-material/Stop';
@@ -95,6 +97,9 @@ export default function ApproveTable({
   const [logbookdata, setLogbookdata] = useState({}); //state to hold logbook data
   const [confirmLabel, setConfirmLabel] = useState(null); //state to hold the label to display in  the confirm dialog
   const [terminateJob,setTerminateJob]=useState(null)
+   const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const isTab = useMediaQuery(theme.breakpoints.down("md"));
 
   const navigate = useNavigate(); //state to navigate to a given page, currently not used
   const filteredRows = rows.filter((row) => {
@@ -278,8 +283,9 @@ const handleTerminateJobConfirm=()=>{
                 </Typography>
               </TableCell>
               <TableCell align="center" className="MuiDatatableTableHeader">
-                <Typography className="MuiDatatableTableHeader-Font">
-                  Tag Name
+
+                <Typography className={isMobile||isTab ?"MuiDatatableTableHeader-Font ellipsisText":"MuiDatatableTableHeader-Font"}>
+                Tag Name
                 </Typography>
               </TableCell>
               <TableCell align="center" className="MuiDatatableTableHeader">
@@ -294,9 +300,11 @@ const handleTerminateJobConfirm=()=>{
               </TableCell>
               
               <TableCell align="center" className="MuiDatatableTableHeader" >
-                <Typography className="MuiDatatableTableHeader-Font">
-                Schedule Start Time vs Stop Time	
+                <Tooltip title={isMobile||isTab?"Schedule Start Time vs Stop Time":""} placement="top">
+                <Typography className={isMobile||isTab ?"MuiDatatableTableHeader-Font ellipsisText":"MuiDatatableTableHeader-Font"}>
+                     Schedule Start Time vs Stop Time	
                 </Typography>
+                </Tooltip>
               </TableCell>
 
               <TableCell align="center" className="MuiDatatableTableHeader">
@@ -305,13 +313,16 @@ const handleTerminateJobConfirm=()=>{
                 </Typography>
               </TableCell>
               <TableCell align="center" className="MuiDatatableTableHeader">
-                <Typography className="MuiDatatableTableHeader-Font">
-                  Start Review
+               
+                <Typography className={isMobile||isTab ?"MuiDatatableTableHeader-Font ellipsisText":"MuiDatatableTableHeader-Font"}>
+                Start Review
                 </Typography>
               </TableCell>
               <TableCell align="center" className="MuiDatatableTableHeader">
-                <Typography className="MuiDatatableTableHeader-Font">
-                  Abort Job
+                
+                
+                <Typography className={isMobile||isTab ?"MuiDatatableTableHeader-Font ellipsisText":"MuiDatatableTableHeader-Font"}>
+                Abort Job
                 </Typography>
               </TableCell>
             </TableRow>
@@ -345,7 +356,7 @@ const handleTerminateJobConfirm=()=>{
                     <TableCell sx={styles.tableCell} align="center" className="MuiDatatableBodyPadding">
                       <Tooltip title={row.jobID} placement="top">
                         <div style={{ display: "flex", flexDirection: "row",alignContent:"center",justifyContent: "center"}}>
-                          <Chip label={row.jobName}></Chip>
+                          <Chip size={isMobile||isTab ? "small":""} label={row.jobName}></Chip>
                           {/* Show the job name in a chip */}
                           {row.task.activityList.find(
                             (act) => act.enforce === true
@@ -369,6 +380,7 @@ const handleTerminateJobConfirm=()=>{
                     <TableCell sx={styles.tableCell} align="center" className="MuiDatatableBodyPadding">
                       <Chip
                         size="small"
+                        sx={{textTransform:"capitalize"}}
                         label={row.priority}
                         color={
                           row.priority.toLowerCase() === "critical"
@@ -393,7 +405,7 @@ const handleTerminateJobConfirm=()=>{
                     
                     <TableCell sx={styles.tableCell} align="center"  className="MuiDatatableBodyPadding">
                       
-                      <>
+                      <div>
                                         <p
                                           style={{
                                             margin: "0 0 4px 0",
@@ -407,7 +419,7 @@ const handleTerminateJobConfirm=()=>{
                                           {/* convert date time to a given format */}
                                           {formatDatetime(row.scheduledJobEndTime)}
                                         </p>
-                                      </>
+                                      </div>
                       {/* Function to format datetime */}
                     </TableCell>
 
@@ -543,7 +555,7 @@ const handleTerminateJobConfirm=()=>{
                         row.jobStatus !== "Review Started" &&
                         row.jobStatus !== "Completed" &&
                         row.jobStatus !== "Rejected" && (
-                          <Box sx={{ display: "flex", flexDirection: "row",columnGap:"0.3rem" }}>
+                          <Box sx={{ display: "flex", flexDirection: "row",columnGap:"0.7rem",justifyContent:"center" }}>
                             <Tooltip title="Approve" placement="top">
                               <IconButton
                                sx={{background:"#e5f3e7"}}
@@ -1170,6 +1182,7 @@ const handleTerminateJobConfirm=()=>{
         }}
         maximizable
         blockScroll
+        style={{ width: isMobile||isTab ?"100%":"" }}
       >
         <div>
           {/* Display the logbook data using custom component*/}

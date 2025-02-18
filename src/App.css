@@ -15,6 +15,13 @@ body{
   transform: scaleY(0.95); */
   background-color: #F3F6F8 !important; 
 }
+.ellipsisText{
+  overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    width: 140px;
+
+}
 
   /* Mui Menu Bar */
   .muiMeunuBarZIndex.MuiDrawer-docked .MuiDrawer-paper{
@@ -258,6 +265,11 @@ background-color: rgb(255, 0, 0) !important;
   align-items: center;
 }
 
+.p-overlaypanel .p-overlaypanel-content {
+  padding: 0.5rem;
+  background: #f0f0f0;
+  font-size: 0.9rem;
+}
 
 
 
@@ -331,6 +343,22 @@ background-color: rgb(255, 0, 0) !important;
 .setMaxHeight.MuiList-root-MuiMenu-list{
   background: red !important;
 }
+
+.cardBorderRadius{
+  border-radius: 1rem;
+}
+.gradientsBGColorOne{
+ background: hsl(40deg 59.22% 93.23%);
+ 
+}
+.gradientsBGColorTwo{
+  background: hsl(71.3deg 61.84% 92.76%);
+  
+ }
+ .gradientsBGColorThree{
+  background: hsl(0deg 100% 97.55%);
+  
+ }
 
 
 

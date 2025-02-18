@@ -69,6 +69,7 @@ import MicOffIcon from "@mui/icons-material/MicOff";
 import MicIcon from "@mui/icons-material/Mic";
 import SwitchMicButton from "../../Logbook Configure/SwitchMicButton";
 import FileUploadComponent from "../../Logbook Configure/FileUploadComponent";
+import SnackbarComponent from "../../components/shared/snackbar/customSnackbar";
 /**
  * LogbookForm Component
  *
@@ -135,6 +136,11 @@ function LogbookForm({ logData }) {
   const [selectedFileContent, setSelectedFileContent] = useState(null);
   const [isPublicAccess, setIsPublicAccess] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const [snackbarText, setSnackbarText] = useState("Data saved !"); // Text for the snackbar notification
+  const [snackbarSeverity, setsnackbarSeverity] = useState("success"); // Severity level for the snackbar (success, error, etc.)
+  const [snackbarOpen, setSnackbarOpen] = useState(false); // Boolean to control snackbar visibility
+
   // const [pollObj, setPollObj] = useState([
   // {
   //   autoRefresh: false,
@@ -2273,6 +2279,7 @@ function LogbookForm({ logData }) {
               // Add aliasId to the object if cellId matches
               cellInfo.aliasId = cell.aliasId;
               cellInfo.fileContent = cell.fileContent;
+              cellInfo.fileName = cell.imagePath;
               break; // Exit the loop once the aliasId is found
             }
           }
@@ -2302,6 +2309,15 @@ function LogbookForm({ logData }) {
     };
     const status = await SaveTransaction(obj); //save the transaction to DB as draft
     const status1 = await handleSaveTransactionAttachment(blobFileList);
+    if (status === 200 && status1 === 200) {
+      setsnackbarSeverity("success"); // Clear any previous snackbar severity (might need a value)
+      setSnackbarText("Transaction Saved"); // Set success message for snackbar
+      setSnackbarOpen(true);
+    } else {
+      setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
+      setSnackbarText("Database Error"); // Set success message for snackbar
+      setSnackbarOpen(true);
+    }
     console.log(status);
     console.log(status1);
     setRemarkDiag(false);
@@ -2380,11 +2396,46 @@ function LogbookForm({ logData }) {
       // cellAliasId: "string",
       userRemarks: userRemarks,
     };
+    const blobFileList = [];
 
-    setRemarkDiag(false);
+    // Iterate through the data object to get the Blob_File values
+    for (const key in newTransacData) {
+      if (newTransacData[key].value === "Blob_File") {
+        // Initialize the object with the cellId and value
+        const cellInfo = {
+          cellId: key,
+          value: "Blob_File",
+          transactionId: tId,
+          jobId: jobId,
+          activityId: activityId,
+          formName: formName,
+          formversion: versionNumber,
+        };
+
+        // Find the aliasId from the sheetDetails array
+        for (const sheet of gridDataTest) {
+          for (const cell of sheet.cellData) {
+            if (cell.cellId === key) {
+              // Add aliasId to the object if cellId matches
+              cellInfo.aliasId = cell.aliasId;
+              cellInfo.fileContent = cell.fileContent;
+              cellInfo.fileName = cell.imagePath;
+              break; // Exit the loop once the aliasId is found
+            }
+          }
+        }
+
+        // Push the object with the aliasId into the blobFileList
+        blobFileList.push(cellInfo);
+      }
+    }
+
+    console.log("My Blob List : ", blobFileList);
+
     const status = await SaveTransaction(obj); //api calling to save the transaction history
+    const status1 = await handleSaveTransactionAttachment(blobFileList);
     console.log(status);
-    if (status === 200) {
+    if (status === 200 && status1 === 200) {
       const formInfo = await getFormInfoByFormName(formName);
       console.log("formInfo", formInfo);
       const activeForm = formInfo.filter(
@@ -2444,8 +2495,13 @@ function LogbookForm({ logData }) {
       // localStorage.removeItem(process.env.REACT_APP_ACTIVITYID);
       // localStorage.removeItem(process.env.REACT_APP_FORMNAME);
       // localStorage.removeItem(process.env.REACT_APP_VERSIONNUMBER);
-
+      setRemarkDiag(false);
       navigate(-1); //navigate to the previous page
+    } else {
+      setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
+      setSnackbarText("Databse Error"); // Set success message for snackbar
+      setSnackbarOpen(true);
+      return;
     }
   };
 
@@ -4440,6 +4496,7 @@ function LogbookForm({ logData }) {
                         return {
                           ...cell,
                           fileContent: attachment.fileContent,
+                          imagePath: attachment.fileName,
                           disabled: logbookCell.disabled,
                         };
                       }
@@ -4828,7 +4885,7 @@ function LogbookForm({ logData }) {
   ) => {
     console.log("<My elem : ", elem);
     console.log("byte Array : ", byteArray);
-    console.log("My file Name : ", fileName);
+    console.log("My file Name : ", fileName?.name);
 
     let updatedGridDataTest = gridDataTest.map((item) => ({
       ...item,
@@ -4838,6 +4895,7 @@ function LogbookForm({ logData }) {
           return {
             ...cell,
             fileContent: byteArray,
+            imagePath: fileName?.name,
           };
         }
         return cell;
@@ -4969,7 +5027,10 @@ function LogbookForm({ logData }) {
                     // >
                     //   Download
                     // </Button>
-                    <FileDownloadComponent byteArray={elem.fileContent} />
+                    <FileDownloadComponent
+                      byteArray={elem.fileContent}
+                      fileNamePath={elem.imagePath}
+                    />
                   )}
                   {/* {File can be replace at the time of the perform} */}
                   {elem.fieldType === "File" && elem.editable === true && (
@@ -5013,6 +5074,7 @@ function LogbookForm({ logData }) {
                           setGridDataTest
                         )
                       }
+                      fileNamePath={elem.imagePath}
                     />
                   )}
                   {/* {selectedFileContent && (
@@ -5634,6 +5696,14 @@ function LogbookForm({ logData }) {
               </Box>
             </Box>
           </Modal>
+          <div>
+            <SnackbarComponent
+              openPopup={snackbarOpen} // State to control snackbar open/close
+              setOpenPopup={setSnackbarOpen} // Function to update snackbar state
+              dialogMessage={snackbarText} // Message to display in the snackbar
+              snackbarSeverity={snackbarSeverity} // Severity level of the snackbar (e.g., success, error)
+            />
+          </div>
         </Container>
       </div>
       <br />

@@ -77,7 +77,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
   const theme = useTheme();
   // Checking if the screen size is mobile based on theme breakpoints
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-
+  const isTab = useMediaQuery(theme.breakpoints.down("md"));
   // Function to convert object to array for pie chart
   const convertPieChartToArray = (obj) => {
     const convertedArray = Object.keys(obj).map((key) => ({
@@ -158,15 +158,15 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
       aria-labelledby="stats-modal"
       aria-describedby="stats-modal-description"
       sx={{
-        marginLeft: isMobile ? "5%" : "10%",
-        display: isMobile ? "" : "flex",
+        marginLeft: isMobile || isTab  ? "5%" : "10%",
+        display: isMobile || isTab ? "" : "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        width: isMobile ? "95%" : "80%",
-        height: isMobile ? "95%" : "90%",
+        width: isMobile  || isTab ? "95%" : "80%",
+        height: isMobile   || isTab ? "95%" : "95%",
         overflow: "auto",
-        marginTop: isMobile ? "auto" : "",
+        //marginTop: isMobile  || isTab ? "auto" : "",
       }}
     >
       <>
@@ -224,9 +224,10 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
             ""
           )}
           {/* Pending Card */}
-          <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
-            <PaddedPaper elevation={3} sx={{ borderRadius: 2 }}>
-              <Grid container xs={12}>
+          <Grid item xs={12} sm={12} md={4} lg={4} xl={4} >
+            <div className="gradientsBGColorOne cardBorderRadius">
+            <PaddedPaper sx={{background:"none",boxShadow:0,borderBottom:"1px solid #e0bda3"}} >
+              <Grid container xs={12} >
                 <Grid item xs={6} sx={{ padding: "0.1rem" }}>
                   <Typography>Pending</Typography>
                 </Grid>
@@ -234,7 +235,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                   item
                   xs={6}
                   sx={{
-                    padding: "0.1rem",
+                    padding: "0.1rem 0.5rem 0.1rem 0.1rem",
                     alignItems: "center",
                     alignContent: "center",
                     justifyContent: "flex-end",
@@ -276,7 +277,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
               </Grid>
             </PaddedPaper>
 
-            <PaddedPaper elevation={3} sx={{ borderRadius: 2, mt: 1 }}>
+            <PaddedPaper sx={{background:"none",boxShadow:0}}>
               <Grid container xs={12}>
                 <Grid item xs={6} sx={{ padding: "0.1rem" }}>
                   <div
@@ -285,6 +286,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                       flexDirection: "row",
                       //justifyContent: "space-between",
                       columnGap: "0.5rem",
+                      
                     }}
                   >
                     <Typography>Job</Typography>
@@ -319,6 +321,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                         width: 24,
                         height: 24,
                         fontSize: "0.95rem",
+                        
                       }}
                     >
                       {data?.activityCountBasedOnStatus?.notstarted}
@@ -328,7 +331,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                 <Grid
                   item
                   xs={6}
-                  sx={{ padding: "0.1rem", borderRight: "1px solid #eeeeee" }}
+                  sx={{ padding: "0.1rem", borderRight: "1px solid #e0bda3" }}
                 >
                   <HorizontalGraph dataset={pendingjobs} />
                 </Grid>
@@ -342,10 +345,12 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                 </Grid>
               </Grid>
             </PaddedPaper>
+            </div>
           </Grid>
           {/* Approved Card */}
           <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
-            <PaddedPaper elevation={3} sx={{ borderRadius: 2 }}>
+          <div className="gradientsBGColorTwo cardBorderRadius">
+            <PaddedPaper sx={{background:"none",boxShadow:0,borderBottom:"1px solid #d4dbb0"}}>
               <Grid container xs={12}>
                 <Grid item xs={6} sx={{ padding: "0.1rem" }}>
                   <Typography>Approved</Typography>
@@ -364,7 +369,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
               </Grid>
             </PaddedPaper>
 
-            <PaddedPaper elevation={3} sx={{ borderRadius: 2, mt: 1 }}>
+            <PaddedPaper sx={{background:"none",boxShadow:0}}>
               <Grid container xs={12}>
                 <Grid item xs={6} sx={{ padding: "0.1rem" }}>
                   <div
@@ -416,7 +421,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                 <Grid
                   item
                   xs={6}
-                  sx={{ padding: "0.1rem", borderRight: "1px solid #eeeeee" }}
+                  sx={{ padding: "0.1rem", borderRight: "1px solid #d4dbb0" }}
                 >
                   <HorizontalGraph dataset={approvedjobs} />
                 </Grid>
@@ -430,10 +435,12 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                 </Grid>
               </Grid>
             </PaddedPaper>
+            </div>
           </Grid>
           {/* Rejected Card */}
           <Grid item xs={12} sm={12} md={4} lg={4} xl={4}>
-            <PaddedPaper elevation={3} sx={{ borderRadius: 2 }}>
+          <div className="gradientsBGColorThree cardBorderRadius">
+            <PaddedPaper sx={{background:"none",boxShadow:0,borderBottom:"1px solid #d0bebe"}}>
               <Grid container xs={12}>
                 <Grid item xs={6} sx={{ padding: "0.1rem" }}>
                   <Typography>Rejected</Typography>
@@ -452,7 +459,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
               </Grid>
             </PaddedPaper>
 
-            <PaddedPaper elevation={3} sx={{ borderRadius: 2, mt: 1 }}>
+            <PaddedPaper sx={{background:"none",boxShadow:0,}}>
               <Grid container xs={12}>
                 <Grid item xs={6} sx={{ padding: "0.1rem" }}>
                   <div
@@ -504,7 +511,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                 <Grid
                   item
                   xs={6}
-                  sx={{ padding: "0.1rem", borderRight: "1px solid #eeeeee" }}
+                  sx={{ padding: "0.1rem", borderRight: "1px solid #d0bebe" }}
                 >
                   <HorizontalGraph dataset={rejectedjobs} />
                 </Grid>
@@ -519,18 +526,23 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                 </Grid>
               </Grid>
             </PaddedPaper>
+            </div>
           </Grid>
         </Grid>
         <br />
         {/* Table for displaying job details */}
         {!isMobile ? (
-          <TableContainer component={Paper} sx={{ maxHeight: "25rem" }}>
-            <Table>
+           <Grid container xs={12}>
+            <Grid item xs={12}>
+          <PaddedPaper>
+            <Typography variant="h6" sx={{color:"black",textTransform:"capitalize",fontSize:"1rem",paddingBottom:"0.4rem"}}>The most recent 10 top jobs</Typography>
+          <TableContainer component={Paper} sx={{ maxHeight: "35vh" }} >
+            <Table stickyHeader aria-label="collapsible table">
               <TableHead>
-                <TableRow>
-                  <BoldTableCell></BoldTableCell>
-                  <BoldTableCell align="center">Job Name</BoldTableCell>
-                  <BoldTableCell align="center">Status</BoldTableCell>
+                <TableRow >
+                  <BoldTableCell  className="MuiDatatableTableHeader"></BoldTableCell >
+                  <BoldTableCell align="center" sx={{color:"black"}} className="MuiDatatableTableHeader">Job Name</BoldTableCell>
+                  <BoldTableCell align="center" sx={{color:"black"}}  className="MuiDatatableTableHeader">Status</BoldTableCell>
                 </TableRow>
               </TableHead>
               {/* Table body to display jobs */}
@@ -538,7 +550,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                 {jobDetails?.map((job, index) => (
                   <React.Fragment key={index}>
                     <TableRow key={index}>
-                      <TableCell>
+                      <TableCell className="MuiDatatableBodyPadding">
                         <IconButton
                           aria-label="expand row"
                           size="small"
@@ -551,8 +563,8 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                           )}
                         </IconButton>
                       </TableCell>
-                      <TableCell align="center">{job.jobName}</TableCell>
-                      <TableCell align="center">
+                      <TableCell align="center" className="MuiDatatableBodyPadding">{job.jobName}</TableCell>
+                      <TableCell align="center" className="MuiDatatableBodyPadding">
                         <Chip
                           label={job.jobStatus}
                           size="small"
@@ -573,8 +585,8 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                     </TableRow>
                     {/**Subtable for displaying activities */}
                     {openRows[index] && (
-                      <TableRow>
-                        <TableCell colSpan={12}>
+                      <TableRow >
+                        <TableCell colSpan={12} sx={{padding:'0'}}>
                           <Collapse
                             in={openRows[index]}
                             timeout="auto"
@@ -609,6 +621,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                                       <TableRow key={activityIndex}>
                                         <TableCell align="center">
                                           <Chip
+                                          size="small"
                                             label={activity.activityName}
                                             color={
                                               activity.enforce === true
@@ -619,6 +632,7 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
                                         </TableCell>
                                         <TableCell align="center">
                                           <Chip
+                                          size="small"
                                             label={activity.actvityStatus}
                                             color={
                                               activity.actvityStatus.toLowerCase() ===
@@ -652,6 +666,9 @@ export default function Stats({ open, setOpen, data, jobDetails }) {
               </TableBody>
             </Table>
           </TableContainer>
+          </PaddedPaper>
+          </Grid>
+          </Grid>
         ) : (
           ""
         )}
