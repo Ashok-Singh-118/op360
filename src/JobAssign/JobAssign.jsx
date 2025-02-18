@@ -137,6 +137,7 @@ import { Calendar } from "primereact/calendar";
 import { Dialog } from "primereact/dialog";
 import JobOverview from "./JobOverview";
 import JobOverviewForMobile from "./JobOverviewForMobile";
+import { getCurrentUser } from "../UserModuleUpdated/helper";
 
 //** */ PLEASE ADD 'BETTER COMMENTS' EXTENSION FOR BETTER READABILITY
 
@@ -312,35 +313,23 @@ const JobAssign = () => {
    
     //Currently all jobs are showing
     if (eventsList) {
-      const calendarEvents = eventsList.map((event) => {
-        // console.log("event.jobId : ", event.jobId);
-
-        // Format the start and end dates
-// console.log(event)
-        // const start = dayjs(event.scheduleStart).format("YYYY-MM-DDTHH:mm:ss");
-        // const end = dayjs(event.scheduleStop).format("YYYY-MM-DDTHH:mm:ss");
-
-        return {
-          // create a custom object to render the events  on the calendar
-          id: event.jobID, //id of the event
-          title: event.jobName, //title of the event
-          start: event.scheduledJobStartTime, //start of the event
-          end: event.scheduledJobEndTime, //end of the event
-          jobId: event.jobID, //jobId of the event
-          eventStatus: event.jobStatus, //current jobstatus of the event
-          eventEndTime: event.scheduledJobEndTime, //event endTime
-          priority: event.priority, //the priority of the event
-          description: `Priority: ${event.priority} Job ID: ${event.jobID} JobName: ${event.jobName}`, //the description of the event,
-          // nowIndicator: true,
-          //  display: 'background'
-        };
-      });
-
-// console.log("Current Calendar Events : ", calendarEvents);
+      const calendarEvents = eventsList
+        .filter(event => event.assigner === getCurrentUser()) // Filter first
+        .map(event => ({
+          id: event.jobID, 
+          title: event.jobName, 
+          start: event.scheduledJobStartTime, 
+          end: event.scheduledJobEndTime, 
+          jobId: event.jobID, 
+          eventStatus: event.jobStatus, 
+          eventEndTime: event.scheduledJobEndTime, 
+          priority: event.priority, 
+          description: `Priority: ${event.priority} Job ID: ${event.jobID} JobName: ${event.jobName}`
+        }));
+    
       setCurrentEvents(calendarEvents);
-     
-      
     }
+    
   };
  
 
