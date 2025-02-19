@@ -1198,7 +1198,7 @@ console.log('eventSource.readyState',eventSource.readyState)
       "toMailList in sendEmailNotificationsForAssignedJobs",
       toMailList
     );
-    const homePage = process.env.REACT_APP_HOME;
+    const homePage = process.env.REACT_APP_PERFORMERPAGE;
 
     // toMailList.push("Suraj.Shaw@greenwave.co.in")
 

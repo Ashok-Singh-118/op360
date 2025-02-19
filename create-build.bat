@@ -12,6 +12,7 @@ SET REACT_APP_DASHBOARDAPI=https://op360.greenware.app:8443/dashboardapi_op360
 SET REACT_APP_JOBAPI=https://op360.greenware.app:8443/jobapi_op360
 SET REACT_APP_MAILAPI=https://op360.greenware.app:8443/mail_op360
 SET REACT_APP_HOME=https://op360.greenware.app
+SET REACT_APP_PERFORMERPAGE=https://op360.greenware.app/workflow/performer
 
 echo All API endpoints are configured
 REM Delete the previous build folder

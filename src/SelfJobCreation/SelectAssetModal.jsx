@@ -214,7 +214,7 @@ export default function SelectAssetModal({
    * selected logbook, it updates the current logbook information state.
    * @param {Object} e - The event object
    */
-  const handleLogbookDropdwonChange = async (e) => {
+  const handleLogbookDropdownChange = async (e) => {
     // console.log("Current Event : ", e);
     // console.log("handleLogbookDropdwonChange() called ", e.target.value);
     setSelectedLogbook(e.target.value);
@@ -222,20 +222,25 @@ export default function SelectAssetModal({
     const formDetails = allActiveFormsMap.get(key);
     // console.log("formDetails", formDetails);
 
-    const currentUser = decryptTokenId(localStorage.getItem(env_userId));
-    const pendingLogBookFormDetails = await getPendingJobInfoforLogbook(
-      formDetails.formName,
-      formDetails.formID,
-      formDetails.versionNumber,
-      currentUser
-    );
-    // console.log("pendingLogBookFormDetails : ", pendingLogBookFormDetails);
-    if (pendingLogBookFormDetails && pendingLogBookFormDetails.jobid) {
-      // console.log("Pending Form Details : ", pendingLogBookFormDetails);
-      setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails);
-      setOpenPendingJobDlg(true);
-      return;
-    }
+
+    //  This check is not required as for asset association separate instance  of logbook is created
+    //  and hence no need to check for pending job
+
+    
+    // const currentUser = decryptTokenId(localStorage.getItem(env_userId));
+    // const pendingLogBookFormDetails = await getPendingJobInfoforLogbook(
+    //   formDetails.formName,
+    //   formDetails.formID,
+    //   formDetails.versionNumber,
+    //   currentUser
+    // );
+    // // console.log("pendingLogBookFormDetails : ", pendingLogBookFormDetails);
+    // if (pendingLogBookFormDetails && pendingLogBookFormDetails.jobid) {
+    //   // console.log("Pending Form Details : ", pendingLogBookFormDetails);
+    //   setPendingJobDetailsForSelectedAsset(pendingLogBookFormDetails);
+    //   setOpenPendingJobDlg(true);
+    //   return;
+    // }
 
     if (formDetails) {
       setCurrentLogbookInfo(formDetails);
@@ -331,7 +336,7 @@ export default function SelectAssetModal({
                
                 <PrimeReactDropdown
                   value={selectedLogbook}
-                  onChange={(e) => handleLogbookDropdwonChange(e)}
+                  onChange={(e) => handleLogbookDropdownChange(e)}
                   placeholder="Select Logbook"
                   filter
                   optionLabel="formName"

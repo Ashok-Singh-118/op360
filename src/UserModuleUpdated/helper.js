@@ -127,7 +127,7 @@ export function createDepartment(deptID, deptName, tenantId) {
 }
 
 /**
- * Retrieves the currently logged in user's ID from session storage.
+ * Retrieves the currently logged in user's ID from local storage.
  * @returns {string} The decrypted user ID of the current user.
  */
 export const getCurrentUser = () => {

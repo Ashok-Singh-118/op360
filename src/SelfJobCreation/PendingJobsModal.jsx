@@ -143,6 +143,13 @@ export default function PendingJobsModal({
     }
   };
 
+
+  /* Note :  There are two events through which a logbook can be associated with self job 
+    1. Through Asset Selection
+    2. Through Logbook Selection [No Asset involved] if there is any asset involved then the associated logbook need to be finished first
+      then only a new instance of logbook can be created.
+  */
+
   /**
    * Updates the status of the selected pending job to 'Finished' and closes the pending job modal.
    * If the update is successful, it displays a success message and sets the main logbook selection to an empty string.
@@ -485,9 +492,7 @@ export default function PendingJobsModal({
               {
                 // pendingJobDetailsForSelectedAsset.performer ===
                 //   currentLogbookApprover &&
-                pendingJobDetailsForSelectedAsset.status &&
-                  pendingJobDetailsForSelectedAsset.status.toLowerCase() ===
-                    "started" && (
+                pendingJobDetailsForSelectedAsset.status && (
                     <Stack direction="row" spacing={4} display="flex-start">
                       <Button
                         size="small"
@@ -513,7 +518,9 @@ export default function PendingJobsModal({
                         color="success"
                         variant="contained"
                         onClick={updateJobDetails}
+                        disabled={pendingJobDetailsForSelectedAsset.assetid}
                       >
+                      
                         Start New
                       </Button>
                     </Stack>

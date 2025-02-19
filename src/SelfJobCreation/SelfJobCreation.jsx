@@ -569,6 +569,8 @@ export default function SelfJobCreation() {
         currentLogbookInfo.versionNumber,
         dayjs().format("DD-MM-YYYY HH:mm:ss")
       );
+
+      console.log('Local Variables set for Self Job : ',logbook_lv);
       navigate(
         "/workflow/LogbookForm"
           , {
