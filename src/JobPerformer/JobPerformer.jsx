@@ -478,13 +478,19 @@ const JobPerformer = () => {
       allJobDetailsTenant.map((currentJob) => {
         //Iterate through all jobs for the given tenant
         currentJob?.task?.activityList?.map((currentActivity, index) => {
+          const previoussequenceactivities=currentJob?.task?.activityList?.filter((activity)=>activity?.sequence===currentActivity?.sequence-1)
+
           if (
             currentActivity?.sequence > 1 &&
             currentActivity.performer.toLowerCase() ===
               loggedInUser.toLowerCase() &&
-            currentJob?.task?.activityList[index - 1]?.actvityStatus ===
-              "Sent For Approval" &&
-            currentActivity?.actvityStatus === "Not Started" //check whether the activity status of the previous activity in the sequence is not started
+              previoussequenceactivities.every((act)=>act.actvityStatus==='Completed'||act.actvityStatus==='Sent For Approval')&&
+              //checks whether the activities belong in completed or sent for approval status
+              !previoussequenceactivities.every((act)=>act.actvityStatus==='Completed')&&
+              //checks whether all activities are not completed as it will show the activities in activity list and not in the upcoming
+              
+              currentActivity.actvityStatus==='Not Started'
+              // && currentActivity?.enableStart!==true//check whether the activitynot enabled
             //also check whether the current activity is not started then push the job details in the expectedActs array
           ) {
             expectedActs.push({
