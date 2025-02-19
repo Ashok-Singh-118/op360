@@ -40,6 +40,7 @@ export default function CustomDialog(
         onClose={handleClose}
         aria-labelledby="alert-dialog-title"
         aria-describedby="alert-dialog-description"
+        sx={{zIndex:10000}}
       >
         <DialogTitle id="alert-dialog-title">
         <div style={{display:'flex'}}>
