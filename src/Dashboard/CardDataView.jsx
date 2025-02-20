@@ -175,9 +175,9 @@ export default function CardDataView({ products, header, userType }) {
                   padding: "0.7rem", // Add padding of 0.7rem around the content
                 }}
               >
-                {/* Tooltip to display the activityId on hover */}
-                <MuiTooltip title={activity.activityId} placement="top">
-                  <Typography sx={{ fontWeight: "600", fontSize: "0.8rem" }}>
+                {/* Tooltip to display the activityName on hover */}
+                <MuiTooltip title={activity.activityName} placement="top">
+                  <Typography sx={{ fontWeight: "600", fontSize: "0.8rem",overflow: "hidden",textOverflow: "ellipsis",whiteSpace: "nowrap",maxWidth: "80%" }}>
                     {/* Display the activityName in bold and smaller font size */}
                     {activity.activityName}
                     {/* Check the activity status and conditionally display an icon based on the status */}
@@ -2062,10 +2062,12 @@ export default function CardDataView({ products, header, userType }) {
                       }}
                     >
                       {/* Display priority icon based on the job priority */}
+                      <MuiTooltip title={product.priority} placement="top">
                       <CircleIcon
                         fontSize="14px" // Set icon font size
                         color={getpriorityColor(product.priority)} // Get color based on priority
                       />
+                      </MuiTooltip>
                       {/* Tooltip to show the job ID on hover */}
                       <MuiTooltip title={product.jobID} placement="top">
                         <Typography
@@ -2102,12 +2104,14 @@ export default function CardDataView({ products, header, userType }) {
                                 ? "success" // Color for on-time status
                                 : status === "early"
                                 ? "info" // Color for early status
-                                : status === "late"
+                                : status === "late" //|| "Rejected"
                                 ? "error" // Color for late status
                                 : status === "Not Started"
                                 ? "info" // Color for not started status
                                 : status === "Started"
-                                ? "success" // Color for started status
+                                ? "success" 
+                                : status === "Rejected" ? 
+                                "error"
                                 : "warning" // Default color for other statuses
                             }
                             icon={
