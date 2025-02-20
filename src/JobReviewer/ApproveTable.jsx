@@ -102,15 +102,7 @@ export default function ApproveTable({
   const isTab = useMediaQuery(theme.breakpoints.down("md"));
 
   const navigate = useNavigate(); //state to navigate to a given page, currently not used
-  const filteredRows = rows.filter((row) => {
-    if (rows && rows.length > 0) {
-      return Object.values(row).some(
-        (value) =>
-          typeof value === "string" &&
-          value.toLowerCase().includes(filter.toLowerCase())
-      );
-    }
-  }); //filter rows based on input
+  const filteredRows = rows.filter((row) =>row?.jobName?.toLowerCase().includes(filter?.toLowerCase())|| row?.task?.activityList?.some((act)=>act?.activityName?.toLowerCase().includes(filter?.toLowerCase()))); //filter rows based on input
 
   //Function to fetch decrypted tenant id from session storage
   const getTenantID = () => {

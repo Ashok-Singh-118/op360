@@ -141,7 +141,7 @@ export default function PersistentDrawerLeft() {
   const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0); //state to show the number of tasks to be reviewed by the user
   const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0); //state  to show the number of activities to be reviewed by the user
   const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0); //state to show the number of  jobs to be reviewed by the user
-  const [filter, setFilter] = React.useState(""); //state to filter logbook reports of the current user
+  const [filterValue, setFilterValue] = React.useState(""); //state to filter logbook reports of the current user
   const [anchorEl, setAnchorEl] = React.useState(null);
   const menusWithModification={performer:'/workflow/performer',reports:'/workflow/reports',
         taskReviewer:'/workflow/taskreview',activityReviewer:'/workflow/activityReviewer',jobReviewer:'/workflow/jobreviewer',
@@ -188,6 +188,7 @@ export default function PersistentDrawerLeft() {
       },
     },
   });
+  
 
   const renderUserAndAdmin = () => {
     const menuItems = menuJson;
@@ -693,18 +694,7 @@ export default function PersistentDrawerLeft() {
     setMenuShow(false);
   };
 
-  const filteredLogbookreports = logbookReports?.filter((row) => {
-    if (filter === null || filter === "" || filter === undefined)
-      return logbookReports;
-    if (logbookReports && logbookReports.length > 0) {
-      return Object.values(row).some(
-        (value) =>
-          typeof value === "string" &&
-          value.toLowerCase().includes(filter.toLowerCase()) //Matches the values based on the value  of the filter
-      );
-    }
-  }); //filter the rows based on the input value
-
+  const filteredLogbookreports = logbookReports?.filter((row) => row?.label?.toLowerCase().includes(filterValue?.toLowerCase())); //filter the rows based on the input value
   //Function to contract the sidebar
   const handleDrawerClose = () => {
     setMenuShow(true);
@@ -856,13 +846,15 @@ export default function PersistentDrawerLeft() {
           {/* Logbook report items */}
           {logbookReports && open && logbookReports?.length > 0 && (
             
-            <CssTextField
-                    size="small"
-                    sx={{ margin: "0.5rem" }}
-                    label="Search Reports"
-                    onChange={(event) => setFilter(event.target.value)}
-                    id="custom-css-outlined-input"
-                  />
+            <TextField
+            size="small"
+            sx={{ margin: "0.5rem"}}
+            InputProps={{style:{color:'white'}}}
+            label="Search Reports"
+            value={filterValue}
+             onChange={(event) => setFilterValue(event.target.value)}
+            id="custom-css-outlined-input"
+        />
           )}
           {logbookReports &&
                 !logbookReports?.length > 0 &&

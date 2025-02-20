@@ -136,17 +136,24 @@ export default function ActivityReviewTable({
   };
   //Function to store the filter in the state
   const handleFilterChange = (event) => {
-    setFilter(event.target.value.trim());
-  };
-  const filteredRows = rows.filter((row) => {
-    if (rows && rows.length > 0) {
-      return Object.values(row).some(
-        (value) =>
-          typeof value === "string" &&
-          value.toLowerCase().includes(filter.toLowerCase()) //Matches the values based on the value  of the filter
+    setFilter(event.target.value);
+  };// First, filter rows based on jobName and activityName in task list
+  let filteredRows = rows.filter((row) => 
+    row?.jobName?.toLowerCase().includes(filter?.toLowerCase()) || 
+    row?.task?.activityList?.some((act) => act?.activityName?.toLowerCase().includes(filter?.toLowerCase()))
+  );
+  
+  // Further filter activities based on the activity name
+  filteredRows = filteredRows.map(row => {
+    // Filter the activities within each task
+    if (!row?.jobName?.toLowerCase().includes(filter?.toLowerCase()) && row?.task?.activityList) {
+      row.task.activityList = row.task.activityList.filter(act => 
+        act?.activityName?.toLowerCase().includes(filter?.toLowerCase())
       );
     }
+    return row;
   });
+  
   //function to open popup to confirm whether to terminate the activity or not
   const handleTerminateActivityDialog = (row, activity) => {
     setTerminateActivity({ activity: activity, job: row });
@@ -528,7 +535,7 @@ export default function ActivityReviewTable({
               id="search1"
               label="Search"
               value={filter}
-              placeholder="Enter Job Id"
+              placeholder="Search"
               onChange={handleFilterChange}
               InputProps={{
                 endAdornment: (

@@ -114,15 +114,11 @@ export default function ActivityDetailTable({
 
   // const [expectedUpcomingActivities,setExpectedUpcomingActivities]=useState(null)
   const navigate = useNavigate(); //React hook to navigate to a page
-  const filteredRows = activityDetails.filter((row) => {
-    if (activityDetails && activityDetails.length > 0) {
-      return Object.values(row).some(
-        (value) =>
-          typeof value === "string" &&
-          value.toLowerCase().includes(filter.toLowerCase())
-      );
-    }
-  }); //filter table based on the value entered in the filter textfield
+  const filteredRows = activityDetails.filter((row) =>
+       row.jobname?.toLowerCase().includes(filter?.toLowerCase())|| row.activityName?.toLowerCase().includes(filter?.toLowerCase())
+      
+    
+); //filter table based on the value entered in the filter textfield
 
   function parseDateTime(dateTimeString) {
     // let [datePart, timePart] = dateTimeString.split(", ");
@@ -573,6 +569,7 @@ export default function ActivityDetailTable({
           id="search1"
           size="small"
           label="Search"
+          placeholder="Search"
           value={filter}
           onChange={handleFilterChange}
           //Function called when filter is changed
