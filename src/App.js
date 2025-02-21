@@ -51,7 +51,7 @@ import AdhocJob from "./AdhocJob/AdhocJob";
 function App() {
   return (
     <div>
-      <Router>
+      {/* <Router> */}
         <Routes>
           <Route path="/workflow/*" element={<WrappedRoutes />} />
           <Route path="/admin/*" element={<AdminRoutes />} />
@@ -67,7 +67,7 @@ function App() {
          
           {/* <Route path="usersoverview" element={<UserOverview />} /> */}
         </Routes>
-      </Router> 
+      {/* </Router>  */}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { memo, useEffect, useState, useCallback } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Dialog } from "primereact/dialog";
 import { Button } from "primereact/button";
@@ -23,63 +23,91 @@ const NavigationGuard = () => {
   useEffect(() => {
     console.log("Current location:", location.pathname);
     console.log("Navigation UseEffect called");
-    
+    if (!sessionStorage.getItem("lastState")) {
+      sessionStorage.setItem("lastState", "1");
+    } else {
+      let count = parseInt(sessionStorage.getItem("lastState"), 10);
+      sessionStorage.setItem("lastState", (count + 1).toString());
+    }
+
+    if(sessionStorage.getItem("currentHash")!==null){
+    if(window.history.state.key === sessionStorage.getItem("currentHash") && parseInt(sessionStorage.getItem("lastState"),10) === 1 ){
+      navigate(-1);
+      window.history.replaceState(window.history.state, "", location.pathname);
+      console.log('State Hash is same exiting......')
+      setTimeout(() => {
+        sessionStorage.removeItem("lastState");
+      }, 100);
+
+      return;
+  }
+}
+
     // Prevent immediate back navigation
     window.history.pushState(window.history.state, "", location.pathname);
+    console.log('State has been pushed : ',window.history.state)
+    // sessionStorage.setItem("pathName", location.pathname);
+    sessionStorage.setItem("currentHash",window.history.state.key);
 
+    console.log('A new state is getting pushed  in the history stack......')
+    // sessionStorage.setItem("currentHash", window.history.state.key);
+    
     window.addEventListener("popstate", handleBackEvent);
     window.addEventListener("beforeunload", handleBeforeUnload);
+
 
     return () => {
       window.removeEventListener("popstate", handleBackEvent);
       window.removeEventListener("beforeunload", handleBeforeUnload);
     };
-  }, [handleBackEvent, handleBeforeUnload, location.pathname]);
+  }, []);
 
   // Confirm Leave - Navigate back
   const handleConfirmLeave = useCallback(() => {
     console.log("Leave called");
     setVisible(false);
-    navigate(-1); // Allow back navigation
-    console.log("History Length", window.history.length);
-    
-    // Prevent multiple popups
-    window.history.replaceState(null, "", location.pathname);
+
+    let count = parseInt(sessionStorage.getItem("lastState"), 10) || 1;
+    console.log("Navigating back", count, "times");
+
+    for (let i = 0; i < count; i++) {
+      window.history.replaceState(null, "", location.pathname);
+      navigate(-1);
+    }
+
+    sessionStorage.setItem("lastState", "0");
   }, [navigate, location.pathname]);
 
   // Cancel Navigation
   const handleCancel = useCallback(() => {
     setVisible(false);
-    console.log("window.history on cancel", window.history);
-
-    // Re-push state to prevent unintended navigation
     window.history.pushState(window.history.state, "", location.pathname);
   }, [location.pathname]);
 
   // Memoized Dialog Footer
   const dialogFooter = (
     <div className="flex justify-end gap-2">
-      <Button 
-        label="Cancel" 
-        icon="pi pi-times" 
+      <Button
+        label="Cancel"
+        icon="pi pi-times"
         iconPos="left"
-        className="p-button-outlined p-button-sm py-1 px-3 text-xs" 
-        onClick={handleCancel} 
+        className="p-button-outlined p-button-sm py-1 px-3 text-xs"
+        onClick={handleCancel}
       />
-      <Button 
-        label="Leave" 
-        icon="pi pi-sign-out" 
+      <Button
+        label="Leave"
+        icon="pi pi-sign-out"
         iconPos="left"
-        className="p-button-danger p-button-sm py-1 px-3 text-xs" 
-        onClick={handleConfirmLeave} 
+        className="p-button-danger p-button-sm py-1 px-3 text-xs"
+        onClick={handleConfirmLeave}
       />
     </div>
   );
 
   return (
-    <Dialog 
-      visible={visible} 
-      onHide={handleCancel} 
+    <Dialog
+      visible={visible}
+      onHide={handleCancel}
       header="Confirm Navigation"
       modal
       className="p-3 rounded-md shadow-md"
@@ -88,5 +116,6 @@ const NavigationGuard = () => {
       <p className="text-gray-600 text-sm">Are you sure you want to leave this page?</p>
     </Dialog>
   );
-}
-export default NavigationGuard;
+};
+
+export default memo(NavigationGuard);

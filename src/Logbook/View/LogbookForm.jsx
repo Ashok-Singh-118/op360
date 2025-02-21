@@ -110,7 +110,7 @@ function LogbookForm({ logData }) {
   if (logData) state = {};
 
   console.log("state", state);
-  console.log("My logData : ", logData, { depth: true });
+  console.log("My logData : ", logData);
 
   const jobId = state[process.env.REACT_APP_JOBID];
   const activityId = state[process.env.REACT_APP_ACTIVITYID];
@@ -4925,16 +4925,16 @@ function LogbookForm({ logData }) {
   return gridDataTest?.length > 0 ? (
     <>
      <ScrollToTop color="blue" smooth />
-     <NavigationGuard/>
+     {!Object.keys(logData??{}).length>0 && <NavigationGuard/>}
      
       <div style={{ marginLeft: "3rem" }}>
      
         {/* Above the div section is used for improved visibility */}
         <Container maxWidth="xl" sx={{ padding: "0" }}>
           <div style={{display:"flex",alignItems:"center"}}>
-          <i   className="pi pi-arrow-circle-left" onClick={()=>{
+         {!Object.keys(logData??{}).length>0 && <i   className="pi pi-arrow-circle-left" onClick={()=>{
             navigate(-1,{replace: true});
-          }} style={{paddingRight:'.45rem',cursor:"pointer"}}  />
+          }} style={{paddingRight:'.45rem',cursor:"pointer"}}  />}
           <SwitchMicButton
             isPublicAccess={isPublicAccess}
             setIsPublicAccess={setIsPublicAccess}
