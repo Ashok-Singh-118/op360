@@ -20,6 +20,8 @@ import {
   styled,
   tableCellClasses,
 } from "@mui/material";
+
+import { Button as PrimeReactButton } from 'primereact/button';
 // import {
 //   DatePicker,
 //   DateTimePicker,
@@ -70,6 +72,10 @@ import MicIcon from "@mui/icons-material/Mic";
 import SwitchMicButton from "../../Logbook Configure/SwitchMicButton";
 import FileUploadComponent from "../../Logbook Configure/FileUploadComponent";
 import SnackbarComponent from "../../components/shared/snackbar/customSnackbar";
+import ScrollToTop from "react-scroll-to-top";
+import NavigationGuard from "../../NavigationGuard";
+
+
 /**
  * LogbookForm Component
  *
@@ -93,12 +99,13 @@ import SnackbarComponent from "../../components/shared/snackbar/customSnackbar";
  * entry system, where tracking changes and maintaining a history of transactions is essential.
  */
 function LogbookForm({ logData }) {
+  console.log('LogbookForm History State : ',window.history.state);
   console.log("Hii i am Logbook Form");
   console.log("logdata : ", logData);
   const navigate = useNavigate();
   // const { state } = useLocation();
 
-  let { state } = useLocation();
+  let { state} = useLocation();
 
   if (logData) state = {};
 
@@ -151,6 +158,7 @@ function LogbookForm({ logData }) {
   const [pollObj, setPollObj] = useState([]);
 
   function cellIdToExcelReference(cellId) {
+    
     // Split the cellId into row and column parts
     const parts = cellId.split("_"); // Assuming the format is '_row_column'
 
@@ -447,7 +455,7 @@ function LogbookForm({ logData }) {
         if (cell.cellId === elem.cellId) {
           return {
             ...cell,
-            value: e.target.value,
+            value: e.target.value?e.target.value : 0
           };
         }
         return cell;
@@ -3851,6 +3859,7 @@ function LogbookForm({ logData }) {
   //   transactionData,
   // }) {
 
+
   useEffect(() => {
     /**
      * Fetches the cell information based on the form name and version number.
@@ -4912,12 +4921,20 @@ function LogbookForm({ logData }) {
     }));
     setGridDataTest(updatedGridDataTest);
   };
-
+ 
   return gridDataTest?.length > 0 ? (
     <>
+     <ScrollToTop color="blue" smooth />
+     <NavigationGuard/>
+     
       <div style={{ marginLeft: "3rem" }}>
+     
         {/* Above the div section is used for improved visibility */}
         <Container maxWidth="xl" sx={{ padding: "0" }}>
+          <div style={{display:"flex",alignItems:"center"}}>
+          <i   className="pi pi-arrow-circle-left" onClick={()=>{
+            navigate(-1,{replace: true});
+          }} style={{paddingRight:'.45rem',cursor:"pointer"}}  />
           <SwitchMicButton
             isPublicAccess={isPublicAccess}
             setIsPublicAccess={setIsPublicAccess}
@@ -4928,6 +4945,7 @@ function LogbookForm({ logData }) {
             updatedGridDataTest={gridDataTest}
             setGridDataTest={setGridDataTest}
           />
+          </div>
           {loading && (
             <>
               {/* <LinearProgress /> */}

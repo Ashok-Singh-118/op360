@@ -177,7 +177,7 @@ export default function MultipleLogbookModal({
               <PrimeReactDropdown
                 value={selectedLogbook}
                 onChange={(e) => handleLogbookChange(e)}
-                placeholder="Select Logbook"
+                placeholder="Select Workspace"
                 filter
                 optionLabel="formName"
                 options={multipleLogbooksDropdown}

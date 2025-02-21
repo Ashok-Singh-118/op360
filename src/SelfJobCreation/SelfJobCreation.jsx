@@ -94,7 +94,7 @@ export default function SelfJobCreation() {
   const logbookAssetPropsValues = ["assetName", "id"]; // Array holding the corresponding property values for asset info
 
   // for Logbook Properties
-  const logBookProps = ["Logbook Name", "Logbook Id", "Logbook Version"]; // Array holding the display names of logbook properties
+  const logBookProps = ["Workspace Name", "Workspace Id", "Workspace Version"]; // Array holding the display names of logbook properties
   const logBookPropsValue = ["formName", "formID", "versionNumber"]; // Array holding the corresponding property values for logbook info
 
   const [allActiveFormsMap, setAllActiveFormsMap] = useState([]); // State to store all active forms data (mapped)
@@ -235,6 +235,7 @@ export default function SelfJobCreation() {
     // console.log("UseEffect called");
     // extendTokenExpiration();
     // userHasPageAccess();
+    console.log('SelfJob State :',window.history)
     fetchAllActiveForms();
     getAllUsers();
     fetchDataForAssetGroup();
@@ -707,7 +708,7 @@ export default function SelfJobCreation() {
                         }}
                       ></TextField>
                       <Chip
-                        label="Or Select Logbook"
+                        label="Or Select Workspace"
                         variant="filled"
                         // onClick={() => {
                         //   console.log("Chip clicked");
@@ -719,7 +720,7 @@ export default function SelfJobCreation() {
                       <PrimeReactDropdown
                         value={mainLogbookSelection}
                         onChange={(e) => handleMainLogbookChange(e)}
-                        placeholder="Select Logbook"
+                        placeholder="Select Workspace"
                         filter
                         optionLabel="formName"
                         options={Array.from(allActiveFormsMap.values())}
@@ -780,7 +781,7 @@ export default function SelfJobCreation() {
                   padding: "0.5rem 0",
                 }}
               >
-                Selected Logbook Info
+                Selected Workspace Info
               </Typography>
               <Divider />
 

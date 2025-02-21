@@ -201,7 +201,7 @@ function Login() {
     )?.pageUrl;
 
     if (requiredPage) {
-      navigate(requiredPage);
+      navigate(requiredPage,{replace:true});
       await updateLastLogin(loggedIn);
     } else {
       navigate("/workflow/userprofile");

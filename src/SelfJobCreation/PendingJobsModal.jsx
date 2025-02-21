@@ -432,7 +432,7 @@ export default function PendingJobsModal({
                     }}
                   >
                     <div style={{ paddingRight: ".1rem" }}>
-                      Asset / Logbook is busy
+                      Asset / Workspace is busy
                     </div>
                     <Watch visible={true} height="18" width="36" />
                   </div>

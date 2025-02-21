@@ -295,7 +295,7 @@ export default function SelectAssetModal({
               Select Asset and Logbook : 
               </div> */}
               <Chip
-                label=" Select Asset and Logbook "
+                label=" Select Asset and Workspace "
                 icon={
                   <i className="pi pi-sitemap" style={{ fontSize: "1rem" }}></i>
                 }
@@ -337,7 +337,7 @@ export default function SelectAssetModal({
                 <PrimeReactDropdown
                   value={selectedLogbook}
                   onChange={(e) => handleLogbookDropdownChange(e)}
-                  placeholder="Select Logbook"
+                  placeholder="Select Workspace"
                   filter
                   optionLabel="formName"
                   options={logbookDropdownList}
@@ -350,7 +350,7 @@ export default function SelectAssetModal({
                 firstRender && (
                   <Chip
                     icon={<InfoIcon />}
-                    label="No Logbook Found for Current Selection"
+                    label="No Workspace Found for Current Selection"
                   />
                 )}
             </DialogContent>
