@@ -78,17 +78,10 @@ export default function SelfJobTable({
   const navigate = useNavigate();//react hook to navigate to a given pages
   /*Function to set filter */
   const handleFilterChange = (event) => {
-    setFilter(event.target.value.trim());
+    setFilter(event.target.value);
   };
-  const filteredRows = rows.filter((row) => {
-    if (rows && rows.length > 0) {//check if there are any data for the self job
-      return Object.values(row).some(
-        (value) =>
-          typeof value === "string" &&
-          value.toLowerCase().includes(filter.toLowerCase())//find the self job whose info matches with the filter
-      );
-    }
-  });//update the filtered rows based on filter change
+  const filteredRows = rows.filter((row) => row.jobname?.toLowerCase().includes(filter?.toLowerCase())
+    );//update the filtered rows based on filter change
 
   //Function to handle confirm  button click for popup
   const handleConfirm = () => {
@@ -195,7 +188,7 @@ export default function SelfJobTable({
               id="search1"
               label="Search"
               value={filter}
-              placeholder="Enter Job Id"
+              placeholder="Search"
               onChange={handleFilterChange}
               InputProps={{
                 endAdornment: (

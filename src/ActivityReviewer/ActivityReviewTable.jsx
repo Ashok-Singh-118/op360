@@ -136,17 +136,24 @@ export default function ActivityReviewTable({
   };
   //Function to store the filter in the state
   const handleFilterChange = (event) => {
-    setFilter(event.target.value.trim());
-  };
-  const filteredRows = rows.filter((row) => {
-    if (rows && rows.length > 0) {
-      return Object.values(row).some(
-        (value) =>
-          typeof value === "string" &&
-          value.toLowerCase().includes(filter.toLowerCase()) //Matches the values based on the value  of the filter
+    setFilter(event.target.value);
+  };// First, filter rows based on jobName and activityName in task list
+  let filteredRows = rows.filter((row) => 
+    row?.jobName?.toLowerCase().includes(filter?.toLowerCase()) || 
+    row?.task?.activityList?.some((act) => act?.activityName?.toLowerCase().includes(filter?.toLowerCase()))
+  );
+  
+  // Further filter activities based on the activity name
+  filteredRows = filteredRows.map(row => {
+    // Filter the activities within each task
+    if (!row?.jobName?.toLowerCase().includes(filter?.toLowerCase()) && row?.task?.activityList) {
+      row.task.activityList = row.task.activityList.filter(act => 
+        act?.activityName?.toLowerCase().includes(filter?.toLowerCase())
       );
     }
+    return row;
   });
+  
   //function to open popup to confirm whether to terminate the activity or not
   const handleTerminateActivityDialog = (row, activity) => {
     setTerminateActivity({ activity: activity, job: row });
@@ -528,7 +535,7 @@ export default function ActivityReviewTable({
               id="search1"
               label="Search"
               value={filter}
-              placeholder="Enter Job Id"
+              placeholder="Search"
               onChange={handleFilterChange}
               InputProps={{
                 endAdornment: (
@@ -549,8 +556,7 @@ export default function ActivityReviewTable({
             maxHeight: 600, //set the max height of the table container
             border: "1px solid #e0e0e0", //set the border details of the table
             boxShadow: "none",
-            scrollbarWidth: "none",
-
+           
             borderRadius: 0,
           }}
         >
@@ -559,12 +565,12 @@ export default function ActivityReviewTable({
             {!filteredRows?.length > 0 && <caption>No data available</caption>}
             <TableHead>
               <TableRow>
-                <TableCell align="center" className="MuiDatatableTableHeader">
+                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem"}}>
                   <Typography className="MuiDatatableTableHeader-Font">
                     Job Name
                   </Typography>
                 </TableCell>
-                <TableCell align="center" className="MuiDatatableTableHeader">
+                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem"}}> 
                   <Typography className={
                         isMobile || isTab
                           ? "MuiDatatableTableHeader-Font ellipsisText"
@@ -573,13 +579,13 @@ export default function ActivityReviewTable({
                     Activity Name
                   </Typography>
                 </TableCell>
-                <TableCell align="center" className="MuiDatatableTableHeader">
+                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem"}}>
                   <Typography className="MuiDatatableTableHeader-Font">
                     Performer
                   </Typography>
                 </TableCell>
 
-                <TableCell align="center" className="MuiDatatableTableHeader">
+                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"12.5rem"}}>
                   <Tooltip
                     title={
                       isMobile || isTab
@@ -599,7 +605,7 @@ export default function ActivityReviewTable({
                     </Typography>
                   </Tooltip>
                 </TableCell>
-                <TableCell align="center" className="MuiDatatableTableHeader">
+                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"12.5rem"}}>
                   <Tooltip
                     title={isMobile || isTab ? "Actual Start vs Stop Time" : ""}
                     placement="top"
@@ -615,27 +621,27 @@ export default function ActivityReviewTable({
                     </Typography>
                   </Tooltip>
                 </TableCell>
-                <TableCell align="center" className="MuiDatatableTableHeader">
+                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem"}}> 
                   <Typography className="MuiDatatableTableHeader-Font">
                     Status
                   </Typography>
                 </TableCell>
-                <TableCell align="center" className="MuiDatatableTableHeader">
+                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem"}}>
                   <Typography className="MuiDatatableTableHeader-Font">
                     Attachment
                   </Typography>
                 </TableCell>
-                <TableCell align="center" className="MuiDatatableTableHeader">
+                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem"}}>
                   <Typography className="MuiDatatableTableHeader-Font">
                     Remarks
                   </Typography>
                 </TableCell>
-                <TableCell align="center" className="MuiDatatableTableHeader">
+                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem"}}>
                   <Typography className="MuiDatatableTableHeader-Font">
                     Action
                   </Typography>
                 </TableCell>
-                <TableCell align="center" className="MuiDatatableTableHeader">
+                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem"}}>
                   <Typography className={
                         isMobile || isTab
                           ? "MuiDatatableTableHeader-Font ellipsisText"
@@ -659,8 +665,8 @@ export default function ActivityReviewTable({
                             align="center"
                             className="MuiDatatableBodyPadding"
                           >
-                            <Tooltip title={row.jobID} placement="right">
-                              <Chip size="medium" label={row.jobName} />
+                            <Tooltip title={row.jobID} placement="top">
+                              <Typography sx={{fontSize:"0.85rem",fontWeight:"600"}}>{row.jobName}</Typography>
                             </Tooltip>
                           </TableCell>
                           <TableCell
@@ -841,7 +847,7 @@ export default function ActivityReviewTable({
                                       width: "2.2rem",
                                       cursor: "default",
                                       boxShadow: "none",
-                                      background: "#e3f2fd",
+                                      background: "#f7f6f7",
                                     }}
                                     aria-label="Filter"
                                   />
@@ -861,7 +867,7 @@ export default function ActivityReviewTable({
                                       width: "2.2rem", // Button width
                                       cursor: "default", // Default cursor style
                                       boxShadow: "none", // No shadow
-                                      background: "#fce4ec", // Light pink background color
+                                      background: "#f7f6f7", // Light pink background color
                                     }}
                                   />
                                 </MuiTooltip>
@@ -883,7 +889,7 @@ export default function ActivityReviewTable({
                                       width: "2.2rem",
                                       cursor: "default",
                                       boxShadow: "none",
-                                      background: "#e8f5e9",
+                                      background: "#f7f6f7",
                                     }}
                                   />
                                 </MuiTooltip>
@@ -901,7 +907,7 @@ export default function ActivityReviewTable({
                                       width: "2.2rem",
                                       cursor: "default",
                                       boxShadow: "none",
-                                      background: "#ede7f6",
+                                      background: "#f7f6f7",
                                     }}
                                   />
                                 </MuiTooltip>
@@ -923,7 +929,7 @@ export default function ActivityReviewTable({
                                       width: "2.2rem",
                                       cursor: "default",
                                       boxShadow: "none",
-                                      background: "#e0e0e0",
+                                      background: "#f7f6f7",
                                     }}
                                   />
                                 </MuiTooltip>
@@ -946,7 +952,7 @@ export default function ActivityReviewTable({
                                       width: "2.2rem",
                                       cursor: "default",
                                       boxShadow: "none",
-                                      background: "#eeeeee",
+                                      background: "#f7f6f7",
                                     }}
                                   />
                                 </MuiTooltip>
@@ -1062,6 +1068,7 @@ export default function ActivityReviewTable({
                             {activity.actvityStatus === "Started" && (
                               <IconButton
                                 variant="contained"
+                                sx={{background:"#fff4f4"}}
                                 onClick={() =>
                                   handleTerminateActivityDialog(row, activity)
                                 }

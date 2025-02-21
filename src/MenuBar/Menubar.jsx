@@ -269,17 +269,8 @@ export default function MiniDrawer({ children }) {
    
   };
   //Logbook reports filtered based on search keywords
-  const filteredLogbookreports = logbookReports?.filter((row) => {
-    if (filter === null || filter === "" || filter === undefined)
-      return logbookReports;
-    if (logbookReports && logbookReports.length > 0) {
-      return Object.values(row).some(
-        (value) =>
-          typeof value === "string" &&
-          value.toLowerCase().includes(filter.toLowerCase()) //Matches the values based on the value  of the filter
-      );
-    }
-  }); //filter the rows based on the input value
+  const filteredLogbookreports = logbookReports?.filter((row) => row?.label?.toLowerCase().includes(filter?.toLowerCase())
+    ); //filter the rows based on the input value
 
   /**
    * Function to find the the number of activities to be
@@ -926,7 +917,7 @@ export default function MiniDrawer({ children }) {
                 <>
                   <CssTextField
                     size="small"
-                    sx={{ margin: "0.5rem" }}
+                    sx={{ margin: "0.5rem"}}InputProps={{style:{color:'white'}}}
                     label="Search Reports"
                     onChange={(event) => setFilter(event.target.value)}
                     id="custom-css-outlined-input"

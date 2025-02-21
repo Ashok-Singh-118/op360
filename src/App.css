@@ -565,6 +565,8 @@ background-color: rgb(255, 0, 0) !important;
 /* custom scrollbar */
 ::-webkit-scrollbar {
   width: 1rem;
+  height: 1rem;
+
 }
 
 ::-webkit-scrollbar-track {
