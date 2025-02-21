@@ -433,7 +433,9 @@ const LogbookReportView = () => {
                       {/* Left arrow icon */}
                     </IconButton>
                     <>
-                      <Typography>{currentIndex + 1} </Typography>
+                      <Typography>
+                        {currentIndex + 1} of {gridData.length}{" "}
+                      </Typography>
                     </>
                     {/* Button to go to the next logbook */}
                     <IconButton

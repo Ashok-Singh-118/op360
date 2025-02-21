@@ -14,9 +14,13 @@ import {
   Slide, // This shows a spinning circle to indicate loading.
 } from "@mui/material";
 import { extendTokenExpiration } from "../../helper/AuthService"; // This helps keep the user's session active.
-import { getAllCellInfoByFormNameAndVersion } from "../LogbookApi"; // This gets data based on the form name and version.
+import {
+  getAllCellInfoByFormNameAndVersion,
+  getAttachmentsByTransactionId,
+} from "../LogbookApi"; // This gets data based on the form name and version.
 import { formatDatetime } from "../../JobAssign/helper"; // This formats date and time into a nice readable format.
 import { AnimatePresence, motion } from "framer-motion";
+import FileDownloadComponent from "../../Logbook Configure/FileDownloadComponent";
 
 // This component will display multiple logbooks according to various parameters like gridData, formatId, documentId, taskName, activityName, assetName etc.
 
@@ -35,6 +39,7 @@ export default function LogbookReportViewComponent({
 }) {
   // Console logs to see what's happening with our data.
   console.log("gridData ::--> ", gridData);
+  console.log("gridData.transactionId ::--> ", gridData.transactionId);
   console.log("formatId ::--> ", formatId);
   console.log("documentId ::--> ", documentId);
   console.log("isLoading ::--> ", isLoading);
@@ -51,6 +56,7 @@ export default function LogbookReportViewComponent({
   const [errorOpen, setErrorOpen] = useState(false); // To control error messages
   const [snackbarText, setSnackbarText] = useState(""); // Text for snackbar messages
   const [snackbarSeverity, setsnackbarSeverity] = useState(""); // Severity level of snackbar messages
+  const [attachmentData, setAttachmentData] = useState(null);
 
   console.log("tenentUserData : ", tenentUserData);
 
@@ -59,6 +65,8 @@ export default function LogbookReportViewComponent({
     extendTokenExpiration(); // Keeps the user's session active.
 
     async function fetchData() {
+      const files = await getAttachmentsByTransactionId(gridData.transactionId);
+      setAttachmentData(files);
       setShowDataGrid(true); // Show loading indicator.
       let data = await getAllCellInfoByFormNameAndVersion(
         gridData.formName, // Get data for the specific form name.
@@ -80,7 +88,7 @@ export default function LogbookReportViewComponent({
       }
     }
     fetchData(); // Call the function to fetch data.
-  }, [gridData.formName, gridData.formversion]); // Run when form name or version changes.
+  }, [gridData.formName, gridData.formversion, gridData]); // Run when form name or version changes.
 
   const handleClose = (event, reason) => {
     // This function hides the (Snackbar) error message when we click on it.
@@ -123,6 +131,7 @@ export default function LogbookReportViewComponent({
 
   // This function decides what to show in each cell based on its type.
   const renderContent = (elem) => {
+    console.log("elem --::-- ", elem.fieldType, " --::-- ", elem.cellId);
     if (elem.fieldType === "Image") {
       // If the field type is "Image", show an image.
       return (
@@ -132,6 +141,29 @@ export default function LogbookReportViewComponent({
           width={elem.imgWidth} // Set the width of the image.
           alt="logo" // Alternate text for the image.
         />
+      );
+    } else if (elem.fieldType === "File" && elem.editable === false) {
+      return (
+        <>
+          <FileDownloadComponent
+            byteArray={elem?.fileContent}
+            fileNamePath={elem?.imagePath}
+          />
+        </>
+      );
+    } else if (elem.fieldType === "File" && elem.editable === true) {
+      const file = attachmentData.find((file) => file.cellId === elem.cellId);
+      return (
+        <>
+          {file?.fileContent ? (
+            <FileDownloadComponent
+              byteArray={file?.fileContent}
+              fileNamePath={file?.fileName}
+            />
+          ) : (
+            elem.aliasId
+          )}
+        </>
       );
     } else if (elem.editable) {
       // If the field is editable, show the value or aliasId.
@@ -178,18 +210,27 @@ export default function LogbookReportViewComponent({
                 {/* Displaying report metadata */}
                 <Grid item xs={3}>
                   <Typography>
-                  <span style={{ fontWeight: "600" }}>Version Number:</span>  <span>{gridData.formversion}</span> 
+                    <span style={{ fontWeight: "600" }}>Version Number:</span>{" "}
+                    <span>{gridData.formversion}</span>
                   </Typography>
                 </Grid>
                 <Grid item xs={3}>
-                  <Typography> <span style={{ fontWeight: "600" }}>Format Id:</span> {formatId}</Typography>
-                </Grid>
-                <Grid item xs={3}>
-                  <Typography> <span style={{ fontWeight: "600" }}>Document Id:</span> {documentId}</Typography>
+                  <Typography>
+                    {" "}
+                    <span style={{ fontWeight: "600" }}>Format Id:</span>{" "}
+                    {formatId}
+                  </Typography>
                 </Grid>
                 <Grid item xs={3}>
                   <Typography>
-                  <span style={{ fontWeight: "600" }}>Timestamp:</span>
+                    {" "}
+                    <span style={{ fontWeight: "600" }}>Document Id:</span>{" "}
+                    {documentId}
+                  </Typography>
+                </Grid>
+                <Grid item xs={3}>
+                  <Typography>
+                    <span style={{ fontWeight: "600" }}>Timestamp:</span>
                     {console.log("My Date : ", gridData?.transactionTimestamp)}
                     {gridData?.transactionTimestamp
                       ? formatDatetime(gridData.transactionTimestamp) // Format the timestamp.
