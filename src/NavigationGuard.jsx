@@ -18,35 +18,17 @@ const NavigationGuard = () => {
   const handleBeforeUnload = useCallback((event) => {
     event.preventDefault();
     event.returnValue = "Are you sure you want to leave this page?";
+
+    if(sessionStorage.getItem("pathName").toLowerCase() !== window.location.pathname.toLowerCase()){
+      sessionStorage.removeItem("pathName");
+      sessionStorage.removeItem("lastState");
+    }
   }, []);
-
-
-  useEffect(() => {
-    if(!window.history.state.key){
-     window.addEventListener("beforeunload", handleBeforeUnload);
-     console.log("Navigation UseEffect Without props called");
-    }
-    return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-    }
-    
-    
-  },[])
 
   useEffect(() => {
     console.log("Current location:", location.pathname);
-   
-
-    //if there is no props then only add event listener for beforeunload
-    if(!window.history.state.key){
-      
-      return;
-    }
-
-    console.log("Navigation UseEffect With props called");
-    
-
-
+    console.log("Navigation UseEffect called");
+    sessionStorage.setItem("pathName", location.pathname);
     if (!sessionStorage.getItem("lastState")) {
       sessionStorage.setItem("lastState", "1");
     } else {
@@ -70,7 +52,7 @@ const NavigationGuard = () => {
     // Prevent immediate back navigation
     window.history.pushState(window.history.state, "", location.pathname);
     console.log('State has been pushed : ',window.history.state)
-    // sessionStorage.setItem("pathName", location.pathname);
+   
     sessionStorage.setItem("currentHash",window.history.state.key);
 
     console.log('A new state is getting pushed  in the history stack......')

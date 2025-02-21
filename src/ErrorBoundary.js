@@ -21,11 +21,16 @@ class ErrorBoundary extends Component {
     handleReload = () => {
         this.setState({ hasError: false });
         window.location.reload();
+        sessionStorage.removeItem("pathName");
+      sessionStorage.removeItem("lastState");
+        
     };
 
     handleGoHome = () => {
         this.setState({ hasError: false });
         this.props.navigate(-1);  // Navigate Back
+        sessionStorage.removeItem("pathName");
+      sessionStorage.removeItem("lastState");
         setTimeout(() => {
             window.location.reload();
         }, 10);
