@@ -840,7 +840,7 @@ export default function SelfJobCreation() {
                     <Fieldset
                       className="fieldSetStyle"
                       style={{ marginTop: "0rem" }}
-                      legend="Logbook Info"
+                      legend="Workspace Info"
                     >
                       {logBookProps.map((element, index) => (
                         <Fragment key={index}>

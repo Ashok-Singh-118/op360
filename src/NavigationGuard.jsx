@@ -20,9 +20,33 @@ const NavigationGuard = () => {
     event.returnValue = "Are you sure you want to leave this page?";
   }, []);
 
+
+  useEffect(() => {
+    if(!window.history.state.key){
+     window.addEventListener("beforeunload", handleBeforeUnload);
+     console.log("Navigation UseEffect Without props called");
+    }
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    }
+    
+    
+  },[])
+
   useEffect(() => {
     console.log("Current location:", location.pathname);
-    console.log("Navigation UseEffect called");
+   
+
+    //if there is no props then only add event listener for beforeunload
+    if(!window.history.state.key){
+      
+      return;
+    }
+
+    console.log("Navigation UseEffect With props called");
+    
+
+
     if (!sessionStorage.getItem("lastState")) {
       sessionStorage.setItem("lastState", "1");
     } else {
