@@ -25,10 +25,40 @@ const NavigationGuard = () => {
     }
   }, []);
 
+
   useEffect(() => {
     console.log("Current location:", location.pathname);
     console.log("Navigation UseEffect called");
     sessionStorage.setItem("pathName", location.pathname);
+
+    if (Boolean(sessionStorage.getItem("dialogOpen") ?? false))
+    {
+      sessionStorage.removeItem("dialogOpen");
+      window.history.pushState(window.history.state, "", location.pathname);
+      // if(sessionStorage.getItem("lastState")){
+      // let count = parseInt(sessionStorage.getItem("lastState"), 10);
+      // sessionStorage.setItem("lastState", (count - 1).toString());
+      // }
+
+    }
+
+
+    if ((Boolean(sessionStorage.getItem("dialogOpen") ?? false)  && window.history.state.key === sessionStorage.getItem("currentHash") )) {
+      // Handle case where dialog is open
+      console.log('User has bypassed previous dialog and is trying to access the page directly......')
+      navigate(-1);
+      return;
+  }
+
+  if(window.history.state.key !== sessionStorage.getItem("currentHash"))
+  {
+    console.log('Current Hash : ',window.history.state.key)
+    console.log('Previous Hash : ',sessionStorage.getItem("currentHash"))
+    console.log('Current Hash is not same as the previous hash......')
+    sessionStorage.removeItem("lastState");
+  }
+  
+    sessionStorage.removeItem("dialogOpen");
     if (!sessionStorage.getItem("lastState")) {
       sessionStorage.setItem("lastState", "1");
     } else {
@@ -70,6 +100,7 @@ const NavigationGuard = () => {
 
   // Confirm Leave - Navigate back
   const handleConfirmLeave = useCallback(() => {
+    sessionStorage.removeItem("dialogOpen");
     console.log("Leave called");
     setVisible(false);
 
@@ -86,6 +117,7 @@ const NavigationGuard = () => {
 
   // Cancel Navigation
   const handleCancel = useCallback(() => {
+    sessionStorage.removeItem("dialogOpen");
     setVisible(false);
     window.history.pushState(window.history.state, "", location.pathname);
   }, [location.pathname]);
@@ -113,6 +145,10 @@ const NavigationGuard = () => {
   return (
     <Dialog
       visible={visible}
+      onShow={() => {console.log("Dialog shown")
+        sessionStorage.setItem("dialogOpen", "true");
+      }
+      }
       onHide={handleCancel}
       header="Confirm Navigation"
       modal
