@@ -2074,7 +2074,7 @@ export default function CardDataView({ products, header, userType }) {
                           sx={{
                             fontWeight: "600", // Set font weight
                             fontSize: "0.8rem", // Set font size
-                            width: "18rem", // Set width for the job name
+                            width: "auto", // Set width for the job name
                           }}
                         >
                           {product.jobName} {/* Display job name */}
@@ -2082,7 +2082,10 @@ export default function CardDataView({ products, header, userType }) {
                       </MuiTooltip>
                     </div>
                   </Grid>
-                  <Grid item xs={6}>
+                  <Grid container xs={6} direction="column" // Arrange child components in a column
+                justifyContent="center" // Center child components vertically
+                alignItems="center" // Center child components horizontally
+                >
                     {" "}
                     {/*Take up 6 columns in the grid layout*/}
                     <div
