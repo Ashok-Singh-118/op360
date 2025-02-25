@@ -280,7 +280,7 @@ const handleTerminateJobConfirm=()=>{
               <TableCell align="center" className="MuiDatatableTableHeader">
                 <Tooltip
                   title={
-                    isMobile || isTab ? "Schedule Start Time vs Stop Time" : ""
+                    isMobile || isTab ? "Schedule Start vs Stop" : ""
                   }
                   placement="top"
                 >
@@ -291,7 +291,7 @@ const handleTerminateJobConfirm=()=>{
                         : "MuiDatatableTableHeader-Font"
                     }
                   >
-                    Schedule Start Time vs Stop Time
+                    Schedule Start vs Stop
                   </Typography>
                 </Tooltip>
               </TableCell>
@@ -664,14 +664,31 @@ const handleTerminateJobConfirm=()=>{
                     >
                       {/* If actiivity status is review started then show cloud download icon to download the file */}
                       {row.jobStatus === "Started" && (
-                        <IconButton
-                          size="small"
-                          variant="contained"
-                          sx={{ background: "#fff0f3" }}
-                          onClick={() => handleTerminateJobDialog(row)}
-                        >
-                          <StopIcon sx={{ color: "#ff5a5f" }} />
-                        </IconButton>
+                        // <IconButton
+                        //   size="small"
+                        //   variant="contained"
+                        //   sx={{ background: "#fff0f3" }}
+                        //   onClick={() => handleTerminateJobDialog(row)}
+                        // >
+                        //   <StopIcon sx={{ color: "#ff5a5f" }} />
+                        // </IconButton>
+                        <MuiTooltip title="Abort Job" placement="right">
+            <PrimeReactButton
+              icon="pi pi-ban"
+              rounded
+              text
+              raised
+              severity="danger"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#fce4ec",
+              }}
+            />
+          </MuiTooltip>
+ 
                       )}
                     </TableCell>
                   </TableRow>
@@ -775,7 +792,7 @@ const handleTerminateJobConfirm=()=>{
                     }}
                     className="Expanded-MuiDatatableTableHeader"
                   >
-                    Log book
+                    Workspace
                   </TableCell>
                   <TableCell
                     sx={{
@@ -786,7 +803,7 @@ const handleTerminateJobConfirm=()=>{
                     }}
                     className="Expanded-MuiDatatableTableHeader"
                   >
-                    Schedule Start Time vs Stop Time
+                    Schedule Start vs Stop
                   </TableCell>
                   
                   <TableCell
@@ -798,7 +815,7 @@ const handleTerminateJobConfirm=()=>{
                     }}
                     className="Expanded-MuiDatatableTableHeader"
                   >
-                    Actual Start Time vs Stop Time
+                    Actual Start vs Stop
                   </TableCell>
                   {/* <TableCell
                                   sx={{
@@ -1100,7 +1117,7 @@ const handleTerminateJobConfirm=()=>{
                           <MuiTooltip title="Aborted" placement="right">
                             {/* Display  the status using tooltip*/}
                             <PrimeReactButton
-                              icon="pi pi-times"
+                              icon="pi pi-ban"
                               rounded
                               text
                               raised

@@ -86,7 +86,7 @@ export default function ActivityFlow({ job }) {
               ) : activity.actvityStatus === "Aborted" ? (
                 <MuiTooltip title="Aborted" placement="right">
                   <i
-                    className="pi pi-times"
+                    className="pi pi-ban"
                     style={{
                       fontSize: "0.45rem",
                       color: "red",

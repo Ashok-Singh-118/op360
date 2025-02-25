@@ -1,5 +1,5 @@
 import React from 'react';
-import LinearProgress from '@mui/material/LinearProgress';
+import CircularProgress from '@mui/material/CircularProgress';
 import Box from '@mui/material/Box';
 import { Typography } from '@mui/material';
 
@@ -16,25 +16,39 @@ export default function ActivityProgress({ activityList }) {
      * @returns {number} The progress value from 0 to 100
      */
     const progress = () => {
-        return (Math.ceil(activityList.filter((activity)=>activity.actvityStatus==='Completed').length*100/activityList.length))
-    
+        return Math.ceil(
+            (activityList.filter((activity) => activity.actvityStatus === 'Completed').length * 100) / activityList.length
+        );
     };
 
     return (
-        
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-      <Box sx={{ width: '100%', mr: 1 }}>
-        <LinearProgress variant="determinate"  sx={{
-                    borderRadius: "10px",
-                    height: 15, // You can adjust the height of the progress bar here
-                }} value={`${progress()}`} />
-      </Box>
-      <Box sx={{ minWidth: 35 }}>
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          {`${progress()}%`}
-        </Typography>
-      </Box>
-    </Box>
-  
+        <Box sx={{ position: 'relative', display: 'inline-flex' }}>
+            <CircularProgress
+                variant="determinate"
+                value={progress()}
+                sx={{ color: 'primary.main' }}
+                
+            />
+            <Box
+                sx={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}
+            >
+                <Typography
+                    variant="caption"
+                    component="div"
+                    sx={{ color: 'text.secondary' }}
+                >
+                    {`${progress()}%`}
+                </Typography>
+            </Box>
+        </Box>
     );
 }
