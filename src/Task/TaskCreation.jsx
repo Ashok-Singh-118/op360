@@ -1182,6 +1182,7 @@ export default function TaskCreation({ dbTaskDetails }) {
           <InputText
             type="search"
             className="p-inputtext-sm"
+            style={{width:isMobile?"80%":""}}
             onInput={(e) => setGlobalFilter(e.target.value)} // Set global filter on input
             placeholder="Keyword Search" // Input placeholder
           />
@@ -1963,7 +1964,8 @@ export default function TaskCreation({ dbTaskDetails }) {
                     style={{ flexBasis: "50rem" }} // Set the flex basis for the stepper
                     orientation="horizontal" // Ensure the steps are linear
                     // orientation={isMobile ? "vertical" : "horizontal"}
-                    className="forBorderRadius" // Class for custom styling
+                    className={isMobile?"forBorderRadius MobileViewStepper":"forBorderRadius" } // Class for custom styling
+                    headerPosition="top"
                     activeIndex={activeStep} // Set the current active step
                   >
                     <StepperPanel header="Task Creation">
@@ -2182,16 +2184,21 @@ export default function TaskCreation({ dbTaskDetails }) {
                               marginTop: "0", // No top margin
                               padding: "0", // No padding
                               marginBottom: "1rem", // Bottom margin for spacing
+                              
+
                             }}
+                            className={isMobile?"noPadding":""}
                           >
                             <Grid
                               container
                               style={{
                                 marginTop: "0", // No top margin
                                 padding: "0", // No padding
-                                marginBottom: "1rem", // Bottom margin for spacing
+                                marginLeft:"auto",
+                                marginRight:"2rem",
+                                marginBottom: isMobile?0:"1rem", // Bottom margin for spacing
                               }}
-                              spacing={2} // Spacing between grid items
+                              //spacing={2} // Spacing between grid items
                             >
                               <Grid
                                 sx={{

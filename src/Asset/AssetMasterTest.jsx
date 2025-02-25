@@ -220,7 +220,8 @@ const AssetMasterTest = () => {
           className="p-button-danger disabledFocus" // CSS classes for styling
           rounded // Rounded style for the button
           text // Text button style
-          raised // Raised button style
+          outlined
+          raised={isMobile?false:true} // Raised button style
           onClick={() => {
             // Function to handle button click
             console.log("Asset GroupId ", rowData.groupId); // Log the group ID (for debugging)
@@ -405,7 +406,7 @@ const AssetMasterTest = () => {
                                     xs={12}
                                     sx={{
                                       padding: "0.5rem",
-                                      background: "#eceff1",
+                                      background: "#EFF3EA",
                                     }}
                                   >
                                     <Grid xs={9} sx={{ display: "flex" }}>

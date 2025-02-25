@@ -31,7 +31,7 @@ import Typography from "@mui/material/Typography"; // Component for text styling
 import { Button as PrimeReactButton } from "primereact/button"; // Button component from PrimeReact, renamed to PrimeReactButton
 import React, { useEffect, useState } from "react"; // Importing React and useState hook
 import LViewWithProps from "../Logbook/View/LViewWithProps"; // Importing a component for viewing logs with props
-
+import EngineeringIcon from '@mui/icons-material/Engineering';
 // Importing additional icons from Material-UI
 // import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'; // Icon for upward arrow, currently commented out
 import CancelIcon from "@mui/icons-material/Cancel"; // Icon for cancel action
@@ -166,7 +166,7 @@ const handleTerminateJobConfirm=()=>{
 }
   //Function to expand a job and display it's activities
   const handleRowClick = (row) => {
-    console.log("Handle row click")
+    console.log("Handle row click",row)
     setOpenrow(row);
     setOpenrowdialog(true)
   };
@@ -245,7 +245,7 @@ const handleTerminateJobConfirm=()=>{
                 className="MuiDatatableTableHeader"
               ></TableCell>
 
-              <TableCell align="center" className="MuiDatatableTableHeader">
+              <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"10rem"}}>
                 <Typography className="MuiDatatableTableHeader-Font">
                   Job Name
                 </Typography>
@@ -357,9 +357,11 @@ const handleTerminateJobConfirm=()=>{
                           style={{
                             height: "2.2rem",
                             width: "2.2rem",
-                            cursor: "default",
+                            cursor: "pointer",
                             boxShadow: "none",
                             background: "#e3f2fd",
+                            
+                          
                           }}
                           aria-label="Filter"
                         />
@@ -379,10 +381,8 @@ const handleTerminateJobConfirm=()=>{
                             justifyContent: "center",
                           }}
                         >
-                          <Chip
-                            size={isMobile || isTab ? "small" : ""}
-                            label={row.jobName}
-                          ></Chip>
+                          
+                          <Typography sx={{fontWeight:600,fontSize:"0.95rem"}}>{row.jobName}</Typography>
                           {/* Show the job name in a chip */}
                           {row.task.activityList.find(
                             (act) => act.enforce === true
@@ -697,14 +697,23 @@ const handleTerminateJobConfirm=()=>{
             setOpenrowdialog(false);
             setOpenrow(null);
           }}
+          
+          header={<>
+          <div style={{display:"flex",alignItems:"center",marginLeft:"1rem",columnGap:"0.5rem"}}>
+          <EngineeringIcon sx={{fontSize:"1rem"}}/>
+          <Typography sx={{fontWeight:600,fontSize:"0.9rem"}}>{openrow?.jobName}</Typography>
+          </div>
+          </>}
+          style={{ width: isMobile || isTab ? "100%" : "80%",zIndex:'300' }}
         >
           {/* collapsible table which contains the details of the activities
            * for the expanded job
            */}
            {openrow &&
-          <Box sx={{ margin: 0 }}>
+          <Box sx={{ margin: 0,padding:0 }}>
              
-            <Table size="small" aria-label="purchases">
+            <Table size="small" aria-label="purchases"sx={{border:"1px solid #e0e0e0"}}
+            >
               {/* Display the table headers */}
               <TableHead>
                 <TableRow
@@ -779,15 +788,7 @@ const handleTerminateJobConfirm=()=>{
                   >
                     Schedule Start Time vs Stop Time
                   </TableCell>
-                  {/* <TableCell
-                                  sx={{
-                                    ...styles.activityHead,
-                                    ...styles.typography,
-                                    width: "14%",
-                                  }}
-                                >
-                                  Schedule Stop Time
-                                </TableCell> */}
+                  
                   <TableCell
                     sx={{
                       //...styles.activityHead,
@@ -1206,8 +1207,9 @@ const handleTerminateJobConfirm=()=>{
                 ))}
               </TableBody>
             </Table>
-           
+           <div style={{border:"1px solid #e0e0e0",marginTop:"1rem"}}>
             <ActivityFlow job={openrow}/>
+            </div>
           </Box>
 }
         </Dialog>

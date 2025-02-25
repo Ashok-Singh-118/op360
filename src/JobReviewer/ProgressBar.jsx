@@ -26,7 +26,7 @@ export default function ActivityProgress({ activityList }) {
       <Box sx={{ width: '100%', mr: 1 }}>
         <LinearProgress variant="determinate"  sx={{
                     borderRadius: "10px",
-                    height: 10, // You can adjust the height of the progress bar here
+                    height: 15, // You can adjust the height of the progress bar here
                 }} value={`${progress()}`} />
       </Box>
       <Box sx={{ minWidth: 35 }}>

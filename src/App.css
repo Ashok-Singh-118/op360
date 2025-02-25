@@ -36,10 +36,11 @@ body{
   .pageHeader{
     position: relative;
   }
+  /*Primereact Stepper */
   .forBorderRadius.p-stepper .p-stepper-panels{
     border-radius: 1rem;
   }
-
+ 
 
 
 
@@ -556,6 +557,11 @@ background-color: rgb(255, 0, 0) !important;
   .MuiTabPanel-root {
     padding: 0.8rem 0 !important ;
   }
+  .p-stepper-header .p-stepper-action{
+    display: inline-grid;
+    justify-items: center;
+  }
+
 }
 
 
