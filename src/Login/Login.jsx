@@ -201,7 +201,7 @@ function Login() {
     )?.pageUrl;
 
     if (requiredPage) {
-      navigate(requiredPage,{replace:true});
+      navigate(requiredPage, { replace: true });
       await updateLastLogin(loggedIn);
     } else {
       navigate("/workflow/userprofile");
@@ -551,7 +551,7 @@ function Login() {
                           <Typography fontSize={".95rem"} whiteSpace={"nowrap"}>
                             Tenant :{" "}
                           </Typography>
-                          <Chip
+                          {/* <Chip
                             label={`${tenant}`}
                             variant="outlined"
                             size="small"
@@ -575,6 +575,27 @@ function Login() {
                               }
                             }} // Action for cross icon click
                             deleteIcon={<CloseIcon color="red" />} // Cross icon
+                          /> */}
+                          <Chip
+                            label={tenant}
+                            variant="outlined"
+                            size="small"
+                            sx={{ marginLeft: "10px" }}
+                            onClick={async () => {
+                              await fetchUserWiseTenant();
+                              if (multipleTenants?.length > 0) {
+                                setTenantDialogOpen(true);
+                              }
+                            }}
+                            onDelete={async () => {
+                              localStorage.removeItem("savedTenant");
+                              setTenant(null); // Remove the chip by clearing the tenant state
+                              await fetchUserWiseTenant();
+                              if (multipleTenants?.length > 0) {
+                                setTenantDialogOpen(true);
+                              }
+                            }}
+                            deleteIcon={<CloseIcon />}
                           />
                         </Box>
                         <Tooltip title="Save This Tenant">
@@ -625,7 +646,6 @@ function Login() {
                             onMouseLeave={() => setShowPassword(false)} // Hide password if the mouse leaves the button
                             onTouchStart={() => setShowPassword(true)} // Show password when touched (Mobile)
                             onTouchEnd={() => setShowPassword(false)} // Hide password when touch ends (Mobile)
-
                           >
                             {showPassword ? (
                               <Visibility fontSize="small" />
