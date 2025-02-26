@@ -42,7 +42,7 @@ import MicOffIcon from "@mui/icons-material/MicOff";
 import MicSwitch from "./MicSwitch";
 import ExcelDownloader from "./ExcelDownloader";
 import ScrollToTop from "react-scroll-to-top";
-import { Affix } from "antd";
+import { Affix, Progress } from "antd";
 import CustomScrollBottom from "./CustomScrollBottom";
 const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   console.log("tableForm : ", tableForm);
@@ -52,6 +52,9 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   const [snackbarSeverity, setsnackbarSeverity] = useState("success"); // Severity level for the snackbar (success, error, etc.)
   const [snackbarOpen, setSnackbarOpen] = useState(false); // Boolean to control snackbar visibility
   const [showCreation, setShowCreation] = useState(false); // State to control visibility of creation form
+ 
+  const [loadingPercentage, setLoadingPercentage] = useState(0);
+
   const [sheetList, setSheetList] = useState([]); // State for storing sheet list
   const [selectedSheet, setSelectedSheet] = useState(null); // State for selected sheet
   const [allSheet, setAllSheet] = useState(null);
@@ -121,7 +124,9 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   }, [sheetDetails]);
 
   useEffect(() => {
+   
     if (allSheet && selectedSheet != null && allSheet[selectedSheet]) {
+      console.log('Second useEffect called')
       const qwerty = allSheet[selectedSheet].flatMap((form) =>
         form.cellInfo.map((cell) => cell.cellId)
       );
@@ -174,7 +179,9 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       setDisable(false);
       setExistingForm(null);
       getFormdetailsByFormName(selectedSheet);
+      console.log('Second useEffect completed')   
     }
+   
   }, [selectedSheet, allSheet]);
   function compactArray(inputArray) {
     // Parse the input to extract row and column numbers
@@ -219,41 +226,101 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     return Number(parts[2]); // Convert the second part to a number and return
   }
 
-  const getCellDetailsByFormNameandVersion = async () => {
-    if (tableForm !== null) {
-      const AllCellData = await getAllCellInfoByFormNameAndVersion(
-        tableForm.formName,
-        tableForm.versionNumber
-      );
-      console.log("inital Table sheet data : ", AllCellData);
-      if (AllCellData === null || AllCellData.length === 0) {
-        setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
-        setSnackbarText("No Cell Found"); // Set success message for snackbar
-        setSnackbarOpen(true);
-
-        return;
-      }
-      const updatedData = AllCellData.map((entry) => {
-        const { cellData, ...rest } = entry;
-        return { ...rest, cellInfo: cellData };
+  const updateLoadingPercentage = (progress) => {
+    return new Promise((resolve) => {
+      setLoadingPercentage((prev) => {
+        const newProgress = Math.max(prev, progress);
+        console.log("Updated Progress: ", newProgress);
+        resolve(); // Resolve once state update is queued
+        return newProgress;
       });
-
-      console.log("Table sheet data : ", updatedData);
-      console.log("Actual Object  : ", tableForm);
-      const group_array = tableForm?.userGroup?.split(",");
-      console.log("Group Array : ", group_array);
-      setDepartment(tableForm?.department);
-      setTextAreaValue(tableForm?.saveSQL);
-      setGroup(group_array);
-      setDocumentId(tableForm?.documentId);
-      setformatID(tableForm?.formatID);
-      setDisable(true);
-      setExistingForm(tableForm);
-      setSheetDetails(updatedData);
-      setSelectedSheet(tableForm?.formName);
-      setIsPublicAccess(tableForm?.publicAccess);
-    }
+    });
   };
+  
+  
+
+  const getCellDetailsByFormNameandVersion = async () => {
+  if (tableForm !== null) {
+    console.log("First UseEffect called");
+
+    let isFetching = true;
+    const timeouts = [];
+
+    // Smooth transition from 0% → 50%
+    timeouts.push(setTimeout(() => isFetching && setLoadingPercentage(20), 200));
+    timeouts.push(setTimeout(() => isFetching && setLoadingPercentage(35), 400));
+    timeouts.push(setTimeout(() => isFetching && setLoadingPercentage(50), 600));
+
+    // Fetch data
+    const AllCellData = await getAllCellInfoByFormNameAndVersion(
+      tableForm.formName,
+      tableForm.versionNumber
+    );
+
+    isFetching = false;
+    timeouts.forEach(clearTimeout); // Cancel pending timeouts if API was fast
+
+    console.log("Initial Table sheet data: ", AllCellData);
+
+    if (!AllCellData || AllCellData.length === 0) {
+      setsnackbarSeverity("error");
+      setSnackbarText("No Cell Found");
+      setSnackbarOpen(true);
+      setLoadingPercentage(100);
+      setTimeout(() => setLoadingPercentage(0), 1000);
+      return;
+    }
+
+    let updatedData = [];
+    setLoadingPercentage((prev) => Math.max(prev, 50));
+
+    for (let i = 0; i < AllCellData.length; i++) {
+      const { cellData, ...rest } = AllCellData[i];
+      updatedData.push({ ...rest, cellInfo: cellData });
+    
+      const progress = 50 + Math.floor(((i + 1) / AllCellData.length) * 40);
+    
+      await updateLoadingPercentage(progress); // Ensure state update is processed
+    
+      await new Promise((resolve) => setTimeout(resolve, 50)); // Add delay for UI refresh
+    
+      console.log("Next Loop started");
+    }
+    
+    
+
+    console.log("Table sheet data: ", updatedData);
+    console.log("Actual Object: ", tableForm);
+
+    const group_array = tableForm?.userGroup?.split(",");
+
+    setDepartment(tableForm?.department);
+    setTextAreaValue(tableForm?.saveSQL);
+    setGroup(group_array);
+    setDocumentId(tableForm?.documentId);
+    setformatID(tableForm?.formatID);
+    setDisable(true);
+    setExistingForm(tableForm);
+    setSheetDetails(updatedData);
+    setSelectedSheet(tableForm?.formName);
+    setIsPublicAccess(tableForm?.publicAccess);
+
+    // Smoothly transition to 100% after completion
+    setTimeout(() => {
+      setLoadingPercentage((prev) => (prev < 100 ? 100 : prev));
+    }, 500);
+    
+    setTimeout(() => {
+      setLoadingPercentage(0);
+    }, 3000);
+    
+
+    console.log("First useEffect completed");
+  }
+};
+
+  
+  
 
   const getFormdetailsByFormName = async (selectedSheet) => {
     const form = await getFormDetailbyFormName(selectedSheet);
@@ -567,6 +634,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
         className={className}
         style={{ background: "#DBE0E9", padding: "0.4rem 1.25rem" }}
       >
+       
         <div className="flex align-items-center gap-2">
           <HomeIcon
             style={{ cursor: "pointer" }}
@@ -619,9 +687,10 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   };
   return (
     <>
+    
       {!showCreation ? (
         <Container sx={{ margin: "auto 70px", maxWidth: "95% !important" }}>
-          {sheetDetails.length === 0 && tableForm !== null && (
+          {/* {sheetDetails.length === 0 && tableForm !== null && (
             <div
               style={{
                 display: "flex",
@@ -631,7 +700,11 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
             >
               <CircularProgress size="3rem" />
             </div>
-          )}
+          )} */}
+            {loadingPercentage > 0 && (
+  <Progress percent={loadingPercentage} status={loadingPercentage === 100 ? "success" : "active"} />
+)}
+
           {!isFileUploaded && tableForm === null ? (
             // Show file upload component if no file uploaded
             <FileUpload
