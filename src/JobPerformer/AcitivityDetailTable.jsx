@@ -39,6 +39,7 @@ import {
   useTheme
 } from "@mui/material"; // Importing Material-UI components
 import AddCircleIcon from "@mui/icons-material/AddCircle"; //Mui's circle icon
+import { formatDatetime } from "../JobAssign/helper"; // Helper function to format datetime
 
 // Importing styled-components for custom styling
 import { styled } from "@mui/material/styles"; // Function for creating styled components
@@ -1002,7 +1003,6 @@ export default function ActivityDetailTable({
                               fontWeight: "100",
                               color: "gray",
                               whiteSpace: "pre-line",
-                              maxWidth: "9rem",
                             }}
                           >
                             {row.jobname}
@@ -1024,7 +1024,6 @@ export default function ActivityDetailTable({
                                     fontWeight: "80",
                                     color: "gray",
                                     whiteSpace: "pre-line",
-                                    maxWidth: "9rem",
                                   }}
                                 >
                                   {row.activityName}
@@ -1046,7 +1045,7 @@ export default function ActivityDetailTable({
                                 color: "gray",
                               }}
                             >
-                              {row.scheduledStartTime}
+                              {formatDatetime(row.scheduledStartTime)}
                             </p>
                             <p
                               style={{
@@ -1057,7 +1056,7 @@ export default function ActivityDetailTable({
                                 color: "gray",
                               }}
                             >
-                              {row.scheduledEndTime}
+                              {formatDatetime(row.scheduledEndTime)}
                             </p>
                           </>
                         }
@@ -1081,21 +1080,7 @@ export default function ActivityDetailTable({
                               </Typography>
                             }
                             size="small"
-                            color={
-                              //the color of the chip is changed based on activity status
-                              row.activityStatus.toLowerCase() === "started"
-                                ? "success"
-                                : row.activityStatus.toLowerCase() ===
-                                  "review start"
-                                ? "primary"
-                                : row.activityStatus.toLowerCase() ===
-                                  "sent for approval"
-                                ? "success"
-                                : row.activityStatus.toLowerCase() ===
-                                  "rejected"
-                                ? "error"
-                                : "default"
-                            }
+                            
                           ></Chip>
                         }
                       </TableCell>

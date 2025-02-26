@@ -29,9 +29,9 @@ import TableHead from "@mui/material/TableHead"; // Component for table headers
 import TableRow from "@mui/material/TableRow"; // Component for individual table rows
 import Typography from "@mui/material/Typography"; // Component for text styling
 import { Button as PrimeReactButton } from "primereact/button"; // Button component from PrimeReact, renamed to PrimeReactButton
-import React, { useState } from "react"; // Importing React and useState hook
+import React, { useEffect, useState } from "react"; // Importing React and useState hook
 import LViewWithProps from "../Logbook/View/LViewWithProps"; // Importing a component for viewing logs with props
-
+import EngineeringIcon from '@mui/icons-material/Engineering';
 // Importing additional icons from Material-UI
 // import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'; // Icon for upward arrow, currently commented out
 import CancelIcon from "@mui/icons-material/Cancel"; // Icon for cancel action
@@ -40,7 +40,7 @@ import PersonIcon from "@mui/icons-material/Person"; // Icon representing a pers
 import SearchIcon from "@mui/icons-material/Search"; // Icon for search action
 import { useNavigate } from "react-router-dom"; // Hook for navigation in React Router
 import { deriveInitials } from "../JobPerformer/JobHelper"; // Function to derive initials from a name
-
+import VisibilityIcon from '@mui/icons-material/Visibility';
 // Importing API function for updating job and activity
 import {
   updateJobAndActivity, // Function to update job and activity information
@@ -53,6 +53,7 @@ import { formatDatetime } from "../JobAssign/helper"; // Function to format date
 import { decryptTokenId } from "../helper/AuthService"; // Function to decrypt token IDs
 import ActivityProgress from "./ProgressBar"; // Component for displaying activity progress
 import JobTerminationDialog from "./JobTerminationDialog";
+import ActivityFlow from "./ActivityFlow";
 
 // Defining styles for various components using a styles object
 const styles = {
@@ -87,7 +88,9 @@ export default function ApproveTable({
   renderTrigger, //prop to call useEffect on change
   setRenderTrigger, //prop to change render trigger
 }) {
-  const [openRows, setOpenRows] = useState(Array(rows.length).fill(false)); //State to  track which rows are open
+  const [openrow, setOpenrow] = useState(null); //State to  track which rows are open
+  const [openrowdialog, setOpenrowdialog] = useState(false); //State to  track which rows are open
+  
   const [remarks, setRemarks] = useState(null); //State to hold remarks
   const [openDialog, setOpenDialog] = useState(false); //state  to track dialog visibility
   const [jobHandleConfirm, setJobHandleConfirm] = useState(null); //state to hold the job to update after confirm is clicked through popup
@@ -162,40 +165,10 @@ const handleTerminateJobConfirm=()=>{
   setTerminateJob(null)
 }
   //Function to expand a job and display it's activities
-  const handleRowClick = (index) => {
-    const newRows = Array(rows.length).fill(false); // Create a new array to track the open/closed state of each row, initialized to false
-    let newOpenRows = null;
-    newOpenRows = openRows.length === 0 ? newRows : openRows; // Initialize newOpenRows; if there are no currently open rows, use the newRows array
-    newOpenRows = newOpenRows.map((row, i) => (i === index ? !row : false));
-    let timeline = []; // Initialize an empty array to hold the timeline of activities
-
-    rows[index].task.activityList.forEach((item) => {
-      // Iterate over the activityList of the clicked job
-      const sequence = item.sequence; // Extracting sequence from activityId
-      const activityStatus = item.activityStatus;
-      // Check if a sequence object already exists
-      const sequenceObject = timeline.find((obj) => obj.sequence === sequence);
-      if (sequenceObject) {
-        // If sequence object exists, push activity to its activity array
-        sequenceObject.activity.push({
-          activityName: item.activityName,
-          activityStatus: item.actvityStatus,
-        });
-      } else {
-        // If sequence object does not exist, create a new sequence object
-        timeline.push({
-          sequence,
-          activity: [
-            {
-              activityName: item.activityName,
-              activityStatus: item.actvityStatus,
-            },
-          ],
-        });
-      }
-    });
-    setTimelineEvent(timeline);
-    setOpenRows(newOpenRows);
+  const handleRowClick = (row) => {
+    console.log("Handle row click",row)
+    setOpenrow(row);
+    setOpenrowdialog(true)
   };
   
   //Function to approve or reject a job
@@ -216,7 +189,7 @@ const handleTerminateJobConfirm=()=>{
   };
 
   return (
-    <Box >
+    <Box>
       {/* Main container for the job details section */}
       <Box
         sx={{
@@ -228,7 +201,9 @@ const handleTerminateJobConfirm=()=>{
         }}
       >
         {/* Typography component for the section title */}
-        <Typography sx={{ fontSize: "1rem", fontWeight: "bold", marginLeft: "1rem", }}>
+        <Typography
+          sx={{ fontSize: "1rem", fontWeight: "bold", marginLeft: "1rem" }}
+        >
           Job Details
         </Typography>
         <TextField
@@ -251,22 +226,28 @@ const handleTerminateJobConfirm=()=>{
       {/* Table container to display the job details table */}
       <TableContainer
         //component={Paper}
-        sx={{ border: "1px solid #e0e0e0", boxShadow: "none", maxHeight: 1000 ,scrollbarWidth: 'none'}}
+        sx={{
+          border: "1px solid #e0e0e0",
+          boxShadow: "none",
+          maxHeight: 1000,
+          scrollbarWidth: "none",
+        }}
         // style the table
       >
         {/* collapsible table */}
         <Table aria-label="collapsible table" stickyHeader>
-        {!filteredRows?.length>0&& 
-            <caption>No data available</caption>
-            }
+          {!filteredRows?.length > 0 && <caption>No data available</caption>}
           {/* Table header */}
           <TableHead>
             <TableRow>
-              <TableCell align="center" className="MuiDatatableTableHeader"></TableCell>
+              <TableCell
+                align="center"
+                className="MuiDatatableTableHeader"
+              ></TableCell>
 
-              <TableCell align="center" className="MuiDatatableTableHeader">
+              <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"10rem"}}>
                 <Typography className="MuiDatatableTableHeader-Font">
-                  Job Name 
+                  Job Name
                 </Typography>
               </TableCell>
               <TableCell align="center" className="MuiDatatableTableHeader">
@@ -275,9 +256,14 @@ const handleTerminateJobConfirm=()=>{
                 </Typography>
               </TableCell>
               <TableCell align="center" className="MuiDatatableTableHeader">
-
-                <Typography className={isMobile||isTab ?"MuiDatatableTableHeader-Font ellipsisText":"MuiDatatableTableHeader-Font"}>
-                Tag Name
+                <Typography
+                  className={
+                    isMobile || isTab
+                      ? "MuiDatatableTableHeader-Font ellipsisText"
+                      : "MuiDatatableTableHeader-Font"
+                  }
+                >
+                  Tag Name
                 </Typography>
               </TableCell>
               <TableCell align="center" className="MuiDatatableTableHeader">
@@ -290,12 +276,23 @@ const handleTerminateJobConfirm=()=>{
                   Weekdays
                 </Typography>
               </TableCell>
-              
-              <TableCell align="center" className="MuiDatatableTableHeader" >
-                <Tooltip title={isMobile||isTab?"Schedule Start Time vs Stop Time":""} placement="top">
-                <Typography className={isMobile||isTab ?"MuiDatatableTableHeader-Font ellipsisText":"MuiDatatableTableHeader-Font"}>
-                     Schedule Start Time vs Stop Time	
-                </Typography>
+
+              <TableCell align="center" className="MuiDatatableTableHeader">
+                <Tooltip
+                  title={
+                    isMobile || isTab ? "Schedule Start vs Stop" : ""
+                  }
+                  placement="top"
+                >
+                  <Typography
+                    className={
+                      isMobile || isTab
+                        ? "MuiDatatableTableHeader-Font ellipsisText"
+                        : "MuiDatatableTableHeader-Font"
+                    }
+                  >
+                    Schedule Start vs Stop
+                  </Typography>
                 </Tooltip>
               </TableCell>
 
@@ -305,16 +302,25 @@ const handleTerminateJobConfirm=()=>{
                 </Typography>
               </TableCell>
               <TableCell align="center" className="MuiDatatableTableHeader">
-               
-                <Typography className={isMobile||isTab ?"MuiDatatableTableHeader-Font ellipsisText":"MuiDatatableTableHeader-Font"}>
-                Start Review
+                <Typography
+                  className={
+                    isMobile || isTab
+                      ? "MuiDatatableTableHeader-Font ellipsisText"
+                      : "MuiDatatableTableHeader-Font"
+                  }
+                >
+                  Start Review
                 </Typography>
               </TableCell>
               <TableCell align="center" className="MuiDatatableTableHeader">
-                
-                
-                <Typography className={isMobile||isTab ?"MuiDatatableTableHeader-Font ellipsisText":"MuiDatatableTableHeader-Font"}>
-                Abort Job
+                <Typography
+                  className={
+                    isMobile || isTab
+                      ? "MuiDatatableTableHeader-Font ellipsisText"
+                      : "MuiDatatableTableHeader-Font"
+                  }
+                >
+                  Abort Job
                 </Typography>
               </TableCell>
             </TableRow>
@@ -328,51 +334,97 @@ const handleTerminateJobConfirm=()=>{
                   <TableRow
                     sx={{ "& > *": { borderBottom: "none !important" } }}
                     style={{
-                      backgroundColor: isEvenRow ? "#f5f5f5" : "white",//modify thebackground color based on the row number
+                      backgroundColor: isEvenRow ? "#f5f5f5" : "white", //modify thebackground color based on the row number
                       padding: "10px",
                     }}
                   >
-                    <TableCell sx={styles.tableCell} width="10px" className="MuiDatatableBodyPadding">
+                    <TableCell
+                      sx={styles.tableCell}
+                      width="10px"
+                      className="MuiDatatableBodyPadding"
+                    >
                       <IconButton
                         aria-label="expand row"
                         size="small"
-                        onClick={() => handleRowClick(index)}//Function called to expand the row
+                        onClick={() => handleRowClick(row)} //Function called to expand the row
                       >
-                        {openRows[index] ? (
-                          <KeyboardArrowDownIcon />//change the icon if the row is expanded
-                        ) : (
-                          <KeyboardArrowRightIcon />//change the icon if the row is collapsed
-                        )}
+                        <PrimeReactButton
+                          icon="pi pi-eye"
+                          rounded
+                          text
+                          raised
+                          //size="small"
+                          style={{
+                            height: "2.2rem",
+                            width: "2.2rem",
+                            cursor: "pointer",
+                            boxShadow: "none",
+                            background: "#e3f2fd",
+                            
+                          
+                          }}
+                          aria-label="Filter"
+                        />
                       </IconButton>
                     </TableCell>
-                    <TableCell sx={styles.tableCell} align="center" className="MuiDatatableBodyPadding">
+                    <TableCell
+                      sx={styles.tableCell}
+                      align="center"
+                      className="MuiDatatableBodyPadding"
+                    >
                       <Tooltip title={row.jobID} placement="top">
-                        <div style={{ display: "flex", flexDirection: "row",alignContent:"center",justifyContent: "center"}}>
-                          <Chip size={isMobile||isTab ? "small":""} label={row.jobName}></Chip>
+                        <div
+                          style={{
+                            display: "flex",
+                            flexDirection: "row",
+                            alignContent: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          
+                          <Typography sx={{fontWeight:600,fontSize:"0.95rem"}}>{row.jobName}</Typography>
                           {/* Show the job name in a chip */}
                           {row.task.activityList.find(
                             (act) => act.enforce === true
-                          ) && <Tooltip title="Enforced" placement="right"><Badge variant="dot" color="warning"></Badge></Tooltip>}
-                        {/* Add a badge if any of the activity is enforced */}
+                          ) && (
+                            <Tooltip title="Enforced" placement="right">
+                              <Badge variant="dot" color="warning"></Badge>
+                            </Tooltip>
+                          )}
+                          {/* Add a badge if any of the activity is enforced */}
                         </div>
                       </Tooltip>
                     </TableCell>
-                    <TableCell sx={styles.tableCell} align="center" className="MuiDatatableBodyPadding">
+                    <TableCell
+                      sx={styles.tableCell}
+                      align="center"
+                      className="MuiDatatableBodyPadding"
+                    >
                       <ActivityProgress activityList={row.task.activityList} />
                       {/* Show the progress of the job using prime react's component*/}
                     </TableCell>
-                    <TableCell sx={styles.tableCell} align="center" className="MuiDatatableBodyPadding">
+                    <TableCell
+                      sx={styles.tableCell}
+                      align="center"
+                      className="MuiDatatableBodyPadding"
+                    >
                       {row.groupId === null ? (
                         ""
                       ) : (
-                        <Typography sx={{fontSize:"0.8rem"}}>{row.groupId}</Typography>  
+                        <Typography sx={{ fontSize: "0.8rem" }}>
+                          {row.groupId}
+                        </Typography>
                       )}
                       {/* Show the groupId in a chip if it is not null */}
                     </TableCell>
-                    <TableCell sx={styles.tableCell} align="center" className="MuiDatatableBodyPadding">
+                    <TableCell
+                      sx={styles.tableCell}
+                      align="center"
+                      className="MuiDatatableBodyPadding"
+                    >
                       <Chip
                         size="small"
-                        sx={{textTransform:"capitalize"}}
+                        sx={{ textTransform: "capitalize" }}
                         label={row.priority}
                         color={
                           row.priority.toLowerCase() === "critical"
@@ -382,41 +434,55 @@ const handleTerminateJobConfirm=()=>{
                             : "warning"
                         }
                       />
-                      
+
                       {/* Show the priority in a chip */}
                     </TableCell>
-                    <TableCell sx={styles.tableCell} align="center" className="MuiDatatableBodyPadding">
+                    <TableCell
+                      sx={styles.tableCell}
+                      align="center"
+                      className="MuiDatatableBodyPadding"
+                    >
                       <Chip
                         size="small"
                         //sx={{height:"38px"}}
-                        label={row.weekdays===5?'Except Saturday Sunday':row.weekdays===6?'Except Sunday':'All'}
-                       
+                        label={
+                          row.weekdays === 5
+                            ? "Except Saturday Sunday"
+                            : row.weekdays === 6
+                            ? "Except Sunday"
+                            : "All"
+                        }
                       />
-                      
-                      </TableCell>
-                    
-                    <TableCell sx={styles.tableCell} align="center"  className="MuiDatatableBodyPadding">
-                      
+                    </TableCell>
+
+                    <TableCell
+                      sx={styles.tableCell}
+                      align="center"
+                      className="MuiDatatableBodyPadding"
+                    >
                       <div>
-                                        <p
-                                          style={{
-                                            margin: "0 0 4px 0",
-                                            padding: 0,
-                                          }}
-                                        >
-                                          {/* convert date time to a given format */}
-                                          {formatDatetime(row.scheduledJobStartTime)}
-                                        </p>
-                                        <p style={{ margin: 0, padding: 0 }}>
-                                          {/* convert date time to a given format */}
-                                          {formatDatetime(row.scheduledJobEndTime)}
-                                        </p>
-                                      </div>
+                        <p
+                          style={{
+                            margin: "0 0 4px 0",
+                            padding: 0,
+                          }}
+                        >
+                          {/* convert date time to a given format */}
+                          {formatDatetime(row.scheduledJobStartTime)}
+                        </p>
+                        <p style={{ margin: 0, padding: 0 }}>
+                          {/* convert date time to a given format */}
+                          {formatDatetime(row.scheduledJobEndTime)}
+                        </p>
+                      </div>
                       {/* Function to format datetime */}
                     </TableCell>
 
-                    <TableCell sx={styles.tableCell} align="center" className="MuiDatatableBodyPadding">
-                      
+                    <TableCell
+                      sx={styles.tableCell}
+                      align="center"
+                      className="MuiDatatableBodyPadding"
+                    >
                       <>
                         {/* Display job status using prime react icons. Different icons for different status */}
 
@@ -541,615 +607,94 @@ const handleTerminateJobConfirm=()=>{
                         )}
                       </>
                     </TableCell>
-                    <TableCell sx={styles.tableCell} align="center" className="MuiDatatableBodyPadding">
+                    <TableCell
+                      sx={styles.tableCell}
+                      align="center"
+                      className="MuiDatatableBodyPadding"
+                    >
                       {/* table cell which contains the buttons to approve or reject a job */}
                       {row.reviewStarted &&
                         row.jobStatus !== "Review Started" &&
                         row.jobStatus !== "Completed" &&
                         row.jobStatus !== "Rejected" && (
-                          <Box sx={{ display: "flex", flexDirection: "row",columnGap:"0.7rem",justifyContent:"center" }}>
+                          <Box
+                            sx={{
+                              display: "flex",
+                              flexDirection: "row",
+                              columnGap: "0.7rem",
+                              justifyContent: "center",
+                            }}
+                          >
                             <Tooltip title="Approve" placement="top">
                               <IconButton
-                               sx={{background:"#e5f3e7"}}
+                                sx={{ background: "#e5f3e7" }}
                                 onClick={() =>
                                   handleDialogOpen(row, "Completed")
                                 }
                                 disabled={isDisabled.includes(row)}
                               >
-                                <DoneIcon sx={{fontSize:"1.15rem"}}/>
+                                <DoneIcon sx={{ fontSize: "1.15rem" }} />
                               </IconButton>
                             </Tooltip>
                             {/* Display the button to approve the job if the job status is not completed or rejected */}
                             <Tooltip title="Reject" placement="top">
                               <IconButton
-                              //size="small"
-                               // variant="contained"
-                                sx={{background:"#fff0f3"}}
-
+                                //size="small"
+                                // variant="contained"
+                                sx={{ background: "#fff0f3" }}
                                 onClick={() =>
                                   handleDialogOpen(row, "Rejected")
                                 }
                                 disabled={isDisabled.includes(row)}
                               >
-                                <CancelIcon sx={{color:"#ff5a5f",fontSize:"1.2rem"}}/>
+                                <CancelIcon
+                                  sx={{ color: "#ff5a5f", fontSize: "1.2rem" }}
+                                />
                               </IconButton>
                             </Tooltip>
                             {/* Display the button to reject the job if the job status is not completed or rejected */}
-                            
                           </Box>
                         )}
                     </TableCell>
-                    
-                    <TableCell align="center" sx={styles.tableCell} className="MuiDatatableBodyPadding">
-                          {/* If actiivity status is review started then show cloud download icon to download the file */}
-                          {row.jobStatus === "Started"  && (
-                          
-                              <IconButton
-                              size="small"
-                                variant="contained"
-                                sx={{background:"#fff0f3"}}
-                                 onClick={() =>handleTerminateJobDialog(row)}
-                              >
-                                <StopIcon sx={{color:"#ff5a5f"}}/>
-                              </IconButton>
-                             )}
-                        </TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell sx={{ padding: 0 }} colSpan={12}>
-                      <Collapse
-                        in={openRows[index]}
-                        timeout="auto"
-                        unmountOnExit
-                      >
-                        {/* collapsible table which contains the details of the activities
-                         * for the expanded job
-                         */}
-                        <Box sx={{ margin: 0}}>
-                          <Table size="small" aria-label="purchases">
-                            {/* Display the table headers */}
-                            <TableHead>
-                              <TableRow
-                                style={{
-                                  backgroundColor: isEvenRow
-                                    ? "#f5f5f5"
-                                    : "white",
-                                  padding: "10px",
-                                }}
-                              >
-                                <TableCell
-                                  sx={{
-                                    //...styles.activityHead,
-                                    ...styles.typography,
-                                    width: "7%",
-                                    //background:"blue"
-                                  }}
-                                  className="Expanded-MuiDatatableTableHeader"
-                                >
-                                  Order
-                                </TableCell>
-                                <TableCell
-                                  sx={{
-                                    //...styles.activityHead,
-                                    ...styles.typography,
-                                    width: "14%",
-                                    //background:"blue"
-                                  }}
-                                  className="Expanded-MuiDatatableTableHeader"
-                                >
-                                  Activity Name
-                                </TableCell>
-                                <TableCell
-                                  sx={{
-                                    //...styles.activityHead,
-                                    ...styles.typography,
-                                    width: "10%",
-                                    // background:"blue"
-                                  }}
-                                  className="Expanded-MuiDatatableTableHeader"
-                                >
-                                  Performer
-                                </TableCell>
 
-                                <TableCell
-                                  sx={{
-                                    //...styles.activityHead,
-                                    ...styles.typography,
-                                    width: "10%",
-                                    // background:"blue"
-                                  }}
-                                  className="Expanded-MuiDatatableTableHeader"
-                                >
-                                  Approver
-                                </TableCell>
-                                <TableCell
-                                  sx={{
-                                    //...styles.activityHead,
-                                    ...styles.typography,
-                                    //width: "10%",
-                                  }}
-                                  className="Expanded-MuiDatatableTableHeader"
-                                >
-                                  Log book
-                                </TableCell>
-                                <TableCell
-                                  sx={{
-                                    //...styles.activityHead,
-                                    ...styles.typography,
-                                    width: "26%",
-                                    // background:"red"
-                                  }}
-                                  className="Expanded-MuiDatatableTableHeader"
-                                >
-                                  Schedule Start Time vs Stop Time
-                                </TableCell>
-                                {/* <TableCell
-                                  sx={{
-                                    ...styles.activityHead,
-                                    ...styles.typography,
-                                    width: "14%",
-                                  }}
-                                >
-                                  Schedule Stop Time
-                                </TableCell> */}
-                                <TableCell
-                                  sx={{
-                                    //...styles.activityHead,
-                                    ...styles.typography,
-
-                                    width: "26%",
-                                  }}
-                                  className="Expanded-MuiDatatableTableHeader"
-                                >
-                                  Actual Start Time vs Stop Time
-                                </TableCell>
-                                {/* <TableCell
-                                  sx={{
-                                    ...styles.activityHead,
-                                    ...styles.typography,
-                                    width: "14%",
-                                  }}
-                                >
-                                  Actual Stop Time
-                                </TableCell> */}
-                                <TableCell
-                                  sx={{
-                                    //...styles.activityHead,
-                                    ...styles.typography,
-                                    width: "10%",
-                                  }}
-                                  className="Expanded-MuiDatatableTableHeader"
-                                >
-                                  Status
-                                </TableCell>
-                              </TableRow>
-                            </TableHead>
-                            {/* Display the table body */}
-                            <TableBody>
-                              {row.task.activityList.map(
-                                (activity, activityIndex) => (
-                                  <TableRow key={activityIndex}>
-                                    {/* Display the sequence of the given activity */}
-                                    <TableCell
-                                      sx={{
-                                        ...styles.tableCell,
-                                      }}
-                                      align="center"
-                                    >
-                                      {activity.sequence}
-                                    </TableCell>
-                                    {/* Display the activity name of the given activity */}
-                                    <TableCell
-                                      sx={{
-                                        ...styles.tableCell,
-                                      }}
-                                      align="center"
-                                    >
-                                      <Chip
-                                        label={activity.activityName}
-                                        color={
-                                          activity.enforce === true
-                                            ? "warning"
-                                            : "default"
-                                        }
-                                      />
-                                    </TableCell>
-                                    {/* Display the performer or group or department name */}
-                                    <TableCell align="center">
-                                      <Tooltip
-                                        placement="top"
-                                        title={
-                                          activity.performer?.length > 0
-                                            ? activity.performer
-                                            : activity.groupOrDeptName
-                                        }
-                                      >
-                                        <Badge
-                                          sx={{
-                                            "& .MuiBadge-badge": {
-                                              backgroundColor:
-                                                activity.performerType ===
-                                                "Performer"
-                                                  ? "#29b6f6"
-                                                  : "#ff9800",
-                                            },
-                                          }}
-                                          overlap="circular"
-                                          badgeContent={
-                                            // Show a person icon if performer type is performer
-                                            activity.performerType ===
-                                            "Performer" ? (
-                                              <PersonIcon
-                                                sx={{
-                                                  fontSize: "0.65rem",
-                                                  background: "#29b6f6",
-                                                  color: "white",
-                                                }}
-                                              />
-                                            ) : (
-                                              // Show a group icon if performer type is group or department
-                                              <GroupIcon
-                                                sx={{
-                                                  fontSize: "0.65rem",
-                                                  color: "white",
-                                                }}
-                                              />
-                                            )
-                                          }
-                                        >
-                                          {/* Show performer's/group's initials in an avatar*/}
-                                          <Avatar
-                                            //sizes={10}
-                                            sx={{
-                                              bgcolor:
-                                                activity.performerType ===
-                                                "Performer"
-                                                  ? "#29b6f6"
-                                                  : "#ff9800",
-                                              fontSize: "0.90rem",
-                                              width: "35px",
-                                              height: "35px",
-                                            }}
-                                          >
-                                            {
-                                              activity.performer?.length > 0
-                                                ? deriveInitials(
-                                                    activity.performer
-                                                  ) //function to derive initials of the performer
-                                                : deriveInitials(
-                                                    activity.groupOrDeptName
-                                                  ) //function to derive initials of the group
-                                            }
-                                          </Avatar>
-                                        </Badge>
-                                      </Tooltip>
-                                    </TableCell>
-                                    {/* Table cell to show the approver of the activity  */}
-                                    <TableCell align="center">
-                                      <Tooltip
-                                        placement="top"
-                                        title={activity.approver}
-                                      >
-                                        <Badge
-                                          sx={{
-                                            "& .MuiBadge-badge": {
-                                              backgroundColor: "#9c27b0",
-                                            },
-                                          }}
-                                          overlap="circular"
-                                        >
-                                          <Avatar
-                                            //sizes={10}
-                                            sx={{
-                                              bgcolor: "#9c27b0",
-                                              fontSize: "0.90rem",
-                                              width: "35px",
-                                              height: "35px",
-                                            }}
-                                          >
-                                            {
-                                              deriveInitials(activity.approver) //function to derive initials of the approver
-                                            }
-                                          </Avatar>
-                                        </Badge>
-                                      </Tooltip>
-                                    </TableCell>
-                                    <TableCell
-                                      sx={{
-                                        ...styles.tableCell,
-                                      }}
-                                      align="center"
-                                    >
-                                      {activity.logbook?.length > 0 && (
-                                        <>
-                                          {/* view logbook if the the activity status is anything but not started */}
-                                          {activity.actvityStatus !==
-                                            "Not Started" &&
-                                          activity.actvityStatus !==
-                                            "Rejected" ? (
-                                            <Tooltip
-                                              title="Click Here to View Logbook"
-                                              placement="top"
-                                            >
-                                              <Chip
-                                                size="small"
-                                                color="info"
-                                                label={activity.logbook}
-                                                onClick={() => {
-                                                  handleLinkClick(
-                                                    row,
-                                                    activity
-                                                  );
-                                                }}
-                                                // Function called to view logbook
-                                              />
-                                            </Tooltip>
-                                          ) : (
-                                            <Chip
-                                              size="small"
-                                              color="default"
-                                              label={activity.logbook}
-                                            />
-                                            // chip to display logbook
-                                          )}
-
-                                        </>
-                                      )}
-                                      {/* show blank if there is no logbook */}
-                                      {!activity.logbook?.length && (
-                                        <div>---</div>
-                                      )}
-                                    </TableCell>
-
-                                    <TableCell
-                                      sx={{
-                                        ...styles.tableCell,
-                                      }}
-                                      align="center"
-                                    >
-                                      <>
-                                        <p
-                                          style={{
-                                            margin: "0 0 4px 0",
-                                            padding: 0,
-                                          }}
-                                        >
-                                          {/* convert date time to a given format */}
-                                          {formatDatetime(
-                                            activity.scheduledActivityStartTime
-                                          )}
-                                        </p>
-                                        <p style={{ margin: 0, padding: 0 }}>
-                                          {/* convert date time to a given format */}
-                                          {formatDatetime(
-                                            activity.scheduledActivityEndTime
-                                          )}
-                                        </p>
-                                      </>
-                                    </TableCell>
-                                    {/* <TableCell
-                                      sx={{
-                                        ...styles.tableCell,
-                                      }}
-                                      align="center"
-                                    >
-                                      {convertToDate(
-                                        activity.scheduledActivityEndTime
-                                      )}
-                                    </TableCell> */}
-                                    <TableCell
-                                      sx={{
-                                        ...styles.tableCell,
-
-                                        width: "14%",
-                                      }}
-                                      align="center"
-                                    >
-                                      <>
-                                        <p
-                                          style={{
-                                            margin: "0 0 4px 0",
-                                            padding: 0,
-                                          }}
-                                        >
-                                          {/* convert date time to a given format or show - for blank datetime */}
-                                          {activity.actualActivityStartTime ===
-                                          null
-                                            ? "-"
-                                            : formatDatetime(
-                                                activity.actualActivityStartTime
-                                              )}
-                                        </p>
-                                        <p style={{ margin: 0, padding: 0 }}>
-                                          {/* convert date time to a given format or show - for blank datetime */}
-                                          {activity.actualActivityEndTime ===
-                                          null
-                                            ? "-"
-                                            : formatDatetime(
-                                                activity.actualActivityEndTime
-                                              )}
-                                        </p>
-                                      </>
-                                    </TableCell>
-                                    {/* <TableCell
-                                      sx={{
-                                        ...styles.tableCell,
-                                      }}
-                                      align="center"
-                                    >
-                                      {activity.actualActivityEndTime === null
-                                        ? "-"
-                                        : convertToDate(
-                                            activity.actualActivityEndTime
-                                          )}
-                                    </TableCell> */}
-                                    <TableCell
-                                      sx={{
-                                        ...styles.tableCell,
-                                      }}
-                                      align="center"
-                                    >
-                                      <>
-                                      {/* Show activity status using primereact's button */}
-                                        {activity.actvityStatus ===
-                                        "Completed" ? (
-                                          <MuiTooltip
-                                            title="Completed"
-                                            placement="right"
-                                          >
-                                            {/* Display  the status using tooltip*/}
-                                            <PrimeReactButton
-                                              icon="pi pi-check"
-                                              rounded
-                                              text
-                                              raised
-                                              //size="small"
-                                              style={{
-                                                height: "2.2rem",
-                                                width: "2.2rem",
-                                                cursor: "default",
-                                                boxShadow: "none",
-                                                background: "#e3f2fd",
-                                              }}
-                                              aria-label="Filter"
-                                            />
-                                          </MuiTooltip>
-                                          // {/* Display  the status using tooltip*/}
-                                        ) : activity.actvityStatus ===
-                                          "Rejected" ? (
-                                          <MuiTooltip
-                                            title="Rejected"
-                                            placement="right"
-                                          >{/* Display  the status using tooltip*/}
-                                            <PrimeReactButton
-                                              icon="pi pi-times"
-                                              rounded
-                                              text
-                                              raised
-                                              //size="small"
-                                              severity="danger"
-                                              style={{
-                                                height: "2.2rem",
-                                                width: "2.2rem",
-                                                cursor: "default",
-                                                boxShadow: "none",
-                                                background: "#fce4ec",
-                                              }}
-                                            />
-                                          </MuiTooltip>
-                                          
-                                        ) : activity.actvityStatus ===
-                                          "Sent For Approval" ? (
-                                          <MuiTooltip
-                                            title="Sent For Approval"
-                                            placement="right"
-                                          >{/* Display  the status using tooltip*/}
-                                            <PrimeReactButton
-                                              icon="pi pi-send"
-                                              rounded
-                                              text
-                                              raised
-                                              // size="small"
-                                              severity="success"
-                                              style={{
-                                                height: "2.2rem",
-                                                width: "2.2rem",
-                                                cursor: "default",
-                                                boxShadow: "none",
-                                                background: "#e8f5e9",
-                                              }}
-                                            />
-                                          </MuiTooltip>
-                                          // {/* Show activity status using primereact's button */}
-                                        ) : activity.actvityStatus ===
-                                          "Started" ? (
-                                          <MuiTooltip
-                                            title="Started"
-                                            placement="right"
-                                          >{/* Display  the status using tooltip*/}
-                                            {/* Show activity status using primereact's button */}
-                                            <PrimeReactButton
-                                              icon="pi pi-play"
-                                              rounded
-                                              text
-                                              raised
-                                              size="small"
-                                              severity="help"
-                                              style={{
-                                                height: "2.2rem",
-                                                width: "2.2rem",
-                                                cursor: "default",
-                                                boxShadow: "none",
-                                                background: "#ede7f6",
-                                              }}
-                                            />
-                                          </MuiTooltip>
-                                        ) : activity.actvityStatus ===
-                                          "Review Started" ? (
-                                            //   Display  the status using tooltip
-                                            //  Show activity status using primereact's button 
-                                            
-                                          <MuiTooltip
-                                            title="Review Started"
-                                            placement="right"
-                                          >
-                                            <PrimeReactButton
-                                              icon="pi pi-file-check"
-                                              rounded
-                                              text
-                                              raised
-                                              //size="small"
-                                              severity="secondary"
-                                              style={{
-                                                height: "2.2rem",
-                                                width: "2.2rem",
-                                                cursor: "default",
-                                                boxShadow: "none",
-                                                background: "#e0e0e0",
-                                              }}
-                                            />
-                                          </MuiTooltip>
-                                        ) : activity.actvityStatus ===
-                                          "Not Started" ? (
-                                            //  Display  the status using tooltip
-                                            //  Show activity status using primereact's button 
-                                            
-                                          <MuiTooltip
-                                            title="Not Started"
-                                            placement="right"
-                                          >
-                                            <PrimeReactButton
-                                              icon="pi pi-stopwatch"
-                                              rounded
-                                              text
-                                              raised
-                                              style={{
-                                                height: "2.2rem",
-                                                width: "2.2rem",
-                                                cursor: "default",
-                                                boxShadow: "none",
-                                                background: "#eeeeee",
-                                              }}
-                                            />
-                                          </MuiTooltip>
-                                        ) : (
-                                          ""
-                                        )}
-                                      </>
-                                    </TableCell>
-                                  </TableRow>
-                                )
-                              )}
-                            </TableBody>
-                          </Table>
-                        </Box>
-                      </Collapse>
+                    <TableCell
+                      align="center"
+                      sx={styles.tableCell}
+                      className="MuiDatatableBodyPadding"
+                    >
+                      {/* If actiivity status is review started then show cloud download icon to download the file */}
+                      {row.jobStatus === "Started" && (
+                        // <IconButton
+                        //   size="small"
+                        //   variant="contained"
+                        //   sx={{ background: "#fff0f3" }}
+                        //   onClick={() => handleTerminateJobDialog(row)}
+                        // >
+                        //   <StopIcon sx={{ color: "#ff5a5f" }} />
+                        // </IconButton>
+                        <MuiTooltip title="Abort Job" placement="right">
+            <PrimeReactButton
+              icon="pi pi-ban"
+              rounded
+              text
+              raised
+              severity="danger"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#fce4ec",
+              }}
+            />
+          </MuiTooltip>
+ 
+                      )}
                     </TableCell>
                   </TableRow>
                 </React.Fragment>
               );
             })}
-            
           </TableBody>
         </Table>
         {/* Dialog to input remarks while approving or rejecting the job */}
@@ -1162,19 +707,545 @@ const handleTerminateJobConfirm=()=>{
           remarks={remarks}
           setRemarks={setRemarks}
         />
-        <JobTerminationDialog row={terminateJob} setRow={setTerminateJob} handleTerminateJobConfirm={handleTerminateJobConfirm}/>
-                
+
+        <Dialog
+          visible={openrowdialog}
+          onHide={() => {
+            setOpenrowdialog(false);
+            setOpenrow(null);
+          }}
+          
+          header={<>
+          <div style={{display:"flex",alignItems:"center",marginLeft:"1rem",columnGap:"0.5rem"}}>
+          <EngineeringIcon sx={{fontSize:"1rem"}}/>
+          <Typography sx={{fontWeight:600,fontSize:"0.9rem"}}>{openrow?.jobName}</Typography>
+          </div>
+          </>}
+          style={{ width: isMobile || isTab ? "100%" : "80%",zIndex:'300' }}
+        >
+          {/* collapsible table which contains the details of the activities
+           * for the expanded job
+           */}
+           {openrow &&
+          <Box sx={{ margin: 0,padding:0 }}>
+             
+            <Table size="small" aria-label="purchases"sx={{border:"1px solid #e0e0e0"}}
+            >
+              {/* Display the table headers */}
+              <TableHead>
+                <TableRow
+                  style={{
+                    backgroundColor: "#f5f5f5",
+                    padding: "10px",
+                  }}
+                >
+                  <TableCell
+                    sx={{
+                      //...styles.activityHead,
+                      ...styles.typography,
+                      width: "7%",
+                      //background:"blue"
+                    }}
+                    className="Expanded-MuiDatatableTableHeader"
+                  >
+                    Order
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      //...styles.activityHead,
+                      ...styles.typography,
+                      width: "14%",
+                      //background:"blue"
+                    }}
+                    className="Expanded-MuiDatatableTableHeader"
+                  >
+                    Activity Name
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      //...styles.activityHead,
+                      ...styles.typography,
+                      width: "10%",
+                      // background:"blue"
+                    }}
+                    className="Expanded-MuiDatatableTableHeader"
+                  >
+                    Performer
+                  </TableCell>
+
+                  <TableCell
+                    sx={{
+                      //...styles.activityHead,
+                      ...styles.typography,
+                      width: "10%",
+                      // background:"blue"
+                    }}
+                    className="Expanded-MuiDatatableTableHeader"
+                  >
+                    Approver
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      //...styles.activityHead,
+                      ...styles.typography,
+                      //width: "10%",
+                    }}
+                    className="Expanded-MuiDatatableTableHeader"
+                  >
+                    Workspace
+                  </TableCell>
+                  <TableCell
+                    sx={{
+                      //...styles.activityHead,
+                      ...styles.typography,
+                      width: "26%",
+                      // background:"red"
+                    }}
+                    className="Expanded-MuiDatatableTableHeader"
+                  >
+                    Schedule Start vs Stop
+                  </TableCell>
+                  
+                  <TableCell
+                    sx={{
+                      //...styles.activityHead,
+                      ...styles.typography,
+
+                      width: "26%",
+                    }}
+                    className="Expanded-MuiDatatableTableHeader"
+                  >
+                    Actual Start vs Stop
+                  </TableCell>
+                  {/* <TableCell
+                                  sx={{
+                                    ...styles.activityHead,
+                                    ...styles.typography,
+                                    width: "14%",
+                                  }}
+                                >
+                                  Actual Stop Time
+                                </TableCell> */}
+                  <TableCell
+                    sx={{
+                      //...styles.activityHead,
+                      ...styles.typography,
+                      width: "10%",
+                    }}
+                    className="Expanded-MuiDatatableTableHeader"
+                  >
+                    Status
+                  </TableCell>
+                </TableRow>
+              </TableHead>
+              {/* Display the table body */}
+              <TableBody>
+                {openrow.task.activityList.map((activity, activityIndex) => (
+                  <TableRow key={activityIndex}>
+                    {/* Display the sequence of the given activity */}
+                    <TableCell
+                      sx={{
+                        ...styles.tableCell,
+                      }}
+                      align="center"
+                    >
+                      {activity.sequence}
+                    </TableCell>
+                    {/* Display the activity name of the given activity */}
+                    <TableCell
+                      sx={{
+                        ...styles.tableCell,
+                      }}
+                      align="center"
+                    >
+                      <Chip
+                        label={activity.activityName}
+                        color={
+                          activity.enforce === true ? "warning" : "default"
+                        }
+                      />
+                    </TableCell>
+                    {/* Display the performer or group or department name */}
+                    <TableCell align="center">
+                      <Tooltip
+                        placement="top"
+                        title={
+                          activity.performer?.length > 0
+                            ? activity.performer
+                            : activity.groupOrDeptName
+                        }
+                      >
+                        <Badge
+                          sx={{
+                            "& .MuiBadge-badge": {
+                              backgroundColor:
+                                activity.performerType === "Performer"
+                                  ? "#29b6f6"
+                                  : "#ff9800",
+                            },
+                          }}
+                          overlap="circular"
+                          badgeContent={
+                            // Show a person icon if performer type is performer
+                            activity.performerType === "Performer" ? (
+                              <PersonIcon
+                                sx={{
+                                  fontSize: "0.65rem",
+                                  background: "#29b6f6",
+                                  color: "white",
+                                }}
+                              />
+                            ) : (
+                              // Show a group icon if performer type is group or department
+                              <GroupIcon
+                                sx={{
+                                  fontSize: "0.65rem",
+                                  color: "white",
+                                }}
+                              />
+                            )
+                          }
+                        >
+                          {/* Show performer's/group's initials in an avatar*/}
+                          <Avatar
+                            //sizes={10}
+                            sx={{
+                              bgcolor:
+                                activity.performerType === "Performer"
+                                  ? "#29b6f6"
+                                  : "#ff9800",
+                              fontSize: "0.90rem",
+                              width: "35px",
+                              height: "35px",
+                            }}
+                          >
+                            {
+                              activity.performer?.length > 0
+                                ? deriveInitials(activity.performer) //function to derive initials of the performer
+                                : deriveInitials(activity.groupOrDeptName) //function to derive initials of the group
+                            }
+                          </Avatar>
+                        </Badge>
+                      </Tooltip>
+                    </TableCell>
+                    {/* Table cell to show the approver of the activity  */}
+                    <TableCell align="center">
+                      <Tooltip placement="top" title={activity.approver}>
+                        <Badge
+                          sx={{
+                            "& .MuiBadge-badge": {
+                              backgroundColor: "#9c27b0",
+                            },
+                          }}
+                          overlap="circular"
+                        >
+                          <Avatar
+                            //sizes={10}
+                            sx={{
+                              bgcolor: "#9c27b0",
+                              fontSize: "0.90rem",
+                              width: "35px",
+                              height: "35px",
+                            }}
+                          >
+                            {
+                              deriveInitials(activity.approver) //function to derive initials of the approver
+                            }
+                          </Avatar>
+                        </Badge>
+                      </Tooltip>
+                    </TableCell>
+                    <TableCell
+                      sx={{
+                        ...styles.tableCell,
+                      }}
+                      align="center"
+                    >
+                      {activity.logbook?.length > 0 && (
+                        <>
+                          {/* view logbook if the the activity status is anything but not started */}
+                          {activity.actvityStatus !== "Not Started" &&
+                          activity.actvityStatus !== "Rejected" ? (
+                            <Tooltip
+                              title="Click Here to View Logbook"
+                              placement="top"
+                            >
+                              <Chip
+                                size="small"
+                                color="info"
+                                label={activity.logbook}
+                                onClick={() => {
+                                  handleLinkClick(openrow, activity);
+                                }}
+                                // Function called to view logbook
+                              />
+                            </Tooltip>
+                          ) : (
+                            <Chip
+                              size="small"
+                              color="default"
+                              label={activity.logbook}
+                            />
+                            // chip to display logbook
+                          )}
+                        </>
+                      )}
+                      {/* show blank if there is no logbook */}
+                      {!activity.logbook?.length && <div>---</div>}
+                    </TableCell>
+
+                    <TableCell
+                      sx={{
+                        ...styles.tableCell,
+                      }}
+                      align="center"
+                    >
+                      <>
+                        <p
+                          style={{
+                            margin: "0 0 4px 0",
+                            padding: 0,
+                          }}
+                        >
+                          {/* convert date time to a given format */}
+                          {formatDatetime(activity.scheduledActivityStartTime)}
+                        </p>
+                        <p style={{ margin: 0, padding: 0 }}>
+                          {/* convert date time to a given format */}
+                          {formatDatetime(activity.scheduledActivityEndTime)}
+                        </p>
+                      </>
+                    </TableCell>
+                    {/* <TableCell
+                                      sx={{
+                                        ...styles.tableCell,
+                                      }}
+                                      align="center"
+                                    >
+                                      {convertToDate(
+                                        activity.scheduledActivityEndTime
+                                      )}
+                                    </TableCell> */}
+                    <TableCell
+                      sx={{
+                        ...styles.tableCell,
+
+                        width: "14%",
+                      }}
+                      align="center"
+                    >
+                      <>
+                        <p
+                          style={{
+                            margin: "0 0 4px 0",
+                            padding: 0,
+                          }}
+                        >
+                          {/* convert date time to a given format or show - for blank datetime */}
+                          {activity.actualActivityStartTime === null
+                            ? "-"
+                            : formatDatetime(activity.actualActivityStartTime)}
+                        </p>
+                        <p style={{ margin: 0, padding: 0 }}>
+                          {/* convert date time to a given format or show - for blank datetime */}
+                          {activity.actualActivityEndTime === null
+                            ? "-"
+                            : formatDatetime(activity.actualActivityEndTime)}
+                        </p>
+                      </>
+                    </TableCell>
+                    {/* <TableCell
+                                      sx={{
+                                        ...styles.tableCell,
+                                      }}
+                                      align="center"
+                                    >
+                                      {activity.actualActivityEndTime === null
+                                        ? "-"
+                                        : convertToDate(
+                                            activity.actualActivityEndTime
+                                          )}
+                                    </TableCell> */}
+                    <TableCell
+                      sx={{
+                        ...styles.tableCell,
+                      }}
+                      align="center"
+                    >
+                      <>
+                        {/* Show activity status using primereact's button */}
+                        {activity.actvityStatus === "Completed" ? (
+                          <MuiTooltip title="Completed" placement="right">
+                            {/* Display  the status using tooltip*/}
+                            <PrimeReactButton
+                              icon="pi pi-check"
+                              rounded
+                              text
+                              raised
+                              //size="small"
+                              style={{
+                                height: "2.2rem",
+                                width: "2.2rem",
+                                cursor: "default",
+                                boxShadow: "none",
+                                background: "#e3f2fd",
+                              }}
+                              aria-label="Filter"
+                            />
+                          </MuiTooltip>
+                        ) : // {/* Display  the status using tooltip*/}
+                        activity.actvityStatus === "Rejected" ? (
+                          <MuiTooltip title="Rejected" placement="right">
+                            {/* Display  the status using tooltip*/}
+                            <PrimeReactButton
+                              icon="pi pi-times"
+                              rounded
+                              text
+                              raised
+                              //size="small"
+                              severity="danger"
+                              style={{
+                                height: "2.2rem",
+                                width: "2.2rem",
+                                cursor: "default",
+                                boxShadow: "none",
+                                background: "#fce4ec",
+                              }}
+                            />
+                          </MuiTooltip>
+                        ) : activity.actvityStatus === "Aborted" ? (
+                          <MuiTooltip title="Aborted" placement="right">
+                            {/* Display  the status using tooltip*/}
+                            <PrimeReactButton
+                              icon="pi pi-ban"
+                              rounded
+                              text
+                              raised
+                              //size="small"
+                              severity="danger"
+                              style={{
+                                height: "2.2rem",
+                                width: "2.2rem",
+                                cursor: "default",
+                                boxShadow: "none",
+                                background: "#fce4ec",
+                              }}
+                            />
+                          </MuiTooltip>
+                        ) : activity.actvityStatus === "Sent For Approval" ? (
+                          <MuiTooltip
+                            title="Sent For Approval"
+                            placement="right"
+                          >
+                            {/* Display  the status using tooltip*/}
+                            <PrimeReactButton
+                              icon="pi pi-send"
+                              rounded
+                              text
+                              raised
+                              // size="small"
+                              severity="success"
+                              style={{
+                                height: "2.2rem",
+                                width: "2.2rem",
+                                cursor: "default",
+                                boxShadow: "none",
+                                background: "#e8f5e9",
+                              }}
+                            />
+                          </MuiTooltip>
+                        ) : // {/* Show activity status using primereact's button */}
+                        activity.actvityStatus === "Started" ? (
+                          <MuiTooltip title="Started" placement="right">
+                            {/* Display  the status using tooltip*/}
+                            {/* Show activity status using primereact's button */}
+                            <PrimeReactButton
+                              icon="pi pi-play"
+                              rounded
+                              text
+                              raised
+                              size="small"
+                              severity="help"
+                              style={{
+                                height: "2.2rem",
+                                width: "2.2rem",
+                                cursor: "default",
+                                boxShadow: "none",
+                                background: "#ede7f6",
+                              }}
+                            />
+                          </MuiTooltip>
+                        ) : activity.actvityStatus === "Review Started" ? (
+                          //   Display  the status using tooltip
+                          //  Show activity status using primereact's button
+
+                          <MuiTooltip title="Review Started" placement="right">
+                            <PrimeReactButton
+                              icon="pi pi-file-check"
+                              rounded
+                              text
+                              raised
+                              //size="small"
+                              severity="secondary"
+                              style={{
+                                height: "2.2rem",
+                                width: "2.2rem",
+                                cursor: "default",
+                                boxShadow: "none",
+                                background: "#e0e0e0",
+                              }}
+                            />
+                          </MuiTooltip>
+                        ) : activity.actvityStatus === "Not Started" ? (
+                          //  Display  the status using tooltip
+                          //  Show activity status using primereact's button
+
+                          <MuiTooltip title="Not Started" placement="right">
+                            <PrimeReactButton
+                              icon="pi pi-stopwatch"
+                              rounded
+                              text
+                              raised
+                              style={{
+                                height: "2.2rem",
+                                width: "2.2rem",
+                                cursor: "default",
+                                boxShadow: "none",
+                                background: "#eeeeee",
+                              }}
+                            />
+                          </MuiTooltip>
+                        ) : (
+                          ""
+                        )}
+                      </>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+           <div style={{border:"1px solid #e0e0e0",marginTop:"1rem"}}>
+            <ActivityFlow job={openrow}/>
+            </div>
+          </Box>
+}
+        </Dialog>
+        <JobTerminationDialog
+          row={terminateJob}
+          setRow={setTerminateJob}
+          handleTerminateJobConfirm={handleTerminateJobConfirm}
+        />
       </TableContainer>
       {/*Dialog for showing logbook details*/}
       <Dialog
         visible={showLogbook}
         onHide={() => {
-          setShowLogbook(false);//set the state to show logbook to false
-          setLogbookdata({});//set the logbook data to empty object
+          setShowLogbook(false); //set the state to show logbook to false
+          setLogbookdata({}); //set the logbook data to empty object
         }}
         maximizable
         blockScroll
-        style={{ width: isMobile||isTab ?"100%":"" }}
+        style={{ width: isMobile || isTab ? "100%" : "" }}
       >
         <div>
           {/* Display the logbook data using custom component*/}

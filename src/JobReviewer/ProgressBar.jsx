@@ -1,6 +1,7 @@
-
 import React from 'react';
-import { ProgressBar } from 'primereact/progressbar';
+import CircularProgress from '@mui/material/CircularProgress';
+import Box from '@mui/material/Box';
+import { Typography } from '@mui/material';
 
 /**
  * A component that displays a progress bar for a given list of activities.
@@ -9,19 +10,45 @@ import { ProgressBar } from 'primereact/progressbar';
  * @param {Array} activityList - The list of activities to show progress for
  * @returns {JSX.Element} A JSX element representing a progress bar
  */
-export default function ActivityProgress({activityList}) {
+export default function ActivityProgress({ activityList }) {
     /**
      * Calculates the progress as the percentage of activities that have a status of "Completed"
      * @returns {number} The progress value from 0 to 100
      */
-    const progress=()=>{
-        return (Math.ceil(activityList.filter((activity)=>activity.actvityStatus==='Completed').length*100/activityList.length))
-    }
+    const progress = () => {
+        return Math.ceil(
+            (activityList.filter((activity) => activity.actvityStatus === 'Completed').length * 100) / activityList.length
+        );
+    };
+
     return (
-        <div className="card">
-            <ProgressBar style={{borderRadius:"10px"}} value={progress()}></ProgressBar>
-        </div>
+        <Box sx={{ position: 'relative', display: 'inline-flex' }}>
+            <CircularProgress
+                variant="determinate"
+                value={progress()}
+                sx={{ color: 'primary.main' }}
+                
+            />
+            <Box
+                sx={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}
+            >
+                <Typography
+                    variant="caption"
+                    component="div"
+                    sx={{ color: 'text.secondary' }}
+                >
+                    {`${progress()}%`}
+                </Typography>
+            </Box>
+        </Box>
     );
 }
-
-        

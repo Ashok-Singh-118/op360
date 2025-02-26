@@ -143,6 +143,7 @@ export default function TaskMaster() {
   const theme = useTheme();
   // Checking if the screen size is mobile based on theme breakpoints
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const isTablet = useMediaQuery(theme.breakpoints.down("md"));
 
   // Function to retrieve the tenant ID from session storage and decrypt it
   const getTenantID = () => {
@@ -707,6 +708,7 @@ export default function TaskMaster() {
 
   // Function to handle row click event
   const onRowClickHandler = (event) => {
+    console.log("onRowClickHandlerDesktop",event);
     setSelectedTask(event.data); // Setting the selected task data
     setTaskDetails(event.data); // Setting the task details
     setShowCreation(true); // Triggering the display of the creation form
@@ -892,7 +894,7 @@ export default function TaskMaster() {
               justifyContent: "center", // Center content horizontally
               textAlign: "center", // Center text
               position: "static", // Static position for the container
-              flexWrap: isMobile ? "wrap" : "", // Wrap content if on mobile
+              flexWrap: isMobile || isTablet ? "wrap" : "", // Wrap content if on mobile
             }}
           >
             {/* Card for All Tasks */}
@@ -1233,6 +1235,9 @@ export default function TaskMaster() {
                                 sx={{
                                   padding: "0.5rem",
                                   background: "#cfd8dc",
+                                }}
+                                onClick={() => {onRowClickHandler({data:rowData})
+                                  console.log("onRowClickHandler",rowData);
                                 }}
                               >
                                 <Grid xs={8}>
