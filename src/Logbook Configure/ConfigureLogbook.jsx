@@ -7,6 +7,7 @@ import PersonIcon from "@mui/icons-material/Person";
 
 import {
   Avatar,
+  Chip,
   CircularProgress,
   Container,
   IconButton,
@@ -40,6 +41,9 @@ import MicIcon from "@mui/icons-material/Mic";
 import MicOffIcon from "@mui/icons-material/MicOff";
 import MicSwitch from "./MicSwitch";
 import ExcelDownloader from "./ExcelDownloader";
+import ScrollToTop from "react-scroll-to-top";
+import { Affix } from "antd";
+import CustomScrollBottom from "./CustomScrollBottom";
 const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   console.log("tableForm : ", tableForm);
   const [isFileUploaded, setIsFileUploaded] = useState(false);
@@ -449,6 +453,8 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     }
   };
 
+
+
   const headerTemplate = (options) => {
     const className = `${options.className} justify-content-space-between`;
 
@@ -457,6 +463,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
         className={className}
         style={{ background: "#DBE0E9", padding: "0.4rem 1.25rem" }}
       >
+      
         <div className="flex align-items-center gap-2">
           <Tooltip
             title={"Version Number"}
@@ -642,6 +649,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
               {/* Dropdown for selecting sheet */}
               {sheetList.length > 0 && isFileUploaded && (
                 <div className="mt-3">
+                  
                   <Dropdown
                     id="sheetDropdown"
                     value={selectedSheet}
@@ -664,6 +672,9 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                     // header={`Document Information for ${selectedSheet}`}
                     headerTemplate={documentHeaderTemplate}
                   >
+
+<ScrollToTop color="blue" smooth />
+
                     <DocumentForm
                       department={department}
                       setDepartment={setDepartment}
@@ -682,6 +693,8 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                       className="LogbookGridStyle"
                       style={{ overflow: "auto" }}
                     >
+                     
+               <CustomScrollBottom/>
                       <FormGrid
                         tableForm={tableForm}
                         sheetDetails={sheetDetails}
@@ -817,6 +830,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
             >
               <br></br>
               <LogbookForm logData={logData}></LogbookForm>
+              
               <br></br>
             </Dialog>
             {/* {logData?.length > 0 && <LogbookForm logData={logData}></LogbookForm>} */}

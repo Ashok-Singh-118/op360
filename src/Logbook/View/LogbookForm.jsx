@@ -74,6 +74,7 @@ import FileUploadComponent from "../../Logbook Configure/FileUploadComponent";
 import SnackbarComponent from "../../components/shared/snackbar/customSnackbar";
 import ScrollToTop from "react-scroll-to-top";
 import NavigationGuard from "../../NavigationGuard";
+import CustomScrollBottom from "../../Logbook Configure/CustomScrollBottom";
 
 
 /**
@@ -4924,6 +4925,7 @@ function LogbookForm({ logData }) {
  
   return gridDataTest?.length > 0 ? (
     <>
+   
      <ScrollToTop color="blue" smooth />
      {!Object.keys(logData??{}).length>0 && <NavigationGuard/>}
      
@@ -4931,6 +4933,7 @@ function LogbookForm({ logData }) {
      
         {/* Above the div section is used for improved visibility */}
         <Container maxWidth="xl" sx={{ padding: "0" }}>
+       
           <div style={{display:"flex",alignItems:"center"}}>
          {!Object.keys(logData??{}).length>0 && <i   className="pi pi-arrow-circle-left" onClick={()=>{
             navigate(-1,{replace: true});
@@ -4944,8 +4947,12 @@ function LogbookForm({ logData }) {
             OnIcon={MicIcon}
             updatedGridDataTest={gridDataTest}
             setGridDataTest={setGridDataTest}
+            onPassiveFieldChange={onPassiveFieldChange}
+            pollObj={pollObj}
+            setPollObj={setPollObj}
           />
           </div>
+          
           {loading && (
             <>
               {/* <LinearProgress /> */}
@@ -4969,6 +4976,7 @@ function LogbookForm({ logData }) {
           )}
           <br></br>
           <Grid style={containerStyle}>
+          {Object.keys(logData??{}).length===0 && <CustomScrollBottom/>}
             {gridDataTest.map((item, index) =>
               item.cellData.map((elem, ind) => (
                 <Paper
@@ -5006,6 +5014,7 @@ function LogbookForm({ logData }) {
                   {elem.editable &&
                     elem.fieldType !== "Image" &&
                     elem.fieldType !== "Button" &&
+                    elem.disabled === false &&
                     isPublicAccess && (
                       <span
                         style={{
@@ -5235,6 +5244,8 @@ function LogbookForm({ logData }) {
                           setGridDataTest
                         )
                       }
+                      gridDataTest={gridDataTest}
+                      setGridDataTest={setGridDataTest}
                     />
                   )}
                   {elem.editable && elem.fieldType === "CommentBox" && (
