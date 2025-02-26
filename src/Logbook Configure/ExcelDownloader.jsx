@@ -53,6 +53,7 @@ const ExcelDownloader = ({ data }) => {
 
   return (
     <Button
+      size="small"
       icon="pi pi-download"
       label="Excel"
       className="p-button-raised p-button-secondary"

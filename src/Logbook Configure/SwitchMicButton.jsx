@@ -13,6 +13,9 @@ const SwitchMicButton = ({
   OnIcon = MicIcon,
   updatedGridDataTest,
   setGridDataTest,
+  onPassiveFieldChange,
+  pollObj,
+  setPollObj,
 }) => {
   const subscriptionKey =
     "D4fvUDK3hnHElKGCSADuSBvZrDvzxjKgBbeVayGqW9AvxYFk3ahcJQQJ99AKACYeBjFXJ3w3AAAYACOGkbZq";
@@ -74,36 +77,57 @@ const SwitchMicButton = ({
     return transformedObj;
   }
 
-  const handleWebSocketData = (data) => {
+  const handleWebSocketData = async (data) => {
     try {
       const parsedData = JSON.parse(data); // Parse the WebSocket data
       const transformedData = transformObjectKeys(parsedData); // Transform the keys
 
-      if (JSON.stringify(transformedData) !== "{}") {
-        // Use the function form of setGridDataTest to access the latest state
-        setGridDataTest((prevGridData) => {
-          const updatedData = prevGridData.map((item) => ({
-            ...item,
-            cellData: item.cellData.map((cell) => {
+      if (Object.keys(transformedData).length > 0) {
+        // Use functional state update to ensure the latest state is used
+        updatedGridDataTest = updatedGridDataTest.map((item) => ({
+          ...item,
+          cellData: item.cellData.map((cell) => {
+            if (
+              transformedData.hasOwnProperty(cell.cellId) ||
+              transformedData.hasOwnProperty(cell.aliasId)
+            ) {
+              return {
+                ...cell,
+                value:
+                  transformedData[cell.cellId] !== undefined
+                    ? transformedData[cell.cellId]
+                    : transformedData[cell.aliasId],
+              };
+            }
+            return cell;
+          }),
+        }));
+
+        await setGridDataTest(updatedGridDataTest);
+
+        // Retrieve the latest grid data after the state update
+        const latestGridData = updatedGridDataTest;
+
+        // Process each cell asynchronously
+        await Promise.all(
+          latestGridData.flatMap((item) =>
+            item.cellData.map((cell) => {
               if (
                 transformedData.hasOwnProperty(cell.cellId) ||
                 transformedData.hasOwnProperty(cell.aliasId)
               ) {
-                return {
-                  ...cell,
-                  value:
-                    transformedData[cell.cellId] !== undefined
-                      ? transformedData[cell.cellId]
-                      : transformedData[cell.aliasId],
-                };
+                return onPassiveFieldChange(
+                  cell,
+                  latestGridData,
+                  setGridDataTest,
+                  pollObj,
+                  setPollObj
+                );
               }
-              return cell;
-            }),
-          }));
-
-          console.log("Updated grid data:", updatedData);
-          return updatedData; // Return the updated state
-        });
+              return null;
+            })
+          )
+        );
       } else {
         console.log("No data to update from WebSocket.");
       }
@@ -164,13 +188,20 @@ const SwitchMicButton = ({
   const toggleSwitch = () => {
     const newState = !isDay;
     console.log("Toggle state:", newState);
-    setIsPublicAccess(newState);
-    setIsDay(newState);
 
     if (newState) {
+      console.log("My Socket : ", socket);
+      // if (socket.onopen() === undefined) {
+      //   alert("No Connection Build");
+      //   return;
+      // }
+      setIsPublicAccess(newState);
+      setIsDay(newState);
       startRecognition();
     } else {
       stopRecognition();
+      setIsPublicAccess(newState);
+      setIsDay(newState);
     }
   };
 

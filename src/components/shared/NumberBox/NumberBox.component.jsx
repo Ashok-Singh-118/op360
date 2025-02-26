@@ -17,7 +17,7 @@ function NumberBox({
       fullWidth
       label={label}
       type="number"
-      value={value || 0} // Use value for controlled component
+      value={value} // Use value for controlled component
       onChange={(e) => onValueNumberChange(e)} // Real-time value updates
       onBlur={(e) => onNumberChange(e)} // Additional logic on blur
       disabled={disabled}

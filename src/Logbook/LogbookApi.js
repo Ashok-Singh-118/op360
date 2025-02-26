@@ -184,6 +184,7 @@ export const getQueryResultForGlobalCellUpdate = async (body) => {
       }
     );
     // Return the data from the server response
+    console.log("Response of Global Cell Update : ",response.data)
     return response.data;
   } catch (error) {
     // Log the error if the request fails and return null

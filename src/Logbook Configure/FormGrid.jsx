@@ -57,6 +57,8 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
   const loggedInUser = getCurrentUser();
   useEffect(() => {
     // setSelectedCells(new Set());
+
+    // debugger;
     console.log("toggled cell in UseEffect : ", toggledCell);
     const filteredArray = new Set();
     console.log("selected cells in useEffect  : ", selectedCells);
@@ -64,6 +66,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
 
     // Iterate through the JSON array to filter cells
     if (toggledCell === null && clickedCell !== null) {
+      selectedCells.clear();
       sheetDetails.forEach((form) => {
         form.cellInfo.forEach((sheetCell) => {
           if (
@@ -72,7 +75,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
               (depField) => depField.cellId === clickedCell.cellId
             )
           ) {
-            console.log("sheetCell : ", sheetCell);
+            console.log("sheetCell for : ", sheetCell);
             selectedCells.add(sheetCell.cellId); // Directly add the dependent field's cellId to the set
           }
         });
@@ -814,6 +817,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
         JSON.stringify(sheetDetails)
       ) {
         setSheetDetails(updatedSheetDetailsWithDependentFields);
+        setClickedCell(null);
         // setSelectedCells(new Set());
       }
       // setSheetDetails(updatedData);
@@ -871,7 +875,7 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                     alignItems: "center",
                     position: "relative",
                     ...parsedStyles,
-                    ...(isPasted ? { backgroundColor: "#c8e6c9" } : {}),
+                    // ...(isPasted ? { backgroundColor: "#c8e6c9" } : {}),
                   }}
                 >
                   <Grid container>
@@ -1335,9 +1339,9 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                                           // handleSwitchOff();
                                           setWithToggle(false);
                                           setSwitchStates({});
-                                          // setSelectedCells(new Set());
+                                          setSelectedCells(new Set());
                                           setToggledCell(null);
-                                          setClickedCell(cell);
+                                          setClickedCell(null);
                                         }
                                       }}
                                     />
