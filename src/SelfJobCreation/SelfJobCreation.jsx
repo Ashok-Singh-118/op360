@@ -235,10 +235,11 @@ export default function SelfJobCreation() {
     // console.log("UseEffect called");
     // extendTokenExpiration();
     // userHasPageAccess();
-    console.log('SelfJob State :',window.history)
+    // console.log('SelfJob State :',window.history)
     fetchAllActiveForms();
     getAllUsers();
     fetchDataForAssetGroup();
+
   }, []);
 
   useEffect(() => {

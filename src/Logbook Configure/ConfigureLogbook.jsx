@@ -268,11 +268,13 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   };
 
   const handleSave = async () => {
+    // console.log('Ashok :',existingForm)
     // setLogData([]);
+    
     if (existingForm) {
       if (
         existingForm?.formName.trim().toLowerCase() ===
-        selectedSheet?.toLowerCase()
+        selectedSheet?.trim().toLowerCase()
       ) {
         setVerChnageOpen(true);
         console.log("Matched");
@@ -770,12 +772,12 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                       onClick={handleSave}
                       label="Save" // Button label
                       icon="pi pi-save"
-                      disabled={
-                        !department ||
-                        !documentId ||
-                        !group?.length > 0 ||
-                        !formatID
-                      }
+                      // disabled={
+                      //   !department ||
+                      //   !documentId ||
+                      //   !group?.length > 0 ||
+                      //   !formatID
+                      // }
                       className="p-button p-link mr-4" // Use PrimeReact's built-in class for default styling
                       style={{
                         backgroundColor: "#4169e1", // Desired button color

@@ -3,6 +3,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { Dialog } from "primereact/dialog";
 import { Button } from "primereact/button";
 
+
+//** NOTE : This component is used to handle the back button press and page refresh or close event for pages with props 
 const NavigationGuard = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -16,10 +18,16 @@ const NavigationGuard = () => {
 
   // Handle page refresh or close
   const handleBeforeUnload = useCallback((event) => {
+    if (sessionStorage.getItem("dialogOpen") === "true") {
+      event.preventDefault();
+      event.returnValue = ""; // Required for Chrome to cancel the reload
+      return;
+    }
+  
     event.preventDefault();
     event.returnValue = "Are you sure you want to leave this page?";
-
-    if(sessionStorage.getItem("pathName").toLowerCase() !== window.location.pathname.toLowerCase()){
+  
+    if (sessionStorage.getItem("pathName").toLowerCase() !== window.location.pathname.toLowerCase()) {
       sessionStorage.removeItem("pathName");
       sessionStorage.removeItem("lastState");
     }
