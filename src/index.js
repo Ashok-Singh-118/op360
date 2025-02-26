@@ -1,4 +1,4 @@
-import React, { Suspense } from "react";
+import React, { Suspense, useEffect } from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
 
@@ -19,20 +19,31 @@ console.log = () => {};
 console.warn = () => {};
 console.error = () => {};
 }
-const Loading = () => (
-  <div
-    style={{
-      display: 'flex',
-      justifyContent: 'center',
-      alignItems: 'center',
-      height: '100vh',
-      // backgroundColor: '#f0f0f0', // Optional: Add a background color
-    }}
-  >
-    <span style={{ paddingRight: '5px'}}>Welcome...</span>
-    <i class="fas fa-spinner fa-spin"></i>
-  </div>
-);
+const Loading = () => {
+  useEffect(() => {
+    
+    
+    // Remove the loader div if it exists
+    const loader = document.getElementById("loader");
+    if (loader) {
+      loader.remove();
+    }
+  }, []);
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        height: "100vh",
+      }}
+    >
+      <span style={{ paddingRight: "5px" }}>Welcome...</span>
+      <i className="fas fa-spinner fa-spin"></i>
+    </div>
+  );
+};
 
 
 const App = React.lazy(() => import('./App')); // Lazy load your main App component
