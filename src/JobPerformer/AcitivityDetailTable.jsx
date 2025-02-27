@@ -997,16 +997,16 @@ export default function ActivityDetailTable({
                     <TableRow key={index}>
                       <TableCell align="center">
                         <Tooltip title={row.jobid} placement="right">
-                          <Typography
-                            sx={{
-                              fontSize: "0.85rem",
-                              fontWeight: "100",
-                              color: "gray",
-                              whiteSpace: "pre-line",
-                            }}
-                          >
-                            {row.jobname}
-                          </Typography>
+                        <Typography
+                              sx={{
+                                fontSize: "0.85rem",
+                                fontWeight: "600",
+                                whiteSpace: "pre-line",
+                                maxWidth: "9rem",
+                              }}
+                            >
+                              {row.jobname}
+                            </Typography>
                         </Tooltip>
                       </TableCell>
 
@@ -1018,16 +1018,7 @@ export default function ActivityDetailTable({
                             <Chip
                               size="small"
                               label={
-                                <Typography
-                                  sx={{
-                                    fontSize: "0.85rem",
-                                    fontWeight: "80",
-                                    color: "gray",
-                                    whiteSpace: "pre-line",
-                                  }}
-                                >
-                                  {row.activityName}
-                                </Typography>
+                                row.activityName
                               }
                             />
                           </Tooltip>
@@ -1045,7 +1036,7 @@ export default function ActivityDetailTable({
                                 color: "gray",
                               }}
                             >
-                              {formatDatetime(row.scheduledStartTime)}
+                              {formatDatetime(row.scheduledStart)}
                             </p>
                             <p
                               style={{
@@ -1056,7 +1047,7 @@ export default function ActivityDetailTable({
                                 color: "gray",
                               }}
                             >
-                              {formatDatetime(row.scheduledEndTime)}
+                              {formatDatetime(row.scheduledEnd)}
                             </p>
                           </>
                         }
@@ -1066,19 +1057,7 @@ export default function ActivityDetailTable({
                         {
                           // table cell to display activity status
                           <Chip
-                            label={
-                              <Typography
-                                sx={{
-                                  fontSize: "0.85rem",
-                                  fontWeight: "100",
-                                  color: "gray",
-                                  whiteSpace: "pre-line",
-                                  maxWidth: "9rem",
-                                }}
-                              >
-                                {row.activityStatus}
-                              </Typography>
-                            }
+                            label={row.activityStatus}
                             size="small"
                             
                           ></Chip>

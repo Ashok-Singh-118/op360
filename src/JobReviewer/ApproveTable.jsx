@@ -679,6 +679,7 @@ const handleTerminateJobConfirm=()=>{
               text
               raised
               severity="danger"
+              onClick={() => handleTerminateJobDialog(row)}
               style={{
                 height: "2.2rem",
                 width: "2.2rem",
