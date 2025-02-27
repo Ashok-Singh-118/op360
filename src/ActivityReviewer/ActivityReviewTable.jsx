@@ -1066,15 +1066,33 @@ export default function ActivityReviewTable({
                           >
                             {/* If actiivity status is review started then show cloud download icon to download the file */}
                             {activity.actvityStatus === "Started" && (
-                              <IconButton
-                                variant="contained"
-                                sx={{background:"#fff4f4"}}
-                                onClick={() =>
-                                  handleTerminateActivityDialog(row, activity)
-                                }
-                              >
-                                <StopIcon color="error" />
-                              </IconButton>
+                              // <IconButton
+                              //   variant="contained"
+                              //   sx={{background:"#fff4f4"}}
+                              //   onClick={() =>
+                              //     handleTerminateActivityDialog(row, activity)
+                              //   }
+                              // >
+                              //   <StopIcon color="error" />
+                              // </IconButton>
+                              <MuiTooltip title="Abort Job" placement="right">
+                                          <PrimeReactButton
+                                            icon="pi pi-ban"
+                                            rounded
+                                            text
+                                            raised
+                                            severity="danger"
+                                            onClick={()=>handleTerminateActivityDialog(row, activity)}
+                                            style={{
+                                              height: "2.2rem",
+                                              width: "2.2rem",
+                                              cursor: "default",
+                                              boxShadow: "none",
+                                              background: "#fce4ec",
+                                            }}
+                                          />
+                                        </MuiTooltip>
+                               
                             )}
                           </TableCell>
                         </TableRow>
