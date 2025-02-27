@@ -105,7 +105,7 @@ const FormDesign = ({
       setCellName(cell.aliasId || "");
       setSelectedFieldType(cell.fieldType || null);
       setEditable(cell.editable || false);
-      setRequired(cell.requiredField || false);
+      setRequired(cell.requiredfield || false);
       setColSpan(cell.colSpan || 1);
       setRowSpan(cell.rowSpan || 1);
       setCellCSS(cell.cellCSS || "");
@@ -310,7 +310,7 @@ const FormDesign = ({
       rowSpan: rowSpan !== undefined ? rowSpan : cell.rowSpan,
       fieldType: selectedFieldType || cell.fieldType,
       editable: editable, //!== undefined ? editable : cell.editable,
-      requiredField: required !== undefined ? required : cell.requiredField,
+      requiredfield: required !== undefined ? required : cell.requiredfield,
       cellCSS: cellCSS || cell.cellCSS,
       dropDownFields: formValues.dropDownFields, // Save dropDownFields
       maxVal: formValues.maxVal,
@@ -503,7 +503,7 @@ const FormDesign = ({
                   placeholder="Default : 2"
                   showButtons
                   useGrouping={false}
-                  min={0} // Ensure no negative values are allowed
+                  min={2} // Ensure no negative values are allowed
                   max={20} // Ensure max value is 20
                   // minFractionDigits={2}
                   maxFractionDigits={Math.max(formValues.decimalPoints, 2)} // Ensure maxFractionDigits is >= 2

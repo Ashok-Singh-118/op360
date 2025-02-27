@@ -33,6 +33,8 @@ import ManufacturingTablesContainer from "./ManufacturingTablesContainer"; // Im
 import TimelineContainer from "./TimelineContainer"; // Importing custom component for displaying timeline data
 import "./styles.css"; // Importing custom CSS styles for the dashboard
 import { extendTokenExpiration } from "../helper/AuthService";
+import { Dropdown } from "primereact/dropdown";
+import { MultiSelect } from "primereact/multiselect";
 
 export default function Dashboard() {
   const [visible, setVisible] = useState(false); // State for controlling sidebar visibility
@@ -387,27 +389,52 @@ export default function Dashboard() {
           </Divider>
 
           <div>
-            {/* Group By selection dropdown */}
-            <FormControl fullWidth size="small">
-              <InputLabel id="group-by-label">Group By</InputLabel>
-              <Select
-                labelId="group-by-label"
-                id="group-by-select"
-                value={groupBy} // Set the current value for grouping
-                input={<OutlinedInput label="Group By" />}
-                onChange={(e) => setGroupBy(e.target.value)} // Update groupBy state
-              >
-                <MenuItem value={"Task"}>Task</MenuItem>
-                <MenuItem value={"Asset"}>Asset</MenuItem>
-                <MenuItem value={"User"}>User/Group</MenuItem>
-                <MenuItem value={"Tag"}>Tag</MenuItem>
-              </Select>
-            </FormControl>
-            <br />
+            <div className="p-field">
+              {/* Group By selection dropdown */}
+              <label htmlFor="group-by-dropdown" className="p-d-block">
+                Group By
+              </label>
+              <span></span>
+              <Dropdown
+                filter
+                id="group-by-dropdown"
+                value={groupBy}
+                options={["Task", "Tag", "User", "Asset"]}
+                onChange={(e) => setGroupBy(e.value)} // Update state with selected value
+                placeholder="Select a group"
+                className="p-inputwrapper-sm w-full"
+              />
+            </div>
             <br />
 
             {/* Logbook selection dropdown */}
-            <FormControl fullWidth size="small">
+            <div className="p-field">
+              <label htmlFor="logbook-multiselect" className="p-d-block">
+                Select Logbook
+              </label>
+              <MultiSelect
+                id="logbook-multiselect"
+                value={selectedLogbook}
+                options={logbooks.map((logbook) => ({
+                  label: logbook,
+                  value: logbook,
+                }))}
+                onChange={(e) => setSelectedLogbook(e.value)} // Update selected logbooks
+                placeholder="Select Logbook"
+                display="chip" // Chips for selected items
+                className="p-multiselect-sm w-full"
+                // itemTemplate={(option) => (
+                //   <div className="p-d-flex p-ai-center">
+                //     <Checkbox
+                //       checked={selectedLogbook.includes(option.value)} // Check for inclusion in selectedLogbook
+                //       className="p-mr-2"
+                //     />
+                //     <span>{option.label}</span>
+                //   </div>
+                // )}
+              ></MultiSelect>
+            </div>
+            {/* <FormControl fullWidth size="small">
               <InputLabel id="logbook-label">Select Logbook</InputLabel>
               <Select
                 labelId="logbook-label"
@@ -435,7 +462,7 @@ export default function Dashboard() {
                 }}
               >
                 {/* Checkbox for selecting all logbooks */}
-                <MenuItem>
+            {/* <MenuItem>
                   <Checkbox
                     checked={selectAllLogbook} // Check if all logbooks are selected
                     onChange={handleSelectAllLogbookChange} // Call handler on change
@@ -444,19 +471,18 @@ export default function Dashboard() {
                 </MenuItem>
 
                 {/* Logbook options */}
-                {logbooks.map((option) => (
+            {/* {logbooks.map((option) => (
                   <MenuItem key={option} value={option}>
                     <Checkbox checked={selectedLogbook.indexOf(option) > -1} />
                     <ListItemText primary={option} />
                   </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-
+                ))} */}
+            {/* </Select> */}
+            {/* </FormControl>  */}
             <br />
             <br />
             {/* Asset selection dropdown */}
-            <FormControl fullWidth size="small">
+            {/* <FormControl fullWidth size="small">
               <InputLabel id="asset-label">Select Asset</InputLabel>
               <Select
                 labelId="asset-label"
@@ -474,7 +500,7 @@ export default function Dashboard() {
                 )}
               >
                 {/* Checkbox for selecting all assets */}
-                <MenuItem>
+            {/* <MenuItem>
                   <Checkbox
                     checked={selectAllAsset} // Check if all assets are selected
                     onChange={handleSelectAllAssetChange} // Call handler on change
@@ -483,14 +509,49 @@ export default function Dashboard() {
                 </MenuItem>
 
                 {/* Asset options */}
-                {assets.map((option) => (
+            {/* {assets.map((option) => (
                   <MenuItem key={option} value={option}>
                     <Checkbox checked={selectedAsset.indexOf(option) > -1} />
                     <ListItemText primary={option} />
                   </MenuItem>
                 ))}
               </Select>
-            </FormControl>
+            </FormControl> */}
+            <div className="p-field">
+              <label htmlFor="asset-multiselect" className="p-d-block">
+                Select Asset
+              </label>
+              <MultiSelect
+                id="asset-multiselect"
+                value={selectedAsset}
+                options={assets.map((asset) => ({
+                  label: asset,
+                  value: asset,
+                }))}
+                onChange={(e) => setSelectedAsset(e.value)} // Update selected assets
+                placeholder="Select Asset"
+                display="chip" // Display selected assets as chips
+                className="p-multiselect-sm w-full"
+                // itemTemplate={(option) => (
+                //   <div className="p-d-flex p-ai-center">
+                //     <Checkbox
+                //       checked={selectedAsset.includes(option.value)} // Check for inclusion in selectedAsset
+                //       className="p-mr-2"
+                //     />
+                //     <span>{option.label}</span>
+                //   </div>
+                // )}
+              >
+                {/* <div className="p-multiselect-header">
+          <Checkbox
+            checked={selectedAsset.length === assets.length} // Check if all assets are selected
+            onChange={(e) => handleSelectAllChange(e.checked)} // Handle Select All
+            className="p-mr-2"
+          />
+          <label>Select All</label>
+        </div> */}
+              </MultiSelect>
+            </div>
             <br />
             <br />
             {/* Submit button to apply filters */}
@@ -596,19 +657,25 @@ export default function Dashboard() {
                 {/* Check if taskOrTagData exists and pass it to the TimelineContainer */}
                 {taskOrTagData && (
                   <div>
-                    <TimelineContainer
+                    {/* <TimelineContainer
                       manufacturingData={taskOrTagData}
                       groupBy={groupBy} // Pass the selected groupBy option
-                    />
+                    /> */}
+                    {/* <centre>
+                      <h2>Under Progress</h2>
+                    </centre> */}
                   </div>
                 )}
                 {/* Check if assetOrUserData exists and pass it to the TimelineContainer */}
                 {assetOrUserData && (
                   <div>
-                    <TimelineContainer
+                    {/* <TimelineContainer
                       manufacturingData={assetOrUserData}
                       groupBy={groupBy} // Pass the selected groupBy option
-                    />
+                    /> */}
+                    {/* <centre>
+                      <h2>Under Progress</h2>
+                    </centre> */}
                   </div>
                 )}
               </>

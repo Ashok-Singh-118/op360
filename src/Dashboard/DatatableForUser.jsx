@@ -146,7 +146,7 @@ export default function DatatableForUser({ key, data, header, groupBy }) {
 
     const formattedDay = String(date.getDate()).padStart(2, "0"); // Format day
     const formattedMonth = date.toLocaleString("default", { month: "short" }); // Format month as short string
-    const formattedYear = String(date.getFullYear()).slice(-2); // Get last two digits of year
+    const formattedYear = String(date.getFullYear())?.slice(-2); // Get last two digits of year
     const formattedHours = String(date.getHours() % 12 || 12).padStart(2, "0"); // Format hours in 12-hour format
     const formattedMinutes = String(date.getMinutes()).padStart(2, "0"); // Format minutes
     const ampm = date.getHours() >= 12 ? "PM" : "AM"; // Determine AM or PM
