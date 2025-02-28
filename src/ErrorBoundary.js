@@ -4,6 +4,7 @@ import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import { withNavigation } from "./withNavigation";  // Import the HOC
 import AutorenewIcon from '@mui/icons-material/Autorenew';
 import ReplyAllIcon from '@mui/icons-material/ReplyAll';
+import LoginIcon from '@mui/icons-material/Login';
 class ErrorBoundary extends Component {
     constructor(props) {
         super(props);
@@ -50,35 +51,36 @@ class ErrorBoundary extends Component {
                 <Paper
                     elevation={4}
                     sx={{
-                        padding: "32px",
-                        maxWidth: "420px",
+                        padding: "24px",
+                        maxWidth: "380px",
                         textAlign: "center",
-                        borderRadius: "16px",
+                        borderRadius: "12px",
                         backgroundColor: "white",
                     }}
                 >
-                    <ErrorOutlineIcon color="error" sx={{ fontSize: 70, mb: 2 }} />
+                    <ErrorOutlineIcon color="error" sx={{ fontSize: 50, mb: 1.5 }} />
                     
-                    <Typography variant="h5" color="error" sx={{ fontWeight: "bold", mb: 1 }}>
+                    <Typography variant="h6" color="error" sx={{ fontWeight: "bold", mb: 1 }}>
                         Oops! Something went wrong.
                     </Typography>
                     
-                    <Typography variant="body2" color="textSecondary" sx={{ mb: 3 }}>
+                    <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
                         We encountered an error. Please refresh the page or return to the homepage.
                     </Typography>
                     
-                    <Box display="flex" flexDirection="column" gap={2}>
+                    <Box display="flex" flexDirection="column" gap={1.5}>
                         <Button
                             variant="contained"
                             color="primary"
                             onClick={this.handleReload}
                             sx={{
                                 textTransform: "none",
-                                borderRadius: "8px",
+                                borderRadius: "6px",
+                                fontSize: "0.875rem",
                                 fontWeight: "bold",
-                                py: 1.2
+                                py: 1
                             }}
-                            startIcon={<AutorenewIcon />}
+                            startIcon={<AutorenewIcon fontSize="small" />}
                         >
                              Refresh Page
                         </Button>
@@ -87,19 +89,38 @@ class ErrorBoundary extends Component {
                             variant="outlined"
                             color="secondary"
                             onClick={this.handleGoHome}
-                            startIcon={<ReplyAllIcon />}
+                            startIcon={<ReplyAllIcon fontSize="small" />}
                             sx={{
                                 textTransform: "none",
-                                borderRadius: "8px",
+                                borderRadius: "6px",
+                                fontSize: "0.875rem",
                                 fontWeight: "bold",
-                                py: 1.2
+                                py: 1
                             }}
                         >
                              Go Back
                         </Button>
+            
+                        <Button
+                            variant="contained"
+                            color="error"
+                            onClick={this.handleBackToLogin}
+                            startIcon={<LoginIcon fontSize="small" />}
+                            sx={{
+                                textTransform: "none",
+                                borderRadius: "6px",
+                                fontSize: "0.875rem",
+                                fontWeight: "bold",
+                                py: 1
+                            }}
+                        >
+                            Back to Login
+                        </Button>
                     </Box>
                 </Paper>
             </Box>
+            
+            
             
             );
         }
