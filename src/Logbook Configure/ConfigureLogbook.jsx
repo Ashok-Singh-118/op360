@@ -282,7 +282,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     
       await updateLoadingPercentage(progress); // Ensure state update is processed
     
-      await new Promise((resolve) => setTimeout(resolve, 50)); // Add delay for UI refresh
+      await new Promise((resolve) => setTimeout(resolve, 90)); // Add delay for UI refresh
     
       console.log("Next Loop started");
     }
@@ -308,7 +308,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     // Smoothly transition to 100% after completion
     setTimeout(() => {
       setLoadingPercentage((prev) => (prev < 100 ? 100 : prev));
-    }, 500);
+    }, 100);
     
     setTimeout(() => {
       setLoadingPercentage(0);
@@ -702,7 +702,9 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
             </div>
           )} */}
             {loadingPercentage > 0 && (
-  <Progress percent={loadingPercentage} strokeColor={{ from: '#108ee9', to: '#87d068' }}  status={loadingPercentage === 100 ? "success" : "active"} />
+  <Progress percent={loadingPercentage}    strokeColor={{ from: '#0044cc', to: '#00e676' }}
+size={"small"}
+  status={loadingPercentage === 100 ? "success" : "active"} />
 )}
 
           {!isFileUploaded && tableForm === null ? (

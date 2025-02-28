@@ -145,16 +145,31 @@ const userHasPageAccess = async () => {
      console.log("userHasPageAccess() called ");
     const allotedPages = await fetchAllotedPagesByUserId(); //fetch the privilege of pages which the current user has access to
     if (allotedPages) {
-      const current_path = location.pathname; // the current path i.e current URL
+      const current_path = location.pathname.toLowerCase(); // the current path i.e current URL
       console.log("Current Path : ", current_path);
       const index = allotedPages.findIndex(
         //the index of the page is  fetched from the array
         (data) => data.toLowerCase() === current_path.toLowerCase()
       );
+
+      const adminUrl="/workflow/admin"
+      const adminUserEditUrl="/workflow/userdetails"
+
+      const adminPageAccess= allotedPages.findIndex(
+        //the index of the page is  fetched from the array
+        (data) => data.toLowerCase() === adminUrl
+      );
       const is_current_path_report=current_path.startsWith("/workflow/reportview")
       const is_current_path_logbook=current_path.toLowerCase().startsWith("/workflow/logbookform") // Considering the user is in the logbook page and refreshes the page
-      if (index === -1 && !is_current_path_report && !is_current_path_logbook) {
+
+      if(current_path.toLowerCase().startsWith(adminUserEditUrl) && adminPageAccess === -1){
+        navigate("/restricted");
+        console.log('Navigated to restricted')
+        return;
+      }
+      if (index === -1 && current_path !== adminUserEditUrl &&!is_current_path_report && !is_current_path_logbook) {
         //if the  index  is not found then it will be -1, then the user will be navigated to '/restricted'
+        console.log('Navigated to restricted')
         navigate("/restricted");
       }
     }

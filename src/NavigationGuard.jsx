@@ -13,6 +13,18 @@ const NavigationGuard = () => {
   // Handle back button press
   const handleBackEvent = useCallback(() => {
     console.log("User clicked the back button");
+    if(sessionStorage.getItem("saveClose") === "true"){
+      let count = parseInt(sessionStorage.getItem("lastState"), 10) || 1;
+      console.log("Navigating back", count, "times");
+  
+      for (let i = 0; i < count; i++) {
+        window.history.replaceState(null, "", location.pathname);
+        navigate(-1);
+      }
+      sessionStorage.removeItem("saveClose");
+      return;
+    }
+    navigate(-1);
     setVisible(true);
   }, []);
 

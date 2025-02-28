@@ -2518,6 +2518,7 @@ function LogbookForm({ logData }) {
       // localStorage.removeItem(process.env.REACT_APP_FORMNAME);
       // localStorage.removeItem(process.env.REACT_APP_VERSIONNUMBER);
       setRemarkDiag(false);
+      sessionStorage.setItem("saveClose", "true");
       navigate(-1); //navigate to the previous page
     } else {
       setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)

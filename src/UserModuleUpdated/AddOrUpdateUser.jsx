@@ -338,6 +338,7 @@ export default function AddOrUpdateUser() {
         //the index of the page is  fetched from the array
         (data) => data.toLowerCase() === parent_path
       );
+      console.log('Index ? ',index)
       if (index === -1) {
         //if the  index  is not found then it will be -1, then the user will be navigated to '/restricted'
         navigate("/restricted");
