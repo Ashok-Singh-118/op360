@@ -14,6 +14,7 @@ import PersonIcon from "@mui/icons-material/Person"; // Icon representing an ind
 import SearchIcon from "@mui/icons-material/Search"; // Icon for search functionality
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import SaveAsIcon from "@mui/icons-material/SaveAs";
+import LinearProgress from '@mui/material/LinearProgress';
 // Importing Material-UI components for building the user interface
 import {
   Badge, // Component for displaying notifications
@@ -77,6 +78,7 @@ import {
   updateJobAndActivity, // Function to update job and activity information in the backend
 } from "./JobPerformerAPI"; // API for job performer-related functions
 import { OverlayPanel } from "primereact/overlaypanel";
+import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 export default function ActivityDetailTable({
   activityDetails, //prop to hold activity details
   filter, //prop to filter activity details
@@ -108,6 +110,8 @@ export default function ActivityDetailTable({
   const [openConfirmPopup, setOpenConfirmPopup] = useState(false); //state to show confirmation dialog
   const [confirmationRow, setConfirmationRow] = useState(null); //state to hold confirmation row
   const [modalInfo, setModalInfo] = useState(null); //state to hold modal info
+  const [openSnackbar,setOpenSnackbar]=useState(false)
+  const [snackContent,setSnackContent]=useState(null)
   const op = useRef(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -167,7 +171,7 @@ export default function ActivityDetailTable({
     const jobdetails = await getJobDetailsBasedOnJobId(row.jobid, tenantId); //Function to fetch  job details based on job id
 
     let jobInfo = addLocalVariablesForJob(jobdetails, row, version); //Function to add all neccessary details into the local storage
-    console.log("Job info:", jobInfo);
+    
     jobInfo = {
       ...jobInfo,
       location: location.pathname,
@@ -245,10 +249,18 @@ export default function ActivityDetailTable({
         });
 
         if (foundJob) {
-          await updateJobAndActivity(foundJob).then(() => {
-            setRenderTrigger(renderTrigger + 1);
-            // })
-          });
+          const response=await updateJobAndActivity(foundJob)
+          setRenderTrigger(renderTrigger + 1);
+            
+          if(response?.status===200){
+            setOpenSnackbar(true)
+            setSnackContent({dialog:"File Upload Successful",severity:'success'})
+          }
+          else{
+            setOpenSnackbar(true)
+            setSnackContent({dialog:"Error",severity:'error'})
+          
+          }
         }
       };
 
@@ -320,7 +332,7 @@ export default function ActivityDetailTable({
 
     setFileContent(null); //reset the filecontent
 
-    await updateJobAndActivity(foundJob); //function to update job and activity  details in database
+    const response=await updateJobAndActivity(foundJob); //function to update job and activity  details in database
 
     await updateJobStatus(foundJob.jobID); //function to update job status
     //Next block of code to mail activity reviewer
@@ -335,6 +347,15 @@ export default function ActivityDetailTable({
         [foundJob],
         [approver]
       );
+    }
+    if(response?.status===200){
+      setOpenSnackbar(true)
+      setSnackContent({dialog:"Update Successful",severity:'success'})
+    }
+    else{
+      setOpenSnackbar(true)
+      setSnackContent({dialog:"Error",severity:'error'})
+    
     }
     setRenderTrigger((renderTrigger) => renderTrigger + 1);
     // })
@@ -859,6 +880,10 @@ export default function ActivityDetailTable({
                       {/* Table cell to upload and down a file */}
                       <TableCell align="center" className="MuiDatatableBodyPadding">
                         {row.activityStatus === "Started" && (
+                          <div>
+                          {uploadFileDisabled.some((obj)=>obj.jobid===row.jobid) ?
+                          (<div><LinearProgress /></div>):
+                          <div>
                           <Tooltip
                             title={
                               row.attachmentData ? "Change File" : "Upload File"
@@ -897,26 +922,31 @@ export default function ActivityDetailTable({
                               />
                             </IconButton>
                           </Tooltip>
+                          
+                          {row.attachmentData &&
+                            row.activityStatus === "Started" && (
+                              <Tooltip title="Download File" placement="top">
+                                <IconButton
+                                  component="label"
+                                  variant="contained"
+                                  color="primary"
+                                  onClick={() =>
+                                    handleDownloadFileClick(
+                                      row.attachmentData,
+                                      row.actFile
+                                    )
+                                  }
+                                >
+                                  <CloudDownloadIcon color="success" />
+                                </IconButton>
+                              </Tooltip>
+                            )}
+                           </div> 
+                          }
+                          </div>
                         )}
 
-                        {row.attachmentData &&
-                          row.activityStatus === "Started" && (
-                            <Tooltip title="Download File" placement="top">
-                              <IconButton
-                                component="label"
-                                variant="contained"
-                                color="primary"
-                                onClick={() =>
-                                  handleDownloadFileClick(
-                                    row.attachmentData,
-                                    row.actFile
-                                  )
-                                }
-                              >
-                                <CloudDownloadIcon color="success" />
-                              </IconButton>
-                            </Tooltip>
-                          )}
+                        
                       </TableCell>
                       <TableCell align="center" className="MuiDatatableBodyPadding">
                         {row?.remarks?.length > 0 && (
@@ -1125,6 +1155,7 @@ export default function ActivityDetailTable({
       />
       {/* Overlay panel to show information to the user */}
       <OverlayPanel ref={op}>{modalInfo?.content}</OverlayPanel>
+      <SnackbarComponent openPopup={openSnackbar} setOpenPopup={setOpenSnackbar} dialogMessage={snackContent?.dialog} snackbarSeverity={snackContent?.severity} />
     </Box>
   );
 }
