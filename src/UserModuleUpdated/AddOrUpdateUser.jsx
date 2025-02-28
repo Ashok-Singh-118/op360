@@ -86,6 +86,7 @@ import {
 import ContactPageIcon from "@mui/icons-material/ContactPage";
 import VerifiedIcon from "@mui/icons-material/Verified";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
+import useFilteredData from "./useFilteredData";
 // import IconButton from '@mui/material/IconButton';
 
 export default function AddOrUpdateUser() {
@@ -140,9 +141,15 @@ export default function AddOrUpdateUser() {
   const tenant = decryptTokenId(encryptedTenant); // Decrypting the tenant ID
   const navigate = useNavigate(); // Hook to navigate between routes
 
-  const [globalFilter, setGlobalFilter] = useState(null); // State for managing the global filter in tables
+  // const [globalFilter, setGlobalFilter] = useState(null); // State for managing the global filter in tables
   const theme = useTheme(); // Hook to access the current theme
   const isMobile = useMediaQuery(theme.breakpoints.down("sm")); // Hook to determine if the current screen size matches mobile dimensions
+
+  //This two states are used for the search functionality
+  const [groupOrDepartmentData,setGroupOrDepartmentData]=useState([])
+  const { filteredSearchData, searchQuery, setSearchQuery } = useFilteredData(groupOrDepartmentData);
+
+
   const [userDetails, setUserDetails] = useState(
     createUser(
       "",
@@ -551,6 +558,7 @@ export default function AddOrUpdateUser() {
     // setUpdateDepartmentValue(createDepartment('','',''))
     setNewGroup(new_grp);
     setIsGroupOrDepartmentEdit(1);
+    setGroupOrDepartmentData(allGroupMap);
     setIsDialogOpen(true);
   };
 
@@ -567,6 +575,7 @@ export default function AddOrUpdateUser() {
 
     const newDepartment = new createDepartment("", "", tenant);
     setNewDepartment(newDepartment);
+    setGroupOrDepartmentData(allDepartments);
     setIsGroupOrDepartmentEdit(2);
     setIsDialogOpen(true);
   };
@@ -645,6 +654,7 @@ export default function AddOrUpdateUser() {
 
         // setAllGroups(allGroupNames);
         setAllGroupMap(groupDetails);
+        setGroupOrDepartmentData(groupDetails);
 
         setSnackbarSeverity("success");
         setSnackbarMessage("Group has been saved successfully !");
@@ -720,6 +730,7 @@ export default function AddOrUpdateUser() {
       const departmentDetails = await getAllDepartmentDetails();
       if (departmentDetails) {
         setAllDepartments(departmentDetails);
+        setGroupOrDepartmentData(departmentDetails);
         setSnackbarSeverity("success");
         setSnackbarMessage("Department has been saved successfully !");
         setSnackbarOpen(true);
@@ -885,6 +896,7 @@ export default function AddOrUpdateUser() {
           (group) => group.groupID !== newGroup.groupID
         );
         setAllGroupMap(newGroupList);
+        setGroupOrDepartmentData(newGroupList);
         setSnackbarSeverity("success");
         setSnackbarMessage("Group Deleted syccessfully");
         setSnackbarOpen(true);
@@ -933,6 +945,7 @@ export default function AddOrUpdateUser() {
           (dept) => dept.deptID !== newDepartment.deptID
         );
         setAllDepartments(newDeptList);
+        setGroupOrDepartmentData(newDeptList);
         setSnackbarSeverity("success");
         setSnackbarMessage("Department deleted successfully");
         setSnackbarOpen(true);
@@ -1185,7 +1198,7 @@ export default function AddOrUpdateUser() {
           <InputText
             type="search"
             className="p-inputtext-sm"
-            onInput={(e) => setGlobalFilter(e.target.value)}
+            onInput={(e) => setSearchQuery(e.target.value)}
             placeholder="Search.."
           />
         </span>
@@ -1796,6 +1809,7 @@ export default function AddOrUpdateUser() {
                 maximizable
                 onHide={() => {
                   setIsDialogOpen(false);
+                  setGroupOrDepartmentData([]);
                   // setUpdateGroupValue(createGroup("", "", "", "", "", ""));
                   // setUpdateDepartmentValue(createDepartment('','',''))
                   const dataFound = {
@@ -2049,10 +2063,10 @@ export default function AddOrUpdateUser() {
                               stripedRows
                               showGridlines={isMobile ? true : false}
                               className="UserInfoTableStyle dataTableStyle HeaderColor"
-                              value={allGroupMap}
+                              value={filteredSearchData}
                               // removableSort
                               header={header}
-                              globalFilter={globalFilter}
+                              // globalFilter={globalFilter}
                               onRowClick={(e) => {
                                 if (isMergeGroupActive) return;
                                 const current_row = e.data;
@@ -2255,14 +2269,14 @@ export default function AddOrUpdateUser() {
                     </Grid>
                     <Grid xs={12} sm={12} md={12} lg={8} xl={8}>
                       <DataTable
-                        value={allDepartments}
+                        value={filteredSearchData}
                         removableSort
                         paginator
-                        rows={2}
+                        rows={5}
                         //rowsPerPageOptions={[5, 10, 25, 50]}
                         className="UserInfoTableStyle dataTableStyle HeaderColor"
                         header={header}
-                        globalFilter={globalFilter}
+                        // globalFilter={globalFilter}
                         onRowClick={(e) => {
                           const current_row = e.data;
                           // console.log("Event:", e);
