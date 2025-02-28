@@ -312,7 +312,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     
     setTimeout(() => {
       setLoadingPercentage(0);
-    }, 3000);
+    }, 5000);
     
 
     console.log("First useEffect completed");
@@ -702,7 +702,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
             </div>
           )} */}
             {loadingPercentage > 0 && (
-  <Progress percent={loadingPercentage} status={loadingPercentage === 100 ? "success" : "active"} />
+  <Progress percent={loadingPercentage} strokeColor={{ from: '#108ee9', to: '#87d068' }}  status={loadingPercentage === 100 ? "success" : "active"} />
 )}
 
           {!isFileUploaded && tableForm === null ? (

@@ -177,7 +177,16 @@ export default function CardDataView({ products, header, userType }) {
               >
                 {/* Tooltip to display the activityName on hover */}
                 <MuiTooltip title={activity.activityName} placement="top">
-                  <Typography sx={{ fontWeight: "600", fontSize: "0.8rem",overflow: "hidden",textOverflow: "ellipsis",whiteSpace: "nowrap",maxWidth: "80%" }}>
+                  <Typography
+                    sx={{
+                      fontWeight: "600",
+                      fontSize: "0.8rem",
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                      maxWidth: "80%",
+                    }}
+                  >
                     {/* Display the activityName in bold and smaller font size */}
                     {activity.activityName}
                     {/* Check the activity status and conditionally display an icon based on the status */}
@@ -657,23 +666,21 @@ export default function CardDataView({ products, header, userType }) {
                           fontWeight: 600, // Font weight for the icon
                         }}
                       ></i>
-                    ) : activity.actvityStatus === "Completed" ? (
-                      activity.actvityStatus ===
-                      "Approved"(
-                        // Check if activity status is "Completed"
-                        <i
-                          className="pi pi-check" // Icon indicating that the activity is completed
-                          style={{
-                            fontSize: "0.8rem", // Font size for the icon
-                            marginLeft: "0.5rem", // Left margin for spacing
-                            color: "#2e7d32", // Icon color for "Completed"
-                            background: "#c8e6c9", // Background color for the icon
-                            padding: "0.2rem", // Padding around the icon
-                            borderRadius: "50%", // Make the icon circular
-                            fontWeight: 600, // Font weight for the icon
-                          }}
-                        ></i>
-                      )
+                    ) : activity.actvityStatus === "Completed" ||
+                      activity.actvityStatus === "Approved" ? (
+                      // Check if activity status is "Completed"
+                      <i
+                        className="pi pi-check" // Icon indicating that the activity is completed
+                        style={{
+                          fontSize: "0.8rem", // Font size for the icon
+                          marginLeft: "0.5rem", // Left margin for spacing
+                          color: "#2e7d32", // Icon color for "Completed"
+                          background: "#c8e6c9", // Background color for the icon
+                          padding: "0.2rem", // Padding around the icon
+                          borderRadius: "50%", // Make the icon circular
+                          fontWeight: 600, // Font weight for the icon
+                        }}
+                      ></i>
                     ) : new Date(activity?.scheduledActivityStartTime) <
                       new Date() ? ( // Check if the scheduled start time is in the past
                       <i
@@ -2063,10 +2070,10 @@ export default function CardDataView({ products, header, userType }) {
                     >
                       {/* Display priority icon based on the job priority */}
                       <MuiTooltip title={product.priority} placement="top">
-                      <CircleIcon
-                        fontSize="14px" // Set icon font size
-                        color={getpriorityColor(product.priority)} // Get color based on priority
-                      />
+                        <CircleIcon
+                          fontSize="14px" // Set icon font size
+                          color={getpriorityColor(product.priority)} // Get color based on priority
+                        />
                       </MuiTooltip>
                       {/* Tooltip to show the job ID on hover */}
                       <MuiTooltip title={product.jobID} placement="top">
@@ -2082,10 +2089,13 @@ export default function CardDataView({ products, header, userType }) {
                       </MuiTooltip>
                     </div>
                   </Grid>
-                  <Grid container xs={6} direction="column" // Arrange child components in a column
-                justifyContent="center" // Center child components vertically
-                alignItems="center" // Center child components horizontally
-                >
+                  <Grid
+                    container
+                    xs={6}
+                    direction="column" // Arrange child components in a column
+                    justifyContent="center" // Center child components vertically
+                    alignItems="center" // Center child components horizontally
+                  >
                     {" "}
                     {/*Take up 6 columns in the grid layout*/}
                     <div
@@ -2112,9 +2122,9 @@ export default function CardDataView({ products, header, userType }) {
                                 : status === "Not Started"
                                 ? "info" // Color for not started status
                                 : status === "Started"
-                                ? "success" 
-                                : status === "Rejected" ? 
-                                "error"
+                                ? "success"
+                                : status === "Rejected"
+                                ? "error"
                                 : "warning" // Default color for other statuses
                             }
                             icon={

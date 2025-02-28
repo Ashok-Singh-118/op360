@@ -12,7 +12,7 @@ import TransactionTable from "./TransactionTable"; // Importing custom Transacti
 import { Card, Chip, Typography } from "@mui/material"; // Importing Material UI components: Card, Chip, Typography
 import LViewWithProps from "../Logbook/View/LViewWithProps"; // Importing custom LViewWithProps component from Logbook
 import EllipsisText from "./EllipsisText"; // Importing custom EllipsisText component
-
+import StopIcon from "@mui/icons-material/Stop";
 // Objective: Defines the ExpandableDataTable component, managing expandable rows and status display in a DataTable
 export default function ExpandableDataTable({ key, data, header, groupBy }) {
   const [expandedRows, setExpandedRows] = useState(null); // Manages the state for rows that are expanded in the DataTable
@@ -140,6 +140,23 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
               }}
             />
           </MuiTooltip>
+        ) : rowData.actvityStatus === "Aborted" ? ( // If the activity status is "Not Started"
+          <MuiTooltip title="Aborted" placement="right">
+            <Button
+              icon="pi pi-ban"
+              rounded
+              text
+              raised
+              severity="danger"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#fce4ec",
+              }}
+            />
+          </MuiTooltip>
         ) : (
           "" // If no recognized status, render nothing
         )}
@@ -147,7 +164,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     );
   };
 
-  const activityNameBodyTemplate = (jobId) => (rowData) => {
+  const activityNameBodyTemplate = (jobID) => (rowData) => {
     // Objective: Renders a chip component with an activity name and an icon based on the activity status
     return (
       <Chip
@@ -156,7 +173,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           rowData.actvityStatus.toLowerCase() === "Started".toLowerCase()
         } // Disable chip if the activity status is "Not Started" or "Started"
         style={{ cursor: "pointer" }} // Add pointer cursor for better UX
-        onClick={() => onActivityNameClick(rowData, jobId)} // Trigger function when chip is clicked
+        onClick={() => onActivityNameClick(rowData, jobID)} // Trigger function when chip is clicked
         icon={
           rowData.actvityStatus === "Started" ? (
             <i
@@ -223,13 +240,14 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     return `${formattedDate} ${formattedTime}`; // Combine formatted date and time
   }
 
-  const logbookBodyTemplate = (jobId) => (rowData) => {
+  const logbookBodyTemplate = (jobID) => (rowData) => {
     // Objective: Renders a chip for the logbook, or a placeholder if no logbook is available
     return (
       <>
         {rowData?.logbook !== null &&
         rowData?.logbook !== undefined &&
-        rowData?.logbook !== " " ? ( // Check if logbook data is not null, undefined, or an empty string
+        rowData?.logbook !== " " &&
+        rowData?.logbook !== "" ? ( // Check if logbook data is not null, undefined, or an empty string
           <Chip
             size="small" // Set chip size to small
             style={{ cursor: "pointer" }} // Add pointer cursor for better UX
@@ -240,7 +258,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
             } // Disable chip if activity status is "Not Started" or "Started"
             variant="outlined" // Set chip to outlined style
             color="info" // Set chip color to info (blue)
-            onClick={() => onLogbookClick(rowData, jobId)} // Trigger logbook click function on chip click
+            onClick={() => onLogbookClick(rowData, jobID)} // Trigger logbook click function on chip click
             label={rowData.logbook} // Set chip label to the logbook name
           />
         ) : (
@@ -283,24 +301,25 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
   };
 
   // Objective: Render the expansion template for a row in the DataTable, displaying detailed information about activities in a card layout
-  const rowExpansionTemplate = (rowData, jobId) => {
+  const rowExpansionTemplate = (rowData, jobID) => {
+    console.log("Row data from expnasion : ", rowData);
     return (
       <Card>
         <DataTable
           className="HeaderColorExpandable" // Custom class for header color
           stripedRows // Enable striped rows for better readability
-          value={rowData.actvityList} // Use the activity list from row data
+          value={rowData.activityList} // Use the activity list from row data
         >
           <Column field="sequence" header="Sequence" /> {/* Sequence column */}
           <Column
             field="activityName"
             header="Activity Name"
-            body={activityNameBodyTemplate(jobId)} // Custom body template for activity name
+            body={activityNameBodyTemplate(jobID)} // Custom body template for activity name
           />
           <Column
             field="logbook"
             header="Logbook"
-            body={logbookBodyTemplate(jobId)} // Custom body template for logbook
+            body={logbookBodyTemplate(jobID)} // Custom body template for logbook
           />
           <Column
             field="assetName"
@@ -331,7 +350,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
   const statusBodyTemplate = (rowData) => {
     return (
       <>
-        {rowData.jobstatus === "Completed" ? (
+        {rowData.jobStatus === "Completed" ? (
           <MuiTooltip title="Completed" placement="right">
             <Button
               icon="pi pi-check"
@@ -348,7 +367,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
               aria-label="Filter"
             />
           </MuiTooltip>
-        ) : rowData.jobstatus === "Rejected" ? (
+        ) : rowData.jobStatus === "Rejected" ? (
           <MuiTooltip title="Rejected" placement="right">
             <Button
               icon="pi pi-times"
@@ -365,7 +384,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
               }}
             />
           </MuiTooltip>
-        ) : rowData.jobstatus === "Sent For Approval" ? (
+        ) : rowData.jobStatus === "Sent For Approval" ? (
           <MuiTooltip title="Sent For Approval" placement="right">
             <Button
               icon="pi pi-send"
@@ -382,7 +401,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
               }}
             />
           </MuiTooltip>
-        ) : rowData.jobstatus === "Started" ? (
+        ) : rowData.jobStatus === "Started" ? (
           <MuiTooltip title="Started" placement="right">
             <Button
               icon="pi pi-play"
@@ -400,7 +419,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
               }}
             />
           </MuiTooltip>
-        ) : rowData.jobstatus === "Review Started" ? (
+        ) : rowData.jobStatus === "Review Started" ? (
           <MuiTooltip title="Review Started" placement="right">
             <Button
               icon="pi pi-file-check"
@@ -417,7 +436,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
               }}
             />
           </MuiTooltip>
-        ) : rowData.jobstatus === "Not Started" ? (
+        ) : rowData.jobStatus === "Not Started" ? (
           <MuiTooltip title="Not Started" placement="right">
             <Button
               icon="pi pi-stopwatch"
@@ -434,7 +453,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
               }}
             />
           </MuiTooltip>
-        ) : rowData.jobstatus === "Review Started" ? (
+        ) : rowData.jobStatus === "Review Started" ? (
           <MuiTooltip title="Review Started" placement="right">
             <Button
               icon="pi pi-file-check"
@@ -451,7 +470,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
               }}
             />
           </MuiTooltip>
-        ) : rowData.jobstatus === "Approved" ? (
+        ) : rowData.jobStatus === "Approved" ? (
           <MuiTooltip title="Approved" placement="right">
             <Button
               icon="pi pi-check-square"
@@ -468,6 +487,23 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
               }}
             />
           </MuiTooltip>
+        ) : rowData.jobStatus === "Aborted" ? (
+          <MuiTooltip title="Aborted" placement="right">
+            <Button
+              icon="pi pi-ban"
+              rounded
+              text
+              raised
+              severity="danger"
+              style={{
+                height: "2.2rem",
+                width: "2.2rem",
+                cursor: "default",
+                boxShadow: "none",
+                background: "#fce4ec",
+              }}
+            />
+          </MuiTooltip>
         ) : (
           ""
         )}
@@ -477,9 +513,20 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
 
   // Objective: Render a progress bar showing the current progress of a job
   const progressBodyTemplate = (rowData) => {
+    const activityList = rowData.activityList;
+    const progress = () => {
+      return Math.ceil(
+        (activityList.filter(
+          (activity) => activity.actvityStatus === "Completed"
+        ).length *
+          100) /
+          activityList.length
+      );
+    };
+    console.log("Progress first ", rowData.jobName, progress());
     return (
       <ProgressBar
-        value={rowData.progress}
+        value={progress() ? progress() : 0}
         style={{ borderRadius: "20px", height: "1rem" }} // Custom style for the progress bar
         showValue={true} // Display the progress value
       />
@@ -491,11 +538,11 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
     return (
       <>
         <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-          {formatDateTime(rowData.jobActualStartTime)}{" "}
+          {formatDateTime(rowData.actualJobStartTime)}{" "}
           {/* Format and display the start time */}
         </p>
         <p style={{ margin: 0, padding: 0 }}>
-          {formatDateTime(rowData.jobActualStopTime)}{" "}
+          {formatDateTime(rowData.actualJobEndTime)}{" "}
           {/* Format and display the stop time */}
         </p>{" "}
       </>
@@ -506,7 +553,9 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
   const assetsBodyTemplateTest = (rowData) => {
     return (
       <>
-        {rowData.assetName === null || rowData.assetName === undefined ? ( // Check if assetName is null or undefined
+        {rowData.assetName === null ||
+        rowData.assetName === undefined ||
+        rowData.assetName === "" ? ( // Check if assetName is null or undefined
           "----" // Display placeholder if assetName is not available
         ) : (
           <MuiTooltip title={rowData.assetName} placement="bottom">
@@ -529,7 +578,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
 
   // Objective: Retrieve the currently started activity from the activity list
   function getCurrentStartedActivity(activityData) {
-    return activityData.actvityList.find(
+    return activityData.activityList?.find(
       // Find the first activity with status "Started"
       (activity) => activity.actvityStatus === "Started"
     );
@@ -561,7 +610,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
             {" "}
             {/* Container for the performer's avatar */}
             <Tooltip
-              target={`.current-performer-avatar-${rowData.jobId}`} // Target the avatar for tooltip
+              target={`.current-performer-avatar-${rowData.jobID}`} // Target the avatar for tooltip
               position="bottom" // Position of the tooltip
             >
               {currentActivity?.performer} {/* Display the performer's name */}
@@ -575,7 +624,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
                 shape="circle" // Avatar shape
                 size="normal" // Avatar size
                 label={initials ? initials : "NA"} // Display initials or "NA" if none
-                className={`current-performer-avatar-${rowData.jobId}`} // Dynamic class name for targeting
+                className={`current-performer-avatar-${rowData.jobID}`} // Dynamic class name for targeting
                 style={{
                   backgroundColor: "#04888d", // Background color for the avatar
                   color: "#ffffff", // Text color for initials
@@ -587,19 +636,21 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
             )}
           </div>
           <div>
-            {currentActivity?.assetName === undefined ? ( // Check if assetName is undefined
+            {currentActivity?.assetName === undefined ||
+            currentActivity?.assetName === null ||
+            currentActivity?.assetName === "" ? ( // Check if assetName is undefined
               " ---- " // Display placeholder if assetName is not available
             ) : (
               <>
                 <Tooltip
-                  target={`.assets-tooltip-${rowData.jobId}`} // Target the asset name for tooltip
+                  target={`.assets-tooltip-${rowData.jobID}`} // Target the asset name for tooltip
                   position="bottom" // Position of the tooltip
                 >
                   {currentActivity?.assetName}{" "}
                   {/* Display the asset name in tooltip */}
                 </Tooltip>
 
-                <span className={`assets-tooltip-${rowData.jobId}`}>
+                <span className={`assets-tooltip-${rowData.jobID}`}>
                   {" "}
                   {/* Span for the asset name with tooltip targeting */}
                   <EllipsisText
@@ -613,7 +664,8 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           <div>
             {currentActivity?.activityName === null ||
             currentActivity?.activityName === " " ||
-            currentActivity?.activityName === undefined ? ( // Check if activityName is null, empty, or undefined
+            currentActivity?.activityName === undefined ||
+            currentActivity?.activityName === "Self Job" ? ( // Check if activityName is null, empty, or undefined
               " ----" // Display placeholder if activityName is not available
             ) : (
               <Chip size="small" label={currentActivity?.activityName} /> // Render a chip with the activity name
@@ -625,24 +677,24 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
   };
 
   // Objective: Handle the click event for the activity name
-  const onActivityNameClick = (rowData, jobId) => {
+  const onActivityNameClick = (rowData, jobID) => {
     setactivityNameClick(true); // Set state to indicate that the activity name has been clicked
     setLogbookClick(false); // Reset the logbook click state
     setSelectedActivity({
       // Update the selected activity state with job and activity identifiers
-      jobName: jobId,
+      jobName: jobID,
       activityName: rowData.activityId,
     });
     setDisplayDialog(true); // Set state to display the dialog
   };
 
   // Objective: Handle the click event for the logbook
-  const onLogbookClick = (rowData, jobId) => {
+  const onLogbookClick = (rowData, jobID) => {
     setactivityNameClick(false); // Reset the activity name click state
     setLogbookClick(true); // Set state to indicate that the logbook has been clicked
     setSelectedActivity({
       // Update the selected activity state with job and activity identifiers
-      jobName: jobId,
+      jobName: jobID,
       activityName: rowData.activityId,
     });
     setDisplayDialog(true); // Set state to display the dialog
@@ -671,12 +723,12 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           title={
             // Content of the tooltip
             <>
-              <Typography>Approver : {rowData.approver}</Typography> 
-               {/* Approver's email */}
-              <Typography>Job Name : {rowData.jobName}</Typography> 
+              <Typography>Approver : {rowData.approver}</Typography>
+              {/* Approver's email */}
+              <Typography>Job Name : {rowData.jobName}</Typography>
               {/* Job name */}
-              <Typography>Job Id : {rowData.jobId}</Typography> 
-               {/* Job ID */}
+              <Typography>Job Id : {rowData.jobID}</Typography>
+              {/* Job ID */}
             </>
           }
           placement="top" // Tooltip position
@@ -724,7 +776,6 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
             }
             variant="outlined" // Chip variant
             size="medium"
-            
           />
         </MuiTooltip>
       </div>
@@ -749,9 +800,9 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           rowExpansionTemplate={
             (
               rowData // Template for expanded row content
-            ) => rowExpansionTemplate(rowData, rowData.jobId) // Call the row expansion template function with current row data and jobId
+            ) => rowExpansionTemplate(rowData, rowData.jobID) // Call the row expansion template function with current row data and jobID
           }
-          dataKey="jobId" // Unique key for identifying rows in the data table
+          dataKey="jobID" // Unique key for identifying rows in the data table
           className="dashboardDatatable HeaderColor primereactPaginatorStyle" // CSS classes for styling the data table
         >
           <Column expander /> {/* Column for the row expander icon */}
@@ -768,7 +819,7 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
           <Column
             field="jobScheduleStartTime" // Field in the data corresponding to this column
             header="Assign Time" // Header text for the column
-            body={(rowData) => formatDateTime(rowData.jobScheduleStartTime)} // Format and render job schedule start time
+            body={(rowData) => formatDateTime(rowData.scheduledJobStartTime)} // Format and render job schedule start time
             sortable // Enable sorting for this column
           />
           <Column
@@ -804,13 +855,13 @@ export default function ExpandableDataTable({ key, data, header, groupBy }) {
               {/* Center the content of the dialog */}
               {activityNameClick && ( // Conditionally render based on activity name click state
                 <TransactionTable
-                  jobId={selectedActivity?.jobName} // Pass jobId from selected activity
+                  jobId={selectedActivity?.jobName} // Pass jobID from selected activity
                   activityId={selectedActivity?.activityName} // Pass activityId from selected activity
                 />
               )}
               {logbookClick && ( // Conditionally render based on logbook click state
                 <LViewWithProps
-                  jobId={selectedActivity?.jobName} // Pass jobId from selected activity
+                  jobId={selectedActivity?.jobName} // Pass jobID from selected activity
                   activityId={selectedActivity?.activityName} // Pass activityId from selected activity
                 ></LViewWithProps>
               )}

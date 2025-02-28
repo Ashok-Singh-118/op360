@@ -72,6 +72,7 @@ import {
   fetchAllUsers,
   getTransactionsDataByUserId,
 } from "./UsermoduleApi";
+import useFilteredData from "./useFilteredData";
 
 
 export default function UserOverview() {
@@ -109,6 +110,7 @@ export default function UserOverview() {
   const env_userId = process.env.REACT_APP_USERID;
 
   const location = useLocation(); // Hook for accessing the current location
+  const { filteredSearchData, searchQuery, setSearchQuery } = useFilteredData(filteredRows);
 
   useEffect(() => {
     // userHasPageAccess();
@@ -583,7 +585,7 @@ export default function UserOverview() {
 
           <Card>
             <DataTable
-              value={filteredRows}
+              value={filteredSearchData}
               paginator
               stripedRows
               showGridlines={isMobile ? true : false}
@@ -599,7 +601,7 @@ export default function UserOverview() {
                   "No Data Available"
                 )
               }
-              globalFilter={globalFilter}
+              
               header={
                 <>
                   <div
@@ -707,7 +709,7 @@ export default function UserOverview() {
                             type="search"
                             size=""
                             className="p-inputtext-sm"
-                            onInput={(e) => setGlobalFilter(e.target.value)}
+                            onInput={(e) => setSearchQuery(e.target.value)}
                             placeholder="Keyword Search"
                           />
                         </span>

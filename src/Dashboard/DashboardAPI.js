@@ -71,25 +71,25 @@ export const fetchLogbooksAndAssets = (fromDate, toDate, groupBy) => {
   if (groupBy === "Task") {
     tabularDataPromises.push(
       fetchData(
-        `${process.env.REACT_APP_DASHBOARDAPI}/dashboard/taskWiseJob/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`
+        `${process.env.REACT_APP_JOBAPI}/jobs/allJobsForCard/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`
       )
     );
   } else if (groupBy === "Tag") {
     tabularDataPromises.push(
       fetchData(
-        `${process.env.REACT_APP_DASHBOARDAPI}/dashboard/tagWiseJob/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`
+        `${process.env.REACT_APP_JOBAPI}/jobs/allJobsForCard/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`
       )
     );
   } else if (groupBy === "User") {
     tabularDataPromises.push(
       fetchData(
-        `${process.env.REACT_APP_DASHBOARDAPI}/dashboard/userWiseJob/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`
+        `${process.env.REACT_APP_JOBAPI}/jobs/allJobsForCard/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`
       )
     );
   } else if (groupBy === "Asset") {
     tabularDataPromises.push(
       fetchData(
-        `${process.env.REACT_APP_DASHBOARDAPI}/dashboard/assetWiseJob/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`
+        `${process.env.REACT_APP_JOBAPI}/jobs/allJobsForCard/${tenantId}?fromDate=${formattedFromDate}&toDate=${formattedToDate}`
       )
     );
   }

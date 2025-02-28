@@ -4926,7 +4926,7 @@ function LogbookForm({ logData }) {
   return gridDataTest?.length > 0 ? (
     <>
    
-     <ScrollToTop color="blue" smooth />
+    {!Object.keys(logData??{}).length>0 &&<ScrollToTop color="blue" smooth />}
      {!Object.keys(logData??{}).length>0 && <NavigationGuard/>}
      
       <div style={{ marginLeft: "3rem" }}>
