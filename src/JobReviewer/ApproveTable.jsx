@@ -54,6 +54,7 @@ import { decryptTokenId } from "../helper/AuthService"; // Function to decrypt t
 import ActivityProgress from "./ProgressBar"; // Component for displaying activity progress
 import JobTerminationDialog from "./JobTerminationDialog";
 import ActivityFlow from "./ActivityFlow";
+import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 
 // Defining styles for various components using a styles object
 const styles = {
@@ -100,6 +101,9 @@ export default function ApproveTable({
   const [logbookdata, setLogbookdata] = useState({}); //state to hold logbook data
   const [confirmLabel, setConfirmLabel] = useState(null); //state to hold the label to display in  the confirm dialog
   const [terminateJob,setTerminateJob]=useState(null)
+  const [openSnackbar,setOpenSnackbar]=useState(false)
+  const [snackContent,setSnackContent]=useState(null)
+   
    const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const isTab = useMediaQuery(theme.breakpoints.down("md"));
@@ -172,7 +176,7 @@ const handleTerminateJobConfirm=()=>{
   };
   
   //Function to approve or reject a job
-  const handleApproveReject = (job, approveOrRejectValue) => {
+  const handleApproveReject = async(job, approveOrRejectValue) => {
     //Update remarks, jobstatus and actual end time of the job
     const updatedJob = {
       ...job,
@@ -181,8 +185,16 @@ const handleTerminateJobConfirm=()=>{
       actualJobEndTime: new Date(),
     }; //update the value of the job
 
-    updateJobAndActivity(updatedJob); //call the  function to update the job and activity
-
+    const response=await updateJobAndActivity(updatedJob); //call the  function to update the job and activity
+    if(response?.status===200){
+      setOpenSnackbar(true)
+      setSnackContent({dialog:approveOrRejectValue==='Aborted'?"Aborted Successfully":"Update Successful",severity:'success'})
+    }
+    else{
+      setOpenSnackbar(true)
+      setSnackContent({dialog:"Error",severity:'error'})
+    
+    }
     setRenderTrigger(renderTrigger + 1); //update the state which calls the useeffect
     setRemarks(null);
     setConfirmLabel(null);
@@ -1256,6 +1268,8 @@ const handleTerminateJobConfirm=()=>{
           ></LViewWithProps>
         </div>
       </Dialog>
+      <SnackbarComponent openPopup={openSnackbar} setOpenPopup={setOpenSnackbar} dialogMessage={snackContent?.dialog} snackbarSeverity={snackContent?.severity} />
+ 
     </Box>
   );
 }

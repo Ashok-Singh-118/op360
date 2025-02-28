@@ -120,6 +120,7 @@ export default function ActivityReviewTable({
   const [confirmLabel, setConfirmLabel] = useState(null); //state to hold the label of the confirmation popup
   const [modalInfo, setModalInfo] = useState(null);
   const [openSnackbar, setOpenSnackbar] = useState(false);
+  const [snackContent,setSnackContent]=useState(null)
   const [terminateActivity, setTerminateActivity] = useState(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -269,6 +270,9 @@ export default function ActivityReviewTable({
       )
     ) {
       setOpenSnackbar(true);
+      setSnackContent({dialog:"Logbook review is still pending",severity:'error'})
+      
+      
       return;
     }
 
@@ -285,7 +289,7 @@ export default function ActivityReviewTable({
    * @param {*} activity
    * Function called when review is to be started for a given activity
    */
-  const handleReview = (job, activity) => {
+  const handleReview =async (job, activity) => {
     setDisabled([...isDisabled, activity]); //Add the  activity to the disabled array, so that the user doesnt press the same button more than once
     let updatedActivity = {
       ...activity,
@@ -300,7 +304,16 @@ export default function ActivityReviewTable({
       },
     }; //modify the job with the  updated activity
 
-    updateJobAndActivity(updatedJob); //function to update to database
+    const response=await updateJobAndActivity(updatedJob); //function to update to database
+    if(response?.status===200){
+      setOpenSnackbar(true)
+      setSnackContent({dialog:"Update Successful",severity:'success'})
+    }
+    else{
+      setOpenSnackbar(true)
+      setSnackContent({dialog:"Error",severity:'error'})
+    
+    }
     setRemarks(null); //reset the remarks
   };
 
@@ -329,7 +342,7 @@ export default function ActivityReviewTable({
       },
     };
     //update the job with the given activity
-    await updateJobAndActivity(updatedJob);
+    const response=await updateJobAndActivity(updatedJob);
     approveOrRejectValue === "Completed" && (await updateJobStatus(job.jobID)); //call the function which updates the job status when all activities are approved
 
     //Send mail to reviewer if the job status is Sent For Approval
@@ -344,6 +357,15 @@ export default function ActivityReviewTable({
           [jobToMailReviewer],
           [approver]
         ); //function called to send mail to reviewer
+    }
+    if(response?.status===200){
+      setOpenSnackbar(true)
+      setSnackContent({dialog:approveOrRejectValue==='Aborted'?"Aborted Successfully":"Update Successful",severity:'success'})
+    }
+    else{
+      setOpenSnackbar(true)
+      setSnackContent({dialog:"Error",severity:'error'})
+    
     }
     setRenderTrigger(renderTrigger + 1); //update the trigger which call a useEffect on change
   };
@@ -1125,8 +1147,8 @@ export default function ActivityReviewTable({
       <SnackbarComponent
         openPopup={openSnackbar}
         setOpenPopup={setOpenSnackbar}
-        snackbarSeverity={"error"}
-        dialogMessage={"Logbook review is still pending"}
+        snackbarSeverity={snackContent?.severity}
+        dialogMessage={snackContent?.dialog}
       />
     </Box>
   );
