@@ -911,54 +911,64 @@ const FormDesign = ({
             </div>
           </div>
           <div className="form-field">{renderDynamicField()}</div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              marginBottom: "10px",
-            }}
-          >
-            <div
-              className="p-field"
-              style={{ width: "25%", textAlign: "left" }}
-            >
-              <label htmlFor="editable">Editable</label>
-            </div>
-            <div className="p-field" style={{ width: "65%" }}>
-              <InputSwitch
-                id="editable"
-                checked={editable}
-                onChange={handleEditableChange}
-                // onLabel="Yes"
-                // offLabel="No"
-              />
-            </div>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              // marginBottom: "10px",
-            }}
-          >
-            <div
-              className="p-field"
-              style={{ width: "25%", textAlign: "left" }}
-            >
-              <label htmlFor="required">Required Field?</label>
-            </div>
-            <div className="p-field" style={{ width: "65%" }}>
-              <InputSwitch
-                id="required"
-                checked={required}
-                onChange={handleRequiredChange}
-                // onLabel="Yes"
-                // offLabel="No"
-              />
-            </div>
-          </div>
+          {!(
+            selectedFieldType === "Button" ||
+            selectedFieldType === "Image" ||
+            selectedFieldType === "API"
+          ) && (
+            <>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  marginBottom: "10px",
+                }}
+              >
+                <div
+                  className="p-field"
+                  style={{ width: "25%", textAlign: "left" }}
+                >
+                  <label htmlFor="editable">Editable</label>
+                </div>
+                <div className="p-field" style={{ width: "65%" }}>
+                  <InputSwitch
+                    id="editable"
+                    checked={editable}
+                    onChange={handleEditableChange}
+                    // onLabel="Yes"
+                    // offLabel="No"
+                  />
+                </div>
+              </div>
+              {editable && (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    // marginBottom: "10px",
+                  }}
+                >
+                  <div
+                    className="p-field"
+                    style={{ width: "25%", textAlign: "left" }}
+                  >
+                    <label htmlFor="required">Required Field?</label>
+                  </div>
+                  <div className="p-field" style={{ width: "65%" }}>
+                    <InputSwitch
+                      id="required"
+                      checked={required}
+                      onChange={handleRequiredChange}
+                      // onLabel="Yes"
+                      // offLabel="No"
+                    />
+                  </div>
+                </div>
+              )}
+            </>
+          )}
         </TabPanel>
         <TabPanel
           header={

@@ -21,7 +21,7 @@ import {
   tableCellClasses,
 } from "@mui/material";
 
-import { Button as PrimeReactButton } from 'primereact/button';
+import { Button as PrimeReactButton } from "primereact/button";
 // import {
 //   DatePicker,
 //   DateTimePicker,
@@ -76,7 +76,6 @@ import ScrollToTop from "react-scroll-to-top";
 import NavigationGuard from "../../NavigationGuard";
 import CustomScrollBottom from "../../Logbook Configure/CustomScrollBottom";
 
-
 /**
  * LogbookForm Component
  *
@@ -100,13 +99,14 @@ import CustomScrollBottom from "../../Logbook Configure/CustomScrollBottom";
  * entry system, where tracking changes and maintaining a history of transactions is essential.
  */
 function LogbookForm({ logData }) {
-  console.log('LogbookForm History State : ',window.history.state);
+  console.log("LogbookForm History State : ", window.history.state);
   console.log("Hii i am Logbook Form");
   console.log("logdata : ", logData);
   const navigate = useNavigate();
+  const [errors, setErrors] = useState({});
   // const { state } = useLocation();
 
-  let { state} = useLocation();
+  let { state } = useLocation();
 
   if (logData) state = {};
 
@@ -159,7 +159,6 @@ function LogbookForm({ logData }) {
   const [pollObj, setPollObj] = useState([]);
 
   function cellIdToExcelReference(cellId) {
-    
     // Split the cellId into row and column parts
     const parts = cellId.split("_"); // Assuming the format is '_row_column'
 
@@ -456,7 +455,7 @@ function LogbookForm({ logData }) {
         if (cell.cellId === elem.cellId) {
           return {
             ...cell,
-            value: e.target.value?e.target.value : 0
+            value: e.target.value ? e.target.value : 0,
           };
         }
         return cell;
@@ -1989,6 +1988,7 @@ function LogbookForm({ logData }) {
             remarks: cell.remarks || "NA",
             value: cell.value,
             disabled: cell.disabled,
+            requiredfield: cell.requiredfield,
           };
         } else if (cell.fieldType === "File") {
           newCellObj[cell.cellId] = {
@@ -1996,6 +1996,7 @@ function LogbookForm({ logData }) {
             remarks: cell.remarks || "NA",
             value: "Blob_File",
             disabled: cell.disabled,
+            requiredfield: cell.requiredfield,
           };
         }
       });
@@ -2031,6 +2032,9 @@ function LogbookForm({ logData }) {
             oldValue: dataCheck.logbookData[item].value,
             newValue: newCellObj[item].value,
             remarks: "NA",
+            requiredfield: newCellObj[item].requiredfield
+              ? newCellObj[item].requiredfield
+              : false,
           };
         }
       });
@@ -2056,6 +2060,9 @@ function LogbookForm({ logData }) {
             newValue: newCellObj[item].value,
             // newValue: "",
             remarks: "NA",
+            requiredfield: newCellObj[item].requiredfield
+              ? newCellObj[item].requiredfield
+              : false,
           };
         }
       });
@@ -2345,6 +2352,24 @@ function LogbookForm({ logData }) {
     setRemarkDiag(false);
   };
 
+  function checkRequiredFields(gridData) {
+    for (let row of gridData) {
+      for (let cell of row.cellData) {
+        if (
+          cell.requiredfield &&
+          cell.editable &&
+          (cell.value === null || cell.value === "" || cell.value === undefined)
+        ) {
+          return true; // Return true if condition is met
+        }
+      }
+    }
+    return false; // Return false if no such condition is found
+  }
+
+  // const result = checkRequiredFields(gridDataTest);
+  // console.log(result); // Will print true or false
+
   /**
    * Handles the save and close functionality.
    * It saves the changes made to the logbook data to the database and then navigates to the previous page.
@@ -2373,158 +2398,203 @@ function LogbookForm({ logData }) {
     newTransacData,
     navigate
   ) => {
-    // console.log(cellChanges);
-    const tId = `T${new Date()
-      .toISOString()
-      .replace(/[-:T.Z]/g, "")
-      .slice(0, 19)}`;
-    // console.log(tId);
+    let newErrors = {};
 
-    // console.log(cellChanges);
-    // console.log(newTransacData);
+    // Check for required fields (including file uploads)
+    gridDataTest.forEach((row) => {
+      row.cellData.forEach((cell) => {
+        if (cell.requiredfield) {
+          // Check for non-file fields
+          if (
+            cell.fieldType !== "File" &&
+            (cell.value === "" ||
+              cell.value === null ||
+              cell.value === undefined)
+          ) {
+            newErrors[cell.cellId] = "This field cannot be empty"; // Set error message
+          }
 
-    cellChanges.forEach((key) => {
-      newTransacData[key.cellId].remarks = key.remarks;
-    });
-    // console.log(newTransacData);
-
-    const userRemarks = cellChanges.reduce(
-      (acc, { cellId, oldValue, newValue }) => {
-        if (!oldValue && newValue !== null)
-          return acc + `You have entered ${newValue} in cell id ${cellId} `;
-        else if (oldValue !== newValue)
-          return (
-            acc +
-            `data updated from ${oldValue} to ${newValue} in cell id ${cellId} `
-          );
-        else return "please check";
-      },
-      ""
-    );
-    console.log(userRemarks);
-
-    const obj = {
-      transactionId: tId,
-      jobId: jobId,
-      activityId: activityId,
-      formName: formName,
-      formversion: versionNumber,
-      logbookData: newTransacData,
-      // jsonInfo: newTransacData,
-      userId: userId,
-      role: "NA",
-      // remarks: "string",
-      transactionTimestamp: new Date(),
-      // cellAliasId: "string",
-      userRemarks: userRemarks,
-    };
-    const blobFileList = [];
-
-    // Iterate through the data object to get the Blob_File values
-    for (const key in newTransacData) {
-      if (newTransacData[key].value === "Blob_File") {
-        // Initialize the object with the cellId and value
-        const cellInfo = {
-          cellId: key,
-          value: "Blob_File",
-          transactionId: tId,
-          jobId: jobId,
-          activityId: activityId,
-          formName: formName,
-          formversion: versionNumber,
-        };
-
-        // Find the aliasId from the sheetDetails array
-        for (const sheet of gridDataTest) {
-          for (const cell of sheet.cellData) {
-            if (cell.cellId === key) {
-              // Add aliasId to the object if cellId matches
-              cellInfo.aliasId = cell.aliasId;
-              cellInfo.fileContent = cell.fileContent;
-              cellInfo.fileName = cell.imagePath;
-              break; // Exit the loop once the aliasId is found
-            }
+          // Check for file upload fields
+          if (
+            cell.fieldType === "File" &&
+            (!cell.fileContent || cell.fileContent.length === 0)
+          ) {
+            newErrors[cell.cellId] = "A file must be uploaded"; // Set error message for file
           }
         }
+      });
+    });
 
-        // Push the object with the aliasId into the blobFileList
-        blobFileList.push(cellInfo);
-      }
-    }
-
-    console.log("My Blob List : ", blobFileList);
-
-    const status = await SaveTransaction(obj); //api calling to save the transaction history
-    const status1 = await handleSaveTransactionAttachment(blobFileList);
-    console.log(status);
-    if (status === 200 && status1 === 200) {
-      const formInfo = await getFormInfoByFormName(formName);
-      console.log("formInfo", formInfo);
-      const activeForm = formInfo.filter(
-        (form) => form.isActiveForm === true
-      )[0];
-      console.log("activeForm : ", activeForm);
-      const executableSQL = await findSQL(
-        activeForm.saveSQL,
-        null,
-        gridDataTest
-      );
-      console.log("executableSQL", executableSQL);
-      const saveSQLResult = await getQueryResultForGlobalCellUpdate(
-        executableSQL
-      );
-      console.log("saveSQLResult", saveSQLResult);
-
-      if (jobId.substring(0, 2) === "AJ") {
-        //if block, for the Auto JOB
-        const autoJob = {
-          jobid: jobId,
-          activityid: activityId,
-        };
-
-        console.log("autoJob", autoJob);
-        const success = await updateJobTime(autoJob); //update the status for the auto job and activity as 'success' and change the update time
-        console.log("Success ? ", success);
-      }
-
-      const approver = state["approver"];
-      const location = state["location"];
-      const groupType = state["groupType"];
-
-      if (jobId[0] === "J" && location === "/workflow/performer") {
-        //if block for the Regular Job
-        const tenantid = getTenantID().tenant;
-        const activity = {
-          actualstop: new Date(),
-          status:
-            approver === userId && groupType !== "Group"
-              ? "Completed"
-              : "Sent For Approval",
-          jobid: jobId,
-          tenantid: tenantid,
-          activityid: activityId,
-        };
-        const res = await updateActivityStatus(activity); //update the status for the activity by the api calling
-        const jobStatus = await updateJobStatus(jobId); //update the status for the job by the api calling
-        console.log("res => ", res);
-      }
-
-      // localStorage.removeItem("approver");
-      // localStorage.removeItem("location");
-      // localStorage.removeItem("groupType");
-
-      // localStorage.removeItem(process.env.REACT_APP_JOBID);
-      // localStorage.removeItem(process.env.REACT_APP_ACTIVITYID);
-      // localStorage.removeItem(process.env.REACT_APP_FORMNAME);
-      // localStorage.removeItem(process.env.REACT_APP_VERSIONNUMBER);
+    // If errors exist, set the error state to highlight the fields
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors); // Update errors state to trigger re-render
       setRemarkDiag(false);
-      sessionStorage.setItem("saveClose", "true");
-      navigate(-1); //navigate to the previous page
-    } else {
-      setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
-      setSnackbarText("Databse Error"); // Set success message for snackbar
+      setsnackbarSeverity("error"); // Set snackbar severity to "error"
+      setSnackbarText("Please fill the required fields or upload a file"); // Set snackbar message
       setSnackbarOpen(true);
       return;
+    } else {
+      // gridDataTest.forEach(row => {
+      //   row.cellData.forEach(cell => {
+      //     if (cell.requiredfield && (cell.value === null || cell.value === "" || cell.value === undefined)) {
+      //       console.log('We Can\'t Proceed');
+      //     }
+      //   });
+      // });
+
+      // console.log(cellChanges);
+      const tId = `T${new Date()
+        .toISOString()
+        .replace(/[-:T.Z]/g, "")
+        .slice(0, 19)}`;
+      // console.log(tId);
+
+      // console.log(cellChanges);
+      // console.log(newTransacData);
+
+      cellChanges.forEach((key) => {
+        newTransacData[key.cellId].remarks = key.remarks;
+      });
+      // console.log(newTransacData);
+
+      const userRemarks = cellChanges.reduce(
+        (acc, { cellId, oldValue, newValue }) => {
+          if (!oldValue && newValue !== null)
+            return acc + `You have entered ${newValue} in cell id ${cellId} `;
+          else if (oldValue !== newValue)
+            return (
+              acc +
+              `data updated from ${oldValue} to ${newValue} in cell id ${cellId} `
+            );
+          else return "please check";
+        },
+        ""
+      );
+      console.log(userRemarks);
+
+      const obj = {
+        transactionId: tId,
+        jobId: jobId,
+        activityId: activityId,
+        formName: formName,
+        formversion: versionNumber,
+        logbookData: newTransacData,
+        // jsonInfo: newTransacData,
+        userId: userId,
+        role: "NA",
+        // remarks: "string",
+        transactionTimestamp: new Date(),
+        // cellAliasId: "string",
+        userRemarks: userRemarks,
+      };
+      const blobFileList = [];
+
+      // Iterate through the data object to get the Blob_File values
+      for (const key in newTransacData) {
+        if (newTransacData[key].value === "Blob_File") {
+          // Initialize the object with the cellId and value
+          const cellInfo = {
+            cellId: key,
+            value: "Blob_File",
+            transactionId: tId,
+            jobId: jobId,
+            activityId: activityId,
+            formName: formName,
+            formversion: versionNumber,
+          };
+
+          // Find the aliasId from the sheetDetails array
+          for (const sheet of gridDataTest) {
+            for (const cell of sheet.cellData) {
+              if (cell.cellId === key) {
+                // Add aliasId to the object if cellId matches
+                cellInfo.aliasId = cell.aliasId;
+                cellInfo.fileContent = cell.fileContent;
+                cellInfo.fileName = cell.imagePath;
+                break; // Exit the loop once the aliasId is found
+              }
+            }
+          }
+
+          // Push the object with the aliasId into the blobFileList
+          blobFileList.push(cellInfo);
+        }
+      }
+
+      console.log("My Blob List : ", blobFileList);
+
+      const status = await SaveTransaction(obj); //api calling to save the transaction history
+      const status1 = await handleSaveTransactionAttachment(blobFileList);
+      console.log(status);
+      if (status === 200 && status1 === 200) {
+        const formInfo = await getFormInfoByFormName(formName);
+        console.log("formInfo", formInfo);
+        const activeForm = formInfo.filter(
+          (form) => form.isActiveForm === true
+        )[0];
+        console.log("activeForm : ", activeForm);
+        const executableSQL = await findSQL(
+          activeForm.saveSQL,
+          null,
+          gridDataTest
+        );
+        console.log("executableSQL", executableSQL);
+        const saveSQLResult = await getQueryResultForGlobalCellUpdate(
+          executableSQL
+        );
+        console.log("saveSQLResult", saveSQLResult);
+
+        if (jobId.substring(0, 2) === "AJ") {
+          //if block, for the Auto JOB
+          const autoJob = {
+            jobid: jobId,
+            activityid: activityId,
+          };
+
+          console.log("autoJob", autoJob);
+          const success = await updateJobTime(autoJob); //update the status for the auto job and activity as 'success' and change the update time
+          console.log("Success ? ", success);
+        }
+
+        const approver = state["approver"];
+        const location = state["location"];
+        const groupType = state["groupType"];
+
+        if (jobId[0] === "J" && location === "/workflow/performer") {
+          //if block for the Regular Job
+          const tenantid = getTenantID().tenant;
+          const activity = {
+            actualstop: new Date(),
+            status:
+              approver === userId && groupType !== "Group"
+                ? "Completed"
+                : "Sent For Approval",
+            jobid: jobId,
+            tenantid: tenantid,
+            activityid: activityId,
+          };
+          const res = await updateActivityStatus(activity); //update the status for the activity by the api calling
+          const jobStatus = await updateJobStatus(jobId); //update the status for the job by the api calling
+          console.log("res => ", res);
+        }
+
+        // localStorage.removeItem("approver");
+        // localStorage.removeItem("location");
+        // localStorage.removeItem("groupType");
+
+        // localStorage.removeItem(process.env.REACT_APP_JOBID);
+        // localStorage.removeItem(process.env.REACT_APP_ACTIVITYID);
+        // localStorage.removeItem(process.env.REACT_APP_FORMNAME);
+        // localStorage.removeItem(process.env.REACT_APP_VERSIONNUMBER);
+        setRemarkDiag(false);
+        sessionStorage.setItem("saveClose", "true");
+        navigate(-1); //navigate to the previous page
+      } else {
+        setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
+        setSnackbarText("Databse Error"); // Set success message for snackbar
+        setSnackbarOpen(true);
+        return;
+      }
     }
   };
 
@@ -3861,7 +3931,6 @@ function LogbookForm({ logData }) {
   //   transactionData,
   // }) {
 
-
   useEffect(() => {
     /**
      * Fetches the cell information based on the form name and version number.
@@ -4923,37 +4992,42 @@ function LogbookForm({ logData }) {
     }));
     setGridDataTest(updatedGridDataTest);
   };
- 
+
   return gridDataTest?.length > 0 ? (
     <>
-   
-    {!Object.keys(logData??{}).length>0 &&<ScrollToTop color="blue" smooth />}
-     {!Object.keys(logData??{}).length>0 && <NavigationGuard/>}
-     
+      {!Object.keys(logData ?? {}).length > 0 && (
+        <ScrollToTop color="blue" smooth />
+      )}
+      {!Object.keys(logData ?? {}).length > 0 && <NavigationGuard />}
+
       <div style={{ marginLeft: "3rem" }}>
-     
         {/* Above the div section is used for improved visibility */}
         <Container maxWidth="xl" sx={{ padding: "0" }}>
-       
-          <div style={{display:"flex",alignItems:"center"}}>
-         {!Object.keys(logData??{}).length>0 && <i   className="pi pi-arrow-circle-left" onClick={()=>{
-            navigate(-1,{replace: true});
-          }} style={{paddingRight:'.45rem',cursor:"pointer"}}  />}
-          <SwitchMicButton
-            isPublicAccess={isPublicAccess}
-            setIsPublicAccess={setIsPublicAccess}
-            offLabel="Mic OFF"
-            onLabel="Mic ON"
-            OffIcon={MicOffIcon}
-            OnIcon={MicIcon}
-            updatedGridDataTest={gridDataTest}
-            setGridDataTest={setGridDataTest}
-            onPassiveFieldChange={onPassiveFieldChange}
-            pollObj={pollObj}
-            setPollObj={setPollObj}
-          />
+          <div style={{ display: "flex", alignItems: "center" }}>
+            {!Object.keys(logData ?? {}).length > 0 && (
+              <i
+                className="pi pi-arrow-circle-left"
+                onClick={() => {
+                  navigate(-1, { replace: true });
+                }}
+                style={{ paddingRight: ".45rem", cursor: "pointer" }}
+              />
+            )}
+            <SwitchMicButton
+              isPublicAccess={isPublicAccess}
+              setIsPublicAccess={setIsPublicAccess}
+              offLabel="Mic OFF"
+              onLabel="Mic ON"
+              OffIcon={MicOffIcon}
+              OnIcon={MicIcon}
+              updatedGridDataTest={gridDataTest}
+              setGridDataTest={setGridDataTest}
+              onPassiveFieldChange={onPassiveFieldChange}
+              pollObj={pollObj}
+              setPollObj={setPollObj}
+            />
           </div>
-          
+
           {loading && (
             <>
               {/* <LinearProgress /> */}
@@ -4976,8 +5050,8 @@ function LogbookForm({ logData }) {
             </>
           )}
           <br></br>
+          {Object.keys(logData ?? {}).length === 0 && <CustomScrollBottom />}
           <Grid style={containerStyle}>
-          {Object.keys(logData??{}).length===0 && <CustomScrollBottom/>}
             {gridDataTest.map((item, index) =>
               item.cellData.map((elem, ind) => (
                 <Paper
@@ -5106,6 +5180,8 @@ function LogbookForm({ logData }) {
                     // }}
                     >
                       <FileUploadComponent
+                        // requiredField={elem.requiredfield}
+                        error={errors[elem.cellId]}
                         elem={elem}
                         byteArray={elem?.fileContent ? elem?.fileContent : null}
                         onFileUpload={(byteArray, file) =>
@@ -5247,6 +5323,8 @@ function LogbookForm({ logData }) {
                       }
                       gridDataTest={gridDataTest}
                       setGridDataTest={setGridDataTest}
+                      error={errors[elem.cellId] !== undefined} // Check if error exists for this field
+                      helperText={errors[elem.cellId]}
                     />
                   )}
                   {elem.editable && elem.fieldType === "CommentBox" && (
@@ -5270,6 +5348,8 @@ function LogbookForm({ logData }) {
                         onCommentChange(e, elem, gridDataTest, setGridDataTest)
                       }
                       required={elem.requiredfield}
+                      error={errors[elem.cellId] !== undefined} // Check if error exists for this field
+                      helperText={errors[elem.cellId]}
                     />
                   )}
                   {elem.editable && elem.fieldType === "Number" && (
@@ -5308,6 +5388,8 @@ function LogbookForm({ logData }) {
                           setGridDataTest
                         )
                       }
+                      error={errors[elem.cellId] !== undefined} // Check if error exists for this field
+                      helperText={errors[elem.cellId]}
                     />
                   )}
                   {elem.editable && elem.fieldType === "Dropdown" && (
@@ -5344,6 +5426,8 @@ function LogbookForm({ logData }) {
                     // </FormControl>
                     <Dropdown
                       elem={elem}
+                      error={errors[elem.cellId] !== undefined} // Check if error exists for this field
+                      helperText={errors[elem.cellId]} // Show error message
                       onCellValueChange={(e) =>
                         onCellValueChange(
                           e,
