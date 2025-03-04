@@ -623,7 +623,7 @@ export default function ActivityReviewTable({
                           : "MuiDatatableTableHeader-Font"
                       }
                     >
-                      Scheduled Start vs Stop Time
+                      Scheduled Start vs Stop
                     </Typography>
                   </Tooltip>
                 </TableCell>
@@ -639,7 +639,7 @@ export default function ActivityReviewTable({
                           : "MuiDatatableTableHeader-Font"
                       }
                     >
-                      Actual Start vs Stop Time
+                      Actual Start vs Stop
                     </Typography>
                   </Tooltip>
                 </TableCell>
@@ -987,7 +987,7 @@ export default function ActivityReviewTable({
                             align="center"
                             className="MuiDatatableBodyPadding"
                           >
-                            {/* If actiivity status is review started then show cloud download icon to download the file */}
+                            {/* If activity status is review started then show cloud download icon to download the file */}
                             {activity.actvityStatus === "Review Started" &&
                               activity.activityFileData !== null &&
                               activity.activityFileData !== undefined && (
@@ -1088,15 +1088,6 @@ export default function ActivityReviewTable({
                           >
                             {/* If actiivity status is review started then show cloud download icon to download the file */}
                             {activity.actvityStatus === "Started" && (
-                              // <IconButton
-                              //   variant="contained"
-                              //   sx={{background:"#fff4f4"}}
-                              //   onClick={() =>
-                              //     handleTerminateActivityDialog(row, activity)
-                              //   }
-                              // >
-                              //   <StopIcon color="error" />
-                              // </IconButton>
                               <MuiTooltip title="Abort Job" placement="right">
                                           <PrimeReactButton
                                             icon="pi pi-ban"

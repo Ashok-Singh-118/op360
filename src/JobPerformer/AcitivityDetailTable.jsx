@@ -125,17 +125,7 @@ export default function ActivityDetailTable({
       row.activityName?.toLowerCase().includes(filter?.toLowerCase())
   ); //filter table based on the value entered in the filter textfield
 
-  function parseDateTime(dateTimeString) {
-    // let [datePart, timePart] = dateTimeString.split(", ");
-    // if (timePart === undefined)
-    //   [datePart, timePart] = dateTimeString.split(" ");
-    // const [day, month, year] = datePart.split("-").map(Number);
-    // const [hours, minutes, seconds] = timePart.split(":").map(Number);
-
-    // return new Date(year, month - 1, day, hours, minutes, seconds);
-
-    return dateTimeString;
-  }
+  
   /**
    * Function to fetch tenant from session storage
    */
@@ -277,11 +267,11 @@ export default function ActivityDetailTable({
     setDisabled([...isDisabled, data]);
     let startTime =
       data.activityActualstart !== "-" && data.activityActualstart !== null
-        ? parseDateTime(data.activityActualstart)
+        ? data.activityActualstart
         : null; //parse the activity start time
     let stopTime =
       data.activityActualend !== "-" && data.activityActualend !== null
-        ? parseDateTime(data.activityActualend)
+        ? data.activityActualend
         : null; //parse the activity stop time
 
     //if(startedActivity.some((activity)=>(compareObjects(data,activity)))){

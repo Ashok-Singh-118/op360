@@ -67,9 +67,9 @@ const JobReviewer = () => {
   const isReviewStarted = (row) => {
     // Check if all activities have been reviewed
     const check = row.task.activityList.every((activity) => {
-      return activity.actvityStatus === "Completed";
+      return activity.actvityStatus === "Completed"||activity.actvityStatus === "Aborted";
     });
-
+    
     return check; // Return the result
   };
 

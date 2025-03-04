@@ -210,6 +210,11 @@ const JobPerformer = () => {
       setDateBasedRows(matchingObjects);
     } //If data is found then update the date based rows
   };
+  const compareDates=((date1,date2,operator)=> {return operator===">"? 
+    new Date(date1.setHours(0,0,0,0)).getTime()>new Date(date2.setHours(0,0,0,0)).getTime():
+     operator==="<"?new Date(date1.setHours(0,0,0,0)).getTime()<new Date(date2.setHours(0,0,0,0)).getTime():
+     operator==="==="?new Date(date1.setHours(0,0,0,0)).getTime()===new Date(date2.setHours(0,0,0,0)).getTime():"Invalid input"
+})//function to compare two dates, used in current activities,pending activities and upcoming activities
 
   const fetchData = async () => {
     try {
@@ -404,9 +409,6 @@ const JobPerformer = () => {
 
           const scheduledStart = new Date(scheduledStartTime); //format date of scheduled start
 
-          const twelveHoursAgo = new Date(
-            currentDate.getTime() - 12 * 60 * 60 * 1000
-          ); // Subtract 12 hours from the current date
           if (
             activityStatus === "Review Started" ||
             activityStatus === "Sent For Approval"
@@ -415,27 +417,22 @@ const JobPerformer = () => {
             reviewedActivities = [...reviewedActivities, jobDetail];
           } else {
             if (
-              scheduledStart.getTime() < twelveHoursAgo.getTime() //&&
+              compareDates(scheduledStart, currentDate,"<") //activities that are scheduled to start before the current date
             ) {
               pendingActivity = [...pendingActivity, jobDetail];
-            } //If the current activity is before 12 hours then add it to pending activity
-            const twelveHoursLater = new Date(
-              currentDate.getTime() + 12 * 60 * 60 * 1000
-            ); // Add 12 hours to the current date
+            } 
             if (
-              scheduledStart.getTime() >= twelveHoursAgo.getTime() &&
-              scheduledStart.getTime() < twelveHoursLater.getTime()
+              compareDates(scheduledStart, currentDate,"===")
             ) {
-              currentActivity = [...currentActivity, jobDetail]; //If the current activity is within 12 hours then add it to current activity
+              currentActivity = [...currentActivity, jobDetail];//activities that are scheduled to start in the current date
             }
             if (activity.enforce === true)
               //add the enforced activities
               enforcedActivity = [...enforcedActivity, jobDetail];
-            if (scheduledStart > twelveHoursLater) {
+            if (compareDates(scheduledStart, currentDate,">")) {//activities that are scheduled to start in upcoming dates
               //add the upcoming activities
               upcomingActivity = [...upcomingActivity, jobDetail];
-              const sevenDaysDate =
-                currentDate.getTime() + 7 * 24 * 60 * 60 * 1000;
+              
             }
           }
           //Update the calenderdetails array with current activity
@@ -839,7 +836,7 @@ const JobPerformer = () => {
                                                 "Current Activity"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled within 12 hours"
+                                                "The activities scheduled for current date"
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -852,7 +849,7 @@ const JobPerformer = () => {
                                                 "Current Activity"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled within 12 hours"
+                                                "The activities scheduled for current date"
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -893,7 +890,7 @@ const JobPerformer = () => {
                                                 "Pending Activity"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled in previous dates"
+                                                "The activities scheduled for previous dates"
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -908,7 +905,7 @@ const JobPerformer = () => {
                                                 "Pending Activity"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled in previous dates"
+                                                "The activities scheduled for previous dates"
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -950,7 +947,7 @@ const JobPerformer = () => {
                                                 "Upcoming Activity"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled for upcoming days (after 12 hours)"
+                                                "The activities scheduled for the upcoming dates "
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -962,7 +959,7 @@ const JobPerformer = () => {
                                                 "Upcoming Activity"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled for upcoming days (after 12 hours)"
+                                                "The activities scheduled for the upcoming dates "
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
