@@ -6,7 +6,14 @@ import React, { useEffect } from "react";
 // Extend dayjs with the customParseFormat plugin
 dayjs.extend(customParseFormat);
 
-function DateField({ elem, onDateChange, setGridDataTest, gridDataTest }) {
+function DateField({
+  elem,
+  onDateChange,
+  setGridDataTest,
+  gridDataTest,
+  error,
+  helperText,
+}) {
   console.log("elem.value : ", elem.value);
 
   // Try to parse the date explicitly using dayjs with customParseFormat plugin
@@ -27,8 +34,10 @@ function DateField({ elem, onDateChange, setGridDataTest, gridDataTest }) {
               value: elem.value
                 ? parsedDate.isValid()
                   ? parsedDate.format("YYYY-MM-DD")
-                  : dayjs(new Date()).format("YYYY-MM-DD")
-                : dayjs(new Date()).format("YYYY-MM-DD"),
+                  : null
+                : // dayjs(new Date()).format("YYYY-MM-DD")
+                  null,
+              // dayjs(new Date()).format("YYYY-MM-DD"),
             };
           }
           return cell;
@@ -41,18 +50,28 @@ function DateField({ elem, onDateChange, setGridDataTest, gridDataTest }) {
 
   return (
     <>
+      {elem.requiredfield && <span style={{ color: "red" }}>*</span>}{" "}
       <Calendar
         value={
-          parsedDate.isValid()
-            ? new Date(parsedDate)
-            : new Date(dayjs(new Date()))
+          parsedDate.isValid() ? new Date(parsedDate) : null
+          // new Date(dayjs(new Date()))
         }
         onChange={onDateChange}
         showIcon
         disabled={!elem.editable || elem.disabled}
         dateFormat="dd-mm-yy"
         required={elem.requiredfield}
+        invalid={
+          error &&
+          (elem.value === null || elem.value === undefined || elem.value === "")
+        }
       />
+      {error &&
+        (elem.value === null ||
+          elem.value === undefined ||
+          elem.value === "") && (
+          <small style={{ color: "red" }}>{helperText}</small>
+        )}{" "}
     </>
   );
 }

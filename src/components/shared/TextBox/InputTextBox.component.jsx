@@ -34,24 +34,32 @@ function InputTextBox({
 }) {
   // Rendering the TextField with the provided or default behaviors
   return (
-    <TextField
-      fullWidth
-      label={elem.aliasId}
-      value={elem.value || ""}
-      onChange={(e) => onValueTextChange(e, elem)} // Uses default onValueTextChange if not passed
-      onBlur={(e) => onTextChange(e, elem)} // Uses default onTextChange if not passed
-      type="text"
-      disabled={elem.disabled}
-      required={elem.requiredfield}
-      // error={elem.value === "" && elem.requiredfield && !elem.disabled}
-      // helperText={
-      //   elem.value === "" && elem.requiredfield && !elem.disabled
-      //     ? "This field cannot be empty"
-      //     : ""
-      // }
-      error={error} // Pass the error prop to TextField
-      helperText={helperText} // Pass helperText to display error message
-    />
+    <>
+      <TextField
+        fullWidth
+        label={elem.aliasId}
+        value={elem.value || ""}
+        onChange={(e) => onValueTextChange(e, elem)} // Uses default onValueTextChange if not passed
+        onBlur={(e) => onTextChange(e, elem)} // Uses default onTextChange if not passed
+        type="text"
+        disabled={elem.disabled}
+        required={elem.requiredfield}
+        // error={elem.value === "" && elem.requiredfield && !elem.disabled}
+        // helperText={
+        //   elem.value === "" && elem.requiredfield && !elem.disabled
+        //     ? "This field cannot be empty"
+        //     : ""
+        // }
+        error={
+          error &&
+          (elem.value === null || elem.value === undefined || elem.value === "")
+        } // Pass the error prop to TextField
+        helperText={helperText} // Pass helperText to display error message
+      />
+      {/* {"Value" +
+        (error && (elem.value === null || elem.value === "")) +
+        elem.value} */}
+    </>
   );
 }
 

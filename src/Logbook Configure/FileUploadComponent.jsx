@@ -94,18 +94,31 @@ const FileUploadComponent = ({
     <Box display="flex" flexDirection="column" alignItems="center" p={2}>
       {showUpload && (
         <Button
-          sx={{ border: error ? "2px solid red" : "none" }} // Red outline when error
+          sx={{
+            border:
+              error &&
+              (elem.value === null ||
+                elem.value === undefined ||
+                elem.value === "")
+                ? "2px solid red"
+                : "none",
+          }} // Red outline when error
           component="label"
           variant="contained"
           color="primary"
           startIcon={<CloudUpload />}
         >
+          {/* {elem?.requiredfield && (
+            <Typography component="span" color="error" sx={{ ml: 0.5 }}>
+              *
+            </Typography>
+          )} */}
+          Upload File
           {elem?.requiredfield && (
             <Typography component="span" color="error" sx={{ ml: 0.5 }}>
               *
             </Typography>
           )}
-          Upload File
           <Input
             type="file"
             onChange={handleFileChange}

@@ -42,8 +42,10 @@ import MicOffIcon from "@mui/icons-material/MicOff";
 import MicSwitch from "./MicSwitch";
 import ExcelDownloader from "./ExcelDownloader";
 import ScrollToTop from "react-scroll-to-top";
-import { Affix, Progress } from "antd";
+import { Affix, Flex, Progress } from "antd";
 import CustomScrollBottom from "./CustomScrollBottom";
+import { Progress as AntProgress } from "antd";
+import { ProgressBar } from "primereact/progressbar";
 const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   console.log("tableForm : ", tableForm);
   const [isFileUploaded, setIsFileUploaded] = useState(false);
@@ -74,14 +76,35 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   const [delOpen, setDelOpen] = useState(false); // Boolean to control delete confirmation dialog visibility
   const [isPublicAccess, setIsPublicAccess] = useState(false);
   const loggedInUser = getCurrentUser();
-  const invoiceUploadHandler = ({ files }) => {
+  const [excelLoading, setExcelLoading] = useState(0);
+  const invoiceUploadHandler = ({ files, options }) => {
     const [file] = files;
+
+    if (
+      !file ||
+      ![
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.ms-excel",
+      ].includes(file.type)
+    ) {
+      alert("File should be an Excel file");
+
+      // Reset the file input
+      if (options && options.clear) {
+        options.clear();
+      }
+
+      return;
+    }
+
+    setExcelLoading(50);
     uploadInvoice(file);
   };
 
   const uploadInvoice = async (invfile) => {
     const file = new FormData();
     file.append("file", invfile);
+    setExcelLoading(70);
 
     try {
       const response = await axios.post(
@@ -95,9 +118,12 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       );
 
       const sheetList = Object.keys(response.data);
+      console.log("Upload Excel Only sheetList : ", sheetList);
       if (sheetList.length === 0) {
         console.log("Upload Excel Only");
-        setIsFileUploaded(false);
+
+        setExcelLoading(0);
+
         //     setSheetList([]);
         // setSelectedSheet(null);
         // setSheetDetails([]);
@@ -108,7 +134,11 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       setSheetList(sheetList); // Set the sheet list from response
       console.log("log Response : ", response.data);
       console.log("Keys : ", sheetList);
-      setIsFileUploaded(true);
+      setExcelLoading(100);
+      setTimeout(() => {
+        setIsFileUploaded(true);
+        setExcelLoading(0);
+      }, 2000);
     } catch (error) {
       console.log(error);
     }
@@ -703,15 +733,27 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
 
           {!isFileUploaded && tableForm === null ? (
             // Show file upload component if no file uploaded
-            <FileUpload
-              name="invoice"
-              accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-              customUpload={true}
-              uploadHandler={invoiceUploadHandler}
-              mode="basic"
-              auto={true}
-              chooseLabel="Upload Excel"
-            />
+            <>
+              <Flex align="center" wrap gap={30}>
+                <FileUpload
+                  name="invoice"
+                  accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                  customUpload={true}
+                  uploadHandler={invoiceUploadHandler}
+                  mode="basic"
+                  auto={true}
+                  chooseLabel="Upload Excel"
+                />
+                {excelLoading > 0 && (
+                  <Progress
+                    type="circle"
+                    size={20}
+                    status={excelLoading === 100 ? "success" : "active"}
+                    percent={excelLoading}
+                  />
+                )}
+              </Flex>
+            </>
           ) : (
             // Show the main content after file upload
             <div>

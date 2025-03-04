@@ -124,9 +124,18 @@ function Dropdown({ elem, onCellValueChange, error, helperText }) {
         filter
         focusOnHover={false}
         showClear
-        className={error ? "error-dropdown" : ""}
+        // className={error ? "error-dropdown" : ""}
+        invalid={
+          error &&
+          (elem.value === null || elem.value === undefined || elem.value === "")
+        }
       />
-      {error && <small style={{ color: "red" }}>{helperText}</small>}{" "}
+      {error &&
+        (elem.value === null ||
+          elem.value === undefined ||
+          elem.value === "") && (
+          <small style={{ color: "red" }}>{helperText}</small>
+        )}{" "}
       {/* Show helper text if there's an error */}
     </div>
   );

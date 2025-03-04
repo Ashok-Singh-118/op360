@@ -4,9 +4,10 @@ import dayjs from "dayjs";
 import { Calendar } from "primereact/calendar";
 import React from "react";
 
-function DateTimeField({ elem, onDateTimeChange }) {
+function DateTimeField({ elem, onDateTimeChange, error, helperText }) {
   return (
     <>
+      {elem.requiredfield && <span style={{ color: "red" }}>*</span>}{" "}
       {/* <LocalizationProvider dateAdapter={AdapterDayjs}>
         <DateTimePicker
           // defaultValue={dayjs(elem.date) || null}
@@ -30,10 +31,10 @@ function DateTimeField({ elem, onDateTimeChange }) {
           }
         />
       </LocalizationProvider> */}
-
       <Calendar
         value={
-          elem.value ? new Date(dayjs(elem.value)) : new Date(dayjs(new Date()))
+          elem.value ? new Date(dayjs(elem.value)) : null
+          //new Date(dayjs(new Date()))
         }
         onChange={onDateTimeChange}
         showIcon
@@ -53,7 +54,18 @@ function DateTimeField({ elem, onDateTimeChange }) {
         //         .concat(" HH:mm:ss")
         // }
         required={elem.requiredfield}
+        invalid={
+          error &&
+          (elem.value === null || elem.value === undefined || elem.value === "")
+        }
       />
+      {error &&
+        (elem.value === null ||
+          elem.value === undefined ||
+          elem.value === "") && (
+          <small style={{ color: "red" }}>{helperText}</small>
+        )}{" "}
+      {/* {"Value" + elem.value + " error:" + error} */}
     </>
   );
 }
