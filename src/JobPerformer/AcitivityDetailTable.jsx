@@ -897,10 +897,10 @@ export default function ActivityDetailTable({
                         {
                           <>
                             <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-                              {row.scheduledStart}
+                              {formatDatetime(row.scheduledStartTime)}
                             </p>
                             <p style={{ margin: 0, padding: 0 }}>
-                              {row.scheduledEnd}
+                              {formatDatetime(row.scheduledEndTime)}
                             </p>
                           </>
                         }
@@ -941,10 +941,10 @@ export default function ActivityDetailTable({
                         {
                           <>
                             <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-                              {row.activitystart}
+                              {row.activityActualstart===null||row.activityActualstart===undefined?'-':formatDatetime(row.activityActualstart)}
                             </p>
                             <p style={{ margin: 0, padding: 0 }}>
-                              {row.activityend}
+                              {row.activityActualend===null||row.activityActualend===undefined?'-':formatDatetime(row.activityActualend)}
                             </p>
                           </>
                         }

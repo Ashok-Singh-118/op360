@@ -142,24 +142,8 @@ const JobPerformer = () => {
      * If match is found then all activity of the selected date are filtered
      */
     if (match) {
-      let matchingObjects = allActivityDetails.filter((activity) => {
-        const scheduledStartDateTime =
-          activity.scheduledStartTime.split(",")[0];
-        const scheduledStartDate = scheduledStartDateTime.split("-");
-
-        // Extract the date components for comparison
-        const matchDate = new Date(match.date);
-
-        // Check if the date components match
-        const yearMatches =
-          Number(scheduledStartDate[2]) === matchDate.getFullYear(); //Matches the year
-        const monthMatches =
-          Number(scheduledStartDate[1]) === matchDate.getMonth() + 1; //Matches the month
-        const dayMatches =
-          Number(scheduledStartDate[0]) === matchDate.getDate(); //Matches the date
-
-        return yearMatches && monthMatches && dayMatches;
-      });
+      let matchingObjects = allActivityDetails.filter((activity) => 
+        compareDates(new Date(activity.scheduledStartTime),new Date(match.date),'==='));
 
       obj?.dateStr ? setSelectedDate(obj.dateStr) : setSelectedDate(obj); //sets selected based on event click or inteval call
 
@@ -192,25 +176,15 @@ const JobPerformer = () => {
     ) {
       return;
     } //If a date is not selected then exit from the function
-    let matchingObjects = allActivityDetails.filter((activity) => {
-      const scheduledStartDateTime = activity.scheduledStartTime.split(",")[0];
-      const scheduledStartDate = scheduledStartDateTime.split("-");
-
-      // Check if the date components match
-      const yearMatches =
-        Number(scheduledStartDate[2]) === Number(selectedDate.split("-")[0]); //Match year
-      const monthMatches =
-        Number(scheduledStartDate[1]) === Number(selectedDate.split("-")[1]); //Match month
-      const dayMatches =
-        Number(scheduledStartDate[0]) === Number(selectedDate.split("-")[2]); //Match date
-
-      return yearMatches && monthMatches && dayMatches;
-    });
+    let matchingObjects = allActivityDetails.filter((activity) => 
+    compareDates(new Date(activity.scheduledStartTime),new Date(selectedDate),'===')
+    );
     if (matchingObjects) {
       setDateBasedRows(matchingObjects);
     } //If data is found then update the date based rows
   };
-  const compareDates=((date1,date2,operator)=> {return operator===">"? 
+  const compareDates=((date1,date2,operator)=> {
+    return operator===">"? 
     new Date(date1.setHours(0,0,0,0)).getTime()>new Date(date2.setHours(0,0,0,0)).getTime():
      operator==="<"?new Date(date1.setHours(0,0,0,0)).getTime()<new Date(date2.setHours(0,0,0,0)).getTime():
      operator==="==="?new Date(date1.setHours(0,0,0,0)).getTime()===new Date(date2.setHours(0,0,0,0)).getTime():"Invalid input"
@@ -365,8 +339,7 @@ const JobPerformer = () => {
           const jobDetail = {
             jobname: jobname,
             jobid: jobid,
-            scheduledStartTime: getFormattedDateTime(scheduledStartTime), //modify the scheduled start time in given format
-            scheduledEndTime: getFormattedDateTime(scheduledEndTime), //modify the scheduled stop time in given format
+             //modify the scheduled stop time in given format
             activityName: activityName,
             approver: activity.approver,
             activityId: activityId,
@@ -376,17 +349,10 @@ const JobPerformer = () => {
             activityStatus: activityStatus,
             activityActualstart: activityActualstart,
             activityActualend: activityActualend,
+            scheduledStartTime: scheduledStartTime,
+            scheduledEndTime: scheduledEndTime,
             //Datetimes to display in ui
-            scheduledStart: formatDatetime(scheduledStartTime),
-            scheduledEnd: formatDatetime(scheduledEndTime),
-            activitystart:
-              activityActualstart !== null
-                ? formatDatetime(activityActualstart)
-                : "-", //modify the actual start in given format
-            activityend:
-              activityActualend !== null
-                ? formatDatetime(activityActualend)
-                : "-", //modify the actual end in given format
+            
             actFile: activity.actFile,
             performer: activity.performer,
             attachmentData: activity.activityFileData,
