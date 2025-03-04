@@ -1174,9 +1174,7 @@ export default function ActivityDetailTable({
                         <Chip label={row.activityStatus} size="small"></Chip>
                       }
                     </TableCell>
-                    <TableCell align="center"></TableCell>
-                    <TableCell align="center"></TableCell>
-                    <TableCell align="center"></TableCell>
+                    <TableCell align="center" colSpan={3}></TableCell>
                     <TableCell align="center">Upcoming...</TableCell>
                   </TableRow>
                 ))}

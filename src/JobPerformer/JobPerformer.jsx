@@ -59,6 +59,7 @@ import {
 } from "./JobPerformerAPI"; // API functions for job performer related actions
 
 import Stats from "./Stats"; // Component for displaying statistics
+import dayjs from "dayjs";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -257,38 +258,7 @@ const JobPerformer = () => {
       /**
        * Function to format date time to use
        */
-      function getFormattedDateTime(currentDate) {
-        var options = {
-          //timeZone: 'Asia/Kolkata',
-          hour12: false, // Use 24-hour format
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        };
-
-        if (currentDate === undefined) return null;
-        let date = new Date(currentDate);
-        return date.toLocaleString("en-IN", options).replace(/\//g, "-");
-      }
-
       
-      //Function to format a date
-      function getFormattedDate(currentDate) {
-        var options = {
-          timeZone: "Asia/Kolkata",
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-        };
-        let date = new Date(currentDate);
-        return date
-          .toLocaleString("en-IN", options)
-          .split("/")
-          .reverse()
-          .join("-");
-      }
       //reset the details
       let upcomingActivity = [];
       let pendingActivity = [];
@@ -333,7 +303,7 @@ const JobPerformer = () => {
             expectedStartTime &&
             activity.buffer &&
             new Date(expectedStartTime.getTime() + activity.buffer * 60000);
-          getFormattedDateTime(scheduledStartTime); //Format date
+          new Date(scheduledStartTime); //Format date
 
           //Update the current activity
           const jobDetail = {
@@ -401,6 +371,9 @@ const JobPerformer = () => {
               
             }
           }
+          console.log("Day js date:", dayjs(
+            activity.scheduledActivityStartTime
+          ).format('YYYY-MM-DD'))
           //Update the calenderdetails array with current activity
           calenderDetails = [
             ...calenderDetails,
@@ -413,13 +386,13 @@ const JobPerformer = () => {
 
                 jobname: jobname,
                 activityname: activityName,
-                date: getFormattedDate(
+                date: dayjs(
                   activity.scheduledActivityStartTime
-                ).toString(), //format the starttime to display in the calendar
+                ).format('YYYY-MM-DD'), //format the starttime to display in the calendar
               },
-              date: getFormattedDate(
+              date: dayjs(
                 activity.scheduledActivityStartTime
-              ).toString(), //format the stop time to display in the calendar
+              ).format('YYYY-MM-DD'), //format the stop time to display in the calendar
               //color of the calendar event
               color:
                 activityStatus === "Not Started"
@@ -459,12 +432,8 @@ const JobPerformer = () => {
             expectedActs.push({
               ...currentActivity,
               activityStatus: currentActivity.actvityStatus,
-              scheduledStartTime: getFormattedDateTime(
-                currentActivity.scheduledActivityStartTime
-              ),
-              scheduledEndTime: getFormattedDateTime(
-                currentActivity.scheduledActivityEndTime
-              ),
+              scheduledStartTime: currentActivity.scheduledActivityStartTime,
+              scheduledEndTime: currentActivity.scheduledActivityEndTime,
               jobname: currentJob.jobName,
             });
           }
