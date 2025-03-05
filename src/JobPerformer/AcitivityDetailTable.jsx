@@ -742,7 +742,7 @@ export default function ActivityDetailTable({
                   <Tooltip
                     title={
                       isMobile || isTab
-                        ? "Schedule Start Time vs Stop Time"
+                        ? "Schedule Start vs Stop"
                         : ""
                     }
                     placement="top"
@@ -755,7 +755,7 @@ export default function ActivityDetailTable({
                       }
                     >
                       {/* Custom component to display table header in bold */}
-                      Scheduled Start vs Stop Time
+                      Scheduled Start vs Stop
                     </Typography>
                   </Tooltip>
                 </BoldTableCell>
@@ -785,7 +785,7 @@ export default function ActivityDetailTable({
                 >
                   <Tooltip
                     title={
-                      isMobile || isTab ? " Actual Start vs Stop Time" : ""
+                      isMobile || isTab ? " Actual Start vs Stop" : ""
                     }
                     placement="top"
                   >
@@ -796,7 +796,7 @@ export default function ActivityDetailTable({
                           : "MuiDatatableTableHeader-Font"
                       }
                     >
-                      Actual Start vs Stop Time
+                      Actual Start vs Stop
                     </Typography>
                   </Tooltip>
                 </BoldTableCell>{" "}
