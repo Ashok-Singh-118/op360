@@ -355,7 +355,7 @@ function LogbookForm({ logData }) {
    * @param {Array} gridDataTest - The current grid data array containing cell information.
    * @param {Function} setGridDataTest - The state updater function to update the grid data.
    */
-  const onDateTimeChange = (e, elem, gridDataTest, setGridDataTest) => {
+  const onDateTimeChange = async (e, elem, gridDataTest, setGridDataTest) => {
     console.log("date time picker event - ", e);
     // console.log("picker - ", e["$d"]);
 
@@ -368,22 +368,161 @@ function LogbookForm({ logData }) {
       console.log("My Formated Date : ", formattedDate);
     }
 
-    console.log(formattedDate);
+    console.log("Hii Date : ", formattedDate);
 
-    setGridDataTest((prevArray) => {
-      return prevArray.map((item) => ({
+    // setGridDataTest((prevArray) => {
+    //   return prevArray.map((item) => ({
+    //     ...item,
+    //     cellData: item.cellData.map((cell) => {
+    //       if (cell.cellId === elem.cellId) {
+    //         return {
+    //           ...cell,
+    //           value: formattedDate,
+    //         };
+    //       }
+    //       return cell;
+    //     }),
+    //   }));
+    // });
+
+    let updatedGridDataTest = gridDataTest.map((item) => ({
+      ...item,
+      cellData: item.cellData.map((cell) => {
+        if (cell.cellId === elem.cellId) {
+          // console.log("text value : ", e.target.value);
+          return {
+            ...cell,
+            value: formattedDate,
+          };
+        }
+        return cell;
+      }),
+    }));
+    console.log("Updated grid data for text _3_2 : ", updatedGridDataTest);
+    await setGridDataTest(updatedGridDataTest);
+
+    console.log("my elim : ", elem);
+
+    if (elem.globalExpressionLogic) {
+      // Get SQL query result
+      const sql = await findSQL(
+        elem.globalExpressionLogic,
+        elem,
+        updatedGridDataTest
+      );
+      const sqltest = await getQueryResultForGlobalCellUpdate(sql);
+      console.log("sql query => ", sql, "sql result => ", sqltest);
+
+      // Update cell values based on SQL test result
+      updatedGridDataTest = updatedGridDataTest.map((item) => ({
         ...item,
         cellData: item.cellData.map((cell) => {
-          if (cell.cellId === elem.cellId) {
+          if (
+            sqltest.hasOwnProperty(cell.cellId) ||
+            sqltest.hasOwnProperty(cell.aliasId)
+          ) {
+            // console.log("cell.aliasId", cell.aliasId);
             return {
               ...cell,
-              value: formattedDate,
+              value:
+                sqltest[cell.cellId] !== undefined
+                  ? sqltest[cell.cellId]
+                  : sqltest[cell.aliasId],
             };
           }
           return cell;
         }),
       }));
-    });
+
+      await setGridDataTest(updatedGridDataTest);
+      console.log("before calling the passive value change");
+      await updatedGridDataTest.forEach((item) => ({
+        ...item,
+        cellData: item.cellData.forEach(async (cell) => {
+          if (
+            sqltest.hasOwnProperty(cell.cellId) ||
+            sqltest.hasOwnProperty(cell.aliasId)
+          ) {
+            await onPassiveFieldChange(
+              // await onPassiveFieldChangeDep
+              cell,
+              updatedGridDataTest,
+              setGridDataTest,
+              pollObj,
+              setPollObj
+            );
+          }
+        }),
+      }));
+    }
+    if (elem.dependentFields) {
+      setLoading(true);
+      console.log("dependent Persent ");
+      await Promise.all(
+        elem.dependentFields.map((itm) =>
+          onDepenedentCellUpdate(itm, updatedGridDataTest, setGridDataTest)
+        )
+      );
+      setLoading(false);
+    }
+
+    if (
+      elem.disableExpressionLogic &&
+      elem.disableExpressionLogic.trim().length > 0
+    ) {
+      console.log("disable Exp logic type : ", elem.disabledExpType);
+      if (elem.disabledExpType === "Expression") {
+        let exp = await findSQL(
+          elem.disableExpressionLogic,
+          elem,
+          updatedGridDataTest
+        );
+        console.log("disable Exp : ", exp);
+        let expop = eval(exp);
+        await setGridDataTest((prevArray) => {
+          return prevArray.map((item) => ({
+            ...item,
+            cellData: item.cellData.map((cell) => {
+              if (cell.cellId === elem.cellId) {
+                return {
+                  ...cell,
+                  disabled: expop ? true : false,
+                };
+              }
+              return cell;
+            }),
+          }));
+        });
+        // elem.disabled = expop ? true : false;
+      } else {
+        let disableSql = elem.disableExpressionLogic.trim();
+
+        if (disableSql.length) {
+          let sql = await findSQL(
+            elem.depExpressionLogic,
+            elem,
+            updatedGridDataTest
+          );
+          let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+          let disabled = sqlRes ? Object.values(sqlRes)[0] : 0;
+          await setGridDataTest((prevArray) => {
+            return prevArray.map((item) => ({
+              ...item,
+              cellData: item.cellData.map((cell) => {
+                if (cell.cellId === elem.cellId) {
+                  return {
+                    ...cell,
+                    disabled: disabled === 1 ? true : false,
+                  };
+                }
+                return cell;
+              }),
+            }));
+          });
+          // elem.disabled = disabled === 1 ? true : false;
+        }
+      }
+    }
   };
 
   /**
@@ -2427,6 +2566,7 @@ function LogbookForm({ logData }) {
 
     // If errors exist, set the error state to highlight the fields
     if (Object.keys(newErrors).length > 0) {
+      console.log("New Error : ", newErrors);
       setErrors(newErrors); // Update errors state to trigger re-render
       setRemarkDiag(false);
       setsnackbarSeverity("error"); // Set snackbar severity to "error"
@@ -3279,6 +3419,44 @@ function LogbookForm({ logData }) {
     setPollObj
   ) => {
     console.log("elemrnt for button click : ", elem);
+
+    // let newErrors = {};
+
+    // // Check for required fields (including file uploads)
+    // gridDataTest.forEach((row) => {
+    //   row.cellData.forEach((cell) => {
+    //     if (cell.requiredfield) {
+    //       // Check for non-file fields
+    //       if (
+    //         cell.fieldType !== "File" &&
+    //         (cell.value === "" ||
+    //           cell.value === null ||
+    //           cell.value === undefined)
+    //       ) {
+    //         newErrors[cell.cellId] = "This field cannot be empty"; // Set error message
+    //       }
+
+    //       // Check for file upload fields
+    //       if (
+    //         cell.fieldType === "File" &&
+    //         (!cell.fileContent || cell.fileContent.length === 0)
+    //       ) {
+    //         newErrors[cell.cellId] = "A file must be uploaded"; // Set error message for file
+    //       }
+    //     }
+    //   });
+    // });
+
+    // // If errors exist, set the error state to highlight the fields
+    // if (Object.keys(newErrors).length > 0) {
+    //   console.log("New Error : ", newErrors);
+    //   setErrors(newErrors); // Update errors state to trigger re-render
+    //   setRemarkDiag(false);
+    //   setsnackbarSeverity("error"); // Set snackbar severity to "error"
+    //   setSnackbarText("Please fill the required fields or upload a file"); // Set snackbar message
+    //   setSnackbarOpen(true);
+    //   return;
+    // }
 
     if (elem.buttonLogic) {
       const sql = await findSQL(elem.buttonLogic, elem, gridDataTest);
@@ -5475,6 +5653,8 @@ function LogbookForm({ logData }) {
                       }
                       setGridDataTest={setGridDataTest}
                       gridDataTest={gridDataTest}
+                      error={errors[elem.cellId] !== undefined} // Check if error exists for this field
+                      helperText={errors[elem.cellId]}
                     />
                   )}
                   {elem.editable && elem.fieldType === "DateTime" && (
@@ -5504,6 +5684,8 @@ function LogbookForm({ logData }) {
                       onDateTimeChange={(e) =>
                         onDateTimeChange(e, elem, gridDataTest, setGridDataTest)
                       }
+                      error={errors[elem.cellId] !== undefined} // Check if error exists for this field
+                      helperText={errors[elem.cellId]}
                     />
                   )}
                   {elem.fieldType === "Time" && (

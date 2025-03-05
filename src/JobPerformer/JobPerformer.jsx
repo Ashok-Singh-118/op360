@@ -217,11 +217,9 @@ const JobPerformer = () => {
       // setJobDetails(responsejobs); //Set the jobs
       const responsejobs = allJobDetailsTenant
         ?.filter((job) => {
-          console.log("lOGGED IN USER:",loggedInUser);
           // Filter activities for each job, keeping only those where the performer matches the logged-in user
           const filteredActivities = job.task.activityList.filter(
             (activity) =>{
-              console.log("activity performer:",activity.performer);
               return activity.performer?.toLowerCase() === loggedInUser?.toLowerCase() ||
               responseUserGroupName?.some(
                 (group) =>
@@ -249,8 +247,6 @@ const JobPerformer = () => {
           return new Date(job.scheduledJobStartTime) <= new Date();
         })
         .slice(0, 10); // Limit to the top 10 most recent jobs
-
-      console.log(responsejobs);
 
       setJobDetails(responsejobs); //Set the jobs
       const responseStats = await getPerformerStats(userlist); //Fetch the data to be displayed on stats
@@ -322,7 +318,7 @@ const JobPerformer = () => {
             scheduledStartTime: scheduledStartTime,
             scheduledEndTime: scheduledEndTime,
             //Datetimes to display in ui
-            
+            approver:activity.approver,
             actFile: activity.actFile,
             performer: activity.performer,
             attachmentData: activity.activityFileData,
@@ -371,9 +367,6 @@ const JobPerformer = () => {
               
             }
           }
-          console.log("Day js date:", dayjs(
-            activity.scheduledActivityStartTime
-          ).format('YYYY-MM-DD'))
           //Update the calenderdetails array with current activity
           calenderDetails = [
             ...calenderDetails,

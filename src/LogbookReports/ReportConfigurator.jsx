@@ -88,8 +88,12 @@ export default function ReportConfigurator() {
   const [snackbarText, setSnackbarText] = useState(""); // Text for snackbar messages
   const [snackbarSeverity, setsnackbarSeverity] = useState(""); // Severity level of snackbar messages
   const [columnLoading, setColumnLoading] = useState(false); // To show loading state for columns
-  const [inputErrors, setInputErrors] = useState([]); // To store any input errors
   const [hasEmptyFields, setHasEmptyFields] = useState(false); // To check for empty fields
+  const [hasDuplicatePresent, setHasDuplicatePresent] = useState(false);
+  const [
+    inputDuplicateAndEmptyFieldErrors,
+    setInputDuplicateAndEmptyFieldErrors,
+  ] = useState([]); // To store any input errors
 
   const resetAllStates = () => {
     // This function resets all the information back to its starting state.
@@ -150,7 +154,7 @@ export default function ReportConfigurator() {
     const data = await getActiveFormInfoApi(); // Get information about the active form.
     if (data) {
       // If we got data,
-      console.log("getActiveFormInfoApi : ", data); // Log it for checking.
+
       setForm(data); // Store the data in the form state.
     } else {
       setForm(); // If no data, reset the form.
@@ -264,6 +268,14 @@ export default function ReportConfigurator() {
       return; // Stop the function here.
     }
 
+    // Check if there are duplicate column names in the report.
+    if (hasDuplicatePresent) {
+      handleClick(); // Show error message.
+      setSnackbarText(`Duplicate values are not allowed !`); // Set the error message text.
+      setsnackbarSeverity("error"); // Set severity to error.
+      return; // Stop the function here.
+    }
+
     // Prepare a list of users to share the report with.
     let sharedUserListString = "";
     if (Array.isArray(selectedUsers)) {
@@ -297,11 +309,6 @@ export default function ReportConfigurator() {
     setReportConfig({ ...reportConfig, sharedUser: sharedUserListString }); // Add the users to the report configuration.
 
     // Log the important information to the console for checking.
-    console.log("reportConfig : : ==> ", reportConfig); // Show the report configuration.
-    console.log("reportData : : ==> ", reportData); // Show the report data.
-    console.log("reportName : : ==> ", reportName); // Show the report name.
-    console.log("creator : : ==> ", creator); // Show who created the report.
-    console.log("sharedUserListString : : ==> ", sharedUserListString); // Show the list of shared users.
 
     // Now we call an API to save the report with all its details.
     const data = await saveLogbookConfigApi(
@@ -320,7 +327,6 @@ export default function ReportConfigurator() {
       setErrorOpen(true); // Show Snackbar
       return;
     } else {
-      console.log("saveLogbookConfig : ", data); // Log the response for checking.
       if (data.status === 200) {
         // If the save was successful,
         handleClick(); // Show a success message.
@@ -355,14 +361,11 @@ export default function ReportConfigurator() {
   // Function to update the users who can see the report
   const updateSharedUsers = async (reportName, sharedUsers) => {
     // Log the report name and the list of shared users for debugging.
-    console.log("reportName : ", reportName);
-    console.log("sharedUsers : ", sharedUsers);
 
     // Call the API to update the list of users who can see the report.
     const data = await updateSharedUserApi(reportName, sharedUsers);
 
     // Log the response from the API.
-    console.log("updateSharedUsers : ", data);
 
     // Refresh the user-wise report to get the latest information.
     fetchUserWiseReport();
@@ -393,7 +396,6 @@ export default function ReportConfigurator() {
   const fetchUser = async () => {
     // Call the API to get all users.
     const data = await fetchAllUsers();
-    console.log("fetchUser : ", data); // Log the fetched user data.
 
     // Filter out the users who are active.
     const activeUsers = data.filter((user) => user.active === true);
@@ -404,7 +406,6 @@ export default function ReportConfigurator() {
     );
 
     // Log the active users without the creator.
-    console.log("activeUsersWithoutCreator : ", activeUsersWithoutCreator);
 
     // Set the list of users (excluding the creator) to the state.
     setUser(activeUsersWithoutCreator);
@@ -418,7 +419,6 @@ export default function ReportConfigurator() {
     if (creator) {
       // Call the API to get the reports for the creator.
       const data = await getUserWiseReportApi(creator);
-      console.log("fetchUserWiseReport : ", data); // Log the fetched report data.
 
       // Set the fetched reports to the state.
       setAvailableReport(data);
@@ -443,11 +443,8 @@ export default function ReportConfigurator() {
         return; // Exit the function early if data is undefined
       }
 
-      console.log("selectedAvailableReportInfo : ", data); // Log the report information.
-
       // Split the shared users string into an array.
       const sharedUsers = data[0]?.sharedUser.split(",");
-      console.log("fetchUserWiseReportInfo sharedUsers : ", sharedUsers); // Log the list of shared users.
 
       // Set the selected shared users to the state.
       setSelectedAvailableReportSharedUser(data[0]?.sharedUser.split(","));
@@ -462,7 +459,6 @@ export default function ReportConfigurator() {
 
       // Set the report name to the state.
       setReportName(reportName);
-      console.log("initialSelectedCells : : ", initialSelectedCells); // Log the selected cells.
 
       // Set the initial selected cells to the state.
       setSelectedCells([
@@ -628,7 +624,6 @@ export default function ReportConfigurator() {
                                 shape="circle" // Shape of the avatar
                                 onClick={(e) => {
                                   // Log the full name when the avatar is clicked
-                                  console.log(name.fullName);
                                 }}
                               />
                             </div>
@@ -749,7 +744,6 @@ export default function ReportConfigurator() {
                             versionNumber: e.value.versionNumber,
                             creator: creator,
                           });
-                          console.log("e.value : ", e.value); // Log the selected logbook details
                         }}
                         options={form} // Options to choose from
                         optionLabel="formName" // What to display for each option
@@ -910,10 +904,6 @@ export default function ReportConfigurator() {
                                   } else {
                                     setSelectedCells([]); // Reset selected cells
                                   }
-                                  console.log(
-                                    "checkedCells : ",
-                                    checkedCellsWithTimeStamp
-                                  ); // Log the updated list
 
                                   const reportDataList =
                                     checkedCellsWithTimeStamp
@@ -928,11 +918,6 @@ export default function ReportConfigurator() {
                                         formAliasId: cell.aliasId,
                                         fieldType: cell.fieldType,
                                       }));
-
-                                  console.log(
-                                    "reportDataList2 : ",
-                                    reportDataList
-                                  ); // Log the updated report data
                                   setReportData(reportDataList); // Update the report data state
                                 }}
                               />
@@ -1004,24 +989,31 @@ export default function ReportConfigurator() {
                               rowData // Custom body rendering for the column
                             ) => (
                               <InputText
+                                key={rowData.cellId}
+                                // invalid={hasDuplicatePresent}
                                 type="text"
                                 value={
                                   editedReportAliasIds[rowData.cellId] !==
                                   undefined
                                     ? editedReportAliasIds[rowData.cellId] // Show edited value if available
-                                    : rowData.aliasId // Otherwise, show alias
+                                    : `${rowData.aliasId}(${rowData.cellId})` // Otherwise, show alias
                                 }
                                 onChange={(e) => {
                                   // When the input changes
-                                  console.log(
-                                    "hasEmptyFields : ",
-                                    hasEmptyFields
-                                  ); // Log empty fields status
                                   const newValue = e.target.value; // Get new value
                                   const updatedEditedReportAliasIds = {
                                     ...editedReportAliasIds,
                                     [rowData.cellId]: newValue, // Apply the new value directly
                                   };
+
+                                  const allValues = Object.values(
+                                    updatedEditedReportAliasIds
+                                  );
+                                  const isDuplicate =
+                                    allValues.filter((val) => val === newValue)
+                                      .length > 1;
+
+                                  setHasDuplicatePresent(isDuplicate);
 
                                   // Update the state with the new value
                                   setEditedReportAliasIds(
@@ -1043,10 +1035,6 @@ export default function ReportConfigurator() {
                                       fieldType: cell.fieldType,
                                     })
                                   );
-                                  console.log(
-                                    "reportDataList : ",
-                                    reportDataList
-                                  ); // Log the updated report data
                                   setReportData(reportDataList); // Update report data
 
                                   // Check if any fields are empty and update hasEmptyFields
@@ -1068,18 +1056,73 @@ export default function ReportConfigurator() {
                                       );
                                     }
                                   );
+
                                   setHasEmptyFields(isAnyFieldEmpty); // Update hasEmptyFields state
-                                  setInputErrors(
-                                    (prevErrors) =>
-                                      prevErrors.filter(
-                                        (id) => id !== rowData.cellId
-                                      ) // Remove errors for this cell
+
+                                  // const isFieldEmpty = newValue.trim() === "";
+                                  // setHasEmptyFields(isFieldEmpty);
+
+                                  //   setInputErrors(
+                                  //     (prevErrors) =>
+                                  //       prevErrors.filter(
+                                  //         (id) => id !== rowData.cellId
+                                  //       ) // Remove errors for this cell
+                                  //   );
+                                  //   console.error("inputErrors : ", inputErrors); // Log input errors
+                                  // }}
+
+                                  setInputDuplicateAndEmptyFieldErrors(
+                                    (prevErrors) => {
+                                      let updatedErrors = prevErrors;
+                                      if (isDuplicate || isAnyFieldEmpty) {
+                                        updatedErrors = [
+                                          ...new Set([
+                                            ...prevErrors,
+                                            rowData.cellId,
+                                          ]),
+                                        ];
+                                      } else {
+                                        updatedErrors = prevErrors.filter(
+                                          (id) => id !== rowData.cellId
+                                        );
+                                      }
+                                      return updatedErrors;
+                                    }
                                   );
-                                  console.error("inputErrors : ", inputErrors); // Log input errors
                                 }}
+                                // tooltip={
+                                //   inputDuplicateAndEmptyFieldErrors.includes(
+                                //     rowData.cellId
+                                //   )
+                                //     ? "The field should not be empty"
+                                //     : inputDuplicateErrors.includes(
+                                //         rowData.cellId
+                                //       )
+                                //     ? "Alias Name should not be same"
+                                //     : ""
+                                // }
+                                // tooltipOptions={{
+                                //   position: "right",
+                                //   event: "focus",
+                                //   style: {
+                                //     fontSize: "0.7rem",
+                                //   }, // Adjust size
+                                // }}
                                 style={{
-                                  width: "100%", // Full width input
-                                  fontSize: "0.8rem", // Small font size
+                                  border:
+                                    inputDuplicateAndEmptyFieldErrors.includes(
+                                      rowData.cellId
+                                    )
+                                      ? "1px solid red"
+                                      : "1px solid #ccc",
+                                  backgroundColor:
+                                    inputDuplicateAndEmptyFieldErrors.includes(
+                                      rowData.cellId
+                                    )
+                                      ? "#ffe6e6"
+                                      : "white",
+                                  width: "100%",
+                                  fontSize: "0.8rem",
                                 }}
                               />
                             )}
@@ -1137,11 +1180,11 @@ export default function ReportConfigurator() {
                             // header={key.aliasId}
                             header={key.reportAliasId}
                             body={(rowData) => {
-                              //   console.log(
+                              //
                               //     "rowData.fieldType : ",
                               //     rowData[index].fieldType
                               //   );
-                              //   console.log("rowData : ", rowData);
+                              //
                               //   return rowData[index].fieldType === "timeStamp"
                               //     ? new Date()
                               //         .toISOString()
@@ -1214,11 +1257,11 @@ export default function ReportConfigurator() {
                               editedReportAliasIds[key.cellId] || key.aliasId
                             }
                             body={(rowData) => {
-                              //   console.log(
+                              //
                               //     "rowData.fieldType : ",
                               //     rowData[index].fieldType
                               //   );
-                              //   console.log("rowData : ", rowData);
+                              //
                               //   return rowData[index].fieldType === "timeStamp"
                               //     ? new Date()
                               //         .toISOString()
@@ -1314,7 +1357,7 @@ export default function ReportConfigurator() {
                             );
                           } else {
                             // If no user is selected, show an alert
-                            console.log("No userID selected"); // Log no selection
+
                             handleClick(); // Trigger some alert function
                             setSnackbarText("No user selected"); // Set the message for the alert
                             setsnackbarSeverity("error"); // Set the alert type to error
@@ -1334,7 +1377,6 @@ export default function ReportConfigurator() {
                   selection={selectedUsers} // Keep track of selected users
                   onSelectionChange={(e) => {
                     setSelectedUsers(e.value); // Update selected users
-                    console.log("creator : ", creator); // Log the creator
                   }}
                   dataKey="userID" // Key for user identification
                   tableStyle={{ fontSize: "0.8rem" }} // Small font for the table

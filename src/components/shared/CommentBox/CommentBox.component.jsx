@@ -21,7 +21,7 @@ function CommentBox({
         onChange={onCommentChange}
         // onBlur={() => onCellValueChange(col)}
         required={required}
-        error={error} // Pass the error prop to TextField
+        error={error && (value === null || value === undefined || value === "")}
         helperText={helperText} // Pass helperText to display error message
       />
     </>
