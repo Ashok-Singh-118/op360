@@ -15,8 +15,10 @@ import SearchIcon from "@mui/icons-material/Search"; // Icon for search function
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import SaveAsIcon from "@mui/icons-material/SaveAs";
 import LinearProgress from "@mui/material/LinearProgress";
+import { deriveInitials } from "../JobPerformer/JobHelper"; // Function to derive initials from a name
 // Importing Material-UI components for building the user interface
 import {
+  Avatar,
   Badge, // Component for displaying notifications
   Box, // A wrapper component that provides spacing
   Button, // Standard button component
@@ -55,7 +57,7 @@ import { useLocation, useNavigate } from "react-router-dom"; // Hooks for routin
 // Importing API functions related to job and activity management
 import { updateJobStatus } from "../ActivityReviewer/ActivityReviewerAPI"; // Function to update the status of a job
 import {
-  getAllActiveFormInfo, // Function to retrieve all active form information
+  getAllActiveFormInfo, getAllCellInfoByFormNameAndVersion, // Function to retrieve all active form information
   getAllTransactions, // Function to retrieve all transactions
 } from "../Logbook/LogbookApi"; // API for logbook-related functions
 // Importing custom components and helper functions
@@ -264,6 +266,7 @@ export default function ActivityDetailTable({
 
   //function called when start/stop button is clicked
   const handleStartButtonClick = async (data) => {
+    console.log("Handle start button click")
     setDisabled([...isDisabled, data]);
     let startTime =
       data.activityActualstart !== "-" && data.activityActualstart !== null
@@ -320,27 +323,29 @@ export default function ActivityDetailTable({
         }
       }
     });
+    console.log("Prior to required:", data?.logbook?.trim())
     if (
       
-        foundJob?.task?.activityList[0]?.actvityStatus === "Completed" ||
-        foundJob?.task?.activityList[0]?.actvityStatus === "Sent For Approval"
-      
+        (foundJob?.task?.activityList[0]?.actvityStatus === "Completed" ||
+        foundJob?.task?.activityList[0]?.actvityStatus === "Sent For Approval")
+        && data?.logbook?.trim().length>0
     ) {
+      console.log("Inside required")
       const activeForms = await getAllActiveFormInfo(); //Fetches all active forms
       let version = 0;
       activeForms.map((obj) => {
         if (obj.formName === data.logbook) version = obj.versionNumber;
       }); //Find the version of the logbook associated with the current activity
-
+      const celldetails=await getAllCellInfoByFormNameAndVersion(data.logbook,version)
       const logbooktransaction = await getAllTransactions(
         data.jobid,
         data.activityId,
         data.logbook,
         version
       );
-      const requiredUnfilled =logbooktransaction[0]?.logbookData===undefined||logbooktransaction[0]?.logbookData===null|| Object.values(
+      const requiredUnfilled =(celldetails.some((cell)=>cell.cellData.some((cellDataObj)=>cellDataObj.requiredfield===true)))&&(logbooktransaction[0]?.logbookData===undefined||logbooktransaction[0]?.logbookData===null|| Object.values(
         logbooktransaction[0]?.logbookData
-      )?.some((obj) => obj?.requiredfield === true && !obj?.value?.length>0);
+      )?.some((obj) => obj?.requiredfield === true && !obj?.value?.length>0));
       if (requiredUnfilled) {
         setOpenSnackbar(true);
         setSnackContent({
@@ -354,7 +359,7 @@ export default function ActivityDetailTable({
     setFileContent(null); //reset the filecontent
 
     const response = await updateJobAndActivity(foundJob); //function to update job and activity  details in database
-
+    console.log("Job id:",foundJob.jobID)
     await updateJobStatus(foundJob.jobID); //function to update job status
     //Next block of code to mail activity reviewer
     if (
@@ -379,6 +384,7 @@ export default function ActivityDetailTable({
     setRenderTrigger((renderTrigger) => renderTrigger + 1);
     // })
     // })
+    console.log("Start end")
   };
 
   /**
@@ -712,6 +718,21 @@ export default function ActivityDetailTable({
                     Activity Name
                   </Typography>
                 </BoldTableCell>{" "}
+                <BoldTableCell
+                  sx={{ padding: 1 }}
+                  align="center"
+                  className="MuiDatatableTableHeader"
+                >
+                  <Typography
+                    className={
+                      isMobile || isTab
+                        ? "MuiDatatableTableHeader-Font ellipsisText"
+                        : "MuiDatatableTableHeader-Font"
+                    }
+                  >
+                    Approver
+                  </Typography>
+                </BoldTableCell>{" "}
                 {/* Custom component to display table header in bold */}
                 <BoldTableCell
                   sx={{ padding: 1 }}
@@ -862,11 +883,12 @@ export default function ActivityDetailTable({
                             justifyContent: "center",
                           }}
                         >
+                          <Tooltip title={row.logbook} placement="right">
                           {row.activityStatus === "Started" &&
                           row.logbook !== undefined &&
                           row.logbook !== null &&
                           row.logbook !== "" ? ( //activate logbook only when activity is started and logbook is not empty
-                            <Tooltip title={row.logbook} placement="right">
+                            
                               <Chip
                                 size="small"
                                 color="info"
@@ -875,12 +897,13 @@ export default function ActivityDetailTable({
                                   handleLinkClick(row); //function to show logbook
                                 }}
                               />
-                            </Tooltip>
+                            
                           ) : (
-                            <Tooltip title={row.logbook} placement="right">
+                            
                               <Chip size="small" label={row.activityName} />
-                            </Tooltip>
+                            
                           )}
+                          </Tooltip>
                           {row.enforce === true && (
                             <Tooltip title="Enforced" placement="right">
                               <Badge variant="dot" color="warning"></Badge>
@@ -889,6 +912,32 @@ export default function ActivityDetailTable({
                           {/**Badge to show if activity is enforced */}
                         </div>
                       </TableCell>
+                      <TableCell align="center">
+                      <Tooltip placement="top" title={row.approver}>
+                        <Badge
+                          sx={{
+                            "& .MuiBadge-badge": {
+                              backgroundColor: "#9c27b0",
+                            },
+                          }}
+                          overlap="circular"
+                        >
+                          <Avatar
+                            //sizes={10}
+                            sx={{
+                              bgcolor: "#9c27b0",
+                              fontSize: "0.90rem",
+                              width: "35px",
+                              height: "35px",
+                            }}
+                          >
+                            {
+                              deriveInitials(row.approver) //function to derive initials of the approver
+                            }
+                          </Avatar>
+                        </Badge>
+                      </Tooltip>
+                    </TableCell>
                       <TableCell
                         align="center"
                         className="MuiDatatableBodyPadding"
@@ -933,6 +982,8 @@ export default function ActivityDetailTable({
                           ></Chip>
                         }
                       </TableCell>
+                      
+                    
                       {/* table cell to show actual start and end time */}
                       <TableCell
                         align="center"
@@ -1087,7 +1138,7 @@ export default function ActivityDetailTable({
                                 row.expectedStartTimeForBuffer?.getTime() >
                                   new Date().getTime()) || //disable button during buffer time
                               (row.enforceStart &&
-                                new Date(row.scheduledStart).getTime() >
+                                new Date(row.scheduledStartTime).getTime() >
                                   new Date().getTime())
                             }
                           >
@@ -1138,6 +1189,32 @@ export default function ActivityDetailTable({
                           <Chip size="small" label={row.activityName} />
                         </Tooltip>
                       </div>
+                    </TableCell>
+                    <TableCell align="center">
+                      <Tooltip placement="top" title={row.approver}>
+                        <Badge
+                          sx={{
+                            "& .MuiBadge-badge": {
+                              // backgroundColor: "#9c27b0",
+                            },
+                          }}
+                          overlap="circular"
+                        >
+                          <Avatar
+                            //sizes={10}
+                            sx={{
+                              // bgcolor: "#9c27b0",
+                              fontSize: "0.90rem",
+                              width: "35px",
+                              height: "35px",
+                            }}
+                          >
+                            {
+                              deriveInitials(row.approver) //function to derive initials of the approver
+                            }
+                          </Avatar>
+                        </Badge>
+                      </Tooltip>
                     </TableCell>
                     <TableCell align="center">
                       {
