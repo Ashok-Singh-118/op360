@@ -1,19 +1,32 @@
 import { Chip, Icon, IconButton } from "@mui/material";
 import { Affix } from "antd";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import { ArrowDropDown } from "@mui/icons-material";
 
 export default function CustomScrollBottom() {
+
+  const [visible, setVisible] = useState(false);
   const scrollToBottom = () => {
     window.scrollTo({
       top: document.documentElement.scrollHeight,
       behavior: "smooth",
     });
   };
+
+  useEffect(() => {
+    const handleScroll = () => {
+      // Show button after scrolling past 200px
+      setVisible(window.scrollY > 400);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   return (
     <Affix>
-      <div style={{display: "flex", justifyContent: "flex-end"}}>
+      {visible && <div style={{display: "flex", justifyContent: "flex-end"}}>
       <IconButton
         sx={{
           border: "1px solid gray", 
@@ -34,7 +47,7 @@ export default function CustomScrollBottom() {
       >
         <ArrowDownwardIcon color="info"/>
       </IconButton>
-      </div>
+      </div>}
       
     </Affix>
   );
