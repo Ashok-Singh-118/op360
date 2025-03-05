@@ -29,6 +29,8 @@ function InputTextBox({
   elem,
   onTextChange = defaultOnTextChange, // Default onTextChange behavior
   onValueTextChange = defaultOnValueTextChange, // Default onValueTextChange behavior
+  error,
+  helperText,
 }) {
   // Rendering the TextField with the provided or default behaviors
   return (
@@ -41,7 +43,14 @@ function InputTextBox({
       type="text"
       disabled={elem.disabled}
       required={elem.requiredfield}
-      error={elem.value === "" && elem.requiredfield && !elem.disabled}
+      // error={elem.value === "" && elem.requiredfield && !elem.disabled}
+      // helperText={
+      //   elem.value === "" && elem.requiredfield && !elem.disabled
+      //     ? "This field cannot be empty"
+      //     : ""
+      // }
+      error={error} // Pass the error prop to TextField
+      helperText={helperText} // Pass helperText to display error message
     />
   );
 }

@@ -52,7 +52,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   const [snackbarSeverity, setsnackbarSeverity] = useState("success"); // Severity level for the snackbar (success, error, etc.)
   const [snackbarOpen, setSnackbarOpen] = useState(false); // Boolean to control snackbar visibility
   const [showCreation, setShowCreation] = useState(false); // State to control visibility of creation form
- 
+
   const [loadingPercentage, setLoadingPercentage] = useState(0);
 
   const [sheetList, setSheetList] = useState([]); // State for storing sheet list
@@ -124,9 +124,8 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   }, [sheetDetails]);
 
   useEffect(() => {
-   
     if (allSheet && selectedSheet != null && allSheet[selectedSheet]) {
-      console.log('Second useEffect called')
+      console.log("Second useEffect called");
       const qwerty = allSheet[selectedSheet].flatMap((form) =>
         form.cellInfo.map((cell) => cell.cellId)
       );
@@ -179,9 +178,8 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       setDisable(false);
       setExistingForm(null);
       getFormdetailsByFormName(selectedSheet);
-      console.log('Second useEffect completed')   
+      console.log("Second useEffect completed");
     }
-   
   }, [selectedSheet, allSheet]);
   function compactArray(inputArray) {
     // Parse the input to extract row and column numbers
@@ -236,91 +234,89 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       });
     });
   };
-  
-  
 
   const getCellDetailsByFormNameandVersion = async () => {
-  if (tableForm !== null) {
-    console.log("First UseEffect called");
+    if (tableForm !== null) {
+      console.log("First UseEffect called");
 
-    let isFetching = true;
-    const timeouts = [];
+      let isFetching = true;
+      const timeouts = [];
 
-    // Smooth transition from 0% → 50%
-    timeouts.push(setTimeout(() => isFetching && setLoadingPercentage(20), 200));
-    timeouts.push(setTimeout(() => isFetching && setLoadingPercentage(35), 400));
-    timeouts.push(setTimeout(() => isFetching && setLoadingPercentage(50), 600));
+      // Smooth transition from 0% → 50%
+      timeouts.push(
+        setTimeout(() => isFetching && setLoadingPercentage(20), 200)
+      );
+      timeouts.push(
+        setTimeout(() => isFetching && setLoadingPercentage(35), 400)
+      );
+      timeouts.push(
+        setTimeout(() => isFetching && setLoadingPercentage(50), 600)
+      );
 
-    // Fetch data
-    const AllCellData = await getAllCellInfoByFormNameAndVersion(
-      tableForm.formName,
-      tableForm.versionNumber
-    );
+      // Fetch data
+      const AllCellData = await getAllCellInfoByFormNameAndVersion(
+        tableForm.formName,
+        tableForm.versionNumber
+      );
 
-    isFetching = false;
-    timeouts.forEach(clearTimeout); // Cancel pending timeouts if API was fast
+      isFetching = false;
+      timeouts.forEach(clearTimeout); // Cancel pending timeouts if API was fast
 
-    console.log("Initial Table sheet data: ", AllCellData);
+      console.log("Initial Table sheet data: ", AllCellData);
 
-    if (!AllCellData || AllCellData.length === 0) {
-      setsnackbarSeverity("error");
-      setSnackbarText("No Cell Found");
-      setSnackbarOpen(true);
-      setLoadingPercentage(100);
-      setTimeout(() => setLoadingPercentage(0), 1000);
-      return;
+      if (!AllCellData || AllCellData.length === 0) {
+        setsnackbarSeverity("error");
+        setSnackbarText("No Cell Found");
+        setSnackbarOpen(true);
+        setLoadingPercentage(100);
+        setTimeout(() => setLoadingPercentage(0), 1000);
+        return;
+      }
+
+      let updatedData = [];
+      setLoadingPercentage((prev) => Math.max(prev, 50));
+
+      for (let i = 0; i < AllCellData.length; i++) {
+        const { cellData, ...rest } = AllCellData[i];
+        updatedData.push({ ...rest, cellInfo: cellData });
+
+        const progress = 50 + Math.floor(((i + 1) / AllCellData.length) * 40);
+
+        await updateLoadingPercentage(progress); // Ensure state update is processed
+
+        await new Promise((resolve) => setTimeout(resolve, 90)); // Add delay for UI refresh
+
+        console.log("Next Loop started");
+      }
+
+      console.log("Table sheet data: ", updatedData);
+      console.log("Actual Object: ", tableForm);
+
+      const group_array = tableForm?.userGroup?.split(",");
+
+      setDepartment(tableForm?.department);
+      setTextAreaValue(tableForm?.saveSQL);
+      setGroup(group_array);
+      setDocumentId(tableForm?.documentId);
+      setformatID(tableForm?.formatID);
+      setDisable(true);
+      setExistingForm(tableForm);
+      setSheetDetails(updatedData);
+      setSelectedSheet(tableForm?.formName);
+      setIsPublicAccess(tableForm?.publicAccess);
+
+      // Smoothly transition to 100% after completion
+      setTimeout(() => {
+        setLoadingPercentage((prev) => (prev < 100 ? 100 : prev));
+      }, 100);
+
+      setTimeout(() => {
+        setLoadingPercentage(0);
+      }, 5000);
+
+      console.log("First useEffect completed");
     }
-
-    let updatedData = [];
-    setLoadingPercentage((prev) => Math.max(prev, 50));
-
-    for (let i = 0; i < AllCellData.length; i++) {
-      const { cellData, ...rest } = AllCellData[i];
-      updatedData.push({ ...rest, cellInfo: cellData });
-    
-      const progress = 50 + Math.floor(((i + 1) / AllCellData.length) * 40);
-    
-      await updateLoadingPercentage(progress); // Ensure state update is processed
-    
-      await new Promise((resolve) => setTimeout(resolve, 90)); // Add delay for UI refresh
-    
-      console.log("Next Loop started");
-    }
-    
-    
-
-    console.log("Table sheet data: ", updatedData);
-    console.log("Actual Object: ", tableForm);
-
-    const group_array = tableForm?.userGroup?.split(",");
-
-    setDepartment(tableForm?.department);
-    setTextAreaValue(tableForm?.saveSQL);
-    setGroup(group_array);
-    setDocumentId(tableForm?.documentId);
-    setformatID(tableForm?.formatID);
-    setDisable(true);
-    setExistingForm(tableForm);
-    setSheetDetails(updatedData);
-    setSelectedSheet(tableForm?.formName);
-    setIsPublicAccess(tableForm?.publicAccess);
-
-    // Smoothly transition to 100% after completion
-    setTimeout(() => {
-      setLoadingPercentage((prev) => (prev < 100 ? 100 : prev));
-    }, 100);
-    
-    setTimeout(() => {
-      setLoadingPercentage(0);
-    }, 5000);
-    
-
-    console.log("First useEffect completed");
-  }
-};
-
-  
-  
+  };
 
   const getFormdetailsByFormName = async (selectedSheet) => {
     const form = await getFormDetailbyFormName(selectedSheet);
@@ -341,7 +337,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   const handleSave = async () => {
     // console.log('Ashok :',existingForm)
     // setLogData([]);
-    
+
     if (existingForm) {
       if (
         existingForm?.formName.trim().toLowerCase() ===
@@ -520,8 +516,6 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     }
   };
 
-
-
   const headerTemplate = (options) => {
     const className = `${options.className} justify-content-space-between`;
 
@@ -530,7 +524,6 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
         className={className}
         style={{ background: "#DBE0E9", padding: "0.4rem 1.25rem" }}
       >
-      
         <div className="flex align-items-center gap-2">
           <Tooltip
             title={"Version Number"}
@@ -634,7 +627,6 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
         className={className}
         style={{ background: "#DBE0E9", padding: "0.4rem 1.25rem" }}
       >
-       
         <div className="flex align-items-center gap-2">
           <HomeIcon
             style={{ cursor: "pointer" }}
@@ -687,7 +679,6 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   };
   return (
     <>
-    
       {!showCreation ? (
         <Container sx={{ margin: "auto 70px", maxWidth: "95% !important" }}>
           {/* {sheetDetails.length === 0 && tableForm !== null && (
@@ -701,11 +692,14 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
               <CircularProgress size="3rem" />
             </div>
           )} */}
-            {loadingPercentage > 0 && (
-  <Progress percent={loadingPercentage}    strokeColor={{ from: '#0044cc', to: '#00e676' }}
-size={"small"}
-  status={loadingPercentage === 100 ? "success" : "active"} />
-)}
+          {loadingPercentage > 0 && (
+            <Progress
+              percent={loadingPercentage}
+              strokeColor={{ from: "#0044cc", to: "#00e676" }}
+              size={"small"}
+              status={loadingPercentage === 100 ? "success" : "active"}
+            />
+          )}
 
           {!isFileUploaded && tableForm === null ? (
             // Show file upload component if no file uploaded
@@ -724,7 +718,6 @@ size={"small"}
               {/* Dropdown for selecting sheet */}
               {sheetList.length > 0 && isFileUploaded && (
                 <div className="mt-3">
-                  
                   <Dropdown
                     id="sheetDropdown"
                     value={selectedSheet}
@@ -747,8 +740,7 @@ size={"small"}
                     // header={`Document Information for ${selectedSheet}`}
                     headerTemplate={documentHeaderTemplate}
                   >
-
-<ScrollToTop color="blue" smooth />
+                    <ScrollToTop color="blue" smooth />
 
                     <DocumentForm
                       department={department}
@@ -768,8 +760,7 @@ size={"small"}
                       className="LogbookGridStyle"
                       style={{ overflow: "auto" }}
                     >
-                     
-               <CustomScrollBottom/>
+                      <CustomScrollBottom />
                       <FormGrid
                         tableForm={tableForm}
                         sheetDetails={sheetDetails}
@@ -860,12 +851,12 @@ size={"small"}
                       onClick={handleSave}
                       label="Save" // Button label
                       icon="pi pi-save"
-                      // disabled={
-                      //   !department ||
-                      //   !documentId ||
-                      //   !group?.length > 0 ||
-                      //   !formatID
-                      // }
+                      disabled={
+                        !department ||
+                        !documentId ||
+                        !group?.length > 0 ||
+                        !formatID
+                      }
                       className="p-button p-link mr-4" // Use PrimeReact's built-in class for default styling
                       style={{
                         backgroundColor: "#4169e1", // Desired button color
@@ -905,7 +896,7 @@ size={"small"}
             >
               <br></br>
               <LogbookForm logData={logData}></LogbookForm>
-              
+
               <br></br>
             </Dialog>
             {/* {logData?.length > 0 && <LogbookForm logData={logData}></LogbookForm>} */}

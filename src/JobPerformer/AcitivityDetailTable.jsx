@@ -14,7 +14,7 @@ import PersonIcon from "@mui/icons-material/Person"; // Icon representing an ind
 import SearchIcon from "@mui/icons-material/Search"; // Icon for search functionality
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import SaveAsIcon from "@mui/icons-material/SaveAs";
-import LinearProgress from '@mui/material/LinearProgress';
+import LinearProgress from "@mui/material/LinearProgress";
 // Importing Material-UI components for building the user interface
 import {
   Badge, // Component for displaying notifications
@@ -37,7 +37,7 @@ import {
   Tooltip, // Component for displaying tooltips
   Typography,
   useMediaQuery, // Component for text styling
-  useTheme
+  useTheme,
 } from "@mui/material"; // Importing Material-UI components
 import AddCircleIcon from "@mui/icons-material/AddCircle"; //Mui's circle icon
 import { formatDatetime } from "../JobAssign/helper"; // Helper function to format datetime
@@ -110,8 +110,8 @@ export default function ActivityDetailTable({
   const [openConfirmPopup, setOpenConfirmPopup] = useState(false); //state to show confirmation dialog
   const [confirmationRow, setConfirmationRow] = useState(null); //state to hold confirmation row
   const [modalInfo, setModalInfo] = useState(null); //state to hold modal info
-  const [openSnackbar,setOpenSnackbar]=useState(false)
-  const [snackContent,setSnackContent]=useState(null)
+  const [openSnackbar, setOpenSnackbar] = useState(false);
+  const [snackContent, setSnackContent] = useState(null);
   const op = useRef(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -119,23 +119,13 @@ export default function ActivityDetailTable({
 
   // const [expectedUpcomingActivities,setExpectedUpcomingActivities]=useState(null)
   const navigate = useNavigate(); //React hook to navigate to a page
-  const filteredRows = activityDetails.filter((row) =>
-       row.jobname?.toLowerCase().includes(filter?.toLowerCase())|| row.activityName?.toLowerCase().includes(filter?.toLowerCase())
-      
-    
-); //filter table based on the value entered in the filter textfield
+  const filteredRows = activityDetails.filter(
+    (row) =>
+      row.jobname?.toLowerCase().includes(filter?.toLowerCase()) ||
+      row.activityName?.toLowerCase().includes(filter?.toLowerCase())
+  ); //filter table based on the value entered in the filter textfield
 
-  function parseDateTime(dateTimeString) {
-    // let [datePart, timePart] = dateTimeString.split(", ");
-    // if (timePart === undefined)
-    //   [datePart, timePart] = dateTimeString.split(" ");
-    // const [day, month, year] = datePart.split("-").map(Number);
-    // const [hours, minutes, seconds] = timePart.split(":").map(Number);
-
-    // return new Date(year, month - 1, day, hours, minutes, seconds);
-
-    return dateTimeString;
-  }
+  
   /**
    * Function to fetch tenant from session storage
    */
@@ -171,7 +161,7 @@ export default function ActivityDetailTable({
     const jobdetails = await getJobDetailsBasedOnJobId(row.jobid, tenantId); //Function to fetch  job details based on job id
 
     let jobInfo = addLocalVariablesForJob(jobdetails, row, version); //Function to add all neccessary details into the local storage
-    
+
     jobInfo = {
       ...jobInfo,
       location: location.pathname,
@@ -249,17 +239,18 @@ export default function ActivityDetailTable({
         });
 
         if (foundJob) {
-          const response=await updateJobAndActivity(foundJob)
+          const response = await updateJobAndActivity(foundJob);
           setRenderTrigger(renderTrigger + 1);
-            
-          if(response?.status===200){
-            setOpenSnackbar(true)
-            setSnackContent({dialog:"File Upload Successful",severity:'success'})
-          }
-          else{
-            setOpenSnackbar(true)
-            setSnackContent({dialog:"Error",severity:'error'})
-          
+
+          if (response?.status === 200) {
+            setOpenSnackbar(true);
+            setSnackContent({
+              dialog: "File Upload Successful",
+              severity: "success",
+            });
+          } else {
+            setOpenSnackbar(true);
+            setSnackContent({ dialog: "Error", severity: "error" });
           }
         }
       };
@@ -276,11 +267,11 @@ export default function ActivityDetailTable({
     setDisabled([...isDisabled, data]);
     let startTime =
       data.activityActualstart !== "-" && data.activityActualstart !== null
-        ? parseDateTime(data.activityActualstart)
+        ? data.activityActualstart
         : null; //parse the activity start time
     let stopTime =
       data.activityActualend !== "-" && data.activityActualend !== null
-        ? parseDateTime(data.activityActualend)
+        ? data.activityActualend
         : null; //parse the activity stop time
 
     //if(startedActivity.some((activity)=>(compareObjects(data,activity)))){
@@ -329,10 +320,40 @@ export default function ActivityDetailTable({
         }
       }
     });
+    if (
+      
+        foundJob?.task?.activityList[0]?.actvityStatus === "Completed" ||
+        foundJob?.task?.activityList[0]?.actvityStatus === "Sent For Approval"
+      
+    ) {
+      const activeForms = await getAllActiveFormInfo(); //Fetches all active forms
+      let version = 0;
+      activeForms.map((obj) => {
+        if (obj.formName === data.logbook) version = obj.versionNumber;
+      }); //Find the version of the logbook associated with the current activity
 
+      const logbooktransaction = await getAllTransactions(
+        data.jobid,
+        data.activityId,
+        data.logbook,
+        version
+      );
+      const requiredUnfilled =logbooktransaction[0]?.logbookData===undefined||logbooktransaction[0]?.logbookData===null|| Object.values(
+        logbooktransaction[0]?.logbookData
+      )?.some((obj) => obj?.requiredfield === true && !obj?.value?.length>0);
+      if (requiredUnfilled) {
+        setOpenSnackbar(true);
+        setSnackContent({
+          dialog: "Fill the required fields",
+          severity: "error",
+        });
+        setDisabled([]);
+        return;
+      }
+    }
     setFileContent(null); //reset the filecontent
 
-    const response=await updateJobAndActivity(foundJob); //function to update job and activity  details in database
+    const response = await updateJobAndActivity(foundJob); //function to update job and activity  details in database
 
     await updateJobStatus(foundJob.jobID); //function to update job status
     //Next block of code to mail activity reviewer
@@ -348,14 +369,12 @@ export default function ActivityDetailTable({
         [approver]
       );
     }
-    if(response?.status===200){
-      setOpenSnackbar(true)
-      setSnackContent({dialog:"Update Successful",severity:'success'})
-    }
-    else{
-      setOpenSnackbar(true)
-      setSnackContent({dialog:"Error",severity:'error'})
-    
+    if (response?.status === 200) {
+      setOpenSnackbar(true);
+      setSnackContent({ dialog: "Update Successful", severity: "success" });
+    } else {
+      setOpenSnackbar(true);
+      setSnackContent({ dialog: "Error", severity: "error" });
     }
     setRenderTrigger((renderTrigger) => renderTrigger + 1);
     // })
@@ -636,8 +655,7 @@ export default function ActivityDetailTable({
         </ButtonGroup>
       </Box>
 
-      
-{/*         
+      {/*         
          Box rendered when neither individual nor groups are selected
          this table contains the columns as below
          - job name
@@ -650,138 +668,173 @@ export default function ActivityDetailTable({
          - action button
          the table is filtered based on the input value provided in the search bar
          */}
-        <Box>
-          <TableContainer
-            className="dataTableStyle"
-            sx={{ maxHeight: 425,scrollbarWidth: 'none' }}
-            component={Paper}
-          >
-            <Table stickyHeader>
-              {!filteredRows?.length > 0 &&
-                !expectedUpcomingActivities?.length > 0 && (
-                  <caption>No data available</caption>
-                )}
-              <TableHead>
-                <TableRow>
-                  <BoldTableCell
-                    sx={{ padding: 1 }}
-                    align="center"
-                    className="MuiDatatableTableHeader"
+      <Box>
+        <TableContainer
+          className="dataTableStyle"
+          sx={{ maxHeight: 425, scrollbarWidth: "none" }}
+          component={Paper}
+        >
+          <Table stickyHeader>
+            {!filteredRows?.length > 0 &&
+              !expectedUpcomingActivities?.length > 0 && (
+                <caption>No data available</caption>
+              )}
+            <TableHead>
+              <TableRow>
+                <BoldTableCell
+                  sx={{ padding: 1 }}
+                  align="center"
+                  className="MuiDatatableTableHeader"
+                >
+                  <Typography
+                    className={
+                      isMobile || isTab
+                        ? "MuiDatatableTableHeader-Font ellipsisText"
+                        : "MuiDatatableTableHeader-Font"
+                    }
                   >
-                    <Typography className={
+                    Job Name
+                  </Typography>
+                </BoldTableCell>
+                {/* Custom component to display table header in bold */}
+                <BoldTableCell
+                  sx={{ padding: 1 }}
+                  align="center"
+                  className="MuiDatatableTableHeader"
+                >
+                  <Typography
+                    className={
+                      isMobile || isTab
+                        ? "MuiDatatableTableHeader-Font ellipsisText"
+                        : "MuiDatatableTableHeader-Font"
+                    }
+                  >
+                    Activity Name
+                  </Typography>
+                </BoldTableCell>{" "}
+                {/* Custom component to display table header in bold */}
+                <BoldTableCell
+                  sx={{ padding: 1 }}
+                  align="center"
+                  className="MuiDatatableTableHeader"
+                >
+                  <Tooltip
+                    title={
+                      isMobile || isTab
+                        ? "Schedule Start Time vs Stop Time"
+                        : ""
+                    }
+                    placement="top"
+                  >
+                    <Typography
+                      className={
                         isMobile || isTab
                           ? "MuiDatatableTableHeader-Font ellipsisText"
                           : "MuiDatatableTableHeader-Font"
-                      }>
-                      Job Name
-                    </Typography>
-                  </BoldTableCell>
-                  {/* Custom component to display table header in bold */}
-                  <BoldTableCell
-                    sx={{ padding: 1 }}
-                    align="center"
-                    className="MuiDatatableTableHeader"
-                  >
-                    <Typography className={
-                        isMobile || isTab
-                          ? "MuiDatatableTableHeader-Font ellipsisText"
-                          : "MuiDatatableTableHeader-Font"
-                      }>
-                      Activity Name
-                    </Typography>
-                  </BoldTableCell>{" "}
-                  {/* Custom component to display table header in bold */}
-                  <BoldTableCell
-                    sx={{ padding: 1 }}
-                    align="center"
-                    className="MuiDatatableTableHeader"
-                  >
-                     <Tooltip title={isMobile||isTab?"Schedule Start Time vs Stop Time":""} placement="top">
-                    <Typography className={
-                        isMobile || isTab
-                          ? "MuiDatatableTableHeader-Font ellipsisText"
-                          : "MuiDatatableTableHeader-Font"
-                      }>
+                      }
+                    >
                       {/* Custom component to display table header in bold */}
                       Scheduled Start vs Stop Time
                     </Typography>
-                    </Tooltip>
-                  </BoldTableCell>
-                  {/* <BoldTableCell align="center" >
+                  </Tooltip>
+                </BoldTableCell>
+                {/* <BoldTableCell align="center" >
                     Scheduled End Time
                   </BoldTableCell> */}
-                  <BoldTableCell
-                    sx={{ padding: 1 }}
-                    align="center"
-                    className="MuiDatatableTableHeader"
+                <BoldTableCell
+                  sx={{ padding: 1 }}
+                  align="center"
+                  className="MuiDatatableTableHeader"
+                >
+                  <Typography
+                    className={
+                      isMobile || isTab
+                        ? "MuiDatatableTableHeader-Font ellipsisText"
+                        : "MuiDatatableTableHeader-Font"
+                    }
                   >
-                    <Typography className={
+                    Activity Status
+                  </Typography>
+                </BoldTableCell>{" "}
+                {/* Custom component to display table header in bold */}
+                <BoldTableCell
+                  sx={{ padding: 1 }}
+                  align="center"
+                  className="MuiDatatableTableHeader"
+                >
+                  <Tooltip
+                    title={
+                      isMobile || isTab ? " Actual Start vs Stop Time" : ""
+                    }
+                    placement="top"
+                  >
+                    <Typography
+                      className={
                         isMobile || isTab
                           ? "MuiDatatableTableHeader-Font ellipsisText"
                           : "MuiDatatableTableHeader-Font"
-                      }>
-                      Activity Status
-                    </Typography>
-                  </BoldTableCell>{" "}
-                  {/* Custom component to display table header in bold */}
-                  <BoldTableCell
-                    sx={{ padding: 1 }}
-                    align="center"
-                    className="MuiDatatableTableHeader"
-                  >
-                     <Tooltip title={isMobile||isTab?" Actual Start vs Stop Time":""} placement="top">
-                    <Typography className={
-                        isMobile || isTab
-                          ? "MuiDatatableTableHeader-Font ellipsisText"
-                          : "MuiDatatableTableHeader-Font"
-                      }>
+                      }
+                    >
                       Actual Start vs Stop Time
                     </Typography>
-                    </Tooltip>
-                  </BoldTableCell>{" "}
-                  {/* Custom component to display table header in bold */}
-                  {/* <BoldTableCell align="center" className="MuiDatatableTableHeader">Actual End</BoldTableCell> */}
-                  <BoldTableCell
-                    sx={{ padding: 1 }}
-                    align="center"
-                    className="MuiDatatableTableHeader"
-                  >
-                    <Typography className="MuiDatatableTableHeader-Font">
-                      Attachment
-                    </Typography>
-                  </BoldTableCell>{" "}
-                  {/* Custom component to display table header in bold */}
-                  <BoldTableCell
-                    sx={{ padding: 1 }}
-                    align="center"
-                    className="MuiDatatableTableHeader"
-                  >
-                    <Typography className="MuiDatatableTableHeader-Font">
-                      Remarks
-                    </Typography>
-                  </BoldTableCell>{" "}
-                  {/* Custom component to display table header in bold */}
-                  <BoldTableCell
-                    sx={{ padding: 1 }}
-                    align="center"
-                    className="MuiDatatableTableHeader"
-                  >
-                    <Typography className="MuiDatatableTableHeader-Font">
-                      Action
-                    </Typography>
-                  </BoldTableCell>{" "}
-                  {/* Custom component to display table header in bold */}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {filteredRows.map(
-                  (
-                    row,
-                    index //iterate through the filtered rows to display the table rows
-                  ) => ( ((row.performerType === "Group" && tableType==="Group") ||(row.performerType === "Performer" && tableType==="Individual") ||(tableType===null)) &&
+                  </Tooltip>
+                </BoldTableCell>{" "}
+                {/* Custom component to display table header in bold */}
+                {/* <BoldTableCell align="center" className="MuiDatatableTableHeader">Actual End</BoldTableCell> */}
+                <BoldTableCell
+                  sx={{ padding: 1 }}
+                  align="center"
+                  className="MuiDatatableTableHeader"
+                >
+                  <Typography className="MuiDatatableTableHeader-Font">
+                    Attachment
+                  </Typography>
+                </BoldTableCell>{" "}
+                {/* Custom component to display table header in bold */}
+                <BoldTableCell
+                  sx={{ padding: 1 }}
+                  align="center"
+                  className="MuiDatatableTableHeader"
+                >
+                  <Typography className="MuiDatatableTableHeader-Font">
+                    Remarks
+                  </Typography>
+                </BoldTableCell>{" "}
+                {/* Custom component to display table header in bold */}
+                <BoldTableCell
+                  sx={{ padding: 1 }}
+                  align="center"
+                  className="MuiDatatableTableHeader"
+                >
+                  <Typography className="MuiDatatableTableHeader-Font">
+                    Action
+                  </Typography>
+                </BoldTableCell>{" "}
+                {/* Custom component to display table header in bold */}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {filteredRows.map(
+                (
+                  row,
+                  index //iterate through the filtered rows to display the table rows
+                ) =>
+                  ((row.performerType === "Group" && tableType === "Group") ||
+                    (row.performerType === "Performer" &&
+                      tableType === "Individual") ||
+                    tableType === null) && (
                     <TableRow key={index}>
-                      <TableCell align="center" className="MuiDatatableBodyPadding">
-                        <div style={{ display: "flex", flexDirection: "row",justifyContent:"center" }}>
+                      <TableCell
+                        align="center"
+                        className="MuiDatatableBodyPadding"
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            flexDirection: "row",
+                            justifyContent: "center",
+                          }}
+                        >
                           <Tooltip title={row.jobid} placement="right">
                             <Typography
                               sx={{
@@ -797,8 +850,18 @@ export default function ActivityDetailTable({
                         </div>
                       </TableCell>
 
-                      <TableCell align="center" className="MuiDatatableBodyPadding">
-                        <div style={{ display: "flex", flexDirection: "row",alignContent:"center",justifyContent:"center" }}>
+                      <TableCell
+                        align="center"
+                        className="MuiDatatableBodyPadding"
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            flexDirection: "row",
+                            alignContent: "center",
+                            justifyContent: "center",
+                          }}
+                        >
                           {row.activityStatus === "Started" &&
                           row.logbook !== undefined &&
                           row.logbook !== null &&
@@ -826,21 +889,27 @@ export default function ActivityDetailTable({
                           {/**Badge to show if activity is enforced */}
                         </div>
                       </TableCell>
-                      <TableCell align="center" className="MuiDatatableBodyPadding">
+                      <TableCell
+                        align="center"
+                        className="MuiDatatableBodyPadding"
+                      >
                         {/** show scheduled start and end time */}
                         {
                           <>
                             <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-                              {row.scheduledStart}
+                              {formatDatetime(row.scheduledStartTime)}
                             </p>
                             <p style={{ margin: 0, padding: 0 }}>
-                              {row.scheduledEnd}
+                              {formatDatetime(row.scheduledEndTime)}
                             </p>
                           </>
                         }
                       </TableCell>
                       {/**table cell to show activity status, the color of the chip is changed based on status */}
-                      <TableCell align="center" className="MuiDatatableBodyPadding">
+                      <TableCell
+                        align="center"
+                        className="MuiDatatableBodyPadding"
+                      >
                         {
                           // table cell to display activity status
                           <Chip
@@ -865,90 +934,107 @@ export default function ActivityDetailTable({
                         }
                       </TableCell>
                       {/* table cell to show actual start and end time */}
-                      <TableCell align="center" className="MuiDatatableBodyPadding">
+                      <TableCell
+                        align="center"
+                        className="MuiDatatableBodyPadding"
+                      >
                         {
                           <>
                             <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-                              {row.activitystart}
+                              {row.activityActualstart===null||row.activityActualstart===undefined?'-':formatDatetime(row.activityActualstart)}
                             </p>
                             <p style={{ margin: 0, padding: 0 }}>
-                              {row.activityend}
+                              {row.activityActualend===null||row.activityActualend===undefined?'-':formatDatetime(row.activityActualend)}
                             </p>
                           </>
                         }
                       </TableCell>
                       {/* Table cell to upload and down a file */}
-                      <TableCell align="center" className="MuiDatatableBodyPadding">
+                      <TableCell
+                        align="center"
+                        className="MuiDatatableBodyPadding"
+                      >
                         {row.activityStatus === "Started" && (
                           <div>
-                          {uploadFileDisabled.some((obj)=>obj.jobid===row.jobid) ?
-                          (<div><LinearProgress /></div>):
-                          <div>
-                          <Tooltip
-                            title={
-                              row.attachmentData ? "Change File" : "Upload File"
-                            }
-                            placement="top"
-                          >
-                            {/*Change button label based on file existence*/}
-
-                            <IconButton
-                              component="label"
-                              variant="contained"
-                              color="info"
-                              // disable the upload button if a file is getting uploaded
-                              disabled={uploadFileDisabled.some((row) => {
-                                if (
-                                  row.activityId ===
-                                    uploadFileDisabled.activityId &&
-                                  row.jobid === uploadFileDisabled.jobid
-                                )
-                                  return true;
-                                else return false;
-                              })} //disable upload button for the given row
-                            >
-                              {/* change the upload icons based on what is uploaded */}
-                              {row.attachmentData ? (
-                                <SaveAsIcon color="secondary" />
-                              ) : (
-                                <CloudUploadIcon color="secondary" />
-                              )}
-                              <input
-                                type="file"
-                                style={{ display: "none" }}
-                                onChange={(e) => {
-                                  handleFileUpload(e, row); //Function called to upload the file
-                                }}
-                              />
-                            </IconButton>
-                          </Tooltip>
-                          
-                          {row.attachmentData &&
-                            row.activityStatus === "Started" && (
-                              <Tooltip title="Download File" placement="top">
-                                <IconButton
-                                  component="label"
-                                  variant="contained"
-                                  color="primary"
-                                  onClick={() =>
-                                    handleDownloadFileClick(
-                                      row.attachmentData,
-                                      row.actFile
-                                    )
+                            {uploadFileDisabled.some(
+                              (obj) => obj.jobid === row.jobid
+                            ) ? (
+                              <div>
+                                <LinearProgress />
+                              </div>
+                            ) : (
+                              <div>
+                                <Tooltip
+                                  title={
+                                    row.attachmentData
+                                      ? "Change File"
+                                      : "Upload File"
                                   }
+                                  placement="top"
                                 >
-                                  <CloudDownloadIcon color="success" />
-                                </IconButton>
-                              </Tooltip>
+                                  {/*Change button label based on file existence*/}
+
+                                  <IconButton
+                                    component="label"
+                                    variant="contained"
+                                    color="info"
+                                    // disable the upload button if a file is getting uploaded
+                                    disabled={uploadFileDisabled.some((row) => {
+                                      if (
+                                        row.activityId ===
+                                          uploadFileDisabled.activityId &&
+                                        row.jobid === uploadFileDisabled.jobid
+                                      )
+                                        return true;
+                                      else return false;
+                                    })} //disable upload button for the given row
+                                  >
+                                    {/* change the upload icons based on what is uploaded */}
+                                    {row.attachmentData ? (
+                                      <SaveAsIcon color="secondary" />
+                                    ) : (
+                                      <CloudUploadIcon color="secondary" />
+                                    )}
+                                    <input
+                                      type="file"
+                                      style={{ display: "none" }}
+                                      onChange={(e) => {
+                                        handleFileUpload(e, row); //Function called to upload the file
+                                      }}
+                                    />
+                                  </IconButton>
+                                </Tooltip>
+
+                                {row.attachmentData &&
+                                  row.activityStatus === "Started" && (
+                                    <Tooltip
+                                      title="Download File"
+                                      placement="top"
+                                    >
+                                      <IconButton
+                                        component="label"
+                                        variant="contained"
+                                        color="primary"
+                                        onClick={() =>
+                                          handleDownloadFileClick(
+                                            row.attachmentData,
+                                            row.actFile
+                                          )
+                                        }
+                                      >
+                                        <CloudDownloadIcon color="success" />
+                                      </IconButton>
+                                    </Tooltip>
+                                  )}
+                              </div>
                             )}
-                           </div> 
-                          }
                           </div>
                         )}
-
-                        
                       </TableCell>
-                      <TableCell align="center" className="MuiDatatableBodyPadding">
+                      <TableCell
+                        align="center"
+                        className="MuiDatatableBodyPadding"
+                      >
                         {row?.remarks?.length > 0 && (
                           <IconButton
                             onClick={(e) => {
@@ -964,7 +1050,10 @@ export default function ActivityDetailTable({
                         )}
                       </TableCell>
                       {/* Table cell to show buttons to start or stop the activity */}
-                      <TableCell align="center" className="MuiDatatableBodyPadding">
+                      <TableCell
+                        align="center"
+                        className="MuiDatatableBodyPadding"
+                      >
                         <div>
                           <Button
                             variant="contained"
@@ -996,9 +1085,10 @@ export default function ActivityDetailTable({
                               row.activityStatus === "Completed" || //disable button if activity is approved
                               (row.expectedStartTimeForBuffer &&
                                 row.expectedStartTimeForBuffer?.getTime() >
-                                  new Date().getTime()) //disable button during buffer time
-                                  || (row.enforceStart && new Date(row.scheduledStart).getTime()>new Date().getTime())
-                                
+                                  new Date().getTime()) || //disable button during buffer time
+                              (row.enforceStart &&
+                                new Date(row.scheduledStart).getTime() >
+                                  new Date().getTime())
                             }
                           >
                             <>
@@ -1019,91 +1109,79 @@ export default function ActivityDetailTable({
                       </TableCell>
                     </TableRow>
                   )
-                )}
-                {/* Upcoming activities which are expected*/}
-                {expectedUpcomingActivities &&
-                  expectedUpcomingActivities.length > 0 &&
-                  expectedUpcomingActivities.map((row, index) => (
-                    <TableRow key={index}>
-                      <TableCell align="center">
-                        <Tooltip title={row.jobid} placement="right">
+              )}
+              {/* Upcoming activities which are expected*/}
+              {expectedUpcomingActivities &&
+                expectedUpcomingActivities.length > 0 &&
+                expectedUpcomingActivities.map((row, index) => (
+                  <TableRow key={index}>
+                    <TableCell align="center">
+                      <Tooltip title={row.jobid} placement="right">
                         <Typography
-                              sx={{
-                                fontSize: "0.85rem",
-                                fontWeight: "600",
-                                whiteSpace: "pre-line",
-                                maxWidth: "9rem",
-                              }}
-                            >
-                              {row.jobname}
-                            </Typography>
+                          sx={{
+                            fontSize: "0.85rem",
+                            fontWeight: "600",
+                            whiteSpace: "pre-line",
+                            maxWidth: "9rem",
+                          }}
+                        >
+                          {row.jobname}
+                        </Typography>
+                      </Tooltip>
+                    </TableCell>
+
+                    <TableCell align="center">
+                      <div style={{ display: "flex", flexDirection: "row" }}>
+                        {/* activate the logbook only when the activity is started and logbook is not null */}
+
+                        <Tooltip title={row.logbook} placement="right">
+                          <Chip size="small" label={row.activityName} />
                         </Tooltip>
-                      </TableCell>
+                      </div>
+                    </TableCell>
+                    <TableCell align="center">
+                      {
+                        <>
+                          <p
+                            style={{
+                              margin: "0 0 4px 0",
+                              padding: 0,
+                              fontSize: "0.85rem",
+                              fontWeight: "100",
+                              color: "gray",
+                            }}
+                          >
+                            {formatDatetime(row.scheduledStart)}
+                          </p>
+                          <p
+                            style={{
+                              margin: "0 0 4px 0",
+                              padding: 0,
+                              fontSize: "0.85rem",
+                              fontWeight: "100",
+                              color: "gray",
+                            }}
+                          >
+                            {formatDatetime(row.scheduledEnd)}
+                          </p>
+                        </>
+                      }
+                    </TableCell>
 
-                      <TableCell align="center">
-                        <div style={{ display: "flex", flexDirection: "row" }}>
-                          {/* activate the logbook only when the activity is started and logbook is not null */}
-
-                          <Tooltip title={row.logbook} placement="right">
-                            <Chip
-                              size="small"
-                              label={
-                                row.activityName
-                              }
-                            />
-                          </Tooltip>
-                        </div>
-                      </TableCell>
-                      <TableCell align="center">
-                        {
-                          <>
-                            <p
-                              style={{
-                                margin: "0 0 4px 0",
-                                padding: 0,
-                                fontSize: "0.85rem",
-                                fontWeight: "100",
-                                color: "gray",
-                              }}
-                            >
-                              {formatDatetime(row.scheduledStart)}
-                            </p>
-                            <p
-                              style={{
-                                margin: "0 0 4px 0",
-                                padding: 0,
-                                fontSize: "0.85rem",
-                                fontWeight: "100",
-                                color: "gray",
-                              }}
-                            >
-                              {formatDatetime(row.scheduledEnd)}
-                            </p>
-                          </>
-                        }
-                      </TableCell>
-
-                      <TableCell align="center">
-                        {
-                          // table cell to display activity status
-                          <Chip
-                            label={row.activityStatus}
-                            size="small"
-                            
-                          ></Chip>
-                        }
-                      </TableCell>
-                      <TableCell align="center"></TableCell>
-                      <TableCell align="center"></TableCell>
-                      <TableCell align="center"></TableCell>
-                      <TableCell align="center">Upcoming...</TableCell>
-                    </TableRow>
-                  ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </Box>
-      
+                    <TableCell align="center">
+                      {
+                        // table cell to display activity status
+                        <Chip label={row.activityStatus} size="small"></Chip>
+                      }
+                    </TableCell>
+                    <TableCell align="center" colSpan={3}></TableCell>
+                    <TableCell align="center">Upcoming...</TableCell>
+                  </TableRow>
+                ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </Box>
 
       {/*
       Modal to display file preview
@@ -1155,7 +1233,12 @@ export default function ActivityDetailTable({
       />
       {/* Overlay panel to show information to the user */}
       <OverlayPanel ref={op}>{modalInfo?.content}</OverlayPanel>
-      <SnackbarComponent openPopup={openSnackbar} setOpenPopup={setOpenSnackbar} dialogMessage={snackContent?.dialog} snackbarSeverity={snackContent?.severity} />
+      <SnackbarComponent
+        openPopup={openSnackbar}
+        setOpenPopup={setOpenSnackbar}
+        dialogMessage={snackContent?.dialog}
+        snackbarSeverity={snackContent?.severity}
+      />
     </Box>
   );
 }

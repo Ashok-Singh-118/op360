@@ -10,6 +10,8 @@ function NumberBox({
   required,
   max,
   min,
+  error,
+  helperText,
 }) {
   console.log("Current number value:", value);
   return (
@@ -28,6 +30,8 @@ function NumberBox({
           min: min,
         },
       }}
+      error={error} // Pass the error prop to TextField
+      helperText={helperText} // Pass helperText to display error message
     />
   );
 }

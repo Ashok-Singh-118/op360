@@ -59,6 +59,7 @@ import {
 } from "./JobPerformerAPI"; // API functions for job performer related actions
 
 import Stats from "./Stats"; // Component for displaying statistics
+import dayjs from "dayjs";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -142,24 +143,8 @@ const JobPerformer = () => {
      * If match is found then all activity of the selected date are filtered
      */
     if (match) {
-      let matchingObjects = allActivityDetails.filter((activity) => {
-        const scheduledStartDateTime =
-          activity.scheduledStartTime.split(",")[0];
-        const scheduledStartDate = scheduledStartDateTime.split("-");
-
-        // Extract the date components for comparison
-        const matchDate = new Date(match.date);
-
-        // Check if the date components match
-        const yearMatches =
-          Number(scheduledStartDate[2]) === matchDate.getFullYear(); //Matches the year
-        const monthMatches =
-          Number(scheduledStartDate[1]) === matchDate.getMonth() + 1; //Matches the month
-        const dayMatches =
-          Number(scheduledStartDate[0]) === matchDate.getDate(); //Matches the date
-
-        return yearMatches && monthMatches && dayMatches;
-      });
+      let matchingObjects = allActivityDetails.filter((activity) => 
+        compareDates(new Date(activity.scheduledStartTime),new Date(match.date),'==='));
 
       obj?.dateStr ? setSelectedDate(obj.dateStr) : setSelectedDate(obj); //sets selected based on event click or inteval call
 
@@ -192,24 +177,19 @@ const JobPerformer = () => {
     ) {
       return;
     } //If a date is not selected then exit from the function
-    let matchingObjects = allActivityDetails.filter((activity) => {
-      const scheduledStartDateTime = activity.scheduledStartTime.split(",")[0];
-      const scheduledStartDate = scheduledStartDateTime.split("-");
-
-      // Check if the date components match
-      const yearMatches =
-        Number(scheduledStartDate[2]) === Number(selectedDate.split("-")[0]); //Match year
-      const monthMatches =
-        Number(scheduledStartDate[1]) === Number(selectedDate.split("-")[1]); //Match month
-      const dayMatches =
-        Number(scheduledStartDate[0]) === Number(selectedDate.split("-")[2]); //Match date
-
-      return yearMatches && monthMatches && dayMatches;
-    });
+    let matchingObjects = allActivityDetails.filter((activity) => 
+    compareDates(new Date(activity.scheduledStartTime),new Date(selectedDate),'===')
+    );
     if (matchingObjects) {
       setDateBasedRows(matchingObjects);
     } //If data is found then update the date based rows
   };
+  const compareDates=((date1,date2,operator)=> {
+    return operator===">"? 
+    new Date(date1.setHours(0,0,0,0)).getTime()>new Date(date2.setHours(0,0,0,0)).getTime():
+     operator==="<"?new Date(date1.setHours(0,0,0,0)).getTime()<new Date(date2.setHours(0,0,0,0)).getTime():
+     operator==="==="?new Date(date1.setHours(0,0,0,0)).getTime()===new Date(date2.setHours(0,0,0,0)).getTime():"Invalid input"
+})//function to compare two dates, used in current activities,pending activities and upcoming activities
 
   const fetchData = async () => {
     try {
@@ -278,38 +258,7 @@ const JobPerformer = () => {
       /**
        * Function to format date time to use
        */
-      function getFormattedDateTime(currentDate) {
-        var options = {
-          //timeZone: 'Asia/Kolkata',
-          hour12: false, // Use 24-hour format
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        };
-
-        if (currentDate === undefined) return null;
-        let date = new Date(currentDate);
-        return date.toLocaleString("en-IN", options).replace(/\//g, "-");
-      }
-
       
-      //Function to format a date
-      function getFormattedDate(currentDate) {
-        var options = {
-          timeZone: "Asia/Kolkata",
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-        };
-        let date = new Date(currentDate);
-        return date
-          .toLocaleString("en-IN", options)
-          .split("/")
-          .reverse()
-          .join("-");
-      }
       //reset the details
       let upcomingActivity = [];
       let pendingActivity = [];
@@ -354,14 +303,13 @@ const JobPerformer = () => {
             expectedStartTime &&
             activity.buffer &&
             new Date(expectedStartTime.getTime() + activity.buffer * 60000);
-          getFormattedDateTime(scheduledStartTime); //Format date
+          new Date(scheduledStartTime); //Format date
 
           //Update the current activity
           const jobDetail = {
             jobname: jobname,
             jobid: jobid,
-            scheduledStartTime: getFormattedDateTime(scheduledStartTime), //modify the scheduled start time in given format
-            scheduledEndTime: getFormattedDateTime(scheduledEndTime), //modify the scheduled stop time in given format
+             //modify the scheduled stop time in given format
             activityName: activityName,
             approver: activity.approver,
             activityId: activityId,
@@ -371,17 +319,10 @@ const JobPerformer = () => {
             activityStatus: activityStatus,
             activityActualstart: activityActualstart,
             activityActualend: activityActualend,
+            scheduledStartTime: scheduledStartTime,
+            scheduledEndTime: scheduledEndTime,
             //Datetimes to display in ui
-            scheduledStart: formatDatetime(scheduledStartTime),
-            scheduledEnd: formatDatetime(scheduledEndTime),
-            activitystart:
-              activityActualstart !== null
-                ? formatDatetime(activityActualstart)
-                : "-", //modify the actual start in given format
-            activityend:
-              activityActualend !== null
-                ? formatDatetime(activityActualend)
-                : "-", //modify the actual end in given format
+            
             actFile: activity.actFile,
             performer: activity.performer,
             attachmentData: activity.activityFileData,
@@ -404,9 +345,6 @@ const JobPerformer = () => {
 
           const scheduledStart = new Date(scheduledStartTime); //format date of scheduled start
 
-          const twelveHoursAgo = new Date(
-            currentDate.getTime() - 12 * 60 * 60 * 1000
-          ); // Subtract 12 hours from the current date
           if (
             activityStatus === "Review Started" ||
             activityStatus === "Sent For Approval"
@@ -415,29 +353,27 @@ const JobPerformer = () => {
             reviewedActivities = [...reviewedActivities, jobDetail];
           } else {
             if (
-              scheduledStart.getTime() < twelveHoursAgo.getTime() //&&
+              compareDates(scheduledStart, currentDate,"<") //activities that are scheduled to start before the current date
             ) {
               pendingActivity = [...pendingActivity, jobDetail];
-            } //If the current activity is before 12 hours then add it to pending activity
-            const twelveHoursLater = new Date(
-              currentDate.getTime() + 12 * 60 * 60 * 1000
-            ); // Add 12 hours to the current date
+            } 
             if (
-              scheduledStart.getTime() >= twelveHoursAgo.getTime() &&
-              scheduledStart.getTime() < twelveHoursLater.getTime()
+              compareDates(scheduledStart, currentDate,"===")
             ) {
-              currentActivity = [...currentActivity, jobDetail]; //If the current activity is within 12 hours then add it to current activity
+              currentActivity = [...currentActivity, jobDetail];//activities that are scheduled to start in the current date
             }
             if (activity.enforce === true)
               //add the enforced activities
               enforcedActivity = [...enforcedActivity, jobDetail];
-            if (scheduledStart > twelveHoursLater) {
+            if (compareDates(scheduledStart, currentDate,">")) {//activities that are scheduled to start in upcoming dates
               //add the upcoming activities
               upcomingActivity = [...upcomingActivity, jobDetail];
-              const sevenDaysDate =
-                currentDate.getTime() + 7 * 24 * 60 * 60 * 1000;
+              
             }
           }
+          console.log("Day js date:", dayjs(
+            activity.scheduledActivityStartTime
+          ).format('YYYY-MM-DD'))
           //Update the calenderdetails array with current activity
           calenderDetails = [
             ...calenderDetails,
@@ -450,13 +386,13 @@ const JobPerformer = () => {
 
                 jobname: jobname,
                 activityname: activityName,
-                date: getFormattedDate(
+                date: dayjs(
                   activity.scheduledActivityStartTime
-                ).toString(), //format the starttime to display in the calendar
+                ).format('YYYY-MM-DD'), //format the starttime to display in the calendar
               },
-              date: getFormattedDate(
+              date: dayjs(
                 activity.scheduledActivityStartTime
-              ).toString(), //format the stop time to display in the calendar
+              ).format('YYYY-MM-DD'), //format the stop time to display in the calendar
               //color of the calendar event
               color:
                 activityStatus === "Not Started"
@@ -496,12 +432,8 @@ const JobPerformer = () => {
             expectedActs.push({
               ...currentActivity,
               activityStatus: currentActivity.actvityStatus,
-              scheduledStartTime: getFormattedDateTime(
-                currentActivity.scheduledActivityStartTime
-              ),
-              scheduledEndTime: getFormattedDateTime(
-                currentActivity.scheduledActivityEndTime
-              ),
+              scheduledStartTime: currentActivity.scheduledActivityStartTime,
+              scheduledEndTime: currentActivity.scheduledActivityEndTime,
               jobname: currentJob.jobName,
             });
           }
@@ -839,7 +771,7 @@ const JobPerformer = () => {
                                                 "Current Activity"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled within 12 hours"
+                                                "The activities scheduled for current date"
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -852,7 +784,7 @@ const JobPerformer = () => {
                                                 "Current Activity"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled within 12 hours"
+                                                "The activities scheduled for current date"
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -893,7 +825,7 @@ const JobPerformer = () => {
                                                 "Pending Activity"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled in previous dates"
+                                                "The activities scheduled for previous dates"
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -908,7 +840,7 @@ const JobPerformer = () => {
                                                 "Pending Activity"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled in previous dates"
+                                                "The activities scheduled for previous dates"
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -950,7 +882,7 @@ const JobPerformer = () => {
                                                 "Upcoming Activity"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled for upcoming days (after 12 hours)"
+                                                "The activities scheduled for the upcoming dates "
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -962,7 +894,7 @@ const JobPerformer = () => {
                                                 "Upcoming Activity"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled for upcoming days (after 12 hours)"
+                                                "The activities scheduled for the upcoming dates "
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
