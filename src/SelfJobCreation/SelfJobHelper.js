@@ -122,17 +122,24 @@ export function createAutoJob(
   
 
   export const getTodaysFilteredSelfJobs = (allSelfJobs, formDetails) => {
-    const currentDate = dayjs().format("YYYY-MM-DD"); // Get today's date in "YYYY-MM-DD" format
+    
   
     const logbookJobsForCurrentUser = allSelfJobs.filter(job => 
-      job?.logbookid === formDetails?.formID &&
-      job.performer === getCurrentUser() &&
-      dayjs(job.activitystarttime).format("YYYY-MM-DD") === currentDate
+      isTodayLogbookJob(job, formDetails)
     );
   
     console.log("Logbook Jobs:", logbookJobsForCurrentUser);
     return logbookJobsForCurrentUser;
   };
+
+  const isTodayLogbookJob = (job, formDetails) => {
+    const currentDate = dayjs().format("YYYY-MM-DD"); // Get today's date in "YYYY-MM-DD" format
+
+    return  job?.logbookid === formDetails?.formID &&
+            job.performer === getCurrentUser() &&
+            dayjs(job.activitystarttime).format("YYYY-MM-DD") === currentDate;
+  
+  }
 
 
   
