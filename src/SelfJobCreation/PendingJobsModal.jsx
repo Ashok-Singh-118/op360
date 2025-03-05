@@ -88,7 +88,8 @@ export default function PendingJobsModal({
   currentAutoJobName,
   setMainLogbookSelection,
   setCurrentAssetInfo,
-      setCurrentLogbookInfo
+      setCurrentLogbookInfo,
+      setCurrentAutoJobName
 }) {
   const navigate = useNavigate();
   const [transactionData, setTransactionData] = useState({}); //Initially a blank object , for storing the transactions of a logbook
@@ -139,6 +140,9 @@ export default function PendingJobsModal({
       setOpenPendingJobDlg(false);
       setCurrentAssetInfo({});
       setCurrentLogbookInfo({});
+      setMainLogbookSelection("");
+      setCurrentAutoJobName("Selfjob");
+
       //   handleReset()
     }
   };

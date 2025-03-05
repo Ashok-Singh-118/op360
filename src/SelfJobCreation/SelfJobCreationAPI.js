@@ -253,3 +253,26 @@ export const reviewForSelfAssignedJob = async (autojob) => {
     // return null;
   }
 };
+
+
+export const getAllSelfJobs = async () => {
+  try {
+    const tenantId = getTenantID();
+    const response = await axios.get(
+      `${JOB_API}/selfJob/${tenantId}`,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      }
+    );
+    if (response.data) {
+      // console.log("Current response for Update AutoJob: ",response.data)
+      return response.data;
+    }
+  } catch (error) {
+    // console.error("Error updating AutoJob :", error);
+    // return null;
+  }
+};

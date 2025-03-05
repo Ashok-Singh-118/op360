@@ -30,7 +30,7 @@ import MultipleLogbookModal from "./MultipleLogbookModal"; // Importing modal fo
 import PendingJobsModal from "./PendingJobsModal"; // Importing modal for displaying pending jobs
 import "./SelfJob.css"; // Importing CSS styles specific to the "SelfJob" component
 import {
-  createNewAutoJob, // Importing API function to create a new auto job
+  createNewAutoJob, getAllSelfJobs, // Importing API function to create a new auto job
   getpendingJobDetails, // Importing API function to fetch details of pending jobs
   getPendingJobInfoforLogbook, // Importing API function to fetch pending job info for a logbook
 } from "./SelfJobCreationAPI"; // Importing API functions from SelfJobCreationAPI file
@@ -62,7 +62,7 @@ import {
   getUserDetailsByUserID, // Importing function to fetch user details by user ID
 } from "../UserModuleUpdated/UsermoduleApi"; // Importing user-related API functions from updated User Module
 
-import { createAutoJob, getLocalVariablesForSelfJob } from "./SelfJobHelper"; // Importing helper functions for creating auto jobs and setting local variables in Self Job
+import { createAutoJob, getLocalVariablesForSelfJob, getTodaysFilteredSelfJobs } from "./SelfJobHelper"; // Importing helper functions for creating auto jobs and setting local variables in Self Job
 import { getCurrentUser } from "../UserModuleUpdated/helper"; // Importing helper function to get the current user
 
 // const Item = styled(Paper)(({ theme }) => ({
@@ -73,7 +73,7 @@ import { getCurrentUser } from "../UserModuleUpdated/helper"; // Importing helpe
 //   color: theme.palette.text.secondary,
 // }));
 import { getActiveLogbooksByAssetId } from '../Logbook Asset/LogbookAssetApi';
-
+const automatedJobName='Automated SelfJob created with'
 
 export default function SelfJobCreation() {
   const defaultTheme = createTheme(); // Directly create the theme
@@ -136,8 +136,9 @@ export default function SelfJobCreation() {
   const [selectedNode, setSelectedNode] = useState({}); // State to store the selected asset node
 
   // Add on
-  const [currentAutoJobName, setCurrentAutoJobNAme] = useState(`Self job`); // State to store the auto job name, initialized with 'Self job'
+  const [currentAutoJobName, setCurrentAutoJobName] = useState(`Self job`); // State to store the auto job name, initialized with 'Self job'
   const location = useLocation(); // Hook to access the current location object for routing purposes
+  const [allSelfJobs, setAllSelfJobs] = useState([]); // State to store allSelfJobs
 
   /**
    * Fetches all the asset groups for the tenant and updates the state 'assetGroupList' with the received data.
@@ -239,8 +240,11 @@ export default function SelfJobCreation() {
     fetchAllActiveForms();
     getAllUsers();
     fetchDataForAssetGroup();
+    fetchAllSelfJobs();
 
   }, []);
+
+
 
   useEffect(() => {
     if (assetIdScan === "") {
@@ -257,6 +261,16 @@ export default function SelfJobCreation() {
 
     return () => clearTimeout(delayDebounceFn);
   }, [assetIdScan]);
+
+
+  const fetchAllSelfJobs = async () => {
+
+    const allJobsForCurrentUser = await getAllSelfJobs();
+    if (allJobsForCurrentUser) {
+      setAllSelfJobs(allJobsForCurrentUser.filter((job) => job.performer === getCurrentUser()));
+    }
+  }
+
 
   /**
    * Updates the asset information based on the given asset string identifier.
@@ -404,6 +418,9 @@ export default function SelfJobCreation() {
 
     if (formDetails) {
       setCurrentLogbookInfo(formDetails);
+      const jobCountForLogbook=getTodaysFilteredSelfJobs(allSelfJobs,formDetails).length
+      // console.log("Filtered SelfJobs For Current Form : ",allSelfJobs.filter(job=>job.logbookid===formDetails.formID))
+      setCurrentAutoJobName(`${automatedJobName} ${formDetails.formName} - ${jobCountForLogbook+1}`)  
     }
 
     //While changing the logbook have to check that
@@ -604,6 +621,7 @@ export default function SelfJobCreation() {
           setMainLogbookSelection={setMainLogbookSelection}
           setCurrentAssetInfo={setCurrentAssetInfo}
           setCurrentLogbookInfo={setCurrentAssetInfo}
+          setCurrentAutoJobName={setCurrentAutoJobName}
         />
       )}
       <MultipleLogbookModal
@@ -619,6 +637,8 @@ export default function SelfJobCreation() {
           setPendingJobDetailsForSelectedAsset
         }
         setOpenPendingJobDlg={setOpenPendingJobDlg}
+        setCurrentAutoJobName={setCurrentAutoJobName}
+        allSelfJobs={allSelfJobs}
       />
       <SelectAssetModal
         openSelectAssetModal={openSelectAssetModal}
@@ -636,6 +656,8 @@ export default function SelfJobCreation() {
           setPendingJobDetailsForSelectedAsset
         }
         allActiveFormsMap={allActiveFormsMap}
+        setCurrentAutoJobName={setCurrentAutoJobName}
+        allSelfJobs={allSelfJobs}
       />
       <Container maxWidth="md">
         <Grid container spacing={12}>
@@ -1025,8 +1047,9 @@ export default function SelfJobCreation() {
                                 label="Job Name"
                                 variant="outlined"
                                 onChange={(e) =>
-                                  setCurrentAutoJobNAme(e.target.value)
+                                  setCurrentAutoJobName(e.target.value)
                                 }
+                                
                               />
                             </div>
                           </Stack>

@@ -24,6 +24,7 @@ import {
   getPendingJobInfoforLogbook, // Importing API function to fetch pending job info for logbook
 } from "./SelfJobCreationAPI"; // Importing API functions from SelfJobCreationAPI for job-related details
 import { getCurrentUser } from "../UserModuleUpdated/helper";
+import {   getTodaysFilteredSelfJobs } from "./SelfJobHelper";
 
 const style = {
   position: "absolute",
@@ -38,6 +39,8 @@ const style = {
   maxWidth: 900,
   maxHeight: 900,
 };
+
+const automatedJobName='Automated SelfJob created with'
 export default function SelectAssetModal({
   openSelectAssetModal,
   setOpenSelectAssetModal,
@@ -52,6 +55,7 @@ export default function SelectAssetModal({
   // pendingJobDetailsForSelectedAsset,
   setPendingJobDetailsForSelectedAsset,
   allActiveFormsMap,
+  allSelfJobs,setCurrentAutoJobName
 }) {
   const env_userId = process.env.REACT_APP_USERID;
   const theme = useTheme();
@@ -244,6 +248,9 @@ export default function SelectAssetModal({
 
     if (formDetails) {
       setCurrentLogbookInfo(formDetails);
+     const jobCountForLogbook=getTodaysFilteredSelfJobs(allSelfJobs,formDetails).length
+          // console.log("Filtered SelfJobs For Current Form : ",allSelfJobs.filter(job=>job.logbookid===formDetails.formID))
+          setCurrentAutoJobName(`${automatedJobName} ${formDetails.formName} - ${jobCountForLogbook+1}`) 
     }
   };
 

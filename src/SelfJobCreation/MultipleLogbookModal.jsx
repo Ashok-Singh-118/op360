@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 import { getPendingJobInfoforLogbook } from "./SelfJobCreationAPI";
+import { getTodaysFilteredSelfJobs } from "./SelfJobHelper";
 
 const style = {
   position: "absolute",
@@ -25,6 +26,8 @@ const style = {
   maxWidth: 600,
   maxHeight: 900,
 };
+
+const automatedJobName='Automated SelfJob created with'
 /**
  * MultipleLogbookModal is a React component that displays a modal dialog when
  * the user has multiple logbooks associated with the scanned asset. The modal
@@ -63,6 +66,8 @@ export default function MultipleLogbookModal({
   // allActiveFormsMap,
   setPendingJobDetailsForSelectedAsset,
   setOpenPendingJobDlg,
+  setCurrentAutoJobName,
+  allSelfJobs
 }) {
   // const env_userId=process.env.REACT_APP_USERID;
 
@@ -117,6 +122,11 @@ export default function MultipleLogbookModal({
         setOpenPendingJobDlg(true);
         return;
       }
+
+
+   const jobCountForLogbook=getTodaysFilteredSelfJobs(allSelfJobs,formDetails).length
+        // console.log("Filtered SelfJobs For Current Form : ",allSelfJobs.filter(job=>job.logbookid===formDetails.formID))
+        setCurrentAutoJobName(`${automatedJobName} ${formDetails.formName} - ${jobCountForLogbook+1}`) 
     }
   };
 

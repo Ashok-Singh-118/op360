@@ -1,3 +1,6 @@
+import dayjs from "dayjs";
+import { getCurrentUser } from "../UserModuleUpdated/helper";
+
 /**
  * Sets local variables for self job.
  * @param {string} jobId - The ID of the job to be created
@@ -115,6 +118,21 @@ export function createAutoJob(
       status: status,
     };
   }
+
+  
+
+  export const getTodaysFilteredSelfJobs = (allSelfJobs, formDetails) => {
+    const currentDate = dayjs().format("YYYY-MM-DD"); // Get today's date in "YYYY-MM-DD" format
+  
+    const logbookJobsForCurrentUser = allSelfJobs.filter(job => 
+      job?.logbookid === formDetails?.formID &&
+      job.performer === getCurrentUser() &&
+      dayjs(job.activitystarttime).format("YYYY-MM-DD") === currentDate
+    );
+  
+    console.log("Logbook Jobs:", logbookJobsForCurrentUser);
+    return logbookJobsForCurrentUser;
+  };
 
 
   
