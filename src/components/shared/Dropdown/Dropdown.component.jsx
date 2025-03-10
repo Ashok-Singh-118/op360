@@ -95,7 +95,7 @@
 // export default Dropdown;
 
 import React from "react";
-import { Dropdown as PrimeReactDropdwon } from "primereact/dropdown";
+import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 
 /**
  * Dropdown component with error handling.
@@ -112,7 +112,7 @@ function Dropdown({ elem, onCellValueChange, error, helperText }) {
         {elem.requiredfield && <span style={{ color: "red" }}>*</span>}{" "}
         {/* Show asterisk if required */}
       </label>
-      <PrimeReactDropdwon
+      <PrimeReactDropdown
         value={elem.value || ""}
         placeholder="Select One"
         onChange={onCellValueChange}
