@@ -73,7 +73,7 @@ import { getCurrentUser } from "../UserModuleUpdated/helper"; // Importing helpe
 //   color: theme.palette.text.secondary,
 // }));
 import { getActiveLogbooksByAssetId } from '../Logbook Asset/LogbookAssetApi';
-const automatedJobName='Automated SelfJob created with'
+const automatedJobName='SelfJob created with'
 
 export default function SelfJobCreation() {
   const defaultTheme = createTheme(); // Directly create the theme

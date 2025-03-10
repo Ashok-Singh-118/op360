@@ -27,7 +27,7 @@ const style = {
   maxHeight: 900,
 };
 
-const automatedJobName='Automated SelfJob created with'
+const automatedJobName='SelfJob created with'
 /**
  * MultipleLogbookModal is a React component that displays a modal dialog when
  * the user has multiple logbooks associated with the scanned asset. The modal

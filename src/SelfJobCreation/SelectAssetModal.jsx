@@ -40,7 +40,7 @@ const style = {
   maxHeight: 900,
 };
 
-const automatedJobName='Automated SelfJob created with'
+const automatedJobName='SelfJob created with'
 export default function SelectAssetModal({
   openSelectAssetModal,
   setOpenSelectAssetModal,
