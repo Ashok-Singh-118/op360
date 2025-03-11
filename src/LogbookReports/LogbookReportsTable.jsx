@@ -104,17 +104,17 @@ export default function LogbookReportsTable({ reportName, allLogbookReports }) {
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}.${milliseconds}`;
   };
 
-  // Create columns for the table by using the keys from the first report object
-  const cols = Object.keys(mappedData[0]).map((key) => ({
-    field: key, // Field is the data key (e.g., report ID, date, etc.)
-    header: key.charAt(0).toUpperCase() + key.slice(1), // Capitalize the first letter of the column name
-  }));
+  // // Create columns for the table by using the keys from the first report object
+  // const cols = Object.keys(mappedData[0]).map((key) => ({
+  //   field: key, // Field is the data key (e.g., report ID, date, etc.)
+  //   header: key.charAt(0).toUpperCase() + key.slice(1), // Capitalize the first letter of the column name
+  // }));
 
-  // Prepare column data for export in CSV/PDF formats
-  const exportColumns = cols.map((col) => ({
-    title: col.header, // Title for the exported file (same as column header)
-    dataKey: col.field, // The field to be included in the exported data
-  }));
+  // // Prepare column data for export in CSV/PDF formats
+  // const exportColumns = cols.map((col) => ({
+  //   title: col.header, // Title for the exported file (same as column header)
+  //   dataKey: col.field, // The field to be included in the exported data
+  // }));
 
   // Export the data as CSV file (selectionOnly decides if we export only selected rows)
   const exportCSV = (selectionOnly) => {
@@ -128,6 +128,18 @@ export default function LogbookReportsTable({ reportName, allLogbookReports }) {
     import("jspdf").then((jsPDF) => {
       import("jspdf-autotable").then(() => {
         const doc = new jsPDF.default(0, 0); // Create a new PDF document
+
+        // Create columns for the table by using the keys from the first report object
+        const cols = Object.keys(mappedData[0]).map((key) => ({
+          field: key, // Field is the data key (e.g., report ID, date, etc.)
+          header: key.charAt(0).toUpperCase() + key.slice(1), // Capitalize the first letter of the column name
+        }));
+
+        // Prepare column data for export in CSV/PDF formats
+        const exportColumns = cols.map((col) => ({
+          title: col.header, // Title for the exported file (same as column header)
+          dataKey: col.field, // The field to be included in the exported data
+        }));
 
         doc.autoTable(exportColumns, mappedData); // Add table data to the PDF
         doc.save(`${reportName}_${getFormattedDate(new Date())}.pdf`); // Save the PDF with the name "logbookReports.pdf"
