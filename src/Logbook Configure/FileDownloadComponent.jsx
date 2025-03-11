@@ -194,7 +194,7 @@ const FileDownloadComponent = ({ byteArray, fileNamePath }) => {
           </button>
         </div>
       ) : (
-        <p>Preparing your file for download...</p>
+        <p>File Not Available</p>
       )}
     </div>
   );

@@ -1,16 +1,94 @@
-import React, { useRef } from "react";
-import { DataTable } from "primereact/datatable"; // Importing DataTable component from PrimeReact
-import { Column } from "primereact/column"; // Importing Column component from PrimeReact
-import { Button } from "primereact/button"; // Importing Button component from PrimeReact
-import { Tooltip } from "primereact/tooltip"; // Importing Tooltip component for hints
-import "primeicons/primeicons.css"; // PrimeReact icons CSS
-import "primereact/resources/themes/saga-blue/theme.css"; // PrimeReact theme CSS
-import "primereact/resources/primereact.min.css"; // PrimeReact main CSS
-
-// This component is used to show customized report if present
+import React, { useEffect, useRef, useState } from "react";
+import { DataTable } from "primereact/datatable";
+import { Column } from "primereact/column";
+import { Button } from "primereact/button";
+import { Tooltip } from "primereact/tooltip";
+import axios from "axios";
+import "primeicons/primeicons.css";
+import "primereact/resources/themes/saga-blue/theme.css";
+import "primereact/resources/primereact.min.css";
+import {
+  customReportColumnMapping,
+  getTransactionAttachmentFromCellIdAndTransactionId,
+} from "../Logbook/LogbookApi";
+import FileDownloadComponent from "../Logbook Configure/FileDownloadComponent";
 
 export default function LogbookReportsTable({ reportName, allLogbookReports }) {
-  const dt = useRef(null); // Create a reference for the DataTable, used to export data later
+  const dt = useRef(null);
+  const [blobData, setBlobData] = useState({});
+  const [mappedData, setMappedData] = useState([]);
+  const [columnMapping, setColumnMapping] = useState([]);
+
+  function convertToColumnMapping(abcArray) {
+    return abcArray.reduce((mapping, item) => {
+      mapping[item.CellId] = item.ReportAliasId;
+      return mapping;
+    }, {});
+  }
+
+  useEffect(() => {
+    async function fetchAndMapData() {
+      const customColumn = await customReportColumnMapping(reportName);
+      const columnMapping = convertToColumnMapping(customColumn);
+      console.log("columnMapping ::: ", columnMapping);
+      setColumnMapping({
+        Timestamp: "Timestamp",
+        TransactionId: "TransactionId",
+        ...columnMapping,
+      });
+
+      console.log("allLogbookReports ::: ", allLogbookReports);
+
+      const transformedData = allLogbookReports.map((entry) => {
+        const newEntry = {
+          TransactionId: entry.TransactionId,
+          Timestamp: entry.Timestamp,
+        };
+
+        Object.keys(entry).forEach((key) => {
+          if (columnMapping[key]) {
+            newEntry[columnMapping[key]] = entry[key];
+          }
+        });
+        console.log("newEntry ::: ", newEntry);
+        return newEntry;
+      });
+      console.log("transformedData ::: ", transformedData);
+      setMappedData(transformedData);
+    }
+
+    fetchAndMapData();
+  }, [allLogbookReports, reportName]);
+
+  // Fetch blob data when component mounts
+  useEffect(() => {
+    const fetchAllBlobs = async () => {
+      const blobDataMap = { ...blobData };
+      for (const entry of mappedData) {
+        const blobKey = Object.keys(entry).find(
+          (key) => entry[key] === "Blob_File"
+        );
+        if (blobKey) {
+          const { TransactionId: id } = entry;
+          const cellId = Object.keys(columnMapping).find(
+            (key) => columnMapping[key] === blobKey
+          );
+          const data = await getTransactionAttachmentFromCellIdAndTransactionId(
+            id,
+            cellId
+          );
+          console.log("TransactionId ::: ", id);
+          console.log("cellId ::: ", cellId);
+          console.log("data ::: ", data.fileName);
+          if (!blobDataMap[id]) blobDataMap[id] = {};
+          blobDataMap[id][blobKey] = data;
+          setBlobData({ ...blobDataMap });
+        }
+      }
+    };
+
+    fetchAllBlobs();
+  }, [mappedData]);
 
   // Utility function to format the date into a specific string format (YYYY-MM-DD HH:mm:ss.SSS)
   const getFormattedDate = (date) => {
@@ -27,7 +105,7 @@ export default function LogbookReportsTable({ reportName, allLogbookReports }) {
   };
 
   // Create columns for the table by using the keys from the first report object
-  const cols = Object.keys(allLogbookReports[0]).map((key) => ({
+  const cols = Object.keys(mappedData[0]).map((key) => ({
     field: key, // Field is the data key (e.g., report ID, date, etc.)
     header: key.charAt(0).toUpperCase() + key.slice(1), // Capitalize the first letter of the column name
   }));
@@ -51,7 +129,7 @@ export default function LogbookReportsTable({ reportName, allLogbookReports }) {
       import("jspdf-autotable").then(() => {
         const doc = new jsPDF.default(0, 0); // Create a new PDF document
 
-        doc.autoTable(exportColumns, allLogbookReports); // Add table data to the PDF
+        doc.autoTable(exportColumns, mappedData); // Add table data to the PDF
         doc.save(`${reportName}_${getFormattedDate(new Date())}.pdf`); // Save the PDF with the name "logbookReports.pdf"
       });
     });
@@ -60,7 +138,7 @@ export default function LogbookReportsTable({ reportName, allLogbookReports }) {
   // Export the data as an Excel file using xlsx library
   const exportExcel = () => {
     import("xlsx").then((xlsx) => {
-      const worksheet = xlsx.utils.json_to_sheet(allLogbookReports); // Convert the logbook reports to a sheet format
+      const worksheet = xlsx.utils.json_to_sheet(mappedData); // Convert the logbook reports to a sheet format
       const workbook = { Sheets: { data: worksheet }, SheetNames: ["data"] }; // Create a workbook with a sheet
       const excelBuffer = xlsx.write(workbook, {
         bookType: "xlsx",
@@ -119,32 +197,80 @@ export default function LogbookReportsTable({ reportName, allLogbookReports }) {
     </div>
   );
 
+  // Function to format cell data
+  const bodyTemplate = (rowData, column) => {
+    console.log("rowData ::: ", rowData);
+    console.log("blobData ::: ", blobData);
+    console.log("column ::: ", column);
+    if (rowData[column.field] === "Blob_File") {
+      // return blobData[rowData.TransactionId]?.[column.field].fileName;
+      const elem = blobData[rowData.TransactionId]?.[column.field];
+      console.log("elem ::: ", elem);
+      return (
+        <FileDownloadComponent
+          byteArray={elem?.fileContent}
+          fileNamePath={elem?.fileName}
+        />
+      );
+    }
+    console.log("final ::: ", rowData[column.field]);
+    return rowData[column.field] || "-";
+  };
+
   return (
     <div className="card">
-      {/* Tooltip for export buttons */}
       <Tooltip target=".export-buttons>button" position="bottom" />
-
-      {/* DataTable component for displaying logbook reports */}
       <DataTable
-        ref={dt} // Assigning the reference to the DataTable for exporting purposes
-        value={allLogbookReports} // Data to be displayed in the table
-        showGridlines // Show gridlines for better readability
-        tableStyle={{ fontSize: "0.8rem" }} // Smaller font size for compact display
-        className="UserInfoTableStyle HeaderStyle HeaderColor" // Custom styles for table
+        ref={dt}
+        value={mappedData}
+        showGridlines
+        tableStyle={{ fontSize: "0.8rem" }}
+        className="UserInfoTableStyle HeaderStyle HeaderColor"
         header={header} // Header with export buttons
       >
-        {/* Mapping through each column and creating a <Column> for each key */}
-        {cols.map((col, index) => (
+        {Object.keys(columnMapping).map((key, index) => (
           <Column
-            key={index} // Unique key for each column
-            field={col.field} // Field name corresponding to the column
-            header={col.header} // Header text for the column
-            sortable // Allows sorting by this column
-            filterField={col.field} // Field for filtering
-            filter // Enables filtering for this column
+            key={index}
+            field={columnMapping[key]}
+            header={columnMapping[key]}
+            sortable
+            filterField={columnMapping[key]}
+            filter
+            body={(rowData) =>
+              bodyTemplate(rowData, { field: columnMapping[key] })
+            }
           />
         ))}
       </DataTable>
     </div>
   );
+
+  // return (
+  //   <div className="card">
+  //     <Tooltip target=".export-buttons>button" position="bottom" />
+  //     <DataTable
+  //       ref={dt}
+  //       value={mappedData}
+  //       showGridlines
+  //       tableStyle={{ fontSize: "0.8rem" }}
+  //       className="UserInfoTableStyle HeaderStyle HeaderColor"
+  //       header={header} // Header with export buttons
+  //     >
+  //       <Column
+  //         field="TransactionId"
+  //         header="Transaction ID"
+  //         sortable
+  //         filterField="TransactionId"
+  //         filter
+  //       />
+  //       <Column
+  //         field="Timestamp"
+  //         header="Timestamp"
+  //         sortable
+  //         filterField="Timestamp"
+  //         filter
+  //       />
+  //     </DataTable>
+  //   </div>
+  // );
 }

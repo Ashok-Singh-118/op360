@@ -184,7 +184,7 @@ export const getQueryResultForGlobalCellUpdate = async (body) => {
       }
     );
     // Return the data from the server response
-    console.log("Response of Global Cell Update : ",response.data)
+    console.log("Response of Global Cell Update : ", response.data);
     return response.data;
   } catch (error) {
     // Log the error if the request fails and return null
@@ -294,7 +294,7 @@ export const getRestData = async (url) => {
         Authorization: "Basic " + encoded,
       },
     });
-    console.log("response for api : ",response.data)
+    console.log("response for api : ", response.data);
     // return Object.values(response.data)[0];
     return response.data;
   } catch (error) {
@@ -323,7 +323,7 @@ export const handleSaveTransactionAttachment = async (dataLocal) => {
   } catch (error) {
     console.error("Error posting data:", error); // Log any errors that occur
   }
-}; 
+};
 
 export const getAttachmentsByTransactionId = async (transactionId) => {
   // !need to import later on
@@ -344,6 +344,56 @@ export const getAttachmentsByTransactionId = async (transactionId) => {
     );
     if (response.data) {
       // console.log("ConnectionList  : ", response.data); // Log the fetched connection list
+      return response.data; // Return the connection list
+    }
+  } catch (error) {
+    console.error("Error fetching Asset Groups List with versions:", error); // Log any errors that occur
+    // return null;
+  }
+};
+
+export const getTransactionAttachmentFromCellIdAndTransactionId = async (
+  transactionId,
+  cellId
+) => {
+  // !need to import later on
+  try {
+    const tenantId = getTenantID(); // Retrieve the tenant ID
+
+    const response = await axios.get(
+      `${process.env.REACT_APP_LOGBOOK}/logbook/getTransactionAttachmentFromCellIdAndTransactionId/${transactionId}/${cellId}/${tenantId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization header
+        },
+      }
+    );
+    if (response.data) {
+      console.log("ConnectionList  : ", response.data); // Log the fetched connection list
+      return response.data; // Return the connection list
+    }
+  } catch (error) {
+    console.error("Error fetching Asset Groups List with versions:", error); // Log any errors that occur
+    // return null;
+  }
+};
+
+// http://localhost:8079/logbook/customReportColumnMapping/Dryer Loading version 2 test/ITCITDOP360
+export const customReportColumnMapping = async (reportName) => {
+  // !need to import later on
+  try {
+    const tenantId = getTenantID(); // Retrieve the tenant ID
+
+    const response = await axios.get(
+      `${process.env.REACT_APP_LOGBOOK}/logbook/customReportColumnMapping/${reportName}/${tenantId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization header
+        },
+      }
+    );
+    if (response.data) {
+      console.log("ConnectionList  : ", response.data); // Log the fetched connection list
       return response.data; // Return the connection list
     }
   } catch (error) {
