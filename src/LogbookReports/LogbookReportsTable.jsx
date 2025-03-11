@@ -3,7 +3,6 @@ import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { Button } from "primereact/button";
 import { Tooltip } from "primereact/tooltip";
-import axios from "axios";
 import "primeicons/primeicons.css";
 import "primereact/resources/themes/saga-blue/theme.css";
 import "primereact/resources/primereact.min.css";
@@ -30,14 +29,12 @@ export default function LogbookReportsTable({ reportName, allLogbookReports }) {
     async function fetchAndMapData() {
       const customColumn = await customReportColumnMapping(reportName);
       const columnMapping = convertToColumnMapping(customColumn);
-      console.log("columnMapping ::: ", columnMapping);
+
       setColumnMapping({
         Timestamp: "Timestamp",
         TransactionId: "TransactionId",
         ...columnMapping,
       });
-
-      console.log("allLogbookReports ::: ", allLogbookReports);
 
       const transformedData = allLogbookReports.map((entry) => {
         const newEntry = {
@@ -50,10 +47,10 @@ export default function LogbookReportsTable({ reportName, allLogbookReports }) {
             newEntry[columnMapping[key]] = entry[key];
           }
         });
-        console.log("newEntry ::: ", newEntry);
+
         return newEntry;
       });
-      console.log("transformedData ::: ", transformedData);
+
       setMappedData(transformedData);
     }
 
@@ -77,9 +74,7 @@ export default function LogbookReportsTable({ reportName, allLogbookReports }) {
             id,
             cellId
           );
-          console.log("TransactionId ::: ", id);
-          console.log("cellId ::: ", cellId);
-          console.log("data ::: ", data.fileName);
+
           if (!blobDataMap[id]) blobDataMap[id] = {};
           blobDataMap[id][blobKey] = data;
           setBlobData({ ...blobDataMap });
@@ -199,13 +194,10 @@ export default function LogbookReportsTable({ reportName, allLogbookReports }) {
 
   // Function to format cell data
   const bodyTemplate = (rowData, column) => {
-    console.log("rowData ::: ", rowData);
-    console.log("blobData ::: ", blobData);
-    console.log("column ::: ", column);
     if (rowData[column.field] === "Blob_File") {
       // return blobData[rowData.TransactionId]?.[column.field].fileName;
       const elem = blobData[rowData.TransactionId]?.[column.field];
-      console.log("elem ::: ", elem);
+
       return (
         <FileDownloadComponent
           byteArray={elem?.fileContent}
@@ -213,7 +205,7 @@ export default function LogbookReportsTable({ reportName, allLogbookReports }) {
         />
       );
     }
-    console.log("final ::: ", rowData[column.field]);
+
     return rowData[column.field] || "-";
   };
 

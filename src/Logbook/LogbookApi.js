@@ -369,7 +369,6 @@ export const getTransactionAttachmentFromCellIdAndTransactionId = async (
       }
     );
     if (response.data) {
-      console.log("ConnectionList  : ", response.data); // Log the fetched connection list
       return response.data; // Return the connection list
     }
   } catch (error) {
@@ -393,7 +392,6 @@ export const customReportColumnMapping = async (reportName) => {
       }
     );
     if (response.data) {
-      console.log("ConnectionList  : ", response.data); // Log the fetched connection list
       return response.data; // Return the connection list
     }
   } catch (error) {
