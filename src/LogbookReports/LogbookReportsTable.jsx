@@ -104,18 +104,6 @@ export default function LogbookReportsTable({ reportName, allLogbookReports }) {
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}.${milliseconds}`;
   };
 
-  // // Create columns for the table by using the keys from the first report object
-  // const cols = Object.keys(mappedData[0]).map((key) => ({
-  //   field: key, // Field is the data key (e.g., report ID, date, etc.)
-  //   header: key.charAt(0).toUpperCase() + key.slice(1), // Capitalize the first letter of the column name
-  // }));
-
-  // // Prepare column data for export in CSV/PDF formats
-  // const exportColumns = cols.map((col) => ({
-  //   title: col.header, // Title for the exported file (same as column header)
-  //   dataKey: col.field, // The field to be included in the exported data
-  // }));
-
   // Export the data as CSV file (selectionOnly decides if we export only selected rows)
   const exportCSV = (selectionOnly) => {
     // dt.current.exportCSV({ selectionOnly }); // Uses DataTable's export function
@@ -256,33 +244,4 @@ export default function LogbookReportsTable({ reportName, allLogbookReports }) {
       </DataTable>
     </div>
   );
-
-  // return (
-  //   <div className="card">
-  //     <Tooltip target=".export-buttons>button" position="bottom" />
-  //     <DataTable
-  //       ref={dt}
-  //       value={mappedData}
-  //       showGridlines
-  //       tableStyle={{ fontSize: "0.8rem" }}
-  //       className="UserInfoTableStyle HeaderStyle HeaderColor"
-  //       header={header} // Header with export buttons
-  //     >
-  //       <Column
-  //         field="TransactionId"
-  //         header="Transaction ID"
-  //         sortable
-  //         filterField="TransactionId"
-  //         filter
-  //       />
-  //       <Column
-  //         field="Timestamp"
-  //         header="Timestamp"
-  //         sortable
-  //         filterField="Timestamp"
-  //         filter
-  //       />
-  //     </DataTable>
-  //   </div>
-  // );
 }
