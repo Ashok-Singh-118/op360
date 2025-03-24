@@ -156,7 +156,7 @@ const JobDetailForModal = ({
 // console.log("Selected value:", event.value);
     const currentTask = event.target.value?.taskName;
 
-    // console.log('Current TaskName  event.value: ',event.value)
+    console.log('Current TaskName  event.value: ',event.value)
     // console.log('Current TaskName  event.target.value: ',event.target.value)
 
     setIsLoading(true);

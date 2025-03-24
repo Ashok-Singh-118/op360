@@ -157,7 +157,7 @@ const JobAssign = () => {
   const [assetGroup, setAssetGroup] = useState(""); // State for selected asset group
   const [assetGroupList, setAssetGroupList] = useState([]); // State for storing a list of asset groups
   // const [selectedOption, setSelectedOption] = useState("");  // State for the selected option from a dropdown
-  const [task, setTask] = useState(""); // State for the current task
+  const [task, setTask] = useState({}); // State for the current task
   const [taskList, setTaskList] = useState([]); // State for storing a list of tasks
   // const [name, setName] = useState("");  // State for storing the name
   const [approver, setApprover] = useState(""); // State for storing the selected approver
@@ -262,7 +262,7 @@ const JobAssign = () => {
     setAssetGroup("");
     setAssetGroupList([]);
     // setSelectedOption("");
-    setTask("");
+    setTask({});
     setTaskList([]);
     setApprover("");
     // setName("");
@@ -718,7 +718,7 @@ console.log('eventSource.readyState',eventSource.readyState)
   const checkForValidationsJobDetailsModal = () => {
     if (
       assetGroup === "" ||
-      // task === "" ||
+      !(task?.taskId ?? "") ||
       currentJobName === "" ||
       approver === "" ||
       priority === ""
