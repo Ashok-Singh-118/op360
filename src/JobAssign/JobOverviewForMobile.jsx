@@ -113,7 +113,7 @@ export default function JobOverviewForMobile({activityList:updatedActivityList,s
                                     {/* Performer Section with Icon */}
                                     <div style={{ marginBottom: '0.5rem', display: 'flex', alignItems: 'center',paddingTop:"0.5rem" }}>
                                         <i className="pi pi-user" style={{ marginRight: '0.5rem', fontSize: '0.9rem' }}></i>
-                                        <Typography sx={{fontSize:"0.88rem"}}><strong>Performer:</strong> {performer ? performer.userName : 'N/A'}</Typography>
+                                        <Typography sx={{fontSize:"0.88rem"}}><strong>Performer:</strong> {activity.groupOrDept?activity.groupOrDeptName : performer ? performer.userName : 'N/A'}</Typography>
                                     </div>
         
                                     {/* Scheduled Start Section with Icon */}

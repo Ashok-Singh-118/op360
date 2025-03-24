@@ -46,14 +46,15 @@ export default function JobOverview({ activityList: updatedActivityList, setActi
                     </TableHead>
                     <TableBody>
                         {activityList.slice(first, first + rows).map((activity, index) => {
-                            const performer = activity.performerStatusList.find(p => p.userID === activity.performer);
+                           
+                            const performer = activity.performerStatusList.find(p => p.userID === activity.performer)
                             const duration = `${Math.floor(activity.duration / 60)}h ${activity.duration % 60}m`;
 
                             return (
                                 <TableRow key={activity.activityId} sx={{ backgroundColor: index % 2 ? '#fafafa' : 'inherit' }}>
                                     <TableCell align='center'>{activity.activityName || 'N/A'}</TableCell>
                                     <TableCell align='center'>{activity.sequence}</TableCell>
-                                    <TableCell align='center'>{performer ? performer.userName : 'N/A'}</TableCell>
+                                    <TableCell align='center'>{activity.groupOrDept?activity.groupOrDeptName : performer ? performer.userName : 'N/A'}</TableCell>
                                     <TableCell align='center'>{formatDatetime(activity.scheduledActivityStartTime)}</TableCell>
                                     <TableCell align='center'>{formatDatetime(activity.scheduledActivityEndTime)}</TableCell>
                                     <TableCell align='center'>{duration}</TableCell>
