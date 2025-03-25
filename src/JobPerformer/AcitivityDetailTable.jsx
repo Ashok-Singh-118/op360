@@ -61,7 +61,7 @@ import {
   getAllTransactions, // Function to retrieve all transactions
 } from "../Logbook/LogbookApi"; // API for logbook-related functions
 // Importing custom components and helper functions
-import CountDownTimer from "../components/CountdownTimer/CountDownTimer"; // Component for displaying a countdown timer
+// import CountDownTimer from "../components/CountdownTimer/CountDownTimer"; // Component for displaying a countdown timer
 import ConfirmationDialog from "../components/shared/dialog/dialog.component"; // Component for rendering custom dialog modals
 import CustomDialog from "../components/CustomDialog/CustomDialog"; // Component for rendering custom dialog modals
 
@@ -1157,7 +1157,7 @@ export default function ActivityDetailTable({
                               )}
                             </>
                           </Button>
-                          <CountDownTimer duration={row.durationToStart} />
+                          {/* <CountDownTimer duration={row.durationToStart} /> */}
                           {/**timer for buffered activities*/}
                         </div>
                       </TableCell>
