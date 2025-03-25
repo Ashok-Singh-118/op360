@@ -734,7 +734,7 @@ const handleTerminateJobConfirm=()=>{
           <Typography sx={{fontWeight:600,fontSize:"0.9rem"}}>{openrow?.jobName}</Typography>
           </div>
           </>}
-          style={{ width: isMobile || isTab ? "100%" : "80%",zIndex:'300' }}
+          style={{ width: isMobile || isTab ? "100%" : "80%",zIndex:'100' }}
         >
           {/* collapsible table which contains the details of the activities
            * for the expanded job
