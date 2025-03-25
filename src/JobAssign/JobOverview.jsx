@@ -1,14 +1,20 @@
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Typography, Switch, Checkbox } from '@mui/material';
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Typography, Switch, Checkbox, Tooltip } from '@mui/material';
 import { useState } from 'react';
 import { Fieldset } from 'primereact/fieldset';
 import { Paginator } from 'primereact/paginator';
 import { formatDatetime } from './helper';
-
+import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord"; 
+import InfoIcon from '@mui/icons-material/Info';
 export default function JobOverview({ activityList: updatedActivityList, setActivityList, setFinalJob, finalJob }) {
+    const priorityListColor = {
+        Critical: "red",
+        Normal: 'orange',
+        Low: 'blue',}
     const [selectAll, setSelectAll] = useState(false);
     const [first, setFirst] = useState(0);
     const [rows, setRows] = useState(5);
     const activityList = updatedActivityList;
+        
 
     const handleSelectAll = (event) => {
         const newState = event.target.checked;
@@ -27,7 +33,21 @@ export default function JobOverview({ activityList: updatedActivityList, setActi
     };
 
     return (
-        <Fieldset className='fieldSetStyle forToggleButton' legend="Job Overview">
+        <Fieldset 
+  className="fieldSetStyle forToggleButton" 
+  legend={
+    <div style={{ display: "flex", alignItems: "center" }}>
+    <FiberManualRecordIcon 
+      style={{ color: priorityListColor[finalJob.priority], height: ".65rem" }} 
+    />
+    Job Overview
+    <Tooltip title={finalJob.jobName} placement='right'>
+      <InfoIcon fontSize='small' style={{height: ".65rem" ,cursor:"pointer"}}/>
+    </Tooltip>
+  </div> 
+  }
+>
+
             <TableContainer component={Paper} elevation={3} sx={{ borderRadius: 2, overflow: 'hidden', mt: 2 }}>
                 <Table>
                     <TableHead sx={{ backgroundColor: '#eeeeee' }}>
