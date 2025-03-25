@@ -1164,6 +1164,7 @@ export default function ActivityDetailTable({
                     </TableRow>
                   )
               )}
+              {console.log("Upcoming activities:",expectedUpcomingActivities)}
               {/* Upcoming activities which are expected*/}
               {expectedUpcomingActivities &&
                 expectedUpcomingActivities.length > 0 &&
@@ -1231,7 +1232,7 @@ export default function ActivityDetailTable({
                               color: "gray",
                             }}
                           >
-                            {formatDatetime(row.scheduledStart)}
+                            {formatDatetime(row.scheduledStartTime)}
                           </p>
                           <p
                             style={{
@@ -1242,7 +1243,7 @@ export default function ActivityDetailTable({
                               color: "gray",
                             }}
                           >
-                            {formatDatetime(row.scheduledEnd)}
+                            {formatDatetime(row.scheduledEndTime)}
                           </p>
                         </>
                       }
