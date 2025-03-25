@@ -555,6 +555,7 @@ const JobDetailForModal = ({
     id="priority-dropdown"
     value={priority}
     options={priorityList}
+    invalid={validationForJobDetailsForModal && priority === ""}
     onChange={(e) => setPriority(e.value)}
     placeholder="Select a Priority"
     // style={{
