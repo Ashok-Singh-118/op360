@@ -166,12 +166,25 @@ const JobAssign = () => {
   const [fromdate, setFromdate] = useState(dayjs()); // State for storing the start date, default is the current date
   const [todate, setTodate] = useState(dayjs()); // State for storing the end date, default is the current date
   const [priority, setPriority] = useState(""); // State for the selected priority level
-  const [priorityList, setPriorityList] = useState([
+  const priorityList = [
     // State for a predefined list of priority levels
     "Critical",
     "Normal",
     "Low",
-  ]);
+  ];
+  // arg.event.extendedProps.priority?.toLowerCase() ===
+  // "critical"
+  //   ? "#ffcdd2" //showing the priority of job
+  //   : arg.event.extendedProps.priority?.toLowerCase() ===
+  //     "low"
+  //   ? "#bbdefb"
+  //   : "#ffe0b2",
+
+  const eventBackgroundColor={
+    Critical:"#ffcdd2",
+    Normal:"#ffe0b2",
+    Low:"#bbdefb"
+  }
   const [tag, setTag] = useState(""); // State for managing the tag field
   const [finalJob, setFinalJob] = useState({}); // State for storing the final job details
 
@@ -1614,11 +1627,11 @@ console.log('eventSource.readyState',eventSource.readyState)
           backgroundColor:
             arg.event.extendedProps.priority?.toLowerCase() ===
             "critical"
-              ? "#ffcdd2" //showing the priority of job
+              ? eventBackgroundColor["Critical"] //showing the priority of job
               : arg.event.extendedProps.priority?.toLowerCase() ===
-                "low"
+              eventBackgroundColor["Low"]
               ? "#bbdefb"
-              : "#ffe0b2",
+              : eventBackgroundColor["Normal"],
           borderRadius: "6px", // Slight rounding for a clean look
           fontSize: "0.7rem", // Smaller text for concise appearance
           // maxWidth: '1.5rem', // Limit width to prevent long overflow
@@ -1794,7 +1807,6 @@ console.log('eventSource.readyState',eventSource.readyState)
     setWeekdays,
     setFromdate,
     setTodate,
-    setPriorityList,
     setTag,
     toggleChecked,
     settoggleChecked,
@@ -2337,6 +2349,13 @@ console.log('eventSource.readyState',eventSource.readyState)
                 events={currentEvents}
                 eventDidMount={handleEventDidMount} // Custom styling
                 eventContent={eventContent}
+                // dayCellDidMount={(info) => {
+                //   const customDiv = document.createElement("div");
+                //   customDiv.innerHTML = "<span style='color: red;'>📌 Note</span>"; // Custom content
+                //   customDiv.style.fontSize = "12px";
+                //   customDiv.style.marginTop = "5px";
+                //   info.el.appendChild(customDiv); // Attach the div to the date cell
+                // }}
 
                 
               />
@@ -2582,7 +2601,10 @@ console.log('eventSource.readyState',eventSource.readyState)
          activityList={currentActivityDetailsObject} 
          setActivityList={setCurrentActivityDetailsObject} 
          setFinalJob={setFinalJob}
-          finalJob={finalJob}/>}
+          finalJob={finalJob}
+          // priorityListColor={priorityListColor}
+          
+          />}
 
 
           <Box

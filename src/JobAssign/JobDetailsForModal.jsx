@@ -57,7 +57,6 @@ const JobDetailForModal = ({
   setFromdate,
   setTodate,
   setPriority,
-  setPriorityList,
   setTag,
   toggleChecked,
   settoggleChecked,
