@@ -131,7 +131,6 @@ export default function LogbookReportViewComponent({
 
   // This function decides what to show in each cell based on its type.
   const renderContent = (elem) => {
-    console.log("elem --::-- ", elem.fieldType, " --::-- ", elem.cellId);
     if (elem.fieldType === "Image") {
       // If the field type is "Image", show an image.
       return (
@@ -155,13 +154,11 @@ export default function LogbookReportViewComponent({
       const file = attachmentData.find((file) => file.cellId === elem.cellId);
       return (
         <>
-          {file?.fileContent ? (
+          {file?.fileContent && (
             <FileDownloadComponent
               byteArray={file?.fileContent}
               fileNamePath={file?.fileName}
             />
-          ) : (
-            elem.aliasId
           )}
         </>
       );
@@ -169,7 +166,10 @@ export default function LogbookReportViewComponent({
       // If the field is editable, show the value or aliasId.
       return gridData?.logbookData?.[elem.cellId]?.value
         ? gridData?.logbookData?.[elem.cellId]?.value
-        : elem.aliasId;
+        : "";
+    } else if (!elem.editable && elem.fieldType === "Text") {
+      // If the field is editable, show the value or aliasId.
+      return elem.aliasId;
     } else if (elem.fieldType === "Text") {
       // If the field type is "Text", show the value or aliasId.
       return gridData?.logbookData?.[elem.cellId]?.value
@@ -177,6 +177,13 @@ export default function LogbookReportViewComponent({
         : elem.dependent
         ? "" // If dependent, show nothing.
         : elem.aliasId; // Otherwise, show aliasId.
+    } else if (elem.fieldType === "Button") {
+      // If the field type is "Text", show the value or aliasId.
+      return (
+        <Button variant="contained" disabled="true">
+          {elem.aliasId} {/* Button to export the report as a PDF */}
+        </Button>
+      );
     }
     return null; // If none of the above, return nothing.
   };
