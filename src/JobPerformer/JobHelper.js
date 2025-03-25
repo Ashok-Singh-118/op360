@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { decryptTokenId } from "../helper/AuthService";
 
 /**
  * Function to add job details in localStorage with hardcoded keys
@@ -77,4 +78,17 @@ export function deriveInitials (str){
     list.length > 1 ? list[0][0] + list[1][0] : list[0][0]
   ).toUpperCase();//find the first letter of the strings and convert it to upper case
   return initials;
+};
+
+
+/**
+ * Fetches the current user's ID from local storage.
+ * @returns {string} The decrypted user ID of the current user.
+ */
+export const fetchCurrentUser = () => {
+  const env_userId = process.env.REACT_APP_USERID;
+
+  const user = localStorage.getItem(env_userId);
+  const current_User = decryptTokenId(user);
+  return current_User;
 };

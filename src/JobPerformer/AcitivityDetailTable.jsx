@@ -15,7 +15,7 @@ import SearchIcon from "@mui/icons-material/Search"; // Icon for search function
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import SaveAsIcon from "@mui/icons-material/SaveAs";
 import LinearProgress from "@mui/material/LinearProgress";
-import { deriveInitials } from "../JobPerformer/JobHelper"; // Function to derive initials from a name
+import { deriveInitials, fetchCurrentUser, getCurrentUser } from "../JobPerformer/JobHelper"; // Function to derive initials from a name
 // Importing Material-UI components for building the user interface
 import {
   Avatar,
@@ -114,6 +114,7 @@ export default function ActivityDetailTable({
   const [modalInfo, setModalInfo] = useState(null); //state to hold modal info
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [snackContent, setSnackContent] = useState(null);
+  const currentuser=fetchCurrentUser()
   const op = useRef(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -163,13 +164,15 @@ export default function ActivityDetailTable({
     const jobdetails = await getJobDetailsBasedOnJobId(row.jobid, tenantId); //Function to fetch  job details based on job id
 
     let jobInfo = addLocalVariablesForJob(jobdetails, row, version); //Function to add all neccessary details into the local storage
-
+    const currentPerformerKey = process.env.REACT_APP_CURRENTPERFORMER;
     jobInfo = {
       ...jobInfo,
+      [currentPerformerKey]:currentuser,
       location: location.pathname,
       groupType: row.performerType,
       approver: row.approver,
     };
+    console.log("Jobinfo:",jobInfo)
     navigate("/workflow/LogbookForm", { state: jobInfo }); //navigate to the logbook page
   }
   const handleFilterChange = (event) => {
@@ -1134,7 +1137,7 @@ export default function ActivityDetailTable({
                               row.activityStatus === "Sent For Approval" || //disable button if activity is sent for approval
                               row.activityStatus === "Review Started" || //disable button if activity is getting reviewed
                               row.activityStatus === "Completed" || //disable button if activity is approved
-                              (row.expectedStartTimeForBuffer &&
+                              (row.expectedStartTimeForBuffer && 
                                 row.expectedStartTimeForBuffer?.getTime() >
                                   new Date().getTime()) || //disable button during buffer time
                               (row.enforceStart &&
