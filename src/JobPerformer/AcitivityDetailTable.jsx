@@ -1137,9 +1137,9 @@ export default function ActivityDetailTable({
                               row.activityStatus === "Sent For Approval" || //disable button if activity is sent for approval
                               row.activityStatus === "Review Started" || //disable button if activity is getting reviewed
                               row.activityStatus === "Completed" || //disable button if activity is approved
-                              (row.expectedStartTimeForBuffer && 
+                              (!row.enforceStart && (row.expectedStartTimeForBuffer &&  
                                 row.expectedStartTimeForBuffer?.getTime() >
-                                  new Date().getTime()) || //disable button during buffer time
+                                  new Date().getTime())) || //disable button during buffer time
                               (row.enforceStart &&
                                 new Date(row.scheduledStartTime).getTime() >
                                   new Date().getTime())

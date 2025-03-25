@@ -295,6 +295,9 @@ const JobPerformer = () => {
             const endTime = new Date(act.actualActivityEndTime);
             return maxTime === null || endTime > maxTime ? endTime : maxTime;
           }, null); //Expected start time of a buffered activity, before which the activity is disabled
+          console.log("Enforce start:",activity.enforceStart)
+          console.log("Enforce start not:",!activity.enforceStart)
+         
           expectedStartTime =
             expectedStartTime &&
             activity.buffer &&
