@@ -1,10 +1,12 @@
 // Importing necessary components and libraries
 import {
+  Badge,
   Box, CircularProgress, // A wrapper component for layout
   Container, // A responsive fixed-width container
   Grid, // A grid layout component for responsive design
   Paper, // A component that provides a material design paper effect
   styled,
+  Typography,
   useMediaQuery,
   useTheme, // A utility for creating styled components
 } from "@mui/material"; // Importing Material-UI components
@@ -14,6 +16,11 @@ import { fetchAllotedPagesByUserId } from "../CommonAPI"; // Function to fetch a
 import { decryptTokenId, extendTokenExpiration } from "../helper/AuthService"; // Functions for token management
 import ApprovedTable from "./ApproveTable"; // Importing the component for displaying approved items
 import { fetchJobsToReview } from "./JobReviewerAPI"; // Function to fetch jobs that need review
+import SelfJobTable from "./SelfJobTable";
+import { getPendingApprovalsForSelfJob } from "../SelfJobCreation/SelfJobCreationAPI";
+// Importing TabPanel and TabView from PrimeReact for tabbed navigation
+import { TabPanel, TabView } from "primereact/tabview";
+
 
 // Styled component for Paper with padding
 const PaddedPaper = styled(Paper)(({ theme }) => ({
@@ -23,7 +30,9 @@ const PaddedPaper = styled(Paper)(({ theme }) => ({
 const JobReviewer = () => {
   const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; //constant to store encrypted tenant from session storage
   const REACT_APP_USERID = process.env.REACT_APP_USERID; //constant to store encrypted tenant from userid
-
+  const [selfjobfilter, setSelfjobfilter] = useState(""); //state to store filter of self jobs
+  const [selfjobs, setSelfJobs] = useState([]); //Self jobs to be reviewed
+  const [isJobReviewer, setIsJobReviewer] = useState(0); //state to change tabs from activities to review and  self jobs to review
   const [jobs, setJobs] = useState([]); //state to store all jobs
   const [filter, setFilter] = useState(""); //state to store filtered jobs
   const currentPathName = useLocation().pathname; //React hook to fetch current path
@@ -39,14 +48,29 @@ const JobReviewer = () => {
   const isTab = useMediaQuery(theme.breakpoints.down("md"));
   //Function to fetch the pages alloted to the user and navigate to restricted page if the current page is not alloted
   const fetchAllotedPages = async () => {
+    try{
     const allotedPages = await fetchAllotedPagesByUserId();
-    if (!allotedPages.includes(currentPathName)) navigate("/restricted");
+    if (!allotedPages?.includes(currentPathName)) navigate("/restricted");
+    }
+    catch(e)
+    {
+      console.error("Error in fetching alloted pages", e);
+    }
   };
+  const countJobsAndSelfJobs = () => {
+      let selfjobcount = selfjobs?.length; //Length of self jobs to be reviewed
+      let jobcount = jobs?.length
+       //find the length of jobs to reviewed from the state jobs
+      return { jobcount, selfjobcount }; //Wrap the counts in an object
+    };
+    
   /**
    * Function to fetch data to review jobs
    */
   const fetchData = async () => {
     try {
+      const selfjobresponse = await getPendingApprovalsForSelfJob(reviewer);
+      setSelfJobs(selfjobresponse);
       const response = await fetchJobsToReview(reviewer); //Function which calls an api to fetch data from db
       const data = response.data; //Fetch response
       let jobDetails = data.map((job) => ({
@@ -99,31 +123,83 @@ const JobReviewer = () => {
     <div>
       <>
         {/* Container which wraps the jobs to review */}
-        <Container maxWidth="lg" sx={{padding:'0 !important'}}>
+        <Container maxWidth="lg" sx={{ padding: "0 !important" }}>
           <Grid container columnSpacing={2}></Grid>
-          <Grid container mt={isMobile||isTab? 0: 3}>
+          <Grid container mt={isMobile || isTab ? 0 : 3}>
             <Grid item xs={12}>
               {showpipispinner ? (
-                <div style={{display: "grid",justifyItems: "center",height: "80vh",alignItems: "center"}}>
-                <CircularProgress color="info" size="3rem"/>
+                <div
+                  style={{
+                    display: "grid",
+                    justifyItems: "center",
+                    height: "80vh",
+                    alignItems: "center",
+                  }}
+                >
+                  <CircularProgress color="info" size="3rem" />
                 </div>
               ) : (
-                <>
-                  <PaddedPaper elevation={3} sx={{padding:"0.5rem"}}>
-                    <Box sx={{ width: "100%", typography: "body1" }}>
-                      {/* Component which contains the jobs to review */}
-                      <ApprovedTable
-                        renderTrigger={renderTrigger}
-                        setRenderTrigger={setRenderTrigger}
-                        filter={filter}
-                        setFilter={setFilter}
-                        rows={jobs}
-                        isDisabled={isDisabled}
-                        setDisabled={setDisabled}
-                      />
-                    </Box>
-                  </PaddedPaper>
-                </>
+                
+                  <TabView
+                    activeIndex={isJobReviewer}
+                    onTabChange={(e) => setIsJobReviewer(e.index)}
+                    className="tabViewStyle noPadding"
+                  >
+                    <TabPanel
+                      header={
+                        <Badge
+                          badgeContent={
+                            countJobsAndSelfJobs().jobcount
+                          }
+                          color="info"
+                        >
+                          <Typography>Jobs To Review</Typography>
+                        </Badge>
+                      }
+                    >
+                      <PaddedPaper elevation={3} sx={{ padding: "0.5rem" }}>
+                        <Box sx={{ width: "100%", typography: "body1" }}>
+                          {/* Component which contains the jobs to review */}
+                          <ApprovedTable
+                            renderTrigger={renderTrigger}
+                            setRenderTrigger={setRenderTrigger}
+                            filter={filter}
+                            setFilter={setFilter}
+                            rows={jobs}
+                            isDisabled={isDisabled}
+                            setDisabled={setDisabled}
+                          />
+                        </Box>
+                      </PaddedPaper>
+                    </TabPanel>
+                    <TabPanel
+                      header={
+                        <Badge
+                          badgeContent={
+                            countJobsAndSelfJobs().selfjobcount
+                          }
+                          color="info"
+                        >
+                          <Typography>Self Jobs To Review</Typography>
+                          {/*Header of self job tab */}
+                        </Badge>
+                      }
+                    >
+                      <Paper elevation={1}>
+                        {/*Component to render to review self jobs */}
+                        <SelfJobTable
+                          renderTrigger={renderTrigger}
+                          setRenderTrigger={setRenderTrigger}
+                          filter={selfjobfilter}
+                          setFilter={setSelfjobfilter}
+                          rows={selfjobs}
+                          isDisabled={isDisabled}
+                          setDisabled={setDisabled}
+                        />
+                      </Paper>
+                    </TabPanel>
+                  </TabView>
+                
               )}
             </Grid>
           </Grid>

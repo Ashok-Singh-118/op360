@@ -23,6 +23,6 @@ export async function fetchAllotedPagesByUserId() {
     );
     return response.data;
   } catch (error) {
-    console.log("Error in fetchApprovedJobsCount", error);
+    console.log("Error in fetchAllotedPagesByUserId", error);
   }
 }

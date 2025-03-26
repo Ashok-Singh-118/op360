@@ -473,8 +473,12 @@ const JobPerformer = () => {
   }, []);
   //Function to fetch the pages alloted to the user and navigate to restricted page if the current page is not alloted
   const fetchAllotedPages = async () => {
+    try{
     const allotedPages = await fetchAllotedPagesByUserId();
     if (!allotedPages?.includes(currentPathName)) navigate("/restricted");
+    }catch(e){
+      console.error(e);
+    }
   };
   //useEffect called when an activity is updated,handled through renderTrigger
   useEffect(() => {

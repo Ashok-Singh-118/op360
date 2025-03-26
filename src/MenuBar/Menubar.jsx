@@ -385,7 +385,7 @@ export default function MiniDrawer({ children }) {
     try {
       const menuData = await getMenuDetails(); //Function which fetch data for the menubar using api call
 
-      SetMenuJson(menuData.items); //sets the data into the state
+      SetMenuJson(menuData?.items); //sets the data into the state
     } catch (error) {
       console.error("Error fetching data:", error);
     }

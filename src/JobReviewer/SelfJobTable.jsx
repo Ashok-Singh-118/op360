@@ -39,7 +39,7 @@ import { reviewForSelfAssignedJob } from "../SelfJobCreation/SelfJobCreationAPI"
 import { getLocalVariablesForSelfJob, setLocalVariablesForSelfJob } from "../SelfJobCreation/SelfJobHelper"; // Helper function for setting local job variables
 
 // Importing a dialog component for displaying remarks
-import RemarksDialog from "./RemarksDialog"; // Component for showing remarks in a dialog
+import RemarksDialog from "../ActivityReviewer/RemarksDialog"; // Component for showing remarks in a dialog
 
 // Importing utility functions for job-related operations
 import { deriveInitials } from "../JobPerformer/JobHelper"; // Function to derive initials from names
@@ -273,23 +273,20 @@ export default function SelfJobTable({
                         {/* activate the logbook to view when review is started */}
                         {row.status.trim().toLowerCase() ===
                           "review started" && (
-                          <Button
-                            sx={{ fontSize: "0.9rem", fontWeight: 400 }}
+                          <Chip
+                            sx={{ fontSize: "0.9rem", fontWeight: 400 }} color="primary"
                             onClick={() => {
                               handleLinkClick(row);
-                            }}
-                          >
-                            {row.formname}
-                          </Button>
+                            }} label={row.formname}
+                          />
                         )}
                         {/* if the review is not started then just display the logbook name */}
                         {row.status.trim().toLowerCase() !==
                           "review started" && (
-                          <Typography
+                          <Chip
                             sx={{ fontSize: "0.9rem", fontWeight: 400 }}
-                          >
-                            {row.formname}
-                          </Typography>
+                            label={row.formname}
+                          />
                         )}
                       </TableCell>
                       <TableCell align="center">
