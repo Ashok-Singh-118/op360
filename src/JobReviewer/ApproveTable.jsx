@@ -212,12 +212,6 @@ const handleTerminateJobConfirm=()=>{
           marginBottom: "0.5rem", // Margin below this box
         }}
       >
-        {/* Typography component for the section title */}
-        <Typography
-          sx={{ fontSize: "1rem", fontWeight: "bold", marginLeft: "1rem" }}
-        >
-          Job Details
-        </Typography>
         <TextField
           id="search1"
           size="small"

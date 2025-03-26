@@ -80,7 +80,7 @@ export default function SelfJobTable({
   const handleFilterChange = (event) => {
     setFilter(event.target.value);
   };
-  const filteredRows = rows.filter((row) => row.jobname?.toLowerCase().includes(filter?.toLowerCase())
+  const filteredRows = rows?.filter((row) => row.jobname?.toLowerCase().includes(filter?.toLowerCase())
     );//update the filtered rows based on filter change
 
   //Function to handle confirm  button click for popup
@@ -260,7 +260,7 @@ export default function SelfJobTable({
             </TableHead>
             <TableBody>
               {/* iterate through the self jobs to render the table */}
-              {filteredRows.map((row, index) => {
+              {filteredRows?.map((row, index) => {
                 return (
                   <React.Fragment key={index}>
                     <TableRow key={index}>
