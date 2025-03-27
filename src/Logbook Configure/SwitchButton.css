@@ -2,7 +2,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: 98px;
+    width: 145px;
     height: 33px;
     border-radius: 30px;
     background-color: #ddd;
@@ -33,13 +33,16 @@
     font-weight: bold;
     position: absolute;
     top: 4px;
-    left: 5px;
+     left: 5px; 
     transition: transform 0.5s ease, box-shadow 0.3s ease;
     box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
   }
+  .switch-ball::after{
+    left: 0;
+  }
   
   .switch-container.night .switch-ball {
-    transform: translateX(60px); /* Moves the ball to the other end */
+    transform: translateX(100px); /* Moves the ball to the other end */
   }
   
   .switch-label {
@@ -59,9 +62,6 @@
   .label-night {
     right: 15px; /* Opposite side for night */
     color: #2c3e50;
-  }
-  .interim-text {
-    color: gray;
-    font-style: italic;
+    left: 40px;
   }
   
