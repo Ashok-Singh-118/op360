@@ -75,6 +75,7 @@ import SnackbarComponent from "../../components/shared/snackbar/customSnackbar";
 import ScrollToTop from "react-scroll-to-top";
 import NavigationGuard from "../../NavigationGuard";
 import CustomScrollBottom from "../../Logbook Configure/CustomScrollBottom";
+import { Affix } from "antd";
 
 /**
  * LogbookForm Component
@@ -2029,18 +2030,18 @@ function LogbookForm({ logData }) {
    * @returns {Number|String} - The numeric value or string representation of the cell's value.
    */
   function findCellValue(cellId, elem, gridData) {
-    for (let rowNum = 0; rowNum < gridData.length; rowNum++) {
+    for (let rowNum = 0; rowNum < gridData?.length; rowNum++) {
       let rowData = gridData[rowNum];
 
-      for (let colNum = 0; colNum < rowData.cellData.length; colNum++) {
+      for (let colNum = 0; colNum < rowData?.cellData?.length; colNum++) {
         let cid = rowData.cellData[colNum].cellId;
         // console.log("cid in find cel velue=> ", cid);
         console.log("cellId => ", cellId, cid.trim() === cellId.trim());
         if (cid.trim() === cellId.trim()) {
           console.log("col num : ", rowData.cellData[colNum]);
-          const val = rowData.cellData[colNum].value;
+          const val = rowData?.cellData[colNum].value;
           console.log("final va : ", val);
-          if (rowData.cellData[colNum].fieldType === "Number") {
+          if (rowData?.cellData[colNum].fieldType === "Number") {
             // console.log("Number => ", Number(val));
             return Number(val);
           } else {
@@ -4296,6 +4297,8 @@ function LogbookForm({ logData }) {
           console.log("Current Form Details : ", data, formName, versionNumber);
           // Create an array of promises
           let restData = null;
+          console.log("My data in useEffect : ", data);
+          // setGridDataTest(data);
           if (data) {
             const promises = data?.map(async (item) => {
               await Promise.all(
@@ -4678,23 +4681,26 @@ function LogbookForm({ logData }) {
                     //   element.aliasId = restData[element.cellId];
                     // }
                   }
+                  // console.log("hdhf hgfhdgf jhfhgdf",element.dependentFields);
+                  if (element.dependentFields !== null) {
+                    console.log("true");
+                    if (element.dependentFields?.length !== 0) {
+                      console.log("dependent Present in useEffect");
 
-                  if (element.dependentFields?.length !== 0) {
-                    console.log("dependent Present in useEffect");
+                      const responses = await Promise.all(
+                        element.dependentFields.map(
+                          async (itm) =>
+                            await onDepenedentCellUpdate(
+                              itm,
+                              data,
+                              setGridDataTest
+                            )
+                        )
+                      );
 
-                    const responses = await Promise.all(
-                      element.dependentFields.map(
-                        async (itm) =>
-                          await onDepenedentCellUpdate(
-                            itm,
-                            data,
-                            setGridDataTest
-                          )
-                      )
-                    );
-
-                    console.log("Final Call ended !");
-                    //
+                      console.log("Final Call ended !");
+                      //
+                    }
                   }
                 })
               );
@@ -4743,7 +4749,7 @@ function LogbookForm({ logData }) {
             //     }),
             //   }));
             // }
-
+            console.log("Data for the gridDataTest1 => ", data);
             if (Object.keys(transactionDataCheck).length !== 0) {
               console.log("transactionDataCheck => ", transactionDataCheck);
 
@@ -4948,6 +4954,7 @@ function LogbookForm({ logData }) {
     gap: "2px",
     position: "relative",
     height: "100px", // Set an appropriate height
+    marginTop: "3rem",
   };
 
   const convertCssStringToMuiStyles = (cssString) => {
@@ -5181,7 +5188,21 @@ function LogbookForm({ logData }) {
       <div style={{ marginLeft: "3rem" }}>
         {/* Above the div section is used for improved visibility */}
         <Container maxWidth="xl" sx={{ padding: "0" }}>
-          <div style={{ display: "flex", alignItems: "center" }}>
+          <div
+          //style={{ display: "flex", alignItems: "center" }}
+
+          // style={{
+          //   background: "#F3F6F8",
+          //   position: "fixed",
+          //   top: "0",
+          //   // zIndex: 4,
+          //   // borderRadius: "20px",
+          //   padding: "0.7rem",
+          //   // border: "1px solid black",
+          //   width: "90.5%",
+          //   // height: "75%",
+          // }}
+          >
             {!Object.keys(logData ?? {}).length > 0 && (
               <i
                 className="pi pi-arrow-circle-left"
@@ -5191,11 +5212,12 @@ function LogbookForm({ logData }) {
                 style={{ paddingRight: ".45rem", cursor: "pointer" }}
               />
             )}
-            <SwitchMicButton
+            {/* <Affix> */}
+            {/* <SwitchMicButton
               isPublicAccess={isPublicAccess}
               setIsPublicAccess={setIsPublicAccess}
-              offLabel="Mic OFF"
-              onLabel="Mic ON"
+              offLabel="Mic OFF (Beta)"
+              onLabel="Mic ON (Beta)"
               OffIcon={MicOffIcon}
               OnIcon={MicIcon}
               updatedGridDataTest={gridDataTest}
@@ -5203,7 +5225,8 @@ function LogbookForm({ logData }) {
               onPassiveFieldChange={onPassiveFieldChange}
               pollObj={pollObj}
               setPollObj={setPollObj}
-            />
+            /> */}
+            {/* </Affix> */}
           </div>
 
           {loading && (
@@ -5227,197 +5250,228 @@ function LogbookForm({ logData }) {
               </Box>
             </>
           )}
-          <br></br>
           {Object.keys(logData ?? {}).length === 0 && <CustomScrollBottom />}
-          <Grid style={containerStyle}>
-            {gridDataTest.map((item, index) =>
-              item.cellData.map((elem, ind) => (
-                <Paper
-                  key={elem.cellId}
-                  sx={{
-                    padding: "0.8rem",
-                    fontSize: "0.8rem",
-                    gridColumn: `span ${elem.colSpan}`,
-                    gridRow: `span ${elem.rowSpan}`,
-                    alignContent: "center",
-                    ...convertCssStringToMuiStyles(elem.cellCSS),
-                  }}
-                >
-                  {/* This icon will render only if the cell has transaction data */}
-                  {Object.keys(transactionData).length !== 0 &&
-                    elem.editable &&
-                    elem.fieldType !== "Image" &&
-                    elem.fieldType !== "Button" &&
-                    elem.fieldType !== "File" && (
-                      <AccessTimeIcon
-                        onClick={(e) =>
-                          handleOpen(
-                            e,
-                            setOpen,
-                            setCellObj,
-                            elem,
-                            setCellHistoryRows,
-                            jobId,
-                            activityId
-                          )
-                        }
+          <div id="logbook">
+            <SwitchMicButton
+              isPublicAccess={isPublicAccess}
+              setIsPublicAccess={setIsPublicAccess}
+              offLabel="Mic OFF (Beta)"
+              onLabel="Mic ON (Beta)"
+              OffIcon={MicOffIcon}
+              OnIcon={MicIcon}
+              updatedGridDataTest={gridDataTest}
+              setGridDataTest={setGridDataTest}
+              onPassiveFieldChange={onPassiveFieldChange}
+              pollObj={pollObj}
+              setPollObj={setPollObj}
+            />
+            <Grid style={containerStyle}>
+              {gridDataTest.map((item, index) =>
+                item.cellData.map((elem, ind) => (
+                  <Paper
+                    key={elem.cellId}
+                    sx={{
+                      padding: "0.8rem",
+                      fontSize: "0.8rem",
+                      gridColumn: `span ${elem.colSpan}`,
+                      gridRow: `span ${elem.rowSpan}`,
+                      alignContent: "center",
+                      ...convertCssStringToMuiStyles(elem.cellCSS),
+                    }}
+                  >
+                    {/* This icon will render only if the cell has transaction data */}
+                    {Object.keys(transactionData).length !== 0 &&
+                      elem.editable &&
+                      elem.fieldType !== "Image" &&
+                      elem.fieldType !== "Button" &&
+                      elem.fieldType !== "File" && (
+                        <AccessTimeIcon
+                          onClick={(e) =>
+                            handleOpen(
+                              e,
+                              setOpen,
+                              setCellObj,
+                              elem,
+                              setCellHistoryRows,
+                              jobId,
+                              activityId
+                            )
+                          }
+                        />
+                      )}
+
+                    {elem.editable &&
+                      elem.fieldType !== "Image" &&
+                      elem.fieldType !== "Button" &&
+                      elem.fieldType !== "File" &&
+                      elem.disabled === false &&
+                      isPublicAccess && (
+                        <span
+                          style={{
+                            color: "red",
+                            fontSize: "15px",
+                            fontWeight: "bold",
+                          }}
+                        >
+                          {cellIdToExcelReference(elem.cellId)}
+                        </span>
+                      )}
+                    {elem.fieldType === "Image" && (
+                      <Image
+                        elem={elem}
+                        height={elem.imgHeight}
+                        width={elem.imgWidth}
                       />
                     )}
 
-                  {elem.editable &&
-                    elem.fieldType !== "Image" &&
-                    elem.fieldType !== "Button" &&
-                    elem.disabled === false &&
-                    isPublicAccess && (
-                      <span
-                        style={{
-                          color: "red",
-                          fontSize: "15px",
-                          fontWeight: "bold",
-                        }}
-                      >
-                        {cellIdToExcelReference(elem.cellId)}
-                      </span>
-                    )}
-                  {elem.fieldType === "Image" && (
-                    <Image
-                      elem={elem}
-                      height={elem.imgHeight}
-                      width={elem.imgWidth}
-                    />
-                  )}
-
-                  {/* {File Only download at the time of the perform} */}
-                  {elem.fieldType === "File" && elem.editable === false && (
-                    // <FileDownloadComponent byteArray={elem?.fileContent} />
-                    // <Button
-                    //   // disabled={
-                    //   //   elem.fileContent === null ||
-                    //   //   elem.fileContent === undefined ||
-                    //   //   elem.fileContent === ""
-                    //   // }
-                    //   variant="contained"
-                    //   color="success"
-                    //   startIcon={<DownloadForOfflineIcon />}
-                    //   // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
-                    //   // onClick={(e) =>
-                    //   //   handleDownloadButton(
-                    //   //     e,
-                    //   //     elem,
-                    //   //     gridDataTest,
-                    //   //     setGridDataTest,
-                    //   //     pollObj,
-                    //   //     setPollObj
-                    //   //   )
-                    //   // }
-                    //   onClick={() =>
-                    //     handleDownloadTest(elem, gridDataTest, setGridDataTest)
-                    //   }
-                    // >
-                    //   Download
-                    // </Button>
-                    <FileDownloadComponent
-                      byteArray={elem.fileContent}
-                      fileNamePath={elem.imagePath}
-                    />
-                  )}
-                  {/* {File can be replace at the time of the perform} */}
-                  {elem.fieldType === "File" && elem.editable === true && (
-                    // <FileDownloadComponent byteArray={elem?.fileContent} />
-                    // <Button
-                    //   // disabled={
-                    //   //   elem.fileContent === null ||
-                    //   //   elem.fileContent === undefined ||
-                    //   //   elem.fileContent === ""
-                    //   // }
-                    //   variant="contained"
-                    //   color="success"
-                    //   startIcon={<DownloadForOfflineIcon />}
-                    //   // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
-                    //   // onClick={(e) =>
-                    //   //   handleDownloadButton(
-                    //   //     e,
-                    //   //     elem,
-                    //   //     gridDataTest,
-                    //   //     setGridDataTest,
-                    //   //     pollObj,
-                    //   //     setPollObj
-                    //   //   )
-                    //   // }
-                    //   onClick={() =>
-                    //     handleDownloadTest(elem, gridDataTest, setGridDataTest)
-                    //   }
-                    // >
-                    //   Download
-                    // </Button>
-
-                    <div
-                    // style={{ background: "red" }}
-                    // onClick={() => {
-                    //   console.log("div element : ", elem);
-                    // }}
-                    >
-                      <FileUploadComponent
-                        // requiredField={elem.requiredfield}
-                        error={errors[elem.cellId]}
-                        elem={elem}
-                        byteArray={elem?.fileContent ? elem?.fileContent : null}
-                        onFileUpload={(byteArray, file) =>
-                          handleFileUpload(
-                            byteArray,
-                            file,
-                            elem, // This should refer to the clicked elem
-                            gridDataTest,
-                            setGridDataTest
-                          )
-                        }
+                    {/* {File Only download at the time of the perform} */}
+                    {elem.fieldType === "File" && elem.editable === false && (
+                      // <FileDownloadComponent byteArray={elem?.fileContent} />
+                      // <Button
+                      //   // disabled={
+                      //   //   elem.fileContent === null ||
+                      //   //   elem.fileContent === undefined ||
+                      //   //   elem.fileContent === ""
+                      //   // }
+                      //   variant="contained"
+                      //   color="success"
+                      //   startIcon={<DownloadForOfflineIcon />}
+                      //   // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
+                      //   // onClick={(e) =>
+                      //   //   handleDownloadButton(
+                      //   //     e,
+                      //   //     elem,
+                      //   //     gridDataTest,
+                      //   //     setGridDataTest,
+                      //   //     pollObj,
+                      //   //     setPollObj
+                      //   //   )
+                      //   // }
+                      //   onClick={() =>
+                      //     handleDownloadTest(elem, gridDataTest, setGridDataTest)
+                      //   }
+                      // >
+                      //   Download
+                      // </Button>
+                      <FileDownloadComponent
+                        byteArray={elem.fileContent}
                         fileNamePath={elem.imagePath}
                       />
-                    </div>
-                  )}
-                  {/* {selectedFileContent && (
+                    )}
+                    {/* {File can be replace at the time of the perform} */}
+                    {elem.fieldType === "File" && elem.editable === true && (
+                      // <FileDownloadComponent byteArray={elem?.fileContent} />
+                      // <Button
+                      //   // disabled={
+                      //   //   elem.fileContent === null ||
+                      //   //   elem.fileContent === undefined ||
+                      //   //   elem.fileContent === ""
+                      //   // }
+                      //   variant="contained"
+                      //   color="success"
+                      //   startIcon={<DownloadForOfflineIcon />}
+                      //   // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
+                      //   // onClick={(e) =>
+                      //   //   handleDownloadButton(
+                      //   //     e,
+                      //   //     elem,
+                      //   //     gridDataTest,
+                      //   //     setGridDataTest,
+                      //   //     pollObj,
+                      //   //     setPollObj
+                      //   //   )
+                      //   // }
+                      //   onClick={() =>
+                      //     handleDownloadTest(elem, gridDataTest, setGridDataTest)
+                      //   }
+                      // >
+                      //   Download
+                      // </Button>
+
+                      <div
+                      // style={{ background: "red" }}
+                      // onClick={() => {
+                      //   console.log("div element : ", elem);
+                      // }}
+                      >
+                        <FileUploadComponent
+                          // requiredField={elem.requiredfield}
+                          error={errors[elem.cellId]}
+                          elem={elem}
+                          byteArray={
+                            elem?.fileContent ? elem?.fileContent : null
+                          }
+                          onFileUpload={(byteArray, file) =>
+                            handleFileUpload(
+                              byteArray,
+                              file,
+                              elem, // This should refer to the clicked elem
+                              gridDataTest,
+                              setGridDataTest
+                            )
+                          }
+                          fileNamePath={elem.imagePath}
+                        />
+                      </div>
+                    )}
+                    {/* {selectedFileContent && (
                     <FileDownloadComponent byteArray={selectedFileContent} />
                   )} */}
-                  {elem.fieldType === "Button" && (
-                    <Button
-                      disabled={elem.disabled}
-                      variant="contained"
-                      color="primary"
-                      // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
-                      onClick={(e) =>
-                        handleButtonClick(
-                          e,
-                          elem,
-                          gridDataTest,
-                          setGridDataTest,
-                          pollObj,
-                          setPollObj
-                        )
-                      }
-                      // onClick={(e) =>
-                      //   handleSave(
-                      //     e,
-                      //     gridDataTest,
-                      //     setRemarkDiag,
-                      //     transactionData,
-                      //     setCellChanges,
-                      //     setNewTransacData
-                      //     // gridDataCopy
-                      //   )
-                      // }
-                    >
-                      {elem.buttonKeyValue}
-                    </Button>
-                  )}
-                  {!elem.editable &&
-                    elem.fieldType !== "Image" &&
-                    elem.fieldType !== "Button" &&
-                    elem.fieldType !== "API" && (
-                      // <Typography title={elem.aliasId} variant="h6">
-                      //   {/* {elem.dependent || elem.pollable ? elem.value : elem.aliasId} */}
-                      //   {elem.value ? elem.value : elem.aliasId}
-                      // </Typography>
-                      <Label
+                    {elem.fieldType === "Button" && (
+                      <Button
+                        disabled={elem.disabled}
+                        variant="contained"
+                        color="primary"
+                        // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
+                        onClick={(e) =>
+                          handleButtonClick(
+                            e,
+                            elem,
+                            gridDataTest,
+                            setGridDataTest,
+                            pollObj,
+                            setPollObj
+                          )
+                        }
+                        // onClick={(e) =>
+                        //   handleSave(
+                        //     e,
+                        //     gridDataTest,
+                        //     setRemarkDiag,
+                        //     transactionData,
+                        //     setCellChanges,
+                        //     setNewTransacData
+                        //     // gridDataCopy
+                        //   )
+                        // }
+                      >
+                        {elem.buttonKeyValue}
+                      </Button>
+                    )}
+                    {!elem.editable &&
+                      elem.fieldType !== "Image" &&
+                      elem.fieldType !== "Button" &&
+                      elem.fieldType !== "API" && (
+                        // <Typography title={elem.aliasId} variant="h6">
+                        //   {/* {elem.dependent || elem.pollable ? elem.value : elem.aliasId} */}
+                        //   {elem.value ? elem.value : elem.aliasId}
+                        // </Typography>
+                        <Label
+                          // title={elem.aliasId}
+                          // value={elem.value}
+                          elem={elem}
+                          pollObj={pollObj}
+                          setPollObj={setPollObj}
+                          gridDataTest={gridDataTest}
+                          setGridDataTest={setGridDataTest}
+                          findSQL={findSQL}
+                          getQueryResultForGlobalCellUpdate={
+                            getQueryResultForGlobalCellUpdate
+                          }
+                        />
+                      )}
+                    {elem.fieldType === "API" && (
+                      <LabelApi
                         // title={elem.aliasId}
                         // value={elem.value}
                         elem={elem}
@@ -5430,352 +5484,356 @@ function LogbookForm({ logData }) {
                           getQueryResultForGlobalCellUpdate
                         }
                       />
+                      // <Typography title={elem.aliasId} variant="h6">
+                      //   {/* {elem.dependent || elem.pollable ? elem.value : elem.aliasId}  */}
+                      //   {elem.value}
+                      // </Typography>
                     )}
-                  {elem.fieldType === "API" && (
-                    <LabelApi
-                      // title={elem.aliasId}
-                      // value={elem.value}
-                      elem={elem}
-                      pollObj={pollObj}
-                      setPollObj={setPollObj}
-                      gridDataTest={gridDataTest}
-                      setGridDataTest={setGridDataTest}
-                      findSQL={findSQL}
-                      getQueryResultForGlobalCellUpdate={
-                        getQueryResultForGlobalCellUpdate
-                      }
-                    />
-                    // <Typography title={elem.aliasId} variant="h6">
-                    //   {/* {elem.dependent || elem.pollable ? elem.value : elem.aliasId}  */}
-                    //   {elem.value}
-                    // </Typography>
-                  )}
-                  {elem.editable && elem.fieldType === "Text" && (
-                    // <InputTextBox
-                    //   // label={elem.aliasId}
-                    //   // value={elem.value}
-                    //   // disabled={elem.disabled}
-                    //   // required={elem.requiredfield}
-                    //   elem={elem}
-                    //   onTextChange={(e) =>
-                    //     onTextChange(
-                    //       e,
-                    //       elem,
-                    //       gridDataTest,
-                    //       setGridDataTest,
-                    //       pollObj,
-                    //       setPollObj
-                    //     )
-                    //   }
-                    //   // onValueTextChange={(e) =>
-                    //   //   onValueTextChange(
-                    //   //     e,
-                    //   //     elem,
-                    //   //     gridDataTest,
-                    //   //     setGridDataTest,
-                    //   //     pollObj,
-                    //   //     setPollObj
-                    //   //   )
-                    //   // }
-                    // />
+                    {elem.editable && elem.fieldType === "Text" && (
+                      // <InputTextBox
+                      //   // label={elem.aliasId}
+                      //   // value={elem.value}
+                      //   // disabled={elem.disabled}
+                      //   // required={elem.requiredfield}
+                      //   elem={elem}
+                      //   onTextChange={(e) =>
+                      //     onTextChange(
+                      //       e,
+                      //       elem,
+                      //       gridDataTest,
+                      //       setGridDataTest,
+                      //       pollObj,
+                      //       setPollObj
+                      //     )
+                      //   }
+                      //   // onValueTextChange={(e) =>
+                      //   //   onValueTextChange(
+                      //   //     e,
+                      //   //     elem,
+                      //   //     gridDataTest,
+                      //   //     setGridDataTest,
+                      //   //     pollObj,
+                      //   //     setPollObj
+                      //   //   )
+                      //   // }
+                      // />
 
-                    <InputTextBox
-                      elem={elem}
-                      onTextChange={(e) =>
-                        onTextChange(
-                          e,
-                          elem,
-                          gridDataTest,
-                          setGridDataTest,
-                          pollObj,
-                          setPollObj
-                        )
-                      }
-                      onValueTextChange={(e) =>
-                        onValueTextChange(
-                          e,
-                          elem,
-                          gridDataTest,
-                          setGridDataTest
-                        )
-                      }
-                      gridDataTest={gridDataTest}
-                      setGridDataTest={setGridDataTest}
-                      error={errors[elem.cellId] !== undefined} // Check if error exists for this field
-                      helperText={errors[elem.cellId]}
-                    />
-                  )}
-                  {elem.editable && elem.fieldType === "CommentBox" && (
-                    // <TextField
-                    //   fullWidth
-                    //   label={elem.aliasId}
-                    //   multiline
-                    //   rows={4} // Adjust the number of rows as needed
-                    //   defaultValue={elem.value ? elem.value : ""}
-                    //   // value={elem.value ? elem.value : ""}
-                    //   onChange={(e) =>
-                    //     onCommentChange(e, elem, gridDataTest, setGridDataTest)
-                    //   }
-                    //   // onBlur={() => onCellValueChange(col)}
-                    //   required={elem.requiredfield}
-                    // />
-                    <CommentBox
-                      label={elem.aliasId}
-                      value={elem.value}
-                      onCommentChange={(e) =>
-                        onCommentChange(e, elem, gridDataTest, setGridDataTest)
-                      }
-                      required={elem.requiredfield}
-                      error={errors[elem.cellId] !== undefined} // Check if error exists for this field
-                      helperText={errors[elem.cellId]}
-                    />
-                  )}
-                  {elem.editable && elem.fieldType === "Number" && (
-                    // <TextField
-                    //   fullWidth
-                    //   label={elem.aliasId}
-                    //   type="number" // Use type "text" to allow input of numbers and decimals
-                    //   defaultValue={elem.value ? elem.value : ""}
-                    //   // value={elem.numVal ? elem.numVal : ""}
-                    //   // onChange={handleInputChange}
-                    //   // onBlur={() => onCellValueChange(col)}
-                    //   disabled={elem.disabled}
-                    //   required={elem.requiredfield}
-                    //   InputProps={{
-                    //     inputProps: {
-                    //       max: elem.maxVal,
-                    //       min: elem.minVal,
-                    //     },
-                    //   }}
-                    // />
-                    <NumberBox
-                      label={elem.aliasId}
-                      value={elem.value}
-                      disabled={elem.disabled}
-                      onNumberChange={(e) =>
-                        onNumberChange(e, elem, gridDataTest, setGridDataTest)
-                      }
-                      required={elem.requiredfield}
-                      max={elem.maxVal}
-                      min={elem.minVal}
-                      onValueNumberChange={(e) =>
-                        onValueNumberChange(
-                          e,
-                          elem,
-                          gridDataTest,
-                          setGridDataTest
-                        )
-                      }
-                      error={errors[elem.cellId] !== undefined} // Check if error exists for this field
-                      helperText={errors[elem.cellId]}
-                    />
-                  )}
-                  {elem.editable && elem.fieldType === "Dropdown" && (
-                    // <FormControl fullWidth>
-                    //   <InputLabel>Select One</InputLabel>
-                    //   <Select
-                    //     value={elem.value || ""} // Make sure to handle null values appropriately
-                    //     label="Select One"
-                    //     onChange={(e) =>
-                    //       onCellValueChange(
-                    //         e,
-                    //         elem,
-                    //         gridDataTest,
-                    //         setGridDataTest,
-                    //         pollObj,
-                    //         setPollObj
-                    //       )
-                    //     }
-                    //     title={elem.aliasId}
-                    //     disabled={elem.disabled}
-                    //     required={elem.requiredfield}
-                    //     autoWidth
-                    //     // onClick={() => test(elem, setGridDataTest)}
-                    //   >
-                    //     {/* <MenuItem value="" disabled>
-                    //       Select One
-                    //     </MenuItem> */}
-                    //     {elem.drpItems.map((itm) => (
-                    //       <MenuItem key={itm.itemValue} value={itm.itemValue}>
-                    //         {itm.itemLabel}
-                    //       </MenuItem>
-                    //     ))}
-                    //   </Select>
-                    // </FormControl>
-                    <Dropdown
-                      elem={elem}
-                      error={errors[elem.cellId] !== undefined} // Check if error exists for this field
-                      helperText={errors[elem.cellId]} // Show error message
-                      onCellValueChange={(e) =>
-                        onCellValueChange(
-                          e,
-                          elem,
-                          gridDataTest,
-                          setGridDataTest,
-                          pollObj,
-                          setPollObj
-                        )
-                      }
-                    />
-                  )}
-                  {elem.editable && elem.fieldType === "Date" && (
-                    // <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    //   <DatePicker
-                    //     label="Date picker"
-                    //     defaultValue={dayjs(elem.date)}
-                    //     // value={dayjs(elem.date) || null}
-                    //     onChange={(e) =>
-                    //       onDateChange(e, elem, gridDataTest, setGridDataTest)
-                    //     }
-                    //     // renderInput={(params) => (
-                    //     //   <TextField {...params} required={elem.requiredfield} />
-                    //     // )}
-                    //     disabled={!elem.editable || elem.disabled}
-                    //     format={
-                    //       elem.datepattern.trim() === ""
-                    //         ? "DD-MM-YYYY"
-                    //         : elem.datepattern.replaceAll("/", "-").toUpperCase()
-                    //     }
-                    //     openTo="day"
-                    //   />
-                    // </LocalizationProvider>
-                    // // <Calendar
-                    // //   value={elem.date}
-                    // //   onChange={(e) =>
-                    // //     onDateChange(e, elem, gridDataTest, setGridDataTest)
-                    // //   }
-                    // //   showIcon
-                    // // />
-                    <DateField
-                      elem={elem}
-                      onDateChange={(e) =>
-                        onDateChange(e, elem, gridDataTest, setGridDataTest)
-                      }
-                      setGridDataTest={setGridDataTest}
-                      gridDataTest={gridDataTest}
-                      error={errors[elem.cellId] !== undefined} // Check if error exists for this field
-                      helperText={errors[elem.cellId]}
-                    />
-                  )}
-                  {elem.editable && elem.fieldType === "DateTime" && (
-                    // <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    //   <DateTimePicker
-                    //     defaultValue={dayjs(elem.date) || null}
-                    //     label="Date picker"
-                    //     // value={dayjs(elem.date) || null}
-                    //     // onChange={handleChange}
-                    //     // renderInput={(params) => <TextField {...params} />}
-                    //     required={elem.requiredfield}
-                    //     disabled={!elem.editable || elem.disabled}
-                    //     openTo="year"
-                    //     format={
-                    //       elem.datepattern.trim() === ""
-                    //         ? "DD-MM-YYYY HH:mm:ss"
-                    //         : elem.datepattern
-                    //             .split(" ")[0]
-                    //             .toUpperCase()
-                    //             .replaceAll("/", "-")
-                    //             .concat(" HH:mm:ss")
-                    //     }
-                    //   />
-                    // </LocalizationProvider>
-                    <DateTimeField
-                      elem={elem}
-                      onDateTimeChange={(e) =>
-                        onDateTimeChange(e, elem, gridDataTest, setGridDataTest)
-                      }
-                      error={errors[elem.cellId] !== undefined} // Check if error exists for this field
-                      helperText={errors[elem.cellId]}
-                    />
-                  )}
-                  {elem.fieldType === "Time" && (
-                    // <LocalizationProvider dateAdapter={AdapterDayjs}>
-                    //   <TimePicker
-                    //     defaultValue={dayjs(elem.date) || null}
-                    //     // value={dayjs(elem.date) || null}
-                    //     // onChange={handleChange}
-                    //     // renderInput={(params) => <TextField {...params} />}
-                    //     required={elem.requiredfield}
-                    //     disabled={!elem.editable || elem.disabled}
-                    //     openTo="hours"
-                    //     format="HH:mm"
-                    //   />
-                    // </LocalizationProvider>
-                    <TimeField elem={elem} />
-                  )}
+                      <InputTextBox
+                        elem={elem}
+                        onTextChange={(e) =>
+                          onTextChange(
+                            e,
+                            elem,
+                            gridDataTest,
+                            setGridDataTest,
+                            pollObj,
+                            setPollObj
+                          )
+                        }
+                        onValueTextChange={(e) =>
+                          onValueTextChange(
+                            e,
+                            elem,
+                            gridDataTest,
+                            setGridDataTest
+                          )
+                        }
+                        gridDataTest={gridDataTest}
+                        setGridDataTest={setGridDataTest}
+                        error={errors[elem.cellId] !== undefined} // Check if error exists for this field
+                        helperText={errors[elem.cellId]}
+                      />
+                    )}
+                    {elem.editable && elem.fieldType === "CommentBox" && (
+                      // <TextField
+                      //   fullWidth
+                      //   label={elem.aliasId}
+                      //   multiline
+                      //   rows={4} // Adjust the number of rows as needed
+                      //   defaultValue={elem.value ? elem.value : ""}
+                      //   // value={elem.value ? elem.value : ""}
+                      //   onChange={(e) =>
+                      //     onCommentChange(e, elem, gridDataTest, setGridDataTest)
+                      //   }
+                      //   // onBlur={() => onCellValueChange(col)}
+                      //   required={elem.requiredfield}
+                      // />
+                      <CommentBox
+                        label={elem.aliasId}
+                        value={elem.value}
+                        onCommentChange={(e) =>
+                          onCommentChange(
+                            e,
+                            elem,
+                            gridDataTest,
+                            setGridDataTest
+                          )
+                        }
+                        required={elem.requiredfield}
+                        error={errors[elem.cellId] !== undefined} // Check if error exists for this field
+                        helperText={errors[elem.cellId]}
+                      />
+                    )}
+                    {elem.editable && elem.fieldType === "Number" && (
+                      // <TextField
+                      //   fullWidth
+                      //   label={elem.aliasId}
+                      //   type="number" // Use type "text" to allow input of numbers and decimals
+                      //   defaultValue={elem.value ? elem.value : ""}
+                      //   // value={elem.numVal ? elem.numVal : ""}
+                      //   // onChange={handleInputChange}
+                      //   // onBlur={() => onCellValueChange(col)}
+                      //   disabled={elem.disabled}
+                      //   required={elem.requiredfield}
+                      //   InputProps={{
+                      //     inputProps: {
+                      //       max: elem.maxVal,
+                      //       min: elem.minVal,
+                      //     },
+                      //   }}
+                      // />
+                      <NumberBox
+                        label={elem.aliasId}
+                        value={elem.value}
+                        disabled={elem.disabled}
+                        onNumberChange={(e) =>
+                          onNumberChange(e, elem, gridDataTest, setGridDataTest)
+                        }
+                        required={elem.requiredfield}
+                        max={elem.maxVal}
+                        min={elem.minVal}
+                        onValueNumberChange={(e) =>
+                          onValueNumberChange(
+                            e,
+                            elem,
+                            gridDataTest,
+                            setGridDataTest
+                          )
+                        }
+                        error={errors[elem.cellId] !== undefined} // Check if error exists for this field
+                        helperText={errors[elem.cellId]}
+                      />
+                    )}
+                    {elem.editable && elem.fieldType === "Dropdown" && (
+                      // <FormControl fullWidth>
+                      //   <InputLabel>Select One</InputLabel>
+                      //   <Select
+                      //     value={elem.value || ""} // Make sure to handle null values appropriately
+                      //     label="Select One"
+                      //     onChange={(e) =>
+                      //       onCellValueChange(
+                      //         e,
+                      //         elem,
+                      //         gridDataTest,
+                      //         setGridDataTest,
+                      //         pollObj,
+                      //         setPollObj
+                      //       )
+                      //     }
+                      //     title={elem.aliasId}
+                      //     disabled={elem.disabled}
+                      //     required={elem.requiredfield}
+                      //     autoWidth
+                      //     // onClick={() => test(elem, setGridDataTest)}
+                      //   >
+                      //     {/* <MenuItem value="" disabled>
+                      //       Select One
+                      //     </MenuItem> */}
+                      //     {elem.drpItems.map((itm) => (
+                      //       <MenuItem key={itm.itemValue} value={itm.itemValue}>
+                      //         {itm.itemLabel}
+                      //       </MenuItem>
+                      //     ))}
+                      //   </Select>
+                      // </FormControl>
+                      <Dropdown
+                        updatedGridDataTest={gridDataTest}
+                        setGridDataTest={setGridDataTest}
+                        findSQL={findSQL}
+                        elem={elem}
+                        error={errors[elem.cellId] !== undefined} // Check if error exists for this field
+                        helperText={errors[elem.cellId]} // Show error message
+                        onCellValueChange={(e) =>
+                          onCellValueChange(
+                            e,
+                            elem,
+                            gridDataTest,
+                            setGridDataTest,
+                            pollObj,
+                            setPollObj
+                          )
+                        }
+                      />
+                    )}
+                    {elem.editable && elem.fieldType === "Date" && (
+                      // <LocalizationProvider dateAdapter={AdapterDayjs}>
+                      //   <DatePicker
+                      //     label="Date picker"
+                      //     defaultValue={dayjs(elem.date)}
+                      //     // value={dayjs(elem.date) || null}
+                      //     onChange={(e) =>
+                      //       onDateChange(e, elem, gridDataTest, setGridDataTest)
+                      //     }
+                      //     // renderInput={(params) => (
+                      //     //   <TextField {...params} required={elem.requiredfield} />
+                      //     // )}
+                      //     disabled={!elem.editable || elem.disabled}
+                      //     format={
+                      //       elem.datepattern.trim() === ""
+                      //         ? "DD-MM-YYYY"
+                      //         : elem.datepattern.replaceAll("/", "-").toUpperCase()
+                      //     }
+                      //     openTo="day"
+                      //   />
+                      // </LocalizationProvider>
+                      // // <Calendar
+                      // //   value={elem.date}
+                      // //   onChange={(e) =>
+                      // //     onDateChange(e, elem, gridDataTest, setGridDataTest)
+                      // //   }
+                      // //   showIcon
+                      // // />
+                      <DateField
+                        elem={elem}
+                        onDateChange={(e) =>
+                          onDateChange(e, elem, gridDataTest, setGridDataTest)
+                        }
+                        setGridDataTest={setGridDataTest}
+                        gridDataTest={gridDataTest}
+                        error={errors[elem.cellId] !== undefined} // Check if error exists for this field
+                        helperText={errors[elem.cellId]}
+                      />
+                    )}
+                    {elem.editable && elem.fieldType === "DateTime" && (
+                      // <LocalizationProvider dateAdapter={AdapterDayjs}>
+                      //   <DateTimePicker
+                      //     defaultValue={dayjs(elem.date) || null}
+                      //     label="Date picker"
+                      //     // value={dayjs(elem.date) || null}
+                      //     // onChange={handleChange}
+                      //     // renderInput={(params) => <TextField {...params} />}
+                      //     required={elem.requiredfield}
+                      //     disabled={!elem.editable || elem.disabled}
+                      //     openTo="year"
+                      //     format={
+                      //       elem.datepattern.trim() === ""
+                      //         ? "DD-MM-YYYY HH:mm:ss"
+                      //         : elem.datepattern
+                      //             .split(" ")[0]
+                      //             .toUpperCase()
+                      //             .replaceAll("/", "-")
+                      //             .concat(" HH:mm:ss")
+                      //     }
+                      //   />
+                      // </LocalizationProvider>
+                      <DateTimeField
+                        elem={elem}
+                        onDateTimeChange={(e) =>
+                          onDateTimeChange(
+                            e,
+                            elem,
+                            gridDataTest,
+                            setGridDataTest
+                          )
+                        }
+                        error={errors[elem.cellId] !== undefined} // Check if error exists for this field
+                        helperText={errors[elem.cellId]}
+                      />
+                    )}
+                    {elem.fieldType === "Time" && (
+                      // <LocalizationProvider dateAdapter={AdapterDayjs}>
+                      //   <TimePicker
+                      //     defaultValue={dayjs(elem.date) || null}
+                      //     // value={dayjs(elem.date) || null}
+                      //     // onChange={handleChange}
+                      //     // renderInput={(params) => <TextField {...params} />}
+                      //     required={elem.requiredfield}
+                      //     disabled={!elem.editable || elem.disabled}
+                      //     openTo="hours"
+                      //     format="HH:mm"
+                      //   />
+                      // </LocalizationProvider>
+                      <TimeField elem={elem} />
+                    )}
 
-                  {elem.editable && elem.fieldType === "Boolean" && (
-                    <Checkbox
-                      title={elem.aliasId}
-                      // checked={elem.tickVal || false}
-                      checked={elem.value || false}
-                      onChange={(e) =>
-                        onBooleanChange(e, elem, gridDataTest, setGridDataTest)
-                      }
-                      required={elem.requiredfield}
-                      // disabled={!elem.editable || elem.disabled}
-                    />
-                  )}
-                </Paper>
-              ))
-            )}
-            {gridProperties?.occupiedGrid.map((row, rowIndex) =>
-              row.map((isOccupied, colIndex) => {
-                if (!isOccupied) {
-                  return (
-                    <Paper
-                      key={`empty-${rowIndex}-${colIndex}`}
-                      elevation={0} // No shadow for empty cells
-                      sx={{
-                        gridColumn: `span ${colIndex + 1}`,
-                        gridRow: `span ${rowIndex + 1}`,
-                        gridColumnStart: colIndex + 1,
-                        gridRowStart: rowIndex + 1,
-                        padding: "35px",
-                        textAlign: "center",
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                        position: "relative",
-                        border: "2px",
-                        // backgroundColor: "red", // Light background for empty cells
-                        boxShadow: 2,
-                      }}
-                    />
-                  );
-                }
-                return null; // Return null for occupied spaces
-              })
-            )}
-            {logData === undefined && (
-              <div style={{ margin: "1rem 0" }}>
-                <Button
-                  variant="contained"
-                  color="primary"
-                  startIcon={<CheckCircleIcon />}
-                  // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
-                  onClick={async (e) =>
-                    handleSave(
-                      e,
-                      gridDataTest,
-                      setRemarkDiag,
-                      transactionData,
-                      setCellChanges,
-                      setNewTransacData,
-                      setTransactionData,
-                      jobId,
-                      activityId,
-                      formName,
-                      versionNumber
-                      // gridDataCopy
-                    )
+                    {elem.editable && elem.fieldType === "Boolean" && (
+                      <Checkbox
+                        title={elem.aliasId}
+                        // checked={elem.tickVal || false}
+                        checked={elem.value || false}
+                        onChange={(e) =>
+                          onBooleanChange(
+                            e,
+                            elem,
+                            gridDataTest,
+                            setGridDataTest
+                          )
+                        }
+                        required={elem.requiredfield}
+                        // disabled={!elem.editable || elem.disabled}
+                      />
+                    )}
+                  </Paper>
+                ))
+              )}
+              {gridProperties?.occupiedGrid.map((row, rowIndex) =>
+                row.map((isOccupied, colIndex) => {
+                  if (!isOccupied) {
+                    return (
+                      <Paper
+                        key={`empty-${rowIndex}-${colIndex}`}
+                        elevation={0} // No shadow for empty cells
+                        sx={{
+                          gridColumn: `span ${colIndex + 1}`,
+                          gridRow: `span ${rowIndex + 1}`,
+                          gridColumnStart: colIndex + 1,
+                          gridRowStart: rowIndex + 1,
+                          padding: "35px",
+                          textAlign: "center",
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          position: "relative",
+                          border: "2px",
+                          // backgroundColor: "red", // Light background for empty cells
+                          boxShadow: 2,
+                        }}
+                      />
+                    );
                   }
-                >
-                  Save
-                </Button>
-              </div>
-            )}
-          </Grid>
+                  return null; // Return null for occupied spaces
+                })
+              )}
+              {logData === undefined && (
+                <div style={{ margin: "1rem 0" }}>
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    startIcon={<CheckCircleIcon />}
+                    // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
+                    onClick={async (e) =>
+                      handleSave(
+                        e,
+                        gridDataTest,
+                        setRemarkDiag,
+                        transactionData,
+                        setCellChanges,
+                        setNewTransacData,
+                        setTransactionData,
+                        jobId,
+                        activityId,
+                        formName,
+                        versionNumber
+                        // gridDataCopy
+                      )
+                    }
+                  >
+                    Save
+                  </Button>
+                </div>
+              )}
+            </Grid>
+          </div>
           <br />
           {/* modal to show cell transaction history of a particular cell in table format */}
           <Modal

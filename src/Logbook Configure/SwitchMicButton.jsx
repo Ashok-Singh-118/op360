@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./SwitchButton.css";
 import MicIcon from "@mui/icons-material/Mic";
 import MicOffIcon from "@mui/icons-material/MicOff";
@@ -18,38 +18,72 @@ const SwitchMicButton = ({
   setPollObj,
 }) => {
   const subscriptionKey =
-    "D4fvUDK3hnHElKGCSADuSBvZrDvzxjKgBbeVayGqW9AvxYFk3ahcJQQJ99AKACYeBjFXJ3w3AAAYACOGkbZq";
-  const serviceRegion = "eastus";
+    // "D4fvUDK3hnHElKGCSADuSBvZrDvzxjKgBbeVayGqW9AvxYFk3ahcJQQJ99AKACYeBjFXJ3w3AAAYACOGkbZq";
+    "9sBZtAeu7ifBtsLxZepPTTovrL7k32kO7iQmeuVtT7jXWUgawedWJQQJ99BAACGhslBXJ3w3AAAYACOGP2qB";
 
+  // const serviceRegion = "eastus";
+  const serviceRegion = "centralindia";
   const [isDay, setIsDay] = useState(isPublicAccess);
-  const [recognizer, setRecognizer] = useState(null);
   const [transcription, setTranscription] = useState("");
   const [interimResult, setInterimResult] = useState("");
-  const [socket, setSocket] = useState(null);
 
-  // Initialize WebSocket
-  useEffect(() => {
-    console.log("I M IN USE_EFFECT");
+  const recognizerRef = useRef(null);
+  const socketRef = useRef(null);
+  const idleTimer = useRef(null);
+
+  const resetIdleTimer = () => {
+    if (idleTimer.current) {
+      clearTimeout(idleTimer.current);
+    }
+    idleTimer.current = setTimeout(() => {
+      console.log("No speech detected for 2 minutes. Stopping mic...");
+      stopConnectionAndMic();
+      setIsPublicAccess(false);
+      setIsDay(false);
+    }, 1 * 60 * 1000); // 1 minutes
+  };
+
+  const stopRecognition = () => {
+    if (recognizerRef.current) {
+      recognizerRef.current.stopContinuousRecognitionAsync(() => {
+        recognizerRef.current = null;
+        setInterimResult("");
+        setTranscription("");
+      });
+    }
+  };
+
+  const stopConnectionAndMic = () => {
+    if (socketRef.current) {
+      socketRef.current.close();
+      socketRef.current = null;
+    }
+    stopRecognition();
+    if (idleTimer.current) {
+      clearTimeout(idleTimer.current);
+    }
+  };
+
+  const startConnectionAndMic = () => {
     const ws = new WebSocket("wss://op360.greenware.app:5000/ws");
+    socketRef.current = ws;
+
     ws.onopen = () => {
-      console.log("WebSocket connection established.");
+      console.log("WebSocket connected.");
+      startRecognition(ws);
     };
+
     ws.onmessage = (message) => {
-      console.log("WebSocket received:", message.data);
-      handleWebSocketData(message.data); // Handle the incoming WebSocket data
+      handleWebSocketData(message.data);
     };
+
     ws.onerror = (error) => {
       console.error("WebSocket error:", error);
+      stopRecognition();
     };
-    ws.onclose = () => {
-      console.log("WebSocket connection closed.");
-    };
-    setSocket(ws);
 
-    return () => {
-      ws.close();
-    };
-  }, []);
+    ws.onclose = () => console.log("WebSocket closed.");
+  };
 
   function excelReferenceToCellId(excelRef) {
     const match = excelRef.match(/^([A-Z]+)(\d+)$/);
@@ -78,18 +112,23 @@ const SwitchMicButton = ({
   }
 
   const handleWebSocketData = async (data) => {
+    console.log("Handling WebSocket data:", data); // Log WebSocket data
     try {
       const parsedData = JSON.parse(data); // Parse the WebSocket data
       const transformedData = transformObjectKeys(parsedData); // Transform the keys
-
       if (Object.keys(transformedData).length > 0) {
-        // Use functional state update to ensure the latest state is used
+        console.log("Updated Grid Data:", updatedGridDataTest); // Log grid data update
         updatedGridDataTest = updatedGridDataTest.map((item) => ({
           ...item,
           cellData: item.cellData.map((cell) => {
             if (
-              transformedData.hasOwnProperty(cell.cellId) ||
-              transformedData.hasOwnProperty(cell.aliasId)
+              (transformedData.hasOwnProperty(cell.cellId) ||
+                transformedData.hasOwnProperty(cell.aliasId)) &&
+              cell.editable &&
+              cell.fieldType !== "Image" &&
+              cell.fieldType !== "Button" &&
+              cell.fieldType !== "File" &&
+              cell.disabled === false
             ) {
               return {
                 ...cell,
@@ -102,12 +141,9 @@ const SwitchMicButton = ({
             return cell;
           }),
         }));
-
         await setGridDataTest(updatedGridDataTest);
-
         // Retrieve the latest grid data after the state update
         const latestGridData = updatedGridDataTest;
-
         // Process each cell asynchronously
         await Promise.all(
           latestGridData.flatMap((item) =>
@@ -135,73 +171,56 @@ const SwitchMicButton = ({
       console.error("Error processing WebSocket data:", error);
     }
   };
-
-  const startRecognition = () => {
+  const startRecognition = (ws) => {
     const speechConfig = SpeechSDK.SpeechConfig.fromSubscription(
       subscriptionKey,
       serviceRegion
     );
-
     speechConfig.speechRecognitionLanguage = "en-IN";
-
     const audioConfig = SpeechSDK.AudioConfig.fromDefaultMicrophoneInput();
     const speechRecognizer = new SpeechSDK.SpeechRecognizer(
       speechConfig,
       audioConfig
     );
 
-    setRecognizer(speechRecognizer);
+    recognizerRef.current = speechRecognizer;
+    resetIdleTimer(); // Start idle timer
 
     speechRecognizer.recognizing = (s, e) => {
       setInterimResult(e.result.text);
+      resetIdleTimer(); // Reset idle timer on speech
     };
 
     speechRecognizer.recognized = (s, e) => {
       if (e.result.reason === SpeechSDK.ResultReason.RecognizedSpeech) {
-        const finalText = e.result.text;
-        setTranscription((prev) => `${prev} ${finalText}`);
+        setTranscription((prev) => `${prev} ${e.result.text}`);
         setInterimResult("");
-
-        if (socket && socket.readyState === WebSocket.OPEN) {
-          socket.send(finalText);
-          console.log("Sent to WebSocket:", finalText);
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(e.result.text);
         }
-      } else if (e.result.reason === SpeechSDK.ResultReason.NoMatch) {
-        console.log("No speech recognized.");
+        resetIdleTimer(); // Reset timer on recognition
       }
     };
 
     speechRecognizer.startContinuousRecognitionAsync();
   };
 
-  const stopRecognition = () => {
-    if (recognizer) {
-      recognizer.stopContinuousRecognitionAsync(() => {
-        console.log("Recognition stopped.");
-        setRecognizer(null);
-        setInterimResult("");
-        setTranscription("");
-      });
-    }
-  };
+  useEffect(() => {
+    return () => {
+      stopConnectionAndMic();
+    };
+  }, []);
 
   const toggleSwitch = () => {
     const newState = !isDay;
-    console.log("Toggle state:", newState);
-
     if (newState) {
-      console.log("My Socket : ", socket);
-      // if (socket.onopen() === undefined) {
-      //   alert("No Connection Build");
-      //   return;
-      // }
-      setIsPublicAccess(newState);
-      setIsDay(newState);
-      startRecognition();
+      setIsPublicAccess(true);
+      setIsDay(true);
+      startConnectionAndMic();
     } else {
-      stopRecognition();
-      setIsPublicAccess(newState);
-      setIsDay(newState);
+      setIsPublicAccess(false);
+      setIsDay(false);
+      stopConnectionAndMic();
     }
   };
 
