@@ -94,49 +94,84 @@
 
 // export default Dropdown;
 
-import React from "react";
+import React, { useEffect } from "react";
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
+import { getQueryResult } from "../../../Logbook/LogbookApi";
 
 /**
- * Dropdown component with error handling.
+ * Dropdown component with error handling and dynamic options loading.
  * @param {object} elem - The element data, including value, options, and required field status.
  * @param {function} onCellValueChange - The callback to handle changes in the dropdown value.
  * @param {boolean} error - Whether the dropdown field is in an error state.
  * @param {string} helperText - The helper text to display when there's an error.
+ * @param {function} findSQL - Function to generate SQL based on `depExpressionLogic`.
+ * @param {function} getQueryResult - Function to execute SQL and fetch dropdown options.
+ * @param {function} setGridDataTest - Function to update the grid data.
+ * @param {array} updatedGridDataTest - The latest grid data.
  */
-function Dropdown({ elem, onCellValueChange, error, helperText }) {
+function Dropdown({
+  elem,
+  onCellValueChange,
+  error,
+  helperText,
+  findSQL,
+  setGridDataTest,
+  updatedGridDataTest,
+}) {
+  useEffect(() => {
+    async function fetchDropdownOptions() {
+      console.log(" my dropdown elem comp :  ", elem);
+      if (elem.fieldType !== "Dropdown") {
+        return;
+      }
+      if (!elem.dropDownFields || elem.dropDownFields.length === 0) {
+        if (elem.depExpressionLogic && elem.depExpressionLogic.trim() !== "") {
+          try {
+            console.log("My grif data in dropdown : ", updatedGridDataTest);
+            console.log("my find com in true : ", findSQL);
+            let sql = await findSQL(
+              elem.depExpressionLogic,
+              elem,
+              updatedGridDataTest
+            );
+            console.log("Generated SQL:", sql);
+            if (sql) {
+              let sqlRes = await getQueryResult(sql);
+              if (sqlRes) {
+                elem.dropDownFields = sqlRes;
+                setGridDataTest([...updatedGridDataTest]); // Update grid data
+              }
+            }
+          } catch (error) {
+            console.error("Error fetching dropdown options:", error);
+          }
+        }
+      }
+    }
+    fetchDropdownOptions();
+  }, []);
+
   return (
     <div style={{ marginBottom: "1rem" }}>
       <label>
-        {/* {elem.aliasId}{" "} */}
-        {elem.requiredfield && <span style={{ color: "red" }}>*</span>}{" "}
-        {/* Show asterisk if required */}
+        {elem.requiredfield && <span style={{ color: "red" }}>*</span>}
       </label>
       <PrimeReactDropdown
         value={elem.value || ""}
         placeholder="Select One"
         onChange={onCellValueChange}
         required={elem.requiredfield}
-        options={elem?.dropDownFields}
+        options={elem.dropDownFields || []}
         optionLabel="itemLabel"
         optionValue="itemValue"
         disabled={elem.disabled}
         filter
-        focusOnHover={false}
         showClear
-        // className={error ? "error-dropdown" : ""}
-        invalid={
-          error &&
-          (elem.value === null || elem.value === undefined || elem.value === "")
-        }
+        invalid={error && !elem.value}
       />
-      {error &&
-        (elem.value === null ||
-          elem.value === undefined ||
-          elem.value === "") && (
-          <small style={{ color: "red" }}>{helperText}</small>
-        )}{" "}
-      {/* Show helper text if there's an error */}
+      {error && !elem.value && (
+        <small style={{ color: "red" }}>{helperText}</small>
+      )}
     </div>
   );
 }

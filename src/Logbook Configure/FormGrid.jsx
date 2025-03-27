@@ -891,10 +891,10 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                         <span
                           style={{ fontWeight: 500, fontSize: "0.87rem" }}
                           onMouseOver={() => {
-                            console.log(
-                              "My SheetDetails need : ",
-                              sheetDetails
-                            );
+                            // console.log(
+                            //   "My SheetDetails need : ",
+                            //   sheetDetails
+                            // );
 
                             const filteredArray = [];
                             const selectedCells = new Set();
@@ -913,10 +913,10 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                               });
                             });
 
-                            console.log(
-                              "Selected Cell on toggle : ",
-                              selectedCells
-                            );
+                            // console.log(
+                            //   "Selected Cell on toggle : ",
+                            //   selectedCells
+                            // );
 
                             // Update the state with the updated selectedCells set
                             // setSelectedCells(new Set(selectedCells));

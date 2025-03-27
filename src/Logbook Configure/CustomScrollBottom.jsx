@@ -30,10 +30,10 @@ export default function CustomScrollBottom() {
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{
-            duration: .7,
+            duration: 0.7,
             ease: "easeOut",
           }}
-          style={{ display: "flex", justifyContent: "flex-end" }}
+          style={{ display: "flex", justifyContent: "flex-end", zIndex: 5 }}
         >
           <IconButton
             sx={{

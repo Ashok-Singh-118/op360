@@ -1,54 +1,58 @@
 import React from "react";
-import { utils, writeFile } from "xlsx";
+import ExcelJS from "exceljs";
+import { saveAs } from "file-saver";
 import { Button } from "primereact/button";
 
-const ExcelDownloader = ({ data }) => {
-  const handleDownload = () => {
-    const maxRows = Math.max(
-      ...data.map((row) =>
-        row.cellInfo.reduce((acc, cell) => Math.max(acc, cell.rowNum), 0)
-      )
-    );
-    const maxCols = Math.max(
-      ...data.map((row) =>
-        row.cellInfo.reduce(
-          (acc, cell) => Math.max(acc, cell.colNum + (cell.colSpan || 1) - 1),
-          0
-        )
-      )
-    );
+const ExcelDownloader = ({ data, selectedSheet }) => {
+  console.log("Excel Sheet : ", selectedSheet);
 
-    const sheetData = Array.from({ length: maxRows }, () =>
-      new Array(maxCols).fill("")
-    );
+  const handleDownload = async () => {
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet("Sheet1");
+
     const mergedCells = [];
 
     data.forEach((row) => {
       row.cellInfo.forEach((cell) => {
-        const rowIndex = cell.rowNum - 1;
-        let colIndex = cell.colNum - 1;
+        const rowIndex = cell.rowNum;
+        const colIndex = cell.colNum;
 
-        while (sheetData[rowIndex][colIndex] !== "") colIndex++;
-        sheetData[rowIndex][colIndex] = cell.aliasId || "";
+        // Set cell value
+        const excelCell = worksheet.getCell(rowIndex, colIndex);
+        excelCell.value = cell.aliasId || "";
 
+        // Apply background color for editable cells
+        if (cell.editable) {
+          excelCell.fill = {
+            type: "pattern",
+            pattern: "solid",
+            fgColor: { argb: "FFFF00" }, // Yellow background
+          };
+        }
+
+        // Merge cells if necessary
         if (cell.colSpan > 1 || cell.rowSpan > 1) {
           mergedCells.push({
-            s: { r: rowIndex, c: colIndex },
-            e: {
-              r: rowIndex + (cell.rowSpan || 1) - 1,
-              c: colIndex + (cell.colSpan || 1) - 1,
-            },
+            sRow: rowIndex,
+            eRow: rowIndex + (cell.rowSpan || 1) - 1,
+            sCol: colIndex,
+            eCol: colIndex + (cell.colSpan || 1) - 1,
           });
         }
       });
     });
 
-    const worksheet = utils.aoa_to_sheet(sheetData);
-    worksheet["!merges"] = mergedCells;
+    // Apply merged cells
+    mergedCells.forEach(({ sRow, eRow, sCol, eCol }) => {
+      worksheet.mergeCells(sRow, sCol, eRow, eCol);
+    });
 
-    const workbook = utils.book_new();
-    utils.book_append_sheet(workbook, worksheet, "Sheet1");
-    writeFile(workbook, "SheetDetails.xlsx");
+    // Generate and download the file
+    const buffer = await workbook.xlsx.writeBuffer();
+    saveAs(
+      new Blob([buffer], { type: "application/octet-stream" }),
+      `${selectedSheet}.xlsx`
+    );
   };
 
   return (
