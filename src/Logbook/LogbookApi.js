@@ -46,7 +46,7 @@ export const getAllActiveFormInfo = async () => {
   try {
     // Get the tenant ID using the helper function
     const tenantId = getTenantID();
-
+    console.log(`${process.env.REACT_APP_LOGBOOK}/logbook/activeforminfo/${tenantId}`)
     // Make an API request to get active form information for the given tenant
     const response = await axios.get(
       `${process.env.REACT_APP_LOGBOOK}/logbook/activeforminfo/${tenantId}`, // API endpoint for active forms

@@ -143,7 +143,7 @@ export default function ActivityDetailTable({
     const activeForms = await getAllActiveFormInfo(); //Fetches all active forms
     let version = 0;
     activeForms.map((obj) => {
-      if (obj.formName === row.logbook) version = obj.versionNumber;
+      if (obj.formName.trim().toLowerCase() === row.logbook.trim().toLowerCase()) version = obj.versionNumber;
     }); //Find the version of the logbook associated with the current activity
     const logbooktransaction = await getAllTransactions(
       row.jobid,
@@ -336,9 +336,15 @@ export default function ActivityDetailTable({
       console.log("Inside required")
       const activeForms = await getAllActiveFormInfo(); //Fetches all active forms
       let version = 0;
+      console.log("Formname for logbook",data.logbook)
+        
       activeForms.map((obj) => {
-        if (obj.formName === data.logbook) version = obj.versionNumber;
+        
+      console.log("Formname for job:",obj.formName)
+        if (obj.formName.trim().toLowerCase() === data.logbook.trim().toLowerCase()){ version = obj.versionNumber;
+        console.log("Found logbook:",data.logbook)}
       }); //Find the version of the logbook associated with the current activity
+      console.log("Prior to fetching getAllCellInfoAndVersion VERSION NUMBER:",version)
       const celldetails=await getAllCellInfoByFormNameAndVersion(data.logbook,version)
       const logbooktransaction = await getAllTransactions(
         data.jobid,
@@ -346,9 +352,12 @@ export default function ActivityDetailTable({
         data.logbook,
         version
       );
+      console.log("prior to required unfilled")
       const requiredUnfilled =(celldetails.some((cell)=>cell.cellData.some((cellDataObj)=>cellDataObj.requiredfield===true)))&&(logbooktransaction[0]?.logbookData===undefined||logbooktransaction[0]?.logbookData===null|| Object.values(
         logbooktransaction[0]?.logbookData
       )?.some((obj) => obj?.requiredfield === true && !obj?.value?.length>0));
+      console.log("Required unfilled")
+
       if (requiredUnfilled) {
         setOpenSnackbar(true);
         setSnackContent({
