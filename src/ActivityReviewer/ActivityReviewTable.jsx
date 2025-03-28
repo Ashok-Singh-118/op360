@@ -218,7 +218,7 @@ export default function ActivityReviewTable({
     const activeForms = await getAllActiveFormInfo(); //fetches all active forms
     let version = 0;
     activeForms.map((obj) => {
-      if (obj.formName === activity.logbook) version = obj.versionNumber;
+      if (obj.formName.trim().toLowerCase() === activity.logbook.trim().toLowerCase()) version = obj.versionNumber;
     }); //finds the version of current  logbook form
 
     const logbooktransaction = await getAllTransactions(
