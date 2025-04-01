@@ -4292,6 +4292,7 @@ function LogbookForm({ logData }) {
           const attachmentTransactionData = await getAttachmentsByTransactionId(
             transactionDataCheck?.transactionId
           );
+
           setTransactionData(transactionDataCheck);
 
           console.log("Current Form Details : ", data, formName, versionNumber);

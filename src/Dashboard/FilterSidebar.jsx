@@ -364,18 +364,21 @@ export default function Dashboard() {
           {/* Buttons for selecting the view type */}
           <div style={{ display: "flex", justifyContent: "space-around" }}>
             <Button
+              severity={isCardClick ? "Primary" : "secondary"}
               style={{ padding: "0.5rem 1rem", fontSize: "0.8rem" }}
               onClick={handleCardClick} // Call handleCardClick on button click
             >
               Card
             </Button>
             <Button
+              severity={isTimelineClick ? "Primary" : "secondary"}
               style={{ padding: "0.5rem 1rem", fontSize: "0.8rem" }}
               onClick={handleTimelineClick} // Call handleTimelineClick on button click
             >
               Timeline
             </Button>
             <Button
+              severity={isTabularClick ? "Primary" : "secondary"}
               style={{ padding: "0.5rem 1rem", fontSize: "0.8rem" }}
               onClick={handleTabularClick} // Call handleTabularClick on button click
             >
@@ -408,7 +411,7 @@ export default function Dashboard() {
             <br />
 
             {/* Logbook selection dropdown */}
-            <div className="p-field">
+            {/* <div className="p-field">
               <label htmlFor="logbook-multiselect" className="p-d-block">
                 Select Logbook
               </label>
@@ -433,7 +436,8 @@ export default function Dashboard() {
                 //   </div>
                 // )}
               ></MultiSelect>
-            </div>
+            </div> */}
+
             {/* <FormControl fullWidth size="small">
               <InputLabel id="logbook-label">Select Logbook</InputLabel>
               <Select
@@ -517,7 +521,7 @@ export default function Dashboard() {
                 ))}
               </Select>
             </FormControl> */}
-            <div className="p-field">
+            {/* <div className="p-field">
               <label htmlFor="asset-multiselect" className="p-d-block">
                 Select Asset
               </label>
@@ -550,12 +554,12 @@ export default function Dashboard() {
           />
           <label>Select All</label>
         </div> */}
-              </MultiSelect>
-            </div>
+            {/* </MultiSelect> */}
+            {/* </div> */}
             <br />
             <br />
             {/* Submit button to apply filters */}
-            <Button
+            {/* <Button
               size="small"
               label="Submit"
               style={{ padding: "0.5rem 0.7rem", fontSize: "0.8rem" }}
@@ -566,7 +570,7 @@ export default function Dashboard() {
                 />
               }
               onClick={handleSubmit} // Call handleSubmit on click
-            />
+            /> */}
           </div>
         </div>
       </Sidebar>
