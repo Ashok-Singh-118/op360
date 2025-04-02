@@ -58,7 +58,8 @@ import { useLocation, useNavigate } from "react-router-dom"; // Hooks for routin
 import { updateJobStatus } from "../ActivityReviewer/ActivityReviewerAPI"; // Function to update the status of a job
 import {
   getAllActiveFormInfo, getAllCellInfoByFormNameAndVersion, // Function to retrieve all active form information
-  getAllTransactions, // Function to retrieve all transactions
+  getAllTransactions,
+  getAttachmentsByTransactionId, // Function to retrieve all transactions
 } from "../Logbook/LogbookApi"; // API for logbook-related functions
 // Importing custom components and helper functions
 // import CountDownTimer from "../components/CountdownTimer/CountDownTimer"; // Component for displaying a countdown timer
@@ -327,6 +328,7 @@ export default function ActivityDetailTable({
       }
     });
     console.log("Prior to required:", data?.logbook?.trim())
+    //block to check whether required is present or not
     if (
       
         (foundJob?.task?.activityList[0]?.actvityStatus === "Completed" ||
@@ -352,10 +354,27 @@ export default function ActivityDetailTable({
         data.logbook,
         version
       );
-      console.log("prior to required unfilled")
-      const requiredUnfilled =(celldetails.some((cell)=>cell.cellData.some((cellDataObj)=>cellDataObj.requiredfield===true)))&&(logbooktransaction[0]?.logbookData===undefined||logbooktransaction[0]?.logbookData===null|| Object.values(
+      console.log("prior to required unfilled",logbooktransaction)
+      const transactionAttachment=await getAttachmentsByTransactionId(logbooktransaction[0]?.transactionId)
+      console.log("Transaction attachment:",transactionAttachment)
+      //checks whether the logbook contains required fields
+      const requiredUnfilled =(celldetails.some((cell)=>cell.cellData.some((cellDataObj)=>cellDataObj.requiredfield===true)))&&
+      //if the logbook contains required field then it checks whether the required fields are filled or not 
+      // and whether the value is not Blob_File
+      (logbooktransaction[0]?.logbookData===undefined||logbooktransaction[0]?.logbookData===null|| Object.values(
         logbooktransaction[0]?.logbookData
-      )?.some((obj) => obj?.requiredfield === true && !obj?.value?.length>0));
+      )?.some((obj) => obj?.requiredfield === true && !obj?.value?.length>0&& obj?.value!='Blob_File')||
+      //If the transaction value is Blob_File then check whether the attachment is present or not
+      Object?.keys(logbooktransaction[0]?.logbookData).some((key) => {
+        const obj = logbooktransaction[0]?.logbookData[key];
+        return obj?.requiredfield === true &&
+          (!obj?.value || obj?.value === 'Blob_File') &&
+          transactionAttachment?.some((transactionObj) => 
+            transactionObj.cellId === key && 
+            !transactionObj.fileContent?.length > 0
+          );
+      }));
+      
       console.log("Required unfilled")
 
       if (requiredUnfilled) {
