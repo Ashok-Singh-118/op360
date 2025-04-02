@@ -265,10 +265,15 @@ export default function SelfJobCreation() {
 
   const fetchAllSelfJobs = async () => {
 
-    const allJobsForCurrentUser = await getAllSelfJobs();
-    if (allJobsForCurrentUser) {
-      setAllSelfJobs(allJobsForCurrentUser.filter((job) => job.performer === getCurrentUser()));
+    const allJobs = await getAllSelfJobs();
+    console.log("All Jobs : ", allJobs);
+    if (allJobs) {
+      const currentUserJobs = allJobs.filter((job) => job.performer === getCurrentUser())
+      setAllSelfJobs(currentUserJobs);
+      return currentUserJobs;
     }
+
+
   }
 
 
@@ -514,6 +519,22 @@ export default function SelfJobCreation() {
     setOpenSelectAssetModal(true);
   };
 
+
+  const findLastCreatedJob = (todayAutoJobsForCurrentLogbook) => {
+    return todayAutoJobsForCurrentLogbook.reduce(
+      (latestJob, job) =>
+        job.jobname.trim().toLowerCase() ===
+          currentAutoJobName.trim().toLowerCase() &&
+        (!latestJob ||
+          dayjs(job.activitystarttime).isAfter(
+            dayjs(latestJob.activitystarttime)
+          ))
+          ? job
+          : latestJob,
+      null
+    );
+  };
+
   /**
    * Handles the event of the 'Proceed' button being clicked in the self job creation wizard.
    * It creates an auto job object with the given details, creates a new auto job in the database,
@@ -553,6 +574,33 @@ export default function SelfJobCreation() {
     );
 
     // console.log("New Auto Job Object : ", newAutoJob);
+    //*fetch the lastest SelfJobs for the current user
+    const autoJobsForCurrentUser = await fetchAllSelfJobs();
+    if (autoJobsForCurrentUser) {
+      const todayAutoJobsForCurrentLogbook = getTodaysFilteredSelfJobs(
+        autoJobsForCurrentUser,
+        {
+          formID: currentLogbookInfo.formID,
+          formName: currentLogbookInfo.formName,
+        }
+      );
+      if (todayAutoJobsForCurrentLogbook) {
+      
+       const  jobFound=findLastCreatedJob(todayAutoJobsForCurrentLogbook);
+       if (jobFound) {
+        console.log("Last Job Found:", jobFound);
+        const lastJobName = jobFound.jobname;
+        console.log("Last JobName:", lastJobName);
+      
+        // Replace last number if it exists, otherwise add "- 1"
+        const updatedJobName = lastJobName.replace(/(\d+)$/, (match) => parseInt(match, 10) + 1) || `${lastJobName} - 1`;
+      
+        newAutoJob.jobname = updatedJobName;
+        console.log("New Auto Job Name:", newAutoJob.jobname);
+      }
+      
+      }
+    }
     const success = await createNewAutoJob(newAutoJob);
     // const currentTransactionData = await getAllTransactions(
     //   generateJobId,
@@ -602,6 +650,7 @@ export default function SelfJobCreation() {
       setSnackbarOpen(true);
     }
   };
+  
 
   return (
     <div>
