@@ -177,6 +177,7 @@ export default function CardDataView({ products, header, userType }) {
               >
                 {/* Tooltip to display the activityName on hover */}
                 <MuiTooltip title={activity.activityName} placement="top">
+                  <div style={{display:'flex',maxWidth:"65%",alignItems:"center"}}>
                   <Typography
                     sx={{
                       fontWeight: "600",
@@ -185,10 +186,14 @@ export default function CardDataView({ products, header, userType }) {
                       textOverflow: "ellipsis",
                       whiteSpace: "nowrap",
                       maxWidth: "80%",
+                      //background:"red"
                     }}
                   >
                     {/* Display the activityName in bold and smaller font size */}
-                    {activity.activityName}
+                    
+                     {activity.activityName}  
+                     </Typography>
+                     <div>
                     {/* Check the activity status and conditionally display an icon based on the status */}
                     {activity.actvityStatus === "Started" ? (
                       <i
@@ -232,7 +237,8 @@ export default function CardDataView({ products, header, userType }) {
                     ) : (
                       "" // If no conditions match, display nothing
                     )}
-                  </Typography>
+                  </div>
+                  </div>
                 </MuiTooltip>
 
                 {/* Tooltip to display the activity status (on time, early, late) */}
