@@ -251,7 +251,7 @@ function Login() {
       if (userWiseTenants.length === 1) {
         setTenantDialogOpen(true);
         const tenantId = userWiseTenants[0];
-        setMultipleTenants(userWiseTenants);
+        setMultipleTenants([userWiseTenants[0]]);
         localStorage.removeItem("savedTenant");
         setTenant(tenantId);
         setOneTenantPresent(true);
@@ -356,45 +356,86 @@ function Login() {
     </Dialog>
   );
 
+  // const handleTenantCheck = useCallback(
+  //   debounce(
+  //     // Function to check and handle tenant-related logic, debounced to prevent excessive calls
+  //     async (username) => {
+  //       const savedTenant = localStorage.getItem("savedTenant"); // Retrieve any saved tenant from local storage
+
+  //       const userWiseTenants = await userWiseTenant(username); // Fetch tenants associated with the username
+
+  //       if (userWiseTenants) {
+  //         // If tenants are found
+  //         if (userWiseTenants.length === 0) {
+  //           // No tenants found
+  //           setTenantDialogOpen(true); // Open tenant dialog
+  //           setMultipleTenants([]); // Reset the tenant list
+  //           handleClick(); // Trigger a UI action, such as opening a snackbar
+  //           setSnackbarText(`No Tenant found for Email : ${username}`); // Set error message text
+  //           setsnackbarSeverity("error"); // Set snackbar severity to error
+  //           return; // Exit the function
+  //         } else {
+  //           // Tenants found
+  //           setMultipleTenants(userWiseTenants); // Update the tenant list
+  //           setTenantDialogOpen(true); // Open tenant dialog
+  //         }
+
+  //         if (savedTenant) {
+  //           // If a tenant is already saved
+  //           setTenantDialogOpen(false); // Close tenant dialog
+  //           return; // Exit the function
+  //         }
+  //       } else {
+  //         // If no tenants are found for the username
+  //         handleClick(); // Trigger a UI action, such as opening a snackbar
+  //         setSnackbarText(`No Tenant found for the Email : ${username}`); // Set error message text
+  //         setsnackbarSeverity("error"); // Set snackbar severity to error
+  //       }
+  //     },
+  //     600 // Debounce delay in 600 milliseconds, prevents rapid repeated calls (1000 = 1 second)
+  //   ),
+  //   [] // Dependency array, ensures stable reference for the function
+  // );
+
   const handleTenantCheck = useCallback(
-    debounce(
-      // Function to check and handle tenant-related logic, debounced to prevent excessive calls
-      async (username) => {
-        const savedTenant = localStorage.getItem("savedTenant"); // Retrieve any saved tenant from local storage
+    debounce(async (username) => {
+      const savedTenant = localStorage.getItem("savedTenant");
+      const userWiseTenants = await userWiseTenant(username);
 
-        const userWiseTenants = await userWiseTenant(username); // Fetch tenants associated with the username
-
-        if (userWiseTenants) {
-          // If tenants are found
-          if (userWiseTenants.length === 0) {
-            // No tenants found
-            setTenantDialogOpen(true); // Open tenant dialog
-            setMultipleTenants([]); // Reset the tenant list
-            handleClick(); // Trigger a UI action, such as opening a snackbar
-            setSnackbarText(`No Tenant found for Email : ${username}`); // Set error message text
-            setsnackbarSeverity("error"); // Set snackbar severity to error
-            return; // Exit the function
-          } else {
-            // Tenants found
-            setMultipleTenants(userWiseTenants); // Update the tenant list
-            setTenantDialogOpen(true); // Open tenant dialog
-          }
-
-          if (savedTenant) {
-            // If a tenant is already saved
-            setTenantDialogOpen(false); // Close tenant dialog
-            return; // Exit the function
-          }
+      if (userWiseTenants) {
+        if (userWiseTenants.length === 0) {
+          setTenantDialogOpen(true);
+          setMultipleTenants([]);
+          handleClick();
+          setSnackbarText(`No Tenant found for Email : ${username}`);
+          setsnackbarSeverity("error");
+          return;
         } else {
-          // If no tenants are found for the username
-          handleClick(); // Trigger a UI action, such as opening a snackbar
-          setSnackbarText(`No Tenant found for the Email : ${username}`); // Set error message text
-          setsnackbarSeverity("error"); // Set snackbar severity to error
+          setMultipleTenants(userWiseTenants);
+          setTenantDialogOpen(true);
         }
-      },
-      600 // Debounce delay in 600 milliseconds, prevents rapid repeated calls (1000 = 1 second)
-    ),
-    [] // Dependency array, ensures stable reference for the function
+
+        // If only one tenant is available, select it & save it automatically
+        if (userWiseTenants.length === 1) {
+          const singleTenant = userWiseTenants[0];
+          setTenant(singleTenant);
+          setMultipleTenants([singleTenant]);
+          localStorage.setItem("savedTenant", singleTenant);
+          setTenantDialogOpen(true); // Close the dialog since there's no need for selection
+          return;
+        }
+
+        if (savedTenant) {
+          setTenantDialogOpen(false);
+          return;
+        }
+      } else {
+        handleClick();
+        setSnackbarText(`No Tenant found for the Email : ${username}`);
+        setsnackbarSeverity("error");
+      }
+    }, 600),
+    []
   );
 
   useEffect(() => {
@@ -490,7 +531,6 @@ function Login() {
                     onChange={handleUsernameChange} // Use debounced function on change
                     InputLabelProps={{ shrink: true }}
                   />
-
                   {/* Combined tenant selection dropdown or text field */}
                   {tenantDialogOpen ? (
                     // Display Dropdown when tenantDialogOpen is true
@@ -551,31 +591,6 @@ function Login() {
                           <Typography fontSize={".95rem"} whiteSpace={"nowrap"}>
                             Tenant :{" "}
                           </Typography>
-                          {/* <Chip
-                            label={`${tenant}`}
-                            variant="outlined"
-                            size="small"
-                            sx={{
-                              padding: 0,
-                              margin: 0,
-                              marginLeft: "10px",
-                            }}
-                            onClick={async () => {
-                              await fetchUserWiseTenant();
-                              if (multipleTenants?.length > 0) {
-                                await setTenantDialogOpen(true);
-                              }
-                            }} // Toggle to Dropdown when clicked
-                            // style={{ width: "100%" }} // Full width and margin styling
-                            onDelete={async () => {
-                              localStorage.removeItem("savedTenant");
-                              await fetchUserWiseTenant();
-                              if (multipleTenants?.length > 0) {
-                                await setTenantDialogOpen(true);
-                              }
-                            }} // Action for cross icon click
-                            deleteIcon={<CloseIcon color="red" />} // Cross icon
-                          /> */}
                           <Chip
                             label={tenant}
                             variant="outlined"
@@ -614,8 +629,6 @@ function Login() {
                             }}
                           />
                         </Tooltip>
-                        {/* }
-                            /> */}
                       </>
                     )
                   )}
@@ -684,13 +697,26 @@ function Login() {
                         fetchUserWiseTenant();
                       }
                       // const userTenant = await userWiseTenant(username);
-                      if (tenant && tenant !== null) {
-                        handleLogin(
-                          username,
-                          password,
-                          tenant
-                          // urlParams.get("tenant")
-                        ); // Triggers the login function
+                      if (multipleTenants?.length === 1) {
+                        if (tenant && tenant !== null) {
+                          setTenant(tenant);
+                          handleLogin(
+                            username,
+                            password,
+                            tenant
+                            // urlParams.get("tenant")
+                          ); // Triggers the login function
+                        }
+                      } else {
+                        if (tenant && tenant !== null) {
+                          setTenant(tenant);
+                          handleLogin(
+                            username,
+                            password,
+                            tenant
+                            // urlParams.get("tenant")
+                          ); // Triggers the login function
+                        }
                       }
                     }}
                     //autoFocus
