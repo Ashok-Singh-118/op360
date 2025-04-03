@@ -62,7 +62,7 @@ import {
   getUserDetailsByUserID, // Importing function to fetch user details by user ID
 } from "../UserModuleUpdated/UsermoduleApi"; // Importing user-related API functions from updated User Module
 
-import { createAutoJob, getLocalVariablesForSelfJob, getTodaysFilteredSelfJobs } from "./SelfJobHelper"; // Importing helper functions for creating auto jobs and setting local variables in Self Job
+import { createAutoJob, defaultJobNamePrefix, getLocalVariablesForSelfJob, getTodaysFilteredSelfJobs } from "./SelfJobHelper"; // Importing helper functions for creating auto jobs and setting local variables in Self Job
 import { getCurrentUser } from "../UserModuleUpdated/helper"; // Importing helper function to get the current user
 
 // const Item = styled(Paper)(({ theme }) => ({
@@ -73,7 +73,7 @@ import { getCurrentUser } from "../UserModuleUpdated/helper"; // Importing helpe
 //   color: theme.palette.text.secondary,
 // }));
 import { getActiveLogbooksByAssetId } from '../Logbook Asset/LogbookAssetApi';
-const automatedJobName='SelfJob created with'
+const automatedJobName=defaultJobNamePrefix;
 
 export default function SelfJobCreation() {
   const defaultTheme = createTheme(); // Directly create the theme
@@ -574,7 +574,7 @@ export default function SelfJobCreation() {
     );
 
     // console.log("New Auto Job Object : ", newAutoJob);
-    //*fetch the lastest SelfJobs for the current user
+    //*fetch the lastest SelfJobs for the current user,this is to ensure the running number
     const autoJobsForCurrentUser = await fetchAllSelfJobs();
     if (autoJobsForCurrentUser) {
       const todayAutoJobsForCurrentLogbook = getTodaysFilteredSelfJobs(

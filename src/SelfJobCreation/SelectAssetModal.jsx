@@ -24,7 +24,7 @@ import {
   getPendingJobInfoforLogbook, // Importing API function to fetch pending job info for logbook
 } from "./SelfJobCreationAPI"; // Importing API functions from SelfJobCreationAPI for job-related details
 import { getCurrentUser } from "../UserModuleUpdated/helper";
-import {   getTodaysFilteredSelfJobs } from "./SelfJobHelper";
+import {   defaultJobNamePrefix, getTodaysFilteredSelfJobs } from "./SelfJobHelper";
 
 const style = {
   position: "absolute",
@@ -40,7 +40,7 @@ const style = {
   maxHeight: 900,
 };
 
-const automatedJobName='SelfJob created with'
+const automatedJobName=defaultJobNamePrefix;
 export default function SelectAssetModal({
   openSelectAssetModal,
   setOpenSelectAssetModal,

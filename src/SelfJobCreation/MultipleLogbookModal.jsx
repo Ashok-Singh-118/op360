@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import { Dropdown as PrimeReactDropdown } from "primereact/dropdown";
 import { getPendingJobInfoforLogbook } from "./SelfJobCreationAPI";
-import { getTodaysFilteredSelfJobs } from "./SelfJobHelper";
+import { defaultJobNamePrefix, getTodaysFilteredSelfJobs } from "./SelfJobHelper";
 
 const style = {
   position: "absolute",
@@ -27,7 +27,7 @@ const style = {
   maxHeight: 900,
 };
 
-const automatedJobName='SelfJob created with'
+const automatedJobName=defaultJobNamePrefix;
 /**
  * MultipleLogbookModal is a React component that displays a modal dialog when
  * the user has multiple logbooks associated with the scanned asset. The modal

@@ -140,4 +140,7 @@ export function createAutoJob(
   }
 
 
+  export const defaultJobNamePrefix="SelfJob created with";
+
+
   
