@@ -1,51 +1,37 @@
+import DescriptionIcon from "@mui/icons-material/Description";
+import GroupIcon from "@mui/icons-material/Group";
+import ImageIcon from "@mui/icons-material/Image";
+import PersonIcon from "@mui/icons-material/Person";
 import { Dropdown } from "primereact/dropdown"; // Import Dropdown
 import { FileUpload } from "primereact/fileupload";
-import { Toast } from "primereact/toast";
 import React, { useEffect, useRef, useState } from "react";
-import GroupIcon from "@mui/icons-material/Group";
-import PersonIcon from "@mui/icons-material/Person";
 
-import {
-  Avatar,
-  Chip,
-  CircularProgress,
-  Container,
-  IconButton,
-  Tooltip,
-} from "@mui/material";
+import HomeIcon from "@mui/icons-material/Home"; // Import home icon
+import { Avatar, Container, Tooltip } from "@mui/material";
+import { Flex, Progress } from "antd";
 import axios from "axios";
-import { Panel } from "primereact/panel";
-import FormGrid from "./FormGrid";
-import DocumentForm from "./DocumentForm";
 import { Button } from "primereact/button";
-import { InputTextarea } from "primereact/inputtextarea";
-import PickListDemo from "./PickListDemo";
+import { Dialog } from "primereact/dialog";
+import { Panel } from "primereact/panel";
+import ScrollToTop from "react-scroll-to-top";
+import CustomDialog from "../components/shared/dialog/dialog.component";
+import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
+import { extendTokenExpiration } from "../helper/AuthService";
+import { getAllCellInfoByFormNameAndVersion } from "../Logbook/LogbookApi";
+import LogbookForm from "../Logbook/View/LogbookForm";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
 import {
   getTenantID,
   getUserDetailsByUserID,
 } from "../UserModuleUpdated/UsermoduleApi";
-import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
-import LogbookForm from "../Logbook/View/LogbookForm";
-import { Dialog } from "primereact/dialog";
-import CustomDialog from "../components/shared/dialog/dialog.component";
 import { getFormDetailbyFormName, saveLogbook } from "./ConfigureLogbookAPI";
-import { getAllCellInfoByFormNameAndVersion } from "../Logbook/LogbookApi";
-import PickListAPI from "./PickListAPI";
-import { extendTokenExpiration } from "../helper/AuthService";
-import SwitchButton from "./SwitchButton";
-import HomeIcon from "@mui/icons-material/Home"; // Import home icon
-import LogbookMaster from "./LogbookMaster";
-import SwitchMicButton from "./SwitchMicButton";
-import MicIcon from "@mui/icons-material/Mic";
-import MicOffIcon from "@mui/icons-material/MicOff";
-import MicSwitch from "./MicSwitch";
-import ExcelDownloader from "./ExcelDownloader";
-import ScrollToTop from "react-scroll-to-top";
-import { Affix, Flex, Progress } from "antd";
 import CustomScrollBottom from "./CustomScrollBottom";
-import { Progress as AntProgress } from "antd";
-import { ProgressBar } from "primereact/progressbar";
+import DocumentForm from "./DocumentForm";
+import ExcelDownloader from "./ExcelDownloader";
+import FormGrid from "./FormGrid";
+import LogbookMaster from "./LogbookMaster";
+import PickListDemo from "./PickListDemo";
+import SwitchButton from "./SwitchButton";
 const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   console.log("tableForm : ", tableForm);
   const [isFileUploaded, setIsFileUploaded] = useState(false);
@@ -54,6 +40,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   const [snackbarSeverity, setsnackbarSeverity] = useState("success"); // Severity level for the snackbar (success, error, etc.)
   const [snackbarOpen, setSnackbarOpen] = useState(false); // Boolean to control snackbar visibility
   const [showCreation, setShowCreation] = useState(false); // State to control visibility of creation form
+  const [imageData, setImageData] = useState(null);
 
   const [loadingPercentage, setLoadingPercentage] = useState(0);
 
@@ -69,7 +56,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   const [textAreaValue, setTextAreaValue] = useState("");
   const [logData, setLogData] = useState([]);
   const [existingForm, setExistingForm] = useState(null);
-
+  const [isExcelUpload, setIsExcelUpload] = useState(false);
   const [isViewLogbook, setIsViewLogbook] = useState(false);
   const [verChnageOpen, setVerChnageOpen] = useState(false);
   const [disable, setDisable] = useState(false);
@@ -105,7 +92,23 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     const file = new FormData();
     file.append("file", invfile);
     setExcelLoading(70);
+    let fieldTypes = {};
+    try {
+      const response = await axios.post(
+        "http://192.168.7.34:8000/upload_excel/",
+        file,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
 
+      console.log("Data type Data : ", response.data);
+      fieldTypes = response.data;
+    } catch (error) {
+      console.error("Upload failed:", error);
+    }
     try {
       const response = await axios.post(
         `${process.env.REACT_APP_LOGBOOK}/logbook/uploadExcelFile`,
@@ -119,18 +122,24 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
 
       const sheetList = Object.keys(response.data);
       console.log("Upload Excel Only sheetList : ", sheetList);
+
       if (sheetList.length === 0) {
         console.log("Upload Excel Only");
 
         setExcelLoading(0);
 
-        //     setSheetList([]);
+        // setSheetList([]);
         // setSelectedSheet(null);
         // setSheetDetails([]);
         // setDelOpen(false);
         return;
       }
-      setAllSheet(response.data);
+      const mainSheetData = response?.data;
+      const updatedSheetDetails = updateSheetDetails(mainSheetData, fieldTypes);
+      console.log(updatedSheetDetails);
+      // setAllSheet(response.data);
+      setAllSheet(updatedSheetDetails);
+
       setSheetList(sheetList); // Set the sheet list from response
       console.log("log Response : ", response.data);
       console.log("Keys : ", sheetList);
@@ -138,12 +147,26 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       setTimeout(() => {
         setIsFileUploaded(true);
         setExcelLoading(0);
-      }, 2000);
+      }, 1000);
     } catch (error) {
       console.log(error);
     }
   };
-
+  function updateSheetDetails(sheetDetails, fieldTypes) {
+    for (const sheetKey in sheetDetails) {
+      if (sheetDetails.hasOwnProperty(sheetKey)) {
+        sheetDetails[sheetKey].forEach((form) => {
+          form.cellInfo.forEach((cell) => {
+            if (fieldTypes[sheetKey] && fieldTypes[sheetKey][cell.cellId]) {
+              cell.fieldType = fieldTypes[sheetKey][cell.cellId];
+              cell.editable = true;
+            }
+          });
+        });
+      }
+    }
+    return sheetDetails;
+  }
   useEffect(() => {
     extendTokenExpiration();
     getCellDetailsByFormNameandVersion();
@@ -363,6 +386,38 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       setExistingForm(form);
     }
   };
+  const handleImageUpload = async (event) => {
+    const file = event.files[0];
+
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const response = await fetch("http://localhost:8000/final", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await response.json();
+      console.log("Server Response:", data);
+      const sheetList = Object.keys(data);
+
+      if (sheetList[0] === "error") {
+        console.log("I am Here guys");
+        setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
+        setSnackbarText("No Table Found in the Image"); // Set success message for snackbar
+        setSnackbarOpen(true);
+        return;
+      }
+      setAllSheet(data);
+      setSheetList(sheetList);
+      setIsFileUploaded(true);
+    } catch (error) {
+      console.error("Error uploading file:", error);
+    }
+  };
 
   const handleSave = async () => {
     // console.log('Ashok :',existingForm)
@@ -470,7 +525,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     // console.log("details : ", loggedinuserDetails);
     const formObject = {
       formID: existingForm?.formID || 0,
-      formName: selectedSheet,
+      formName: selectedSheet?.trim(),
       userId: existingForm?.userId || getCurrentUser(),
       saveSQL: textAreaValue,
       tableSQL: logTblQuery,
@@ -512,7 +567,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     // console.log("details : ", loggedinuserDetails);
     const formObject = {
       formID: existingForm?.formID,
-      formName: selectedSheet,
+      formName: selectedSheet?.trim(),
       userId: existingForm?.userId || getCurrentUser(),
       saveSQL: textAreaValue,
       tableSQL: logTblQuery,
@@ -685,7 +740,10 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
             }}
             // onClick={handleViewLogbook} // Uncomment and implement your click handler
           /> */}
-          <ExcelDownloader data={sheetDetails}></ExcelDownloader>
+          <ExcelDownloader
+            selectedSheet={selectedSheet}
+            data={sheetDetails}
+          ></ExcelDownloader>
 
           {(tableForm?.publicAccess === true ||
             (tableForm?.publicAccess === false &&
@@ -725,34 +783,72 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
           {loadingPercentage > 0 && (
             <Progress
               percent={loadingPercentage}
-              strokeColor={{ from: "#0044cc", to: "#00e676" }}
-              size={"small"}
+              strokeColor={{ from: "#0D92F4", to: "#6EC207" }}
+              size={["100%"]}
               status={loadingPercentage === 100 ? "success" : "active"}
             />
           )}
 
           {!isFileUploaded && tableForm === null ? (
             // Show file upload component if no file uploaded
+
             <>
-              <Flex align="center" wrap gap={30}>
-                <FileUpload
-                  name="invoice"
-                  accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                  customUpload={true}
-                  uploadHandler={invoiceUploadHandler}
-                  mode="basic"
-                  auto={true}
-                  chooseLabel="Upload Excel"
-                />
-                {excelLoading > 0 && (
-                  <Progress
-                    type="circle"
-                    size={20}
-                    status={excelLoading === 100 ? "success" : "active"}
-                    percent={excelLoading}
-                  />
-                )}
-              </Flex>
+              <SwitchButton
+                offLabel="Upload Excel "
+                onLabel="Upload Image "
+                isPublicAccess={isExcelUpload}
+                setIsPublicAccess={setIsExcelUpload}
+                OnIcon={ImageIcon}
+                OffIcon={DescriptionIcon}
+              ></SwitchButton>
+              <br></br>
+              {!isExcelUpload ? (
+                <>
+                  <Flex align="center" wrap gap={30}>
+                    <FileUpload
+                      name="invoice"
+                      accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                      customUpload={true}
+                      uploadHandler={invoiceUploadHandler}
+                      mode="advanced"
+                      // auto={true}
+                      chooseLabel="Upload Excel"
+                    />
+
+                    {excelLoading > 0 && (
+                      <Progress
+                        type="circle"
+                        size={20}
+                        status={excelLoading === 100 ? "success" : "active"}
+                        percent={excelLoading}
+                      />
+                    )}
+                  </Flex>
+                </>
+              ) : (
+                <>
+                  <Flex align="center" wrap gap={30}>
+                    <FileUpload
+                      name="file"
+                      accept="image/jpeg, image/png, image/gif"
+                      customUpload={true}
+                      uploadHandler={handleImageUpload}
+                      mode="advanced"
+                      // auto={true}
+                      chooseLabel="Upload Image"
+                    />
+
+                    {excelLoading > 0 && (
+                      <Progress
+                        type="circle"
+                        size={20}
+                        status={excelLoading === 100 ? "success" : "active"}
+                        percent={excelLoading}
+                      />
+                    )}
+                  </Flex>
+                </>
+              )}
             </>
           ) : (
             // Show the main content after file upload
@@ -946,7 +1042,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
               style={{ width: "90%", height: "90%", margin: "auto" }}
               onHide={() => {
                 if (!isViewLogbook) return;
-                setIsViewLogbook(false);
+                setTimeout(() => setIsViewLogbook(false), 2000);
               }}
             >
               <br></br>
