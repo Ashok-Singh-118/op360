@@ -358,42 +358,43 @@ const PickListDemo = ({
         <LocalVariablesTab
           handleLabelClick={handleLabelClick}
         ></LocalVariablesTab>
-
-        <ListBox
-          listStyle={{ height: "398px", width: "300px" }}
-          style={{
-            //maxHeight: "400px", // Set the height to match the ListBox
-            //overflow: "scroll",
-            marginTop: "1rem",
-          }}
-          options={listBoxData} // Use the transformed data
-          filter // Enable filtering
-          filterPlaceholder="Search..."
-          className="ListBoxStyle newlistboxStyleforgap"
-          onChange={(e) => handleLabelClick(e.value)}
-          itemTemplate={(option) => (
-            <div
-              style={{
-                cursor: "pointer",
-                padding: "11px",
-                backgroundColor: "#e0f7fa", // Light blue background
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                borderRadius: "6px", // Rounded corners
-                marginBottom: "1px", // Add spacing between items
-              }}
-            >
-              <span>{option.label}</span>
-              <i
-                className="pi pi-angle-right"
-                style={{ fontSize: "16px" }}
-              ></i>{" "}
-              {/* PrimeReact right arrow icon */}
-            </div>
-          )}
-          //style={{ width: "250px", maxHeight: "400px", overflow: "auto" }} // Set max height and enable scrolling
-        />
+        {depData?.length !== 0 && (
+          <ListBox
+            listStyle={{ height: "398px", width: "300px" }}
+            style={{
+              //maxHeight: "400px", // Set the height to match the ListBox
+              //overflow: "scroll",
+              marginTop: "1rem",
+            }}
+            options={listBoxData} // Use the transformed data
+            filter // Enable filtering
+            filterPlaceholder="Search..."
+            className="ListBoxStyle newlistboxStyleforgap"
+            onChange={(e) => handleLabelClick(e.value)}
+            itemTemplate={(option) => (
+              <div
+                style={{
+                  cursor: "pointer",
+                  padding: "11px",
+                  backgroundColor: "#e0f7fa", // Light blue background
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  borderRadius: "6px", // Rounded corners
+                  marginBottom: "1px", // Add spacing between items
+                }}
+              >
+                <span>{option.label}</span>
+                <i
+                  className="pi pi-angle-right"
+                  style={{ fontSize: "16px" }}
+                ></i>{" "}
+                {/* PrimeReact right arrow icon */}
+              </div>
+            )}
+            //style={{ width: "250px", maxHeight: "400px", overflow: "auto" }} // Set max height and enable scrolling
+          />
+        )}
       </div>
       <Divider layout="vertical" />
       <div style={{ width: "100%" }}>

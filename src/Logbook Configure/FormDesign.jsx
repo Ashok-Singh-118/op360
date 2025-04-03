@@ -1065,17 +1065,17 @@ const FormDesign = ({
                         </div>
                         {buttonType !== "Rest API" && (
                           <div className="p-field">
-                            {
+                            {/* {
                               //cell?.dependent === true &&
-                              depDataList?.length !== 0 && (
-                                <PickListDemo
-                                  depData={depDataList}
-                                  textAreaValue={buttonLogic}
-                                  setTextAreaValue={setButtonLogic}
-                                ></PickListDemo>
-                              )
-                            }
-                            {depDataList?.length === 0 && (
+                              depDataList?.length !== 0 && ( */}
+                            <PickListDemo
+                              depData={depDataList}
+                              textAreaValue={buttonLogic}
+                              setTextAreaValue={setButtonLogic}
+                            ></PickListDemo>
+                            {/* )
+                            } */}
+                            {/* {depDataList?.length === 0 && (
                               <InputTextarea
                                 value={buttonLogic}
                                 onChange={handlebuttonLogicChange}
@@ -1087,7 +1087,7 @@ const FormDesign = ({
                                   boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
                                 }}
                               />
-                            )}
+                            )} */}
                           </div>
                         )}
                         {buttonType === "Rest API" && (
@@ -1168,7 +1168,7 @@ const FormDesign = ({
                           </div>
                         )}
                         <div className="p-field">
-                          {depDataList?.length === 0 && (
+                          {/* {depDataList?.length === 0 && (
                             <InputTextarea
                               value={valueExpression}
                               onChange={handleValueExpressionChange}
@@ -1180,17 +1180,17 @@ const FormDesign = ({
                                 boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
                               }}
                             />
-                          )}
-                          {
+                          )} */}
+                          {/* {
                             //cell?.dependent === true &&
-                            depDataList?.length !== 0 && (
-                              <PickListDemo
-                                depData={depDataList}
-                                textAreaValue={valueExpression}
-                                setTextAreaValue={setValueExpression}
-                              ></PickListDemo>
-                            )
-                          }
+                            depDataList?.length !== 0 && ( */}
+                          <PickListDemo
+                            depData={depDataList}
+                            textAreaValue={valueExpression}
+                            setTextAreaValue={setValueExpression}
+                          ></PickListDemo>
+                          {/* )
+                          } */}
                         </div>
                       </div>
                     </AccordionTab>
@@ -1244,7 +1244,7 @@ const FormDesign = ({
                         </div>
                         {globalCellExpType === "SQL" && (
                           <div className="p-field">
-                            {depDataList?.length === 0 && (
+                            {/* {depDataList?.length === 0 && (
                               <InputTextarea
                                 value={cellUpdateSQL}
                                 onChange={handleCellUpdateSQLChange}
@@ -1256,17 +1256,17 @@ const FormDesign = ({
                                   boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
                                 }}
                               />
-                            )}
-                            {
+                            )} */}
+                            {/* {
                               //cell?.dependent === true &&
-                              depDataList?.length !== 0 && (
-                                <PickListDemo
-                                  depData={depDataList}
-                                  textAreaValue={cellUpdateSQL}
-                                  setTextAreaValue={setCellUpdateSQL}
-                                ></PickListDemo>
-                              )
-                            }
+                              depDataList?.length !== 0 && ( */}
+                            <PickListDemo
+                              depData={depDataList}
+                              textAreaValue={cellUpdateSQL}
+                              setTextAreaValue={setCellUpdateSQL}
+                            ></PickListDemo>
+                            {/* )
+                            } */}
                           </div>
                         )}
                         {globalCellExpType === "Rest API" && (
@@ -1331,7 +1331,7 @@ const FormDesign = ({
                           className="p-button-raised SelectButtonStyle"
                         />
                       </div>
-                      {depDataList?.length === 0 && (
+                      {/* {depDataList?.length === 0 && (
                         <div className="p-field">
                           <InputTextarea
                             value={desableExp}
@@ -1345,18 +1345,18 @@ const FormDesign = ({
                             }}
                           />
                         </div>
-                      )}
-                      {
+                      )} */}
+                      {/* {
                         //cell?.dependent === true &&
-                        depDataList?.length !== 0 && (
-                          <PickListDemo
-                            depData={depDataList}
-                            textAreaValue={desableExp}
-                            setTextAreaValue={setDesableExp}
-                            disabledArea={true}
-                          ></PickListDemo>
-                        )
-                      }
+                        depDataList?.length !== 0 && ( */}
+                      <PickListDemo
+                        depData={depDataList}
+                        textAreaValue={desableExp}
+                        setTextAreaValue={setDesableExp}
+                        disabledArea={true}
+                      ></PickListDemo>
+                      {/* )
+                      } */}
                     </div>
                   </AccordionTab>
                 </Accordion>
@@ -1484,7 +1484,7 @@ const FormDesign = ({
                           ></PickListDemo>
                         )} */}
 
-                        {depDataList?.length === 0 && (
+                        {/* {depDataList?.length === 0 && (
                           <InputTextarea
                             value={pollStartExpressionLogic}
                             onChange={(e) =>
@@ -1501,14 +1501,14 @@ const FormDesign = ({
                         )}
                         {
                           //cell?.dependent === true &&
-                          depDataList?.length !== 0 && (
-                            <PickListDemo
-                              depData={depDataList}
-                              textAreaValue={pollStartExpressionLogic}
-                              setTextAreaValue={setPollStartExpressionLogic}
-                            ></PickListDemo>
-                          )
-                        }
+                          depDataList?.length !== 0 && ( */}
+                        <PickListDemo
+                          depData={depDataList}
+                          textAreaValue={pollStartExpressionLogic}
+                          setTextAreaValue={setPollStartExpressionLogic}
+                        ></PickListDemo>
+                        {/* )
+                        } */}
                       </div>
                     </div>
                   </AccordionTab>
@@ -1539,7 +1539,7 @@ const FormDesign = ({
                         className="card flex justify-content-start"
                         style={{ display: "flex", justifyContent: "flex-end" }}
                       >
-                        <SelectButton
+                        {/* <SelectButton
                           style={{
                             width: "15rem", // Reduced width for a smaller area
                             borderRadius: "4px",
@@ -1553,8 +1553,8 @@ const FormDesign = ({
                       <div className="p-field">
                         {
                           //cell?.dependent === true &&
-                          depDataList?.length === 0 && (
-                            <InputTextarea
+                          depDataList?.length === 0 && ( */}
+                        {/* <InputTextarea
                               value={pollStopExpressionLogic}
                               onChange={(e) =>
                                 setPollStopExpressionLogic(e.target.value)
@@ -1566,20 +1566,20 @@ const FormDesign = ({
                                 border: "1px solid #ddd",
                                 boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
                               }}
-                            />
-                          )
-                        }
+                            /> */}
+                        {/* )
+                        } */}
 
-                        {
+                        {/* {
                           //cell?.dependent === true &&
-                          depDataList?.length !== 0 && (
-                            <PickListDemo
-                              depData={depDataList}
-                              textAreaValue={pollStopExpressionLogic}
-                              setTextAreaValue={setPollStopExpressionLogic}
-                            ></PickListDemo>
-                          )
-                        }
+                          depDataList?.length !== 0 && ( */}
+                        <PickListDemo
+                          depData={depDataList}
+                          textAreaValue={pollStopExpressionLogic}
+                          setTextAreaValue={setPollStopExpressionLogic}
+                        ></PickListDemo>
+                        {/* )
+                        } */}
                       </div>
                     </div>
                   </AccordionTab>
