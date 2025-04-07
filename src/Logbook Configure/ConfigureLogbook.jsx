@@ -32,6 +32,7 @@ import FormGrid from "./FormGrid";
 import LogbookMaster from "./LogbookMaster";
 import PickListDemo from "./PickListDemo";
 import SwitchButton from "./SwitchButton";
+import CustomizedSwitches from "./CustomizedSwitches";
 const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   console.log("tableForm : ", tableForm);
   const [isFileUploaded, setIsFileUploaded] = useState(false);
@@ -793,7 +794,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
             // Show file upload component if no file uploaded
 
             <>
-              <SwitchButton
+              {/* <SwitchButton
                 offLabel="Upload Excel "
                 onLabel="Upload Image "
                 isPublicAccess={isExcelUpload}
@@ -801,6 +802,11 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                 OnIcon={ImageIcon}
                 OffIcon={DescriptionIcon}
               ></SwitchButton>
+              <br></br> <br></br> */}
+              <CustomizedSwitches
+                checked={isExcelUpload}
+                setChecked={setIsExcelUpload}
+              ></CustomizedSwitches>
               <br></br>
               {!isExcelUpload ? (
                 <>
