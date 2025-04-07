@@ -272,6 +272,7 @@ export default function PendingJobsModal({
 
   const pendingJobHeaders = [
     "Job Id",
+    "Job Name",
     "Asset Id",
     "Asset Name",
     "Logbook",
@@ -281,6 +282,7 @@ export default function PendingJobsModal({
   ];
   const pendingJobProps = [
     "jobid",
+    "jobname",
     "assetid",
     "assetname",
     "formname",
@@ -448,11 +450,11 @@ export default function PendingJobsModal({
               {pendingJobHeaders.map((element, index) => (
                 <Fragment key={index}>
                   <Stack direction="row" spacing={4}>
-                    <Stack direction="column" spacing={4} width={"150px"}>
+                    <Stack direction="column" spacing={1} width={"150px"}>
                       <Item>{element}</Item>
                     </Stack>
-                    <Stack direction="column" spacing={4}>
-                      <div style={{ marginTop: "10px" }}>
+                    <Stack direction="column" spacing={2}>
+                      <div>
                         {pendingJobDetailsForSelectedAsset[
                           pendingJobProps[index]
                         ]?.length > 0 ? (
