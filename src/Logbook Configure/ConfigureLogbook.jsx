@@ -95,7 +95,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     let fieldTypes = {};
     try {
       const response = await axios.post(
-        "http://192.168.7.34:8000/upload_excel/",
+        "https://op360.greenware.app:5000/upload_excel/",
         file,
         {
           headers: {
