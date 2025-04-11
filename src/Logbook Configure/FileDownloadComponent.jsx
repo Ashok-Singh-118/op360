@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 
-const FileDownloadComponent = ({ byteArray, fileNamePath }) => {
+const FileDownloadComponent = ({ byteArray, fileNamePath = "download" }) => {
   // console.log("My byte Array for download: ", byteArray);
   const [file, setFile] = useState(null);
+  // console.log("My file ByteArr : ", byteArray);
 
   useEffect(() => {
     if (byteArray) {
