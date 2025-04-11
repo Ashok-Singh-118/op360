@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 
-const FileDownloadComponent = ({ byteArray, fileNamePath = "download" }) => {
+const FileDownloadComponent = ({ byteArray, fileNamePath }) => {
   // console.log("My byte Array for download: ", byteArray);
   const [file, setFile] = useState(null);
   // console.log("My file ByteArr : ", byteArray);
@@ -97,7 +97,7 @@ const FileDownloadComponent = ({ byteArray, fileNamePath = "download" }) => {
 
       // Create a Blob with the correct MIME type
       const blob = new Blob([file], { type: file.type });
-
+      // console.log("first")
       let fileName = file.name; // Declare fileName with 'let' since we might modify it
 
       // Handle extension based on MIME type if the file doesn't already have one
@@ -191,7 +191,7 @@ const FileDownloadComponent = ({ byteArray, fileNamePath = "download" }) => {
             }
           >
             <i className="pi pi-download" style={{ marginRight: "8px" }}></i>{" "}
-            Download File
+            Download
           </button>
         </div>
       ) : (

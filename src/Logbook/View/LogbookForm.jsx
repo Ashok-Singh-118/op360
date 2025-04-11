@@ -5356,7 +5356,13 @@ function LogbookForm({ logData }) {
                       // </Button>
                       <FileDownloadComponent
                         byteArray={elem.fileContent}
-                        fileNamePath={elem.imagePath}
+                        fileNamePath={
+                          elem.imagePath === undefined ||
+                          elem.imagePath === null ||
+                          elem.imagePath === ""
+                            ? "Attachment"
+                            : elem.imagePath
+                        }
                       />
                     )}
                     {/* {File can be replace at the time of the perform} */}
