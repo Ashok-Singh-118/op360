@@ -15,7 +15,11 @@ import SearchIcon from "@mui/icons-material/Search"; // Icon for search function
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import SaveAsIcon from "@mui/icons-material/SaveAs";
 import LinearProgress from "@mui/material/LinearProgress";
-import { deriveInitials, fetchCurrentUser, getCurrentUser } from "../JobPerformer/JobHelper"; // Function to derive initials from a name
+import {
+  deriveInitials,
+  fetchCurrentUser,
+  getCurrentUser,
+} from "../JobPerformer/JobHelper"; // Function to derive initials from a name
 // Importing Material-UI components for building the user interface
 import {
   Avatar,
@@ -57,7 +61,8 @@ import { useLocation, useNavigate } from "react-router-dom"; // Hooks for routin
 // Importing API functions related to job and activity management
 import { updateJobStatus } from "../ActivityReviewer/ActivityReviewerAPI"; // Function to update the status of a job
 import {
-  getAllActiveFormInfo, getAllCellInfoByFormNameAndVersion, // Function to retrieve all active form information
+  getAllActiveFormInfo,
+  getAllCellInfoByFormNameAndVersion, // Function to retrieve all active form information
   getAllTransactions,
   getAttachmentsByTransactionId, // Function to retrieve all transactions
 } from "../Logbook/LogbookApi"; // API for logbook-related functions
@@ -115,7 +120,7 @@ export default function ActivityDetailTable({
   const [modalInfo, setModalInfo] = useState(null); //state to hold modal info
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [snackContent, setSnackContent] = useState(null);
-  const currentuser=fetchCurrentUser()
+  const currentuser = fetchCurrentUser();
   const op = useRef(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -129,7 +134,6 @@ export default function ActivityDetailTable({
       row.activityName?.toLowerCase().includes(filter?.toLowerCase())
   ); //filter table based on the value entered in the filter textfield
 
-  
   /**
    * Function to fetch tenant from session storage
    */
@@ -144,7 +148,10 @@ export default function ActivityDetailTable({
     const activeForms = await getAllActiveFormInfo(); //Fetches all active forms
     let version = 0;
     activeForms.map((obj) => {
-      if (obj.formName.trim().toLowerCase() === row.logbook.trim().toLowerCase()) version = obj.versionNumber;
+      if (
+        obj.formName.trim().toLowerCase() === row.logbook.trim().toLowerCase()
+      )
+        version = obj.versionNumber;
     }); //Find the version of the logbook associated with the current activity
     const logbooktransaction = await getAllTransactions(
       row.jobid,
@@ -168,12 +175,12 @@ export default function ActivityDetailTable({
     const currentPerformerKey = process.env.REACT_APP_CURRENTPERFORMER;
     jobInfo = {
       ...jobInfo,
-      [currentPerformerKey]:currentuser,
+      [currentPerformerKey]: currentuser,
       location: location.pathname,
       groupType: row.performerType,
       approver: row.approver,
     };
-    console.log("Jobinfo:",jobInfo)
+    console.log("Jobinfo:", jobInfo);
     navigate("/workflow/LogbookForm", { state: jobInfo }); //navigate to the logbook page
   }
   const handleFilterChange = (event) => {
@@ -270,7 +277,7 @@ export default function ActivityDetailTable({
 
   //function called when start/stop button is clicked
   const handleStartButtonClick = async (data) => {
-    console.log("Handle start button click")
+    console.log("Handle start button click");
     setDisabled([...isDisabled, data]);
     let startTime =
       data.activityActualstart !== "-" && data.activityActualstart !== null
@@ -327,55 +334,80 @@ export default function ActivityDetailTable({
         }
       }
     });
-    console.log("Prior to required:", data?.logbook?.trim())
+    console.log("Prior to required:", data?.logbook?.trim());
     //block to check whether required is present or not
     if (
-      
-        (foundJob?.task?.activityList[0]?.actvityStatus === "Completed" ||
-        foundJob?.task?.activityList[0]?.actvityStatus === "Sent For Approval")
-        && data?.logbook?.trim().length>0
+      (foundJob?.task?.activityList[0]?.actvityStatus === "Completed" ||
+        foundJob?.task?.activityList[0]?.actvityStatus ===
+          "Sent For Approval") &&
+      data?.logbook?.trim().length > 0
     ) {
-      console.log("Inside required")
+      console.log("Inside required");
       const activeForms = await getAllActiveFormInfo(); //Fetches all active forms
       let version = 0;
-      console.log("Formname for logbook",data.logbook)
-        
+      console.log("Formname for logbook", data.logbook);
+
       activeForms.map((obj) => {
-        
-      console.log("Formname for job:",obj.formName)
-        if (obj.formName.trim().toLowerCase() === data.logbook.trim().toLowerCase()){ version = obj.versionNumber;
-        console.log("Found logbook:",data.logbook)}
+        console.log("Formname for job:", obj.formName);
+        if (
+          obj.formName.trim().toLowerCase() ===
+          data.logbook.trim().toLowerCase()
+        ) {
+          version = obj.versionNumber;
+          console.log("Found logbook:", data.logbook);
+        }
       }); //Find the version of the logbook associated with the current activity
-      console.log("Prior to fetching getAllCellInfoAndVersion VERSION NUMBER:",version)
-      const celldetails=await getAllCellInfoByFormNameAndVersion(data.logbook,version)
+      console.log(
+        "Prior to fetching getAllCellInfoAndVersion VERSION NUMBER:",
+        version
+      );
+      const celldetails = await getAllCellInfoByFormNameAndVersion(
+        data.logbook,
+        version
+      );
       const logbooktransaction = await getAllTransactions(
         data.jobid,
         data.activityId,
         data.logbook,
         version
       );
-      console.log("prior to required unfilled",logbooktransaction)
-      const transactionAttachment=await getAttachmentsByTransactionId(logbooktransaction[0]?.transactionId)
-      console.log("Transaction attachment:",transactionAttachment)
+      console.log("prior to required unfilled", logbooktransaction);
+      const transactionAttachment = await getAttachmentsByTransactionId(
+        logbooktransaction[0]?.transactionId
+      );
+      console.log("Transaction attachment:", transactionAttachment);
       //checks whether the logbook contains required fields
-      const requiredUnfilled =(celldetails.some((cell)=>cell.cellData.some((cellDataObj)=>cellDataObj.requiredfield===true)))&&
-      //if the logbook contains required field then it checks whether the required fields are filled or not 
-      // and whether the value is not Blob_File
-      (logbooktransaction[0]?.logbookData===undefined||logbooktransaction[0]?.logbookData===null|| Object.values(
-        logbooktransaction[0]?.logbookData
-      )?.some((obj) => obj?.requiredfield === true && !obj?.value?.length>0&& obj?.value!='Blob_File')||
-      //If the transaction value is Blob_File then check whether the attachment is present or not
-      Object?.keys(logbooktransaction[0]?.logbookData).some((key) => {
-        const obj = logbooktransaction[0]?.logbookData[key];
-        return obj?.requiredfield === true &&
-          (!obj?.value || obj?.value === 'Blob_File') &&
-          transactionAttachment?.some((transactionObj) => 
-            transactionObj.cellId === key && 
-            !transactionObj.fileContent?.length > 0
-          );
-      }));
-      
-      console.log("Required unfilled")
+      const requiredUnfilled =
+        celldetails.some((cell) =>
+          cell.cellData.some(
+            (cellDataObj) => cellDataObj.requiredfield === true
+          )
+        ) &&
+        //if the logbook contains required field then it checks whether the required fields are filled or not
+        // and whether the value is not Blob_File
+        (logbooktransaction[0]?.logbookData === undefined ||
+          logbooktransaction[0]?.logbookData === null ||
+          Object.values(logbooktransaction[0]?.logbookData)?.some(
+            (obj) =>
+              obj?.requiredfield === true &&
+              !obj?.value?.length > 0 &&
+              obj?.value != "Blob_File"
+          ) ||
+          //If the transaction value is Blob_File then check whether the attachment is present or not
+          Object?.keys(logbooktransaction[0]?.logbookData).some((key) => {
+            const obj = logbooktransaction[0]?.logbookData[key];
+            return (
+              obj?.requiredfield === true &&
+              (!obj?.value || obj?.value === "Blob_File") &&
+              transactionAttachment?.some(
+                (transactionObj) =>
+                  transactionObj.cellId === key &&
+                  !transactionObj.fileContent?.length > 0
+              )
+            );
+          }));
+
+      console.log("Required unfilled");
 
       if (requiredUnfilled) {
         setOpenSnackbar(true);
@@ -390,7 +422,7 @@ export default function ActivityDetailTable({
     setFileContent(null); //reset the filecontent
 
     const response = await updateJobAndActivity(foundJob); //function to update job and activity  details in database
-    console.log("Job id:",foundJob.jobID)
+    console.log("Job id:", foundJob.jobID);
     await updateJobStatus(foundJob.jobID); //function to update job status
     //Next block of code to mail activity reviewer
     if (
@@ -415,7 +447,7 @@ export default function ActivityDetailTable({
     setRenderTrigger((renderTrigger) => renderTrigger + 1);
     // })
     // })
-    console.log("Start end")
+    console.log("Start end");
   };
 
   /**
@@ -771,11 +803,7 @@ export default function ActivityDetailTable({
                   className="MuiDatatableTableHeader"
                 >
                   <Tooltip
-                    title={
-                      isMobile || isTab
-                        ? "Schedule Start vs Stop"
-                        : ""
-                    }
+                    title={isMobile || isTab ? "Schedule Start vs Stop" : ""}
                     placement="top"
                   >
                     <Typography
@@ -815,9 +843,7 @@ export default function ActivityDetailTable({
                   className="MuiDatatableTableHeader"
                 >
                   <Tooltip
-                    title={
-                      isMobile || isTab ? " Actual Start vs Stop" : ""
-                    }
+                    title={isMobile || isTab ? " Actual Start vs Stop" : ""}
                     placement="top"
                   >
                     <Typography
@@ -887,13 +913,23 @@ export default function ActivityDetailTable({
                             justifyContent: "center",
                           }}
                         >
-                          <Tooltip title={row.jobid} placement="right">
+                          <Tooltip
+                            title={
+                              <>
+                                Job Name: {row.jobname} <br />
+                                Job ID: {row.jobid}
+                              </>
+                            }
+                            placement="right"
+                          >
                             <Typography
                               sx={{
                                 fontSize: "0.85rem",
                                 fontWeight: "600",
                                 whiteSpace: "pre-line",
                                 maxWidth: "9rem",
+                                textOverflow: "ellipsis",
+                                overflow: "hidden",
                               }}
                             >
                               {row.jobname}
@@ -915,11 +951,10 @@ export default function ActivityDetailTable({
                           }}
                         >
                           <Tooltip title={row.logbook} placement="right">
-                          {row.activityStatus === "Started" &&
-                          row.logbook !== undefined &&
-                          row.logbook !== null &&
-                          row.logbook !== "" ? ( //activate logbook only when activity is started and logbook is not empty
-                            
+                            {row.activityStatus === "Started" &&
+                            row.logbook !== undefined &&
+                            row.logbook !== null &&
+                            row.logbook !== "" ? ( //activate logbook only when activity is started and logbook is not empty
                               <Chip
                                 size="small"
                                 color="info"
@@ -928,12 +963,9 @@ export default function ActivityDetailTable({
                                   handleLinkClick(row); //function to show logbook
                                 }}
                               />
-                            
-                          ) : (
-                            
+                            ) : (
                               <Chip size="small" label={row.activityName} />
-                            
-                          )}
+                            )}
                           </Tooltip>
                           {row.enforce === true && (
                             <Tooltip title="Enforced" placement="right">
@@ -944,31 +976,31 @@ export default function ActivityDetailTable({
                         </div>
                       </TableCell>
                       <TableCell align="center">
-                      <Tooltip placement="top" title={row.approver}>
-                        <Badge
-                          sx={{
-                            "& .MuiBadge-badge": {
-                              backgroundColor: "#9c27b0",
-                            },
-                          }}
-                          overlap="circular"
-                        >
-                          <Avatar
-                            //sizes={10}
+                        <Tooltip placement="top" title={row.approver}>
+                          <Badge
                             sx={{
-                              bgcolor: "#9c27b0",
-                              fontSize: "0.90rem",
-                              width: "35px",
-                              height: "35px",
+                              "& .MuiBadge-badge": {
+                                backgroundColor: "#9c27b0",
+                              },
                             }}
+                            overlap="circular"
                           >
-                            {
-                              deriveInitials(row.approver) //function to derive initials of the approver
-                            }
-                          </Avatar>
-                        </Badge>
-                      </Tooltip>
-                    </TableCell>
+                            <Avatar
+                              //sizes={10}
+                              sx={{
+                                bgcolor: "#9c27b0",
+                                fontSize: "0.90rem",
+                                width: "35px",
+                                height: "35px",
+                              }}
+                            >
+                              {
+                                deriveInitials(row.approver) //function to derive initials of the approver
+                              }
+                            </Avatar>
+                          </Badge>
+                        </Tooltip>
+                      </TableCell>
                       <TableCell
                         align="center"
                         className="MuiDatatableBodyPadding"
@@ -1013,8 +1045,7 @@ export default function ActivityDetailTable({
                           ></Chip>
                         }
                       </TableCell>
-                      
-                    
+
                       {/* table cell to show actual start and end time */}
                       <TableCell
                         align="center"
@@ -1023,10 +1054,16 @@ export default function ActivityDetailTable({
                         {
                           <>
                             <p style={{ margin: "0 0 4px 0", padding: 0 }}>
-                              {row.activityActualstart===null||row.activityActualstart===undefined?'-':formatDatetime(row.activityActualstart)}
+                              {row.activityActualstart === null ||
+                              row.activityActualstart === undefined
+                                ? "-"
+                                : formatDatetime(row.activityActualstart)}
                             </p>
                             <p style={{ margin: 0, padding: 0 }}>
-                              {row.activityActualend===null||row.activityActualend===undefined?'-':formatDatetime(row.activityActualend)}
+                              {row.activityActualend === null ||
+                              row.activityActualend === undefined
+                                ? "-"
+                                : formatDatetime(row.activityActualend)}
                             </p>
                           </>
                         }
@@ -1165,9 +1202,10 @@ export default function ActivityDetailTable({
                               row.activityStatus === "Sent For Approval" || //disable button if activity is sent for approval
                               row.activityStatus === "Review Started" || //disable button if activity is getting reviewed
                               row.activityStatus === "Completed" || //disable button if activity is approved
-                              (!row.enforceStart && (row.expectedStartTimeForBuffer &&  
+                              (!row.enforceStart &&
+                                row.expectedStartTimeForBuffer &&
                                 row.expectedStartTimeForBuffer?.getTime() >
-                                  new Date().getTime())) || //disable button during buffer time
+                                  new Date().getTime()) || //disable button during buffer time
                               (row.enforceStart &&
                                 new Date(row.scheduledStartTime).getTime() >
                                   new Date().getTime())
@@ -1192,14 +1230,22 @@ export default function ActivityDetailTable({
                     </TableRow>
                   )
               )}
-              {console.log("Upcoming activities:",expectedUpcomingActivities)}
+              {console.log("Upcoming activities:", expectedUpcomingActivities)}
               {/* Upcoming activities which are expected*/}
               {expectedUpcomingActivities &&
                 expectedUpcomingActivities.length > 0 &&
                 expectedUpcomingActivities.map((row, index) => (
                   <TableRow key={index}>
                     <TableCell align="center">
-                      <Tooltip title={row.jobid} placement="right">
+                      <Tooltip
+                        title={
+                          <>
+                            Job Name: {row.jobname} <br />
+                            Job ID: {row.jobId}
+                          </>
+                        }
+                        placement="right"
+                      >
                         <Typography
                           sx={{
                             fontSize: "0.85rem",
