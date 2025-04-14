@@ -157,7 +157,13 @@ function Dropdown({
         {elem.requiredfield && <span style={{ color: "red" }}>*</span>}
       </label>
       <PrimeReactDropdown
-        value={elem.value || ""}
+        // value={elem.value || ""}
+        value={
+          (elem.dropDownFields || []).find(
+            (option) =>
+              option.itemValue?.toLowerCase?.() === elem.value?.toLowerCase?.()
+          )?.itemValue || ""
+        }
         placeholder="Select One"
         onChange={onCellValueChange}
         required={elem.requiredfield}

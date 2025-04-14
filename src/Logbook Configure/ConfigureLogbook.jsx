@@ -161,6 +161,9 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
             if (fieldTypes[sheetKey] && fieldTypes[sheetKey][cell.cellId]) {
               cell.fieldType = fieldTypes[sheetKey][cell.cellId];
               cell.editable = true;
+              if (fieldTypes[sheetKey][cell.cellId] === "DateTime") {
+                cell.datePattern = "dd/MM/yyyy hh:mm";
+              }
             }
           });
         });
