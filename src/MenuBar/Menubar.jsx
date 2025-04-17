@@ -1045,7 +1045,7 @@ export default function MiniDrawer({ children }) {
 
             {/* Fixed section at the bottom of the drawer */}
             <div
-              className="fixedSection dfgsdfgd"
+              className="fixedSection"
               style={{
                 position: "sticky",
                 bottom: "0",
@@ -1142,7 +1142,9 @@ export default function MiniDrawer({ children }) {
                     vertical: "center",
                     horizontal: "left",
                   }}
-                  sx={{ marginTop: "0rem",marginLeft:"1rem", boxShadow: 0 }}
+                  
+                  sx={{ marginTop: "1rem", boxShadow: 0 }}
+
                 >
                   {renderUserAndAdmin()}
                 </Popover>
