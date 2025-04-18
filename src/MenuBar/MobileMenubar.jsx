@@ -51,6 +51,7 @@ import { fetchJobs } from "../JobPerformer/JobPerformerAPI"; // Import function 
 import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI"; // Import function for fetching jobs to review
 import { getTenantID,getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi"; // Import function for fetching user details by user ID
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { EventSourcePolyfill } from "event-source-polyfill";
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Get tenant ID from environment variables
 const REACT_APP_USERID = process.env.REACT_APP_USERID; // Get user ID from environment variables
 
@@ -135,25 +136,18 @@ export default function PersistentDrawerLeft() {
   const [menuShow, setMenuShow] = React.useState(true); //state to show menu in expanded mode
   const [newCurrentUser, setnewCurrentUser] = React.useState(""); //state to show current user
   const [logbookReports, setLogbookReports] = React.useState(null); //state to hold all logbook reports of the current user
-  const [allReportsLength, setAllReportsLength] = React.useState(0); //state to hold  the number of logbook reports of the current user
-  const [performerBadge, setPerformerBadge] = React.useState(0); //state to show the number of activities to be performed by the user
-  const [assignerBadge, setAssignerBadge] = React.useState(0); //state to show the number of jobs assigned by the user
-  const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0); //state to show the number of tasks to be reviewed by the user
-  const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0); //state  to show the number of activities to be reviewed by the user
-  const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0); //state to show the number of  jobs to be reviewed by the user
   const [filterValue, setFilterValue] = React.useState(""); //state to filter logbook reports of the current user
   const [anchorEl, setAnchorEl] = React.useState(null);
   const menusWithModification={performer:'/workflow/performer',reports:'/workflow/reports',
         taskReviewer:'/workflow/taskreview',activityReviewer:'/workflow/activityReviewer',jobReviewer:'/workflow/jobreviewer',
         userProfile:'/workflow/userprofile',admin:'/workflow/admin',reportview:'/workflow/reportview?selectedReport='}
-  //constant to hold the menu items with different behaviour
+  const [badgeDetails,setBadgeDetails]=React.useState(null)
+    
+        //constant to hold the menu items with different behaviour
   /*
    * function to set the length of all  reports of the current user
    */
-  const allReportsSize = async () => {
-    const allReports = await allLogbookReportsApi(userid);
-    setAllReportsLength(allReports?.length);
-  };
+ 
 
   const handleAvatarClick = (event) => {
     setAnchorEl(event.currentTarget);
@@ -293,62 +287,16 @@ export default function PersistentDrawerLeft() {
       </Box>
     );
   };
-
-  /*
-   * function to get the number of tasks to be reviewed by the user
-   */
-  const taskreviewcount = async () => {
-    const data = await getAllTaskByTenantId(); //function to fetch all tasks based on tenant
-
-    const filteredTask =
-      data && data.length > 0
-        ? data.filter(
-            (task) =>
-              task.reviewer ===
-                userid &&
-              task.status === "Pending"
-          )
-        : [];
-    //Filter the fetched data based on reviewer
-    const tasksToReviewCount = filteredTask.length; //Find the length of tasks to be reviewed
-
-    setTaskReviewerBadge(tasksToReviewCount); //Set the count into the state
-  };
-
-  /**
-   * Function to find the the number of activities to be
-   * reviewed by the user
-   */
-  const activityreviewercount = async () => {
-    const details = await getActivitiesToReview(userid); //function which returns the jobs whose activities are to be reviewed
-    let actcount = 0;
-    details?.data?.map((job) => {
-      actcount = actcount + job?.task?.activityList?.length;
-    }); //Itereate  over the jobs and find the total number of activities to be reviewed
-
-    setActivityReviewerBadge(actcount);
-  };
-  const jobreviewercount = async () => {
-    const details = await fetchJobsToReview(userid);
-    let jobcount = details?.data?.length;
-
-    setJobReviewerBadge(jobcount);
-  };
   //UseEffects
   React.useEffect(() => {
     //Functions called in useeffects
     fetchData();
-    allReportsSize();
-    fetchActivitiesCount();
-    taskreviewcount();
-    activityreviewercount();
-    jobreviewercount();
+    fetchDataFromSSE()
     fetchUserDetailsByUserId();
   }, []);
   // React.useEffect(() => {
   //   const interval = setInterval(() => {
   //     fetchData();
-  //   allReportsSize();
   //   fetchActivitiesCount();
   //   taskreviewcount();
   //   activityreviewercount()
@@ -357,6 +305,56 @@ export default function PersistentDrawerLeft() {
   //   return () => clearInterval(interval);
   // }, []);
 
+  
+  const fetchGroups = async () => {
+    //Find encrypted current user from session storage and then decrypt it
+    const user = localStorage.getItem(process.env.REACT_APP_USERID);
+    const performer = decryptTokenId(user); //
+    const responsedata = await getUserDetailsByUserID(performer);
+    if (!responsedata) {
+      return null;
+    }
+
+    const responseUserGroupName = responsedata.group; //Find the groups with which the user is associated with
+
+    let groups = "";
+    responseUserGroupName.forEach((group) => {
+      groups += group.groupName + ","; // Concatenate group names with a comma
+    });
+    return groups;
+  };
+  
+    const fetchDataFromSSE = async() => {
+      console.log("fetchDataFromSSE");
+      const groups=await fetchGroups()
+      const eventSource = new EventSourcePolyfill(`${process.env.REACT_APP_USERGROUPS}/menu/stream/${userid}/${groups}/${tenantId}`, {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      });
+    
+      eventSource.onmessage = (event) => {
+        try {
+          const receivedData = JSON.parse(event.data);
+          setBadgeDetails(receivedData)
+          console.log("Received data from SSE: ", receivedData);
+        } catch (err) {
+          console.error("Failed to parse SSE data:", err);
+        }
+      };
+    
+      eventSource.onerror = (err) => {
+        console.error("SSE connection error:", err);
+      };
+    
+      // Clean up on component unmount
+      return () => {
+        console.log("Closing SSE connection.");
+        eventSource.close();
+      };
+    };
+    
   /**
    *
    * Function to fetch user details of current user
@@ -401,19 +399,7 @@ export default function PersistentDrawerLeft() {
     );
     return userGroupList;
   };
-  /**
-   * Function to set the number of activities to be performed by a user
-   */
-  const fetchActivitiesCount = async () => {
-    const performerGrouplist = await fetchUserGroup(); //Fetch the groups with which the user is associated
-    const jobdetails = await fetchJobs(performerGrouplist); //Fetch  the job details based on the user and his/her groups
-
-    let activitycount = 0;
-    jobdetails?.data?.map(
-      (job) => (activitycount = activitycount + job?.task?.activityList?.length)
-    );
-    setPerformerBadge(activitycount);
-  };
+  
   /**
    *
    * Function to set data for the menubar
@@ -542,26 +528,26 @@ export default function PersistentDrawerLeft() {
                     >
                       {/* // Render a FontAwesomeIcon with a badge based on the item label */}
                       {item.path === menusWithModification.performer ? (
-                        <MuiBadge badgeContent={performerBadge} color="info">
+                        <MuiBadge badgeContent={badgeDetails?.activitiesToPerformCount} color="info">
                           <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
                       ) : item.path === menusWithModification.reports ? (
-                        <MuiBadge badgeContent={allReportsLength} color="info">
+                        <MuiBadge badgeContent={badgeDetails?.reportsCount} color="info">
                           <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
                       ) : item.path === menusWithModification.taskReviewer? (
-                        <MuiBadge badgeContent={taskReviewerBadge} color="info">
+                        <MuiBadge badgeContent={badgeDetails?.tasksToReviewCount} color="info">
                           <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
                       ) : item.path === menusWithModification.activityReviewer ? (
                         <MuiBadge
-                          badgeContent={activityReviewerBadge}
+                          badgeContent={badgeDetails?.activitiesToReviewCount}
                           color="info"
                         >
                           <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
                       ) : item.path === menusWithModification.jobReviewer ? (
-                        <MuiBadge badgeContent={jobReviewerBadge} color="info">
+                        <MuiBadge badgeContent={badgeDetails?.jobsToReviewCount} color="info">
                           <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
                       ) : (
@@ -569,99 +555,19 @@ export default function PersistentDrawerLeft() {
                       )}
                     </ListItemIcon>
                   )}
-                  {/* // Render a ListItemText with a custom style */}
-                  <ListItemText
+                   {/* // Render a ListItemText with a custom style */}
+                   <ListItemText
                     primary={
                       // Check if the item label is one of the special cases
-                      item.label === "Performer-notUsed" ? (
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            columnGap: "0.8rem",
-                          }}
-                        >
-                          Performer
-                          <Badge
-                            style={{
-                              minWidth: "1.1rem",
-                              height: "1.1rem",
-                              lineHeight: "1.1rem",
-                            }}
-                            size="normal"
-                            severity="info"
-                            value={performerBadge}
-                          ></Badge>
-                        </div>
-                      ) : item.label === "Job Assign-notUsed" ? (
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            columnGap: "0.8rem",
-                          }}
-                        >
-                          Job Assign
-                          <Badge
-                            style={{
-                              minWidth: "1.1rem",
-                              height: "1.1rem",
-                              lineHeight: "1.1rem",
-                            }}
-                            size="normal "
-                            severity="info"
-                            value={assignerBadge}
-                          ></Badge>
-                        </div>
-                      ) : item.label === "Task Reviewer-notUsed" ? (
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            columnGap: "0.8rem",
-                          }}
-                        >
-                          Task Reviewer
-                          <Badge
-                            style={{
-                              minWidth: "1.1rem",
-                              height: "1.1rem",
-                              lineHeight: "1.1rem",
-                            }}
-                            size="normal"
-                            severity="info"
-                            value={taskReviewerBadge}
-                          ></Badge>
-                        </div>
-                      ) : item.label === "Reports-notUsed" ? (
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            columnGap: "0.8rem",
-                          }}
-                        >
-                          Reports
-                          <Badge
-                            style={{
-                              minWidth: "1.1rem",
-                              height: "1.1rem",
-                              lineHeight: "1.1rem",
-                            }}
-                            size="normal"
-                            severity="info"
-                            value={allReportsLength}
-                          ></Badge>
-                        </div>
-                      ) : (
+                      
                         <Typography sx={{ color: "#ffffffe8" }}>
                           {item.label}
                         </Typography>
-                      )
+                      
                     }
                     sx={{ opacity: open ? 1 : 0 }}
                   />
-                </ListItemButton>
+                  </ListItemButton>
               </Tooltip>
               {/* // Check if the item has child items */}
               {Array.isArray(item.items) ? (
@@ -780,7 +686,7 @@ export default function PersistentDrawerLeft() {
             onClose={handleMenuClose}
             anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
             transformOrigin={{ vertical: "top", horizontal: "right" }}
-            sx={{ marginTop: "0.6rem", boxShadow: 0 }}
+            sx={{ marginTop: "0rem",marginLeft:"1rem", boxShadow: 0 }}
           >
             {renderUserAndAdmin()}
           </Popover>

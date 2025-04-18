@@ -66,6 +66,9 @@ import {
 
 import MobileMenubar from "./MobileMenubar"; // Mobile menubar component
 import GwWhiteLogo from "../Image/GWWhiteLogo.png"; // Importing white logo image
+import SockJS from "sockjs-client";
+import { Client } from "@stomp/stompjs";
+import { EventSourcePolyfill } from "event-source-polyfill";
 
 // Environment variables to fetch tenant ID and user ID from session storage
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Tenant ID from environment variables
@@ -187,20 +190,18 @@ export default function MiniDrawer({ children }) {
   const tenant = localStorage.getItem(REACT_APP_TENANTID); //constant to hold encrypted tenant from session storage
   const tenantId = decryptTokenId(tenant); //decrypt tenant
   const userid = decryptTokenId(user); //decrypt user
+  const token=localStorage.getItem("token")
+    
   const [menuShow, setMenuShow] = React.useState(true); //state to show menu in expanded mode
   const [newCurrentUser, setnewCurrentUser] = React.useState(""); //state to show current user
   const [logbookReports, setLogbookReports] = React.useState(null); //state to hold all logbook reports of the current user
   const [allReportsLength, setAllReportsLength] = React.useState(0); //state to hold  the number of logbook reports of the current user
   const [filter, setFilter] = React.useState(""); //state to filter logbook reports of the current user
-  const [performerBadge, setPerformerBadge] = React.useState(0); //state to show the number of activities to be performed by the user
-  const [assignerBadge, setAssignerBadge] = React.useState(0); //state to show the number of jobs assigned by the user
-  const [taskReviewerBadge, setTaskReviewerBadge] = React.useState(0); //state to show the number of tasks to be reviewed by the user
-  const [activityReviewerBadge, setActivityReviewerBadge] = React.useState(0); //state  to show the number of activities to be reviewed by the user
-  const [jobReviewerBadge, setJobReviewerBadge] = React.useState(0); //state to show the number of  jobs to be reviewed by the user
   const [openMenu, setOpenMenu] = React.useState(false); //state to open menu when user clicks on user name
   const menusWithModification={performer:'/workflow/performer',reports:'/workflow/reports',
       taskReviewer:'/workflow/taskreview',activityReviewer:'/workflow/activityReviewer',jobReviewer:'/workflow/jobreviewer',
       userProfile:'/workflow/userprofile',admin:'/workflow/admin',reportview:'/workflow/reportview?selectedReport='}
+  const [badgeDetails,setBadgeDetails]=React.useState(null)
   
   const handleMenuClick = (event) => {
     setOpenMenu(event.currentTarget); // Opens the menu
@@ -214,27 +215,8 @@ export default function MiniDrawer({ children }) {
   /*
    * function to set the length of all  reports of the current user
    */
-  const allReportsSize = async () => {
-    const allReports = await allLogbookReportsApi(userid);
-    setAllReportsLength(allReports?.length);
-  };
-  /*
-   * function to get the number of tasks to be reviewed by the user
-   */
-  const taskreviewcount = async () => {
-    const data = await getAllTaskByTenantId(); //function to fetch all tasks based on tenant
-
-    const filteredTask =
-      data && data.length > 0
-        ? data.filter(
-            (task) => task.reviewer === userid && task.status === "Pending"
-          )
-        : [];
-    //Filter the fetched data based on reviewer
-    const tasksToReviewCount = filteredTask.length; //Find the length of tasks to be reviewed
-    setTaskReviewerBadge(tasksToReviewCount); //Set the count into the state
-    
-  };
+  
+  
   //Function to check whether page access ids given
   const userHasPageAccess = async (path) => {
     console.log("userHasPageAccess() called ");
@@ -272,37 +254,12 @@ export default function MiniDrawer({ children }) {
   const filteredLogbookreports = logbookReports?.filter((row) => row?.label?.toLowerCase().includes(filter?.toLowerCase())
     ); //filter the rows based on the input value
 
-  /**
-   * Function to find the the number of activities to be
-   * reviewed by the user
-   */
-  const activityreviewercount = async () => {
-    const details = await getActivitiesToReview(userid); //function which returns the jobs whose activities are to be reviewed
-    let actcount = 0;
-    details?.data?.map((job) => {
-      actcount = actcount + job?.task?.activityList?.length;
-    }); //Itereate  over the jobs and find the total number of activities to be reviewed
-
-    setActivityReviewerBadge(actcount);
-   
-  };
-  //Function to fetch number of jobs to review
-  const jobreviewercount = async () => {
-    const details = await fetchJobsToReview(userid);
-    let jobcount = details?.data?.length;
-
-    setJobReviewerBadge(jobcount);
-    
-  };
+  
   //UseEffects
 
   React.useEffect(() => {
     fetchAllMenuInformation();
-    // const interval = setInterval(() => {
-    //   fetchAllMenuInformation();
-    //   console.log('Fetching Menu Information');
-    // }, 5000);
-    // return () => clearInterval(interval);
+    
   }, []);
 
   //Functions
@@ -312,13 +269,8 @@ export default function MiniDrawer({ children }) {
    */
 
   const fetchAllMenuInformation = () => {
+    fetchDataFromSSE()
     fetchData();
-    allReportsSize();
-    fetchActivitiesCount();
-    // fetchJobsCount();
-    taskreviewcount();
-    activityreviewercount();
-    jobreviewercount();
     fetchUserDetailsByUserId();
   };
   /**
@@ -341,8 +293,8 @@ export default function MiniDrawer({ children }) {
       setnewCurrentUser(currentuser); //set username of the current user
     }
   };
-  //Fetch user's group based on current user
-  const fetchUserGroup = async () => {
+
+  const fetchGroups = async () => {
     //Find encrypted current user from session storage and then decrypt it
     const user = localStorage.getItem(process.env.REACT_APP_USERID);
     const performer = decryptTokenId(user); //
@@ -357,30 +309,88 @@ export default function MiniDrawer({ children }) {
     responseUserGroupName.forEach((group) => {
       groups += group.groupName + ","; // Concatenate group names with a comma
     });
-    let userGroupList = performer?.concat(
-      ",",
-
-      groups
-    );
-    return userGroupList;
+    return groups;
   };
-  /**
-   * Function to set the number of activities to be performed by a user
-   */
-  const fetchActivitiesCount = async () => {
-    const performerGrouplist = await fetchUserGroup(); //Fetch the groups with which the user is associated
-    const jobdetails = await fetchJobs(performerGrouplist); //Fetch  the job details based on the user and his/her groups
-
-    let activitycount = 0;
-    jobdetails?.data?.map(
-      (job) => (activitycount = activitycount + job?.task?.activityList?.length)
-    );
-    setPerformerBadge(activitycount);
-  };
+  
   /**
    *
    * Function to set data for the menubar
-   */
+  //  */
+  // const fetchDataFromWebsocket=()=>{
+  //   console.log("Fetch data from websocket")
+  //   const socket = new SockJS('http://localhost:8091/ws');
+  //   const stompClient = new Client({
+  //     webSocketFactory: () => socket,
+  //     // connectHeaders: connectHeaders,
+  //     onConnect: (frame) => {
+        
+  //   stompClientRef.current = stompClient;
+ 
+  //       console.log('Connected: ' + frame);
+  //       stompClient.subscribe('/notifications/receiveBadgeDetails', (message) => {
+  //         setBadgeDetails(JSON.parse(message.body));
+  //         console.log("Badge details:")
+  //         console.log(JSON.parse(message.body))
+  //       });
+        
+  //       handleSendRequest();
+  //     },
+  //     onWebSocketError: (error) => {
+  //       console.error('WebSocket connection error: ' + error);
+  //     },
+  //     onStompError: (frame) => {
+  //       console.error('STOMP error: ' + frame.body);
+  //     },
+  //   });
+  //   stompClient.activate(); 
+  // }
+  // const handleSendRequest = () => {
+  //   console.log("handleSendRequest")
+  //   if (stompClientRef.current && stompClientRef.current.connected ) {
+  //     stompClientRef.current.publish({
+  //       destination: `/websocket/sendRequests`,
+  //       body: JSON.stringify({ tenant:tenantId,
+  //       token:token,
+  //       performer:userid,
+  //       groupList:"Admin," })
+  //     }); // Clear the input after sending the message
+  //     console.log("Send message")
+  //   } else {
+  //     console.error('WebSocket connection is not established or message is empty.');
+  //   }
+  // };
+  
+  const fetchDataFromSSE = async() => {
+    console.log("fetchDataFromSSE");
+    const groups=await fetchGroups()
+    const eventSource = new EventSourcePolyfill(`${process.env.REACT_APP_USERGROUPS}/menu/stream/${userid}/${groups}/${tenantId}`, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+    });
+  
+    eventSource.onmessage = (event) => {
+      try {
+        const receivedData = JSON.parse(event.data);
+        setBadgeDetails(receivedData)
+        console.log("Received data from SSE: ", receivedData);
+      } catch (err) {
+        console.error("Failed to parse SSE data:", err);
+      }
+    };
+  
+    eventSource.onerror = (err) => {
+      console.error("SSE connection error:", err);
+    };
+  
+    // Clean up on component unmount
+    return () => {
+      console.log("Closing SSE connection.");
+      eventSource.close();
+    };
+  };
+  
   const fetchData = async () => {
     try {
       const menuData = await getMenuDetails(); //Function which fetch data for the menubar using api call
@@ -526,35 +536,35 @@ export default function MiniDrawer({ children }) {
                           {/* // Render a FontAwesomeIcon with a badge based on the item label */}
                           {item.path ===menusWithModification.performer? (
                             <MuiBadge
-                              badgeContent={performerBadge}
+                              badgeContent={badgeDetails?.activitiesToPerformCount}
                               color="info"
                             >
                               <FontAwesomeIcon color="white" icon={item.logo} />
                             </MuiBadge>
                           ) : item.path === menusWithModification.reports ? (
                             <MuiBadge
-                              badgeContent={allReportsLength}
+                              badgeContent={badgeDetails?.reportsCount}
                               color="info"
                             >
                               <FontAwesomeIcon color="white" icon={item.logo} />
                             </MuiBadge>
                           ) : item.path === menusWithModification.taskReviewer? (
                             <MuiBadge
-                              badgeContent={taskReviewerBadge}
+                              badgeContent={badgeDetails?.tasksToReviewCount}
                               color="info"
                             >
                               <FontAwesomeIcon color="white" icon={item.logo} />
                             </MuiBadge>
                           ) : item.path === menusWithModification.activityReviewer ? (
                             <MuiBadge
-                              badgeContent={activityReviewerBadge}
+                              badgeContent={badgeDetails?.activitiesToReviewCount}
                               color="info"
                             >
                               <FontAwesomeIcon color="white" icon={item.logo} />
                             </MuiBadge>
                           ) : item.path === menusWithModification.jobReviewer ? (
                             <MuiBadge
-                              badgeContent={jobReviewerBadge}
+                              badgeContent={badgeDetails?.jobsToReviewCount}
                               color="info"
                             >
                               <FontAwesomeIcon color="white" icon={item.logo} />
@@ -1142,7 +1152,6 @@ export default function MiniDrawer({ children }) {
                     vertical: "center",
                     horizontal: "left",
                   }}
-                  
                   sx={{ marginTop: "1rem", boxShadow: 0 }}
 
                 >
