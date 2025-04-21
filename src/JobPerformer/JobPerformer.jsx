@@ -630,12 +630,13 @@ const JobPerformer = () => {
                           // Show jobname as event title and activity name in tooltip
                           eventContent={(inf) => (
                             <Tooltip
-                              title={inf.event.extendedProps.activityname}
+                              title={inf.event.extendedProps.activityname}  style={{cursor:'pointer'}}
                             >
                               {inf.event.extendedProps.jobname}
                             </Tooltip>
                           )}
                           height="68vh"
+                          
                           plugins={[
                             dayGridPlugin, // For month view
                             timeGridPlugin, // For week/day views
