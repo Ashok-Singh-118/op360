@@ -1,10 +1,12 @@
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Typography, Switch, Checkbox, Tooltip } from '@mui/material';
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Typography, Switch, Checkbox, Tooltip, Chip } from '@mui/material';
 import { useState } from 'react';
 import { Fieldset } from 'primereact/fieldset';
 import { Paginator } from 'primereact/paginator';
 import { formatDatetime } from './helper';
 import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord"; 
 import InfoIcon from '@mui/icons-material/Info';
+import ScheduleIcon from '@mui/icons-material/Schedule';
+import { Tooltip as PrimeReactTooltip } from 'primereact/tooltip';
 export default function JobOverview({ activityList: updatedActivityList, setActivityList, setFinalJob, finalJob }) {
     const priorityListColor = {
         Critical: "red",
@@ -41,9 +43,9 @@ export default function JobOverview({ activityList: updatedActivityList, setActi
       style={{ color: priorityListColor[finalJob.priority], height: ".65rem" }} 
     />
     Job Overview
-    <Tooltip title={finalJob.jobName} placement='right'>
-      <InfoIcon fontSize='small' style={{height: ".65rem" ,cursor:"pointer"}}/>
-    </Tooltip>
+    {/* <PrimeReactTooltip data-pr-tooltip={finalJob.jobName} target=".jobNameJobOverview" />
+      <InfoIcon className='jobNameJobOverview' fontSize='small' style={{height: ".65rem" ,cursor:"pointer"}}/> */}
+   
   </div> 
   }
 >
@@ -77,7 +79,7 @@ export default function JobOverview({ activityList: updatedActivityList, setActi
                                     <TableCell align='center'>{activity.groupOrDept?activity.groupOrDeptName : performer ? performer.userName : 'N/A'}</TableCell>
                                     <TableCell align='center'>{formatDatetime(activity.scheduledActivityStartTime)}</TableCell>
                                     <TableCell align='center'>{formatDatetime(activity.scheduledActivityEndTime)}</TableCell>
-                                    <TableCell align='center'>{duration}</TableCell>
+                                    <TableCell align='center'><Chip label={duration} size='small' icon={< ScheduleIcon/>} color='info'/></TableCell>
                                     <TableCell align='center'>
                                         <Switch size='small'
                                             checked={activity.enforceStart}
