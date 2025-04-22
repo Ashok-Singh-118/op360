@@ -3,6 +3,7 @@ import "./SwitchButton.css";
 import MicIcon from "@mui/icons-material/Mic";
 import MicOffIcon from "@mui/icons-material/MicOff";
 import * as SpeechSDK from "microsoft-cognitiveservices-speech-sdk";
+import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 
 const SwitchMicButton = ({
   isPublicAccess = false,
@@ -26,6 +27,9 @@ const SwitchMicButton = ({
   const [isDay, setIsDay] = useState(isPublicAccess);
   const [transcription, setTranscription] = useState("");
   const [interimResult, setInterimResult] = useState("");
+  const [snackbarText, setSnackbarText] = useState("Data saved !"); // Text for the snackbar notification
+  const [snackbarSeverity, setsnackbarSeverity] = useState("success"); // Severity level for the snackbar (success, error, etc.)
+  const [snackbarOpen, setSnackbarOpen] = useState(false); // Boolean to control snackbar visibility
 
   const recognizerRef = useRef(null);
   const socketRef = useRef(null);
@@ -65,7 +69,7 @@ const SwitchMicButton = ({
   };
 
   const startConnectionAndMic = () => {
-    const ws = new WebSocket("wss://op360.greenware.app:5000/ws");
+    const ws = new WebSocket("wss://op360.greenware.app:5090/ws");
     socketRef.current = ws;
 
     ws.onopen = () => {
@@ -80,6 +84,10 @@ const SwitchMicButton = ({
     ws.onerror = (error) => {
       console.error("WebSocket error:", error);
       stopRecognition();
+      setIsDay(false);
+      setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
+      setSnackbarText("Connection Faild !"); // Set success message for snackbar
+      setSnackbarOpen(true);
     };
 
     ws.onclose = () => console.log("WebSocket closed.");
@@ -121,6 +129,62 @@ const SwitchMicButton = ({
         updatedGridDataTest = updatedGridDataTest.map((item) => ({
           ...item,
           cellData: item.cellData.map((cell) => {
+            // if (
+            //   (transformedData.hasOwnProperty(cell.cellId) ||
+            //     transformedData.hasOwnProperty(cell.aliasId)) &&
+            //   cell.editable &&
+            //   cell.fieldType !== "Image" &&
+            //   cell.fieldType !== "Button" &&
+            //   cell.fieldType !== "File" &&
+            //   cell.disabled === false
+            // ) {
+            //   return {
+            //     ...cell,
+            //     value:
+            //       transformedData[cell.cellId] !== undefined
+            //         ? transformedData[cell.cellId]
+            //         : transformedData[cell.aliasId],
+            //   };
+            // }
+            // return cell;
+            // if (
+            //   (transformedData.hasOwnProperty(cell.cellId) ||
+            //     transformedData.hasOwnProperty(cell.aliasId)) &&
+            //   cell.editable &&
+            //   cell.fieldType !== "Image" &&
+            //   cell.fieldType !== "Button" &&
+            //   cell.fieldType !== "File" &&
+            //   cell.disabled === false
+            // ) {
+            //   const updatedValue =
+            //     transformedData[cell.cellId] !== undefined
+            //       ? transformedData[cell.cellId]
+            //       : transformedData[cell.aliasId];
+
+            //   // Case-insensitive check for Dropdown
+            //   if (cell.fieldType === "Dropdown") {
+            //     const isValidDropdownValue = cell.dropDownFields?.some(
+            //       (item) =>
+            //         item.itemValue?.toString().toLowerCase() ===
+            //         updatedValue?.toString().toLowerCase()
+            //     );
+            //     if (!isValidDropdownValue) {
+            //       return cell; // Skip update if not valid
+            //     } else {
+            //       return {
+            //         ...cell,
+            //         value: updatedValue,
+            //       };
+            //     }
+            //   } else {
+            //     return {
+            //       ...cell,
+            //       value: updatedValue,
+            //     };
+            //   }
+            // }
+            // return cell;
+
             if (
               (transformedData.hasOwnProperty(cell.cellId) ||
                 transformedData.hasOwnProperty(cell.aliasId)) &&
@@ -130,12 +194,33 @@ const SwitchMicButton = ({
               cell.fieldType !== "File" &&
               cell.disabled === false
             ) {
+              const rawValue =
+                transformedData[cell.cellId] !== undefined
+                  ? transformedData[cell.cellId]
+                  : transformedData[cell.aliasId];
+
+              // Special handling for Dropdown
+              if (cell.fieldType === "Dropdown") {
+                const matchedOption = cell.dropDownFields?.find(
+                  (item) =>
+                    item.itemValue?.toString().toLowerCase() ===
+                    rawValue?.toString().toLowerCase()
+                );
+
+                if (!matchedOption) {
+                  return cell; // Skip update if no match
+                }
+
+                return {
+                  ...cell,
+                  value: matchedOption.itemValue, // Use the actual dropdown itemValue
+                };
+              }
+
+              // Default case for non-Dropdown
               return {
                 ...cell,
-                value:
-                  transformedData[cell.cellId] !== undefined
-                    ? transformedData[cell.cellId]
-                    : transformedData[cell.aliasId],
+                value: rawValue,
               };
             }
             return cell;
@@ -244,6 +329,14 @@ const SwitchMicButton = ({
           </div>
         </div>
       )}
+      <div>
+        <SnackbarComponent
+          openPopup={snackbarOpen} // State to control snackbar open/close
+          setOpenPopup={setSnackbarOpen} // Function to update snackbar state
+          dialogMessage={snackbarText} // Message to display in the snackbar
+          snackbarSeverity={snackbarSeverity} // Severity level of the snackbar (e.g., success, error)
+        />
+      </div>
     </div>
   );
 };
