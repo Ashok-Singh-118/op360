@@ -25,6 +25,7 @@ import { getSelectedOptionTask } from "../userhome/UserGroupAPI";
 import { adjustForWeekdays, calculateTotalDuration } from "./helper";
 import { getAllGroupId } from "./JobAssignAPI";
 import UserValueTemplate from "./UserValueTemplate";
+import { getAllTaskByTenantId } from "../Task/TaskAPI";
 
 
 
@@ -136,6 +137,14 @@ const JobDetailForModal = ({
     }
   }
 
+  async function fetchAllTaskData() {
+    // console.log("fetchTagList() called");
+        let taskList = await getAllTaskByTenantId();
+        const publishedTasks = taskList.filter(task => task.status.toLowerCase() === "published"); // Filter tasks with status "PUBLISHED"
+    console.log(" Tasks from API : ", taskList);
+    setTaskList(publishedTasks??[]);       
+      }
+
  
  
   /**
@@ -191,6 +200,7 @@ const JobDetailForModal = ({
     fetchDataForAssetGroup();
     // getAllApprover();
     fetchTagList();
+    fetchAllTaskData();
     // setFromdate(new Date())
     // fetchAllUserData();
   }, []);
@@ -228,7 +238,8 @@ const JobDetailForModal = ({
    
 
     const selected_asset = event.target.value;
-    let allAssetGroup_data = await getSelectedOptionTask(event.target.value); //*This particular API is returning all assets so need to filter
+    // let allAssetGroup_data = await getSelectedOptionTask(event.target.value); //*This particular API is returning all assets so need to filter,The API need to be refactored
+    const allAssetGroup_data=taskList;
 // console.log("Asset Data from DB :  ", allAssetGroup_data);
 
     if (event?.target?.value?.toLowerCase() === "all") {//* if all is selected then all the assets will be shown
