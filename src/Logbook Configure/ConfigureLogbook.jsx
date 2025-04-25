@@ -42,7 +42,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   const [snackbarOpen, setSnackbarOpen] = useState(false); // Boolean to control snackbar visibility
   const [showCreation, setShowCreation] = useState(false); // State to control visibility of creation form
   const [imageData, setImageData] = useState(null);
-
+  const fileName = "matser";
   const [loadingPercentage, setLoadingPercentage] = useState(0);
 
   const [sheetList, setSheetList] = useState([]); // State for storing sheet list
@@ -65,26 +65,90 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   const [isPublicAccess, setIsPublicAccess] = useState(false);
   const loggedInUser = getCurrentUser();
   const [excelLoading, setExcelLoading] = useState(0);
+  // const invoiceUploadHandler = ({ files, options }) => {
+  //   const [file] = files;
+
+  //   if (
+  //     !file ||
+  //     ![
+  //       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  //       "application/vnd.ms-excel",
+  //     ].includes(file.type)
+  //   ) {
+  //     alert("File should be an Excel file");
+
+  //     // Reset the file input
+  //     if (options && options.clear) {
+  //       options.clear();
+  //     }
+
+  //     return;
+  //   }
+
+  //   setExcelLoading(50);
+  //   uploadInvoice(file);
+  // };
+
   const invoiceUploadHandler = ({ files, options }) => {
     const [file] = files;
 
-    if (
-      !file ||
-      ![
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "application/vnd.ms-excel",
-      ].includes(file.type)
-    ) {
-      alert("File should be an Excel file");
+    if (!file) return;
 
-      // Reset the file input
+    const isExcel =
+      file.type ===
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
+      file.type === "application/vnd.ms-excel";
+
+    const isJSON = file.type === "application/json";
+
+    if (!isExcel && !isJSON) {
+      alert("Only Excel or JSON files are supported.");
       if (options && options.clear) {
         options.clear();
       }
-
       return;
     }
 
+    // If JSON file, just log it and return
+    if (isJSON) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const jsonData = JSON.parse(e.target.result);
+          console.log(
+            "Uploaded JSON content:",
+            jsonData,
+            Object.keys(jsonData)
+          );
+          // setAllSheet(jsonData);
+          // setSheetList(Object.keys(jsonData));
+          // if (Object.keys(jsonData).length === 1) {
+          //   setSelectedSheet(Object.keys(jsonData)[0]);
+          // }
+
+          // console.log(jsonData[Object.keys(jsonData)[0]]);
+          setSheetDetails(jsonData?.formModel);
+          setSelectedSheet(jsonData?.formName);
+          setDocumentId(jsonData?.documentId);
+          setDepartment(jsonData?.department);
+          setGroup(jsonData?.group);
+          setformatID(jsonData?.formatID);
+          setTextAreaValue(jsonData?.saveSQL);
+          setExcelLoading(100);
+          setIsFileUploaded(true);
+        } catch (err) {
+          console.error("Invalid JSON file:", err);
+        }
+      };
+      reader.readAsText(file);
+
+      if (options && options.clear) {
+        options.clear();
+      }
+      return;
+    }
+
+    // If Excel, continue the upload process
     setExcelLoading(50);
     uploadInvoice(file);
   };
@@ -142,6 +206,9 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       setAllSheet(updatedSheetDetails);
 
       setSheetList(sheetList); // Set the sheet list from response
+      if (sheetList.length === 1) {
+        setSelectedSheet(sheetList[0]);
+      }
       console.log("log Response : ", response.data);
       console.log("Keys : ", sheetList);
       setExcelLoading(100);
@@ -730,7 +797,8 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
 
         <div className="flex align-items-center gap-2">
           {/* Red delete icon */}
-          {/* <Button
+          <Button
+            size="small"
             label="Export" // Button label
             icon="pi pi-download" // PrimeIcons download icon
             className="p-button p-link mr-4" // Use PrimeReact's built-in class for default styling
@@ -742,8 +810,44 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
               border: "none", // No border
               cursor: "pointer", // Pointer cursor on hover
             }}
-            // onClick={handleViewLogbook} // Uncomment and implement your click handler
-          /> */}
+            // onClick={() => {
+            //   const jsonString = JSON.stringify(sheetDetails, null, 2); // Pretty print with indentation
+            //   const blob = new Blob([jsonString], { type: "application/json" });
+            //   const url = URL.createObjectURL(blob);
+
+            //   const a = document.createElement("a");
+            //   a.href = url;
+            //   a.download = `${fileName}.json`;
+            //   document.body.appendChild(a);
+            //   a.click();
+            //   document.body.removeChild(a);
+            //   URL.revokeObjectURL(url); // Clean up
+            // }}
+
+            onClick={() => {
+              const wrappedData = {
+                formId: existingForm?.formID || 0,
+                formName: selectedSheet,
+                department: department,
+                documentId: documentId,
+                group: group,
+                formatID: formatID,
+                saveSQL: textAreaValue,
+                formModel: sheetDetails,
+              };
+              const jsonString = JSON.stringify(wrappedData, null, 2);
+              const blob = new Blob([jsonString], { type: "application/json" });
+              const url = URL.createObjectURL(blob);
+
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = `${selectedSheet}_${existingForm?.formID || 0}.json`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+            }}
+          />
           <ExcelDownloader
             selectedSheet={selectedSheet}
             data={sheetDetails}
@@ -814,7 +918,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
               {!isExcelUpload ? (
                 <>
                   <Flex align="center" wrap gap={30}>
-                    <FileUpload
+                    {/* <FileUpload
                       name="invoice"
                       accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                       customUpload={true}
@@ -822,6 +926,14 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                       mode="advanced"
                       // auto={true}
                       chooseLabel="Upload Excel"
+                    /> */}
+                    <FileUpload
+                      name="invoice"
+                      accept=".xlsx, .xls, .json, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, application/json"
+                      customUpload={true}
+                      uploadHandler={invoiceUploadHandler}
+                      mode="advanced"
+                      chooseLabel="Upload Excel or JSON"
                     />
 
                     {excelLoading > 0 && (

@@ -94,6 +94,7 @@ import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import AccessAlarmIcon from "@mui/icons-material/AccessAlarm";
 
 export default function TaskCreation({ dbTaskDetails }) {
+  console.log("dbTaskDetails : ", dbTaskDetails);
   // Main function component for Task Creation, takes dbTaskDetails as a prop.
   const stepperRef = useRef(null); // Declares a ref for the stepper component.
   const [dlgVisible, setDlgVisible] = useState(false); // State for controlling visibility of a dialog.
@@ -844,6 +845,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       status: status === undefined || status === null ? "Not Ready" : status, // Default to "Not Ready" if status is null
       tenantId:
         tenantId === undefined || tenantId === null ? getTenantID() : tenantId, // Default to a tenant ID if null
+      addhocTask: false,
     };
 
     // Save the task through the API and handle the response status
@@ -1182,7 +1184,7 @@ export default function TaskCreation({ dbTaskDetails }) {
           <InputText
             type="search"
             className="p-inputtext-sm"
-            style={{width:isMobile?"80%":""}}
+            style={{ width: isMobile ? "80%" : "" }}
             onInput={(e) => setGlobalFilter(e.target.value)} // Set global filter on input
             placeholder="Keyword Search" // Input placeholder
           />
@@ -1299,6 +1301,10 @@ export default function TaskCreation({ dbTaskDetails }) {
         sequence: newNode.data.sequence,
         assetName: assets,
         assetId: assetIds,
+        assetNameList:
+          assets?.split(",") === undefined || "" ? [] : assetIds.split(","),
+        assetIDList:
+          assetIds.split(",") === undefined || "" ? [] : assetIds.split(","),
         logbook:
           activityLogbook === null ||
           activityLogbook === undefined ||
@@ -1964,7 +1970,11 @@ export default function TaskCreation({ dbTaskDetails }) {
                     style={{ flexBasis: "50rem" }} // Set the flex basis for the stepper
                     orientation="horizontal" // Ensure the steps are linear
                     // orientation={isMobile ? "vertical" : "horizontal"}
-                    className={isMobile?"forBorderRadius MobileViewStepper":"forBorderRadius" } // Class for custom styling
+                    className={
+                      isMobile
+                        ? "forBorderRadius MobileViewStepper"
+                        : "forBorderRadius"
+                    } // Class for custom styling
                     headerPosition="top"
                     activeIndex={activeStep} // Set the current active step
                   >
@@ -2184,19 +2194,17 @@ export default function TaskCreation({ dbTaskDetails }) {
                               marginTop: "0", // No top margin
                               padding: "0", // No padding
                               marginBottom: "1rem", // Bottom margin for spacing
-                              
-
                             }}
-                            className={isMobile?"noPadding":""}
+                            className={isMobile ? "noPadding" : ""}
                           >
                             <Grid
                               container
                               style={{
                                 marginTop: "0", // No top margin
                                 padding: "0", // No padding
-                                marginLeft:"auto",
-                                marginRight:"2rem",
-                                marginBottom: isMobile?0:"1rem", // Bottom margin for spacing
+                                marginLeft: "auto",
+                                marginRight: "2rem",
+                                marginBottom: isMobile ? 0 : "1rem", // Bottom margin for spacing
                               }}
                               //spacing={2} // Spacing between grid items
                             >
