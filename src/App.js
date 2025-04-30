@@ -45,7 +45,7 @@ import PlantPage from "./Tenant/PlantPage";
 
 
 import EmailJobAssign from "./Email Template/EmailActivityReview";
-import AdhocJob from "./AdhocJob/AdhocJob";
+import AdhocJob from "./AdhocJob/AdhocJobTable";
 // import UserProfile from "./UserProfile/UserProfile";
 
 function App() {

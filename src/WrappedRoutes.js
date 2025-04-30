@@ -56,7 +56,7 @@ import UserProfile from "./UserProfile/UserProfile";
 import ConfigureLogbook from "./Logbook Configure/ConfigureLogbook";
 import GridTest from "./Logbook Configure/GridTest";
 import FormComponent from "./Logbook Configure/FormComponent";
-import AdhocJob from "./AdhocJob/AdhocJob";
+import AdhocJob from "./AdhocJob/AdhocJobTable";
 import TaskCreationForAdhoc from "./AdhocJob/TaskCreationForAdhoc";
 import HoverTypography from "./Test Ground/HoverTypography";
 import ButtonHover from "./Test Ground/HoverTypography";
