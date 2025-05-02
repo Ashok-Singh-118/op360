@@ -17,7 +17,9 @@ import { TabContext, TabList, TabPanel } from "@mui/lab"; // Tab components for 
 // Importing various Material UI components
 import {
   AppBar,
-  Badge, BottomNavigation, BottomNavigationAction, // Component for displaying badges
+  Badge,
+  BottomNavigation,
+  BottomNavigationAction, // Component for displaying badges
   Box, // Component for layout
   Chip, // Component for displaying chips
   Container, // Component for a fixed-width container
@@ -60,13 +62,13 @@ import {
 
 import Stats from "./Stats"; // Component for displaying statistics
 import dayjs from "dayjs";
+import  "./Performer.css"
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
   // textAlign: "center",
   color: theme.palette.text.secondary,
 }));
-
 
 const JobPerformer = () => {
   //Env variable to find the keys in session storage
@@ -112,11 +114,12 @@ const JobPerformer = () => {
   const [upcomingDetails, setUpcomingDetails] = useState(null); //activities which will begin in near future
   const [allJobsForTenant, setAllJobsForTenant] = useState(null);
   // const tenantid=localStorage.getItem("tenantId")
-  const [valueBottomNavigation,setBottomNavigation]=useState(0);
+  const [valueBottomNavigation, setBottomNavigation] = useState(0);
   const theme = useTheme();
   // Checking if the screen size is mobile based on theme breakpoints
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const isTab = useMediaQuery(theme.breakpoints.down("md"));
+
   /**
    *
    * Function called when a date is clicked or on interval call
@@ -124,36 +127,70 @@ const JobPerformer = () => {
   const handleDateClick = (obj) => {
     let match = calenderData.find((dateObj) => {
       // Compare the date strings to find a match
-      return dateObj.date === obj?.dateStr;
+      return compareDates(
+        new Date(dateObj.date),
+        new Date(obj?.dateStr ?? obj),
+        "==="
+      );
     }); //checks whether activities are present on a clicked  date or not
 
-    if (!match)
-      match = calenderData.find((dateObj) => {
-        // Compare the date strings to find a match
-
-        return dateObj.date === obj;
-      }); //checks whether activities are present on a selected date ,this particular check is needed when the function is called on interval
     if (!match) {
       setDateBasedRows([]);
       // setshowCalendar(true);
       setTabvalue("2");
       setSelectedDate(null);
     } //If match is not found then everything is reset to default state and calendar view
+
     /**
      * If match is found then all activity of the selected date are filtered
      */
     if (match) {
-      let matchingObjects = allActivityDetails.filter((activity) => 
-        compareDates(new Date(activity.scheduledStartTime),new Date(match.date),'==='));
-
-      obj?.dateStr ? setSelectedDate(obj.dateStr) : setSelectedDate(obj); //sets selected based on event click or inteval call
-
+      let matchingObjects = allActivityDetails.filter((activity) =>
+        compareDates(
+          new Date(activity.scheduledStartTime),
+          new Date(match.date),
+          "==="
+        )
+      );
+      const date = obj?.dateStr ?? obj;
+      const formattedDate =
+        typeof date === "string"
+          ? date
+          : formatLocalDate(date);
+      setSelectedDate(formattedDate);
       setDateBasedRows(matchingObjects); //sets date based rows
       setshowCalendar(false); //toggle offs  the calendar view
     }
-  };
+    };
+    /**
+ * Converts a date-like input into a local YYYY-MM-DD string.
+ * Handles invalid dates gracefully.
+ *
+ * @param {Date|string|number} input - A Date object, date string, or timestamp.
+ * @returns {string} A string in 'YYYY-MM-DD' format or an empty string if invalid.
+ */
+function formatLocalDate(input) {
+  const date = new Date(input); // Convert input to Date object
+
+  // Check if the date is invalid (e.g., new Date('invalid'))
+  if (isNaN(date.getTime())) {
+    console.warn("Invalid date passed to formatLocalDate:", input);
+    return ""; // Return an empty string for safety
+  }
+
+  // Extract year, month, and day in local time
+  const year = date.getFullYear(); // e.g., 2025
+  const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are 0-indexed
+  const day = String(date.getDate()).padStart(2, "0"); // Day of the month
+
+  // Return date in 'YYYY-MM-DD' format
+  return `${year}-${month}-${day}`;
+}
+
+    
   //Function called when a date is clicked
   const handleCalendarEventClick = (inf) => {
+    console.log("Handle calendar event click");
     setTableType(
       inf.event.extendedProps.performerType === "Performer"
         ? "Individual"
@@ -177,19 +214,32 @@ const JobPerformer = () => {
     ) {
       return;
     } //If a date is not selected then exit from the function
-    let matchingObjects = allActivityDetails.filter((activity) => 
-    compareDates(new Date(activity.scheduledStartTime),new Date(selectedDate),'===')
+    let matchingObjects = allActivityDetails.filter((activity) =>{
+      return compareDates(
+        new Date(activity.scheduledStartTime),
+        new Date(selectedDate),
+        "==="
+      )}
     );
     if (matchingObjects) {
+      console.log("Matching objects:",matchingObjects)
+      console.log("Compare dates:",new Date(selectedDate))
+      
       setDateBasedRows(matchingObjects);
     } //If data is found then update the date based rows
   };
-  const compareDates=((date1,date2,operator)=> {
-    return operator===">"? 
-    new Date(date1.setHours(0,0,0,0)).getTime()>new Date(date2.setHours(0,0,0,0)).getTime():
-     operator==="<"?new Date(date1.setHours(0,0,0,0)).getTime()<new Date(date2.setHours(0,0,0,0)).getTime():
-     operator==="==="?new Date(date1.setHours(0,0,0,0)).getTime()===new Date(date2.setHours(0,0,0,0)).getTime():"Invalid input"
-})//function to compare two dates, used in current activities,pending activities and upcoming activities
+  const compareDates = (date1, date2, operator) => {
+    return operator === ">"
+      ? new Date(date1.setHours(0, 0, 0, 0)).getTime() >
+          new Date(date2.setHours(0, 0, 0, 0)).getTime()
+      : operator === "<"
+      ? new Date(date1.setHours(0, 0, 0, 0)).getTime() <
+        new Date(date2.setHours(0, 0, 0, 0)).getTime()
+      : operator === "==="
+      ? new Date(date1.setHours(0, 0, 0, 0)).getTime() ===
+        new Date(date2.setHours(0, 0, 0, 0)).getTime()
+      : "Invalid input";
+  }; //function to compare two dates, used in current activities,pending activities and upcoming activities
 
   const fetchData = async () => {
     try {
@@ -219,13 +269,17 @@ const JobPerformer = () => {
         ?.filter((job) => {
           // Filter activities for each job, keeping only those where the performer matches the logged-in user
           const filteredActivities = job.task.activityList.filter(
-            (activity) =>{
-              return activity.performer?.toLowerCase() === loggedInUser?.toLowerCase() ||
-              responseUserGroupName?.some(
-                (group) =>
-                  group.groupName?.toLowerCase().trim() ===
-                  activity.groupOrDeptName?.toLowerCase().trim()
-              )}
+            (activity) => {
+              return (
+                activity.performer?.toLowerCase() ===
+                  loggedInUser?.toLowerCase() ||
+                responseUserGroupName?.some(
+                  (group) =>
+                    group.groupName?.toLowerCase().trim() ===
+                    activity.groupOrDeptName?.toLowerCase().trim()
+                )
+              );
+            }
           );
 
           // If there are matching activities, update the job to keep only those activities
@@ -254,7 +308,7 @@ const JobPerformer = () => {
       /**
        * Function to format date time to use
        */
-      
+
       //reset the details
       let upcomingActivity = [];
       let pendingActivity = [];
@@ -295,9 +349,7 @@ const JobPerformer = () => {
             const endTime = new Date(act.actualActivityEndTime);
             return maxTime === null || endTime > maxTime ? endTime : maxTime;
           }, null); //Expected start time of a buffered activity, before which the activity is disabled
-          console.log("Enforce start:",activity.enforceStart)
-          console.log("Enforce start not:",!activity.enforceStart)
-         
+          
           expectedStartTime =
             expectedStartTime &&
             activity.buffer &&
@@ -308,7 +360,7 @@ const JobPerformer = () => {
           const jobDetail = {
             jobname: jobname,
             jobid: jobid,
-             //modify the scheduled stop time in given format
+            //modify the scheduled stop time in given format
             activityName: activityName,
             approver: activity.approver,
             activityId: activityId,
@@ -321,7 +373,7 @@ const JobPerformer = () => {
             scheduledStartTime: scheduledStartTime,
             scheduledEndTime: scheduledEndTime,
             //Datetimes to display in ui
-            approver:activity.approver,
+            approver: activity.approver,
             actFile: activity.actFile,
             performer: activity.performer,
             attachmentData: activity.activityFileData,
@@ -352,22 +404,20 @@ const JobPerformer = () => {
             reviewedActivities = [...reviewedActivities, jobDetail];
           } else {
             if (
-              compareDates(scheduledStart, currentDate,"<") //activities that are scheduled to start before the current date
+              compareDates(scheduledStart, currentDate, "<") //activities that are scheduled to start before the current date
             ) {
               pendingActivity = [...pendingActivity, jobDetail];
-            } 
-            if (
-              compareDates(scheduledStart, currentDate,"===")
-            ) {
-              currentActivity = [...currentActivity, jobDetail];//activities that are scheduled to start in the current date
+            }
+            if (compareDates(scheduledStart, currentDate, "===")) {
+              currentActivity = [...currentActivity, jobDetail]; //activities that are scheduled to start in the current date
             }
             if (activity.enforce === true)
               //add the enforced activities
               enforcedActivity = [...enforcedActivity, jobDetail];
-            if (compareDates(scheduledStart, currentDate,">")) {//activities that are scheduled to start in upcoming dates
+            if (compareDates(scheduledStart, currentDate, ">")) {
+              //activities that are scheduled to start in upcoming dates
               //add the upcoming activities
               upcomingActivity = [...upcomingActivity, jobDetail];
-              
             }
           }
           //Update the calenderdetails array with current activity
@@ -382,13 +432,13 @@ const JobPerformer = () => {
 
                 jobname: jobname,
                 activityname: activityName,
-                date: dayjs(
-                  activity.scheduledActivityStartTime
-                ).format('YYYY-MM-DD'), //format the starttime to display in the calendar
+                date: dayjs(activity.scheduledActivityStartTime).format(
+                  "YYYY-MM-DD"
+                ), //format the starttime to display in the calendar
               },
-              date: dayjs(
-                activity.scheduledActivityStartTime
-              ).format('YYYY-MM-DD'), //format the stop time to display in the calendar
+              date: dayjs(activity.scheduledActivityStartTime).format(
+                "YYYY-MM-DD"
+              ), //format the stop time to display in the calendar
               //color of the calendar event
               color:
                 activityStatus === "Not Started"
@@ -410,19 +460,28 @@ const JobPerformer = () => {
       allJobDetailsTenant.map((currentJob) => {
         //Iterate through all jobs for the given tenant
         currentJob?.task?.activityList?.map((currentActivity, index) => {
-          const previoussequenceactivities=currentJob?.task?.activityList?.filter((activity)=>activity?.sequence===currentActivity?.sequence-1)
+          const previoussequenceactivities =
+            currentJob?.task?.activityList?.filter(
+              (activity) => activity?.sequence === currentActivity?.sequence - 1
+            );
 
           if (
             currentActivity?.sequence > 1 &&
             currentActivity.performer.toLowerCase() ===
               loggedInUser.toLowerCase() &&
-              previoussequenceactivities.every((act)=>act.actvityStatus==='Completed'||act.actvityStatus==='Sent For Approval')&&
-              //checks whether the activities belong in completed or sent for approval status
-              !previoussequenceactivities.every((act)=>act.actvityStatus==='Completed')&&
-              //checks whether all activities are not completed as it will show the activities in activity list and not in the upcoming
-              
-              currentActivity.actvityStatus==='Not Started'
-              // && currentActivity?.enableStart!==true//check whether the activitynot enabled
+            previoussequenceactivities.every(
+              (act) =>
+                act.actvityStatus === "Completed" ||
+                act.actvityStatus === "Sent For Approval"
+            ) &&
+            //checks whether the activities belong in completed or sent for approval status
+            !previoussequenceactivities.every(
+              (act) => act.actvityStatus === "Completed"
+            ) &&
+            //checks whether all activities are not completed as it will show the activities in activity list and not in the upcoming
+
+            currentActivity.actvityStatus === "Not Started"
+            // && currentActivity?.enableStart!==true//check whether the activitynot enabled
             //also check whether the current activity is not started then push the job details in the expectedActs array
           ) {
             expectedActs.push({
@@ -473,10 +532,10 @@ const JobPerformer = () => {
   }, []);
   //Function to fetch the pages alloted to the user and navigate to restricted page if the current page is not alloted
   const fetchAllotedPages = async () => {
-    try{
-    const allotedPages = await fetchAllotedPagesByUserId();
-    if (!allotedPages?.includes(currentPathName)) navigate("/restricted");
-    }catch(e){
+    try {
+      const allotedPages = await fetchAllotedPagesByUserId();
+      if (!allotedPages?.includes(currentPathName)) navigate("/restricted");
+    } catch (e) {
       console.error(e);
     }
   };
@@ -502,28 +561,33 @@ const JobPerformer = () => {
 
   //Component to be dispayed on ui
   return (
-    <div >
+    <div>
       {/* Grid to wrap the calendar and tab */}
-      <Grid container >
+      <Grid container>
         <Grid item xs={12}>
           <Container maxWidth="lg" sx={{ padding: isMobile ? 0 : "" }}>
             <Grid container spacing={1} mt={isMobile ? 1 : 0}>
               <Grid item xs={12}>
                 {!isMobile && (
-                  <PaddedPaper elevation={3} sx={{padding:"0.2rem 0.8rem"}}>
+                  <PaddedPaper elevation={3} sx={{ padding: "0.2rem 0.8rem" }}>
                     <Box
                       sx={{
                         display: "flex",
                         flexDirection: "row",
                         justifyContent: "space-between",
-                        alignItems:"center"
+                        alignItems: "center",
                       }}
                     >
                       {/* Chip to show the selected date */}
                       {!showCalendar && (
-                        <Chip size="small" label={<>Jobs To Perform {selectedDate}</>} />
+                        <Chip
+                          size="small"
+                          label={<>Jobs To Perform {selectedDate}</>}
+                        />
                       )}
-                      {showCalendar && <Chip size="small" label="Calendar View" />}
+                      {showCalendar && (
+                        <Chip size="small" label="Calendar View" />
+                      )}
                       <Box
                         className="tooltipbox"
                         sx={{ display: "flex", flexDirection: "column" }}
@@ -550,7 +614,6 @@ const JobPerformer = () => {
                           </IconButton>
                         </Tooltip>
                       </Box>
-                      
                     </Box>
                   </PaddedPaper>
                 )}
@@ -568,7 +631,7 @@ const JobPerformer = () => {
                       setStatsModal(true);
                     }}
                   >
-                    <ViewComfyIcon sx={{ mr: 1,fontSize:"1.2rem" }} />
+                    <ViewComfyIcon sx={{ mr: 1, fontSize: "1.2rem" }} />
                     View Stats
                   </Fab>
                 )}
@@ -630,13 +693,13 @@ const JobPerformer = () => {
                           // Show jobname as event title and activity name in tooltip
                           eventContent={(inf) => (
                             <Tooltip
-                              title={inf.event.extendedProps.activityname}  style={{cursor:'pointer'}}
+                              title={inf.event.extendedProps.activityname}
+                              style={{ cursor: "pointer", zIndex:'10000000000 !important'}}
                             >
                               {inf.event.extendedProps.jobname}
                             </Tooltip>
                           )}
                           height="68vh"
-                          
                           plugins={[
                             dayGridPlugin, // For month view
                             timeGridPlugin, // For week/day views
@@ -667,7 +730,7 @@ const JobPerformer = () => {
                         selectedDate === null ||
                         selectedDate === undefined ? (
                           <Box>
-                            <TabContext value={tabvalue} >
+                            <TabContext value={tabvalue}>
                               <Box
                                 sx={{ borderBottom: 1, borderColor: "divider" }}
                               >
@@ -679,7 +742,6 @@ const JobPerformer = () => {
                                   variant="scrollable"
                                   scrollButtons="auto"
                                   aria-label="scrollable auto tabs example"
-                                  
                                 >
                                   {/* tab to show enforced activities */}
                                   {enforcedActivityDetails.length > 0 && (
@@ -737,7 +799,9 @@ const JobPerformer = () => {
                                                   op.current.toggle(e)
                                                 }
                                               >
-                                                <InfoIcon  sx={{fontSize:"1.1rem"}}/>
+                                                <InfoIcon
+                                                  sx={{ fontSize: "1.1rem" }}
+                                                />
                                               </IconButton>{" "}
                                               Enforced Activities
                                             </Typography>
@@ -793,7 +857,9 @@ const JobPerformer = () => {
                                               op.current.toggle(e)
                                             }
                                           >
-                                            <InfoIcon sx={{fontSize:"1.1rem"}}/>
+                                            <InfoIcon
+                                              sx={{ fontSize: "1.1rem" }}
+                                            />
                                           </IconButton>
                                           Current Activities
                                         </Typography>
@@ -849,7 +915,9 @@ const JobPerformer = () => {
                                               op.current.toggle(e)
                                             }
                                           >
-                                            <InfoIcon sx={{fontSize:"1.1rem"}}/>
+                                            <InfoIcon
+                                              sx={{ fontSize: "1.1rem" }}
+                                            />
                                           </IconButton>
                                           Pending Activities
                                         </Typography>
@@ -903,7 +971,9 @@ const JobPerformer = () => {
                                               op.current.toggle(e)
                                             }
                                           >
-                                            <InfoIcon sx={{fontSize:"1.1rem"}}/>
+                                            <InfoIcon
+                                              sx={{ fontSize: "1.1rem" }}
+                                            />
                                           </IconButton>
                                           Upcoming Activities
                                         </Typography>
@@ -958,7 +1028,9 @@ const JobPerformer = () => {
                                                 op.current.toggle(e)
                                               }
                                             >
-                                              <InfoIcon sx={{fontSize:"1.1rem"}}/>
+                                              <InfoIcon
+                                                sx={{ fontSize: "1.1rem" }}
+                                              />
                                             </IconButton>
                                             Activities Getting Reviewed
                                           </Typography>

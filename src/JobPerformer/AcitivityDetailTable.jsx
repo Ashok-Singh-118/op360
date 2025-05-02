@@ -180,7 +180,6 @@ export default function ActivityDetailTable({
       groupType: row.performerType,
       approver: row.approver,
     };
-    console.log("Jobinfo:", jobInfo);
     navigate("/workflow/LogbookForm", { state: jobInfo }); //navigate to the logbook page
   }
   const handleFilterChange = (event) => {
@@ -277,7 +276,6 @@ export default function ActivityDetailTable({
 
   //function called when start/stop button is clicked
   const handleStartButtonClick = async (data) => {
-    console.log("Handle start button click");
     setDisabled([...isDisabled, data]);
     let startTime =
       data.activityActualstart !== "-" && data.activityActualstart !== null
@@ -334,7 +332,6 @@ export default function ActivityDetailTable({
         }
       }
     });
-    console.log("Prior to required:", data?.logbook?.trim());
     //block to check whether required is present or not
     if (
       (foundJob?.task?.activityList[0]?.actvityStatus === "Completed" ||
@@ -342,25 +339,17 @@ export default function ActivityDetailTable({
           "Sent For Approval") &&
       data?.logbook?.trim().length > 0
     ) {
-      console.log("Inside required");
       const activeForms = await getAllActiveFormInfo(); //Fetches all active forms
       let version = 0;
-      console.log("Formname for logbook", data.logbook);
 
       activeForms.map((obj) => {
-        console.log("Formname for job:", obj.formName);
         if (
           obj.formName.trim().toLowerCase() ===
           data.logbook.trim().toLowerCase()
         ) {
           version = obj.versionNumber;
-          console.log("Found logbook:", data.logbook);
         }
-      }); //Find the version of the logbook associated with the current activity
-      console.log(
-        "Prior to fetching getAllCellInfoAndVersion VERSION NUMBER:",
-        version
-      );
+      });
       const celldetails = await getAllCellInfoByFormNameAndVersion(
         data.logbook,
         version
@@ -371,11 +360,9 @@ export default function ActivityDetailTable({
         data.logbook,
         version
       );
-      console.log("prior to required unfilled", logbooktransaction);
       const transactionAttachment = await getAttachmentsByTransactionId(
         logbooktransaction[0]?.transactionId
       );
-      console.log("Transaction attachment:", transactionAttachment);
       //checks whether the logbook contains required fields
       const requiredUnfilled =
         celldetails.some((cell) =>
@@ -407,8 +394,6 @@ export default function ActivityDetailTable({
             );
           }));
 
-      console.log("Required unfilled");
-
       if (requiredUnfilled) {
         setOpenSnackbar(true);
         setSnackContent({
@@ -422,7 +407,6 @@ export default function ActivityDetailTable({
     setFileContent(null); //reset the filecontent
 
     const response = await updateJobAndActivity(foundJob); //function to update job and activity  details in database
-    console.log("Job id:", foundJob.jobID);
     await updateJobStatus(foundJob.jobID); //function to update job status
     //Next block of code to mail activity reviewer
     if (
@@ -445,9 +429,7 @@ export default function ActivityDetailTable({
       setSnackContent({ dialog: "Error", severity: "error" });
     }
     setRenderTrigger((renderTrigger) => renderTrigger + 1);
-    // })
-    // })
-    console.log("Start end");
+    
   };
 
   /**
@@ -1230,7 +1212,6 @@ export default function ActivityDetailTable({
                     </TableRow>
                   )
               )}
-              {console.log("Upcoming activities:", expectedUpcomingActivities)}
               {/* Upcoming activities which are expected*/}
               {expectedUpcomingActivities &&
                 expectedUpcomingActivities.length > 0 &&
