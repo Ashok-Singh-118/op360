@@ -3,11 +3,13 @@ import { geAllJobsByTenant } from '../JobAssign/JobAssignAPI';
 import { DataTable } from 'primereact/datatable';
 import { Column } from 'primereact/column';
 import { InputText } from 'primereact/inputtext';
-import { Badge, Chip, Container, Fab, Tooltip } from '@mui/material';
+import { Badge, Button, Chip, Container, Fab, Tooltip } from '@mui/material';
+import { ProgressBar } from 'primereact/progressbar';
+import { Progress } from 'antd';
 
 
 export default function AdhocJobTable({setdbTaskDetails,setJobDetails,setActivityList,setTaskDetails,adhocJobs,setShowCreation,filteredTasksByAssetGroup,setSelectedReviwer,setDescription,setSelectedAssetGroup,setTaskName
-  ,setTaskFromExistingTask,setJobStartDate,getJobStatusColor
+  ,setTaskFromExistingTask,setJobStartDate,getJobStatusColor,setActiveStep, setSnackbarOpen,handleReset,refreshJobs,processDbRequest
 }) {
   // const [adhocJobs,setAdhocJobs]=useState([])
   const [globalFilter, setGlobalFilter] = useState(null);
@@ -17,6 +19,8 @@ export default function AdhocJobTable({setdbTaskDetails,setJobDetails,setActivit
   useEffect(()=>
   {
     console.log("useEffect() for Adhoc Job called")
+    setActiveStep(0)
+    handleReset();
     // fetchAllJobs();
 
 
@@ -37,7 +41,7 @@ export default function AdhocJobTable({setdbTaskDetails,setJobDetails,setActivit
 
   const renderHeader = () => {
     return (
-      <div>
+       <div style={{display:'flex',justifyContent:"space-between",alignItems:"center"}}>
       <span className="p-input-icon-right">
       <i className="pi pi-search" />
       <InputText
@@ -47,6 +51,21 @@ export default function AdhocJobTable({setdbTaskDetails,setJobDetails,setActivit
         placeholder="Search.."
       />
     </span>
+    { !(typeof processDbRequest === 'number' && !isNaN(processDbRequest)) &&
+<Chip label="Refresh Data" 
+size='small'
+style={{marginLeft:'1rem',cursor:'pointer'}}
+onClick={()=>{refreshJobs()}}
+icon={<i className="pi pi-refresh" style= {{"fontSize":'.9rem'}}></i>}
+color="info" />}
+
+{/* <div style={{display:'flex',justifyContent:"flex-end",alignItems:"center"}}> */}
+{ typeof processDbRequest === 'number' && !isNaN(processDbRequest) && (
+  <Progress  type="circle" percent={processDbRequest} size={30} strokeWidth={12}/>
+)}
+{/* </div> */}
+
+
   </div>
 );
 };
@@ -54,6 +73,17 @@ export default function AdhocJobTable({setdbTaskDetails,setJobDetails,setActivit
 
 
   const handleRowClick = (rowData) => {
+    // if (typeof processDbRequest === 'number') {
+    //   // if (processDbRequest) {
+    //     console.log("Process is running, please wait for it to finish.");
+    //   //   return;
+    //   // }
+    
+    // // } else if (typeof processDbRequest !== 'number') {
+    // //   // Not a valid progress state — exit just to be safe
+    // //   return;
+    // }
+
     const selectedJob = rowData.data;
     console.log("Row Data : ", selectedJob);
     setJobDetails(selectedJob);
@@ -114,6 +144,7 @@ const updatedActivityWithJobTime = updatedTask.activityList.map((activity) => {
     setTaskName(foundTask.taskName)
     setTaskFromExistingTask(updatedTask)
     setJobStartDate(selectedJob.task.activityList[0].scheduledActivityStartTime)
+    setSnackbarOpen(false);
     setShowCreation(true);
     // setdbTaskDetails(rowData.dbTaskDetails);
 
@@ -134,6 +165,7 @@ const updatedActivityWithJobTime = updatedTask.activityList.map((activity) => {
     <div>
  <Container maxWidth="lg">
 <DataTable
+emptyMessage={adhocJobs? 'No Adhoc Jobs Found' :<ProgressBar mode="indeterminate" style={{ height: '6px' }}/>}
  className="UserInfoTableStyle HeaderColor"
  style={{fontSize:".9rem"}}
   value={adhocJobs}

@@ -69,22 +69,25 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
      */
  export function fetchCurrentActivityList(activityList,fromdate,weekdays)
     {
+
       //let current_duration =0;
 // console.log('fetchCurrentActivityList() called')
       let current_starttime=dayjs(fromdate);
+
+ console.log('Current Start Time:', current_starttime.format('YYYY-MM-DDTHH:mm:ss.SSSZ'));
   
      
     // Initialize objects to store start and end times for each sequence
     const sequenceStartTimes = {};
     const sequenceMaxEndTimes = {};
     
-    const newList = activityList.map(obj => {
+    const newList = activityList.map((obj,index) => {
         let startTime;
         let endTime;
         // let bufferDuration = obj.duration + obj.buffer;
 
         const activityDuration=obj.duration;
-        const bufferDuration=obj.buffer
+        const bufferDuration=obj.sequence===1? 0 : obj.buffer; //if the sequence is 1 then no buffer is added to the first activity of the sequence
     
         // If the sequence has already been processed, use its start and end times
         if (sequenceStartTimes[obj.sequence]) {
@@ -118,67 +121,75 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
         // Update current_starttime to the highest end time of this sequence
         current_starttime = dayjs(sequenceMaxEndTimes[obj.sequence]);
     
-        return {
-            ...obj,
-            scheduledActivityStartTime: calculatedStartTime,
-            scheduledActivityEndTime: endTime,
-        }
-        // return createActivity(
-        //     obj.taskId || null,
-        //     null,
-        //     obj.jobId || null,
-        //     obj.activityId || null,
-        //     obj.activityName || null,
-        //     obj.sequence || null,
-        //     obj.logbook || null,
-        //     obj.duration || null,
-        //     obj.xPos || null,
-        //     obj.yPos || null,
-        //     obj.performer || "",
-        //     obj.approver || "",
-        //     calculatedStartTime,
-        //     endTime,
-        //     obj.actualActivityStartTime || null,
-        //     obj.actualActivityEndTime || null,
-        //     obj.notBelongToPerformer || false,
-        //     obj.notBelongToApprover || false,
-        //     obj.actvityStatus || "Not Started",
-        //     obj.isActvityBtnDisableOnCompletion || false,
-        //     obj.isActvityBtnDisbleForActvtOrder || false,
-        //     obj.actAbrv || null,
-        //     obj.available || true,
-        //     obj.performerAvlReasons || [],
-        //     obj.assetAvailable || true,
-        //     obj.assetAvlReasons || [],
-        //     obj.actualActvtyStrt || null,
-        //     obj.actualActvtEnd || null,
-        //     obj.reviewerActivityStartTime || null,
-        //     obj.reviewerActivityStopTime || null,
-        //     obj.remarks || null,
-        //     obj.assetId || "",
-        //     obj.assetName || "",
-        //     obj.assetIDList || [],
-        //     obj.assetNameList || [],
-        //     obj.groupOrDept || false,
-        //     obj.groupOrDeptName || '',
-        //     obj.performerType || null,
-        //     obj.getGroupOrDeptWisePerformer || null,
-        //     obj.completedActivity || 0,
-        //     obj.pendingActivity || 0,
-        //     obj.rejectedActivity || 0,
-        //     obj.date || null,
-        //     obj.actvtCount || 0,
-        //     obj.actFile || null,
-        //     obj.buffer || 0,
-        //     obj.enforceStart || false,
-        //     obj.delayDueToBuffer || null,
-        //     obj.enforce || false,
-        //     obj.selectedAssetList || null,
-        //     obj.selectedAssetIdsList || null,
-        //     obj.activityUserGroupList || [],
-        //     obj.activityDepartment || '',
-        //     obj.filterSelection || 'individuals'
-        // );
+        // return {
+        //     ...obj,
+        //     actvityStatus: obj.actvityStatus || "Not Started",
+        //     scheduledActivityStartTime: calculatedStartTime,
+        //     scheduledActivityEndTime: endTime,
+
+        // }
+
+        console.log("Activity ID:", obj.activityId);
+       
+        console.log("obj.actvityStatus", index,obj.actvityStatus );
+
+        return createActivity(
+            obj.taskId || null,
+            null,
+            obj.jobId || null,
+            obj.activityId || null,
+            obj.activityName || null,
+            obj.sequence || null,
+            obj.logbook || null,
+            obj.duration || null,
+            obj.xPos || null,
+            obj.yPos || null,
+            obj.performer || "",
+            obj.approver || "",
+            calculatedStartTime,
+            endTime,
+            obj.actualActivityStartTime || null,
+            obj.actualActivityEndTime || null,
+            obj.notBelongToPerformer || false,
+            obj.notBelongToApprover || false,
+            obj.actvityStatus || "Not Started",
+            obj.isActvityBtnDisableOnCompletion || false,
+            obj.isActvityBtnDisbleForActvtOrder || false,
+            obj.actAbrv || null,
+            obj.available || true,
+            obj.performerAvlReasons || [],
+            obj.assetAvailable || true,
+            obj.assetAvlReasons || [],
+            obj.actualActvtyStrt || null,
+            obj.actualActvtEnd || null,
+            obj.reviewerActivityStartTime || null,
+            obj.reviewerActivityStopTime || null,
+            obj.remarks || null,
+            obj?.assetIDList?.length===1 ? obj.assetIDList[0]: obj.assetId || "",
+            obj?.assetNameList?.length===1 ? obj.assetNameList[0]: obj.assetName || "",
+            obj.assetIDList || [],
+            obj.assetNameList || [],
+            obj.groupOrDept || false,
+            obj.groupOrDeptName || '',
+            obj.performerType || null,
+            obj.getGroupOrDeptWisePerformer || null,
+            obj.completedActivity || 0,
+            obj.pendingActivity || 0,
+            obj.rejectedActivity || 0,
+            obj.date || null,
+            obj.actvtCount || 0,
+            obj.actFile || null,
+            obj.buffer || 0,
+            obj.enforceStart || false,
+            obj.delayDueToBuffer || null,
+            obj.enforce || false,
+            obj.selectedAssetList || null,
+            obj.selectedAssetIdsList || null,
+            obj.activityUserGroupList || [],
+            obj.activityDepartment || '',
+            obj.filterSelection || 'individuals'
+        );
+
     });
     return newList;
     }
@@ -189,6 +200,9 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
  */
    export function createActivity(taskId, taskName, jobId, activityId, activityName, sequence, logbook, duration, xPos, yPos, performer, approver, scheduledActivityStartTime, scheduledActivityEndTime, actualActivityStartTime, actualActivityEndTime, notBelongToPerformer, notBelongToApprover, actvityStatus, isActvityBtnDisableOnCompletion, isActvityBtnDisbleForActvtOrder, actAbrv, available, performerAvlReasons, assetAvailable, assetAvlReasons, actualActvtyStrt, actualActvtEnd, reviewerActivityStartTime, reviewerActivityStopTime, remarks, assetId, assetName, assetIDList, assetNameList, groupOrDept, groupOrDeptName, performerType, getGroupOrDeptWisePerformer, completedActivity, pendingActivity, rejectedActivity, date, actvtCount, actFile, buffer,enforceStart, delayDueToBuffer, enforce, selectedAssetList, selectedAssetIdsList,activityUserGroupList,
         activityDepartment,filterSelection) {
+          console.log("createActivity() called")
+          console.log("activityId", activityId);
+          console.log("Activity Status",actvityStatus);
         return {
             taskId: taskId,
             taskName: taskName,
@@ -209,7 +223,7 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
             notBelongToPerformer: notBelongToPerformer,
             notBelongToApprover: notBelongToApprover,
             // actvityStatus: actvityStatus,
-            actvityStatus:'Not Started',
+            actvityStatus: actvityStatus ?? 'Not Started',
             isActvityBtnDisableOnCompletion: isActvityBtnDisableOnCompletion,
             isActvityBtnDisbleForActvtOrder: isActvityBtnDisbleForActvtOrder,
             actAbrv: actAbrv,

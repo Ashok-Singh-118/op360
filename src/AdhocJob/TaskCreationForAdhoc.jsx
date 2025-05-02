@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import {
   Avatar,
   Badge,
+  ButtonGroup,
   Chip, // Importing Chip component for displaying small information or tags.
   CircularProgress, // Importing CircularProgress component for showing loading indicators.
   Divider, Fab, // Importing Divider component for adding visual breaks between sections.
@@ -91,7 +92,7 @@ import PersonIcon from "@mui/icons-material/Person";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import AccessAlarmIcon from "@mui/icons-material/AccessAlarm";
 import AdhocJobTable from "./AdhocJobTable";
-import { Spin } from "antd";
+import { Progress, Spin } from "antd";
 import { SelectButton } from "primereact/selectbutton";
 import UserValueTemplate from "../JobAssign/UserValueTemplate";
 import { Calendar } from "primereact/calendar";
@@ -100,6 +101,7 @@ import { LoadingOutlined } from '@ant-design/icons';
 import { getCurrentUser } from "../UserModuleUpdated/helper";
 import { geAllJobsByTenant } from "../JobAssign/JobAssignAPI";
 import CustomNode from "../Task/CustomNode";
+import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 
 export default function TaskCreationForAdhoc() {
  const stepperRef = useRef(null); // Declares a ref for the stepper component.
@@ -192,7 +194,7 @@ export default function TaskCreationForAdhoc() {
 // This is the the bit that is controlling the taskCreation Tabs and the AdhocJob Table
   const [showCreation, setShowCreation] = useState(false);
   // const [existingAddhocJobs, setExistingAddhocJobs] = useState([]); //The Jobs that will be visible in the Addhoc Table
-  const options = ['New Task','Existing Task'];
+  const options = ['New Task','Import Existing Task'];
   const [isExistingPublishedTask, setIsExistingPublishedTask] = useState(options[0]);
   const [dbTaskDetails,setdbTaskDetails] = useState(null); //Why two states because these module has already dependencies for dbTaskDetails
   const [taskFromExistingTask,setTaskFromExistingTask] = useState({}); //This is the task that will be used to create the new task
@@ -201,7 +203,7 @@ export default function TaskCreationForAdhoc() {
   const [processDbRequest,setProcessDbRequest] = useState(false);
   const [allUsers,setAllUsers]=useState([]);
   const [jobStartDate,setJobStartDate]=useState(new Date());
-  const [adhocJobs,setAdhocJobs]=useState([])
+  const [adhocJobs,setAdhocJobs]=useState(null)
 
 /**********************************************************************************************************/
 
@@ -211,15 +213,23 @@ const handleReset=() => {
   setdbTaskDetails(null);
   setSelectedReviwer('');
   setTaskDetails(null);
+  setActivityList([]);
   setTaskName("");
   setDescription("");
   setTaskName('')
   setTaskFromExistingTask(null);
   setJobStartDate(new Date());
+  setActiveStep(0);
+  setNodes([]);
+  setEdges([]);
+  setAssetLogbookData([]);
+  setWithoutAssetLogbookData([]);
 
   //defined by me
   setIsExistingPublishedTask(options[0]);
   setSelectedAssetGroup("");
+  setProcessDbRequest(false);
+  setSnackbarOpen(false);
   // setShowCreation(false);
 }
 
@@ -244,8 +254,28 @@ const handleNextTab = async() => {
 // }
 
 setProcessDbRequest(true);
+
 console.log('Current Task from Existing Task : ',taskFromExistingTask);
-const success=await processTaskInformation(taskFromExistingTask??{});
+let updatedTaskFromExistingTask = taskFromExistingTask?.taskId === taskDetails?.taskId ? taskDetails : taskFromExistingTask;
+
+if(!taskFromExistingTask?.taskId )//a new Task is getting created and the user has not selected from the existing task
+{
+    const newTask = {
+      creationTime: new Date(), // Set the creation time to the current date and time
+      taskId: generateTaskId(), // Set the task ID
+      taskName: taskName, // Set the task name
+      creator:getCurrentUser(), // Set the creator to the current user
+      reviewer: selectedReviwer, // Set the selected reviewer
+      assetGroup: selectedAssetGroup, // Set the selected asset group
+      description: description, // Set the task description
+      activityList: activityList??[], // Set the list of activities
+      status:"Published",
+      tenantId:getTenantID(),
+      adhocTask:true
+    };
+    updatedTaskFromExistingTask = newTask;
+}
+const success=await processTaskInformation(updatedTaskFromExistingTask??{});
 setProcessDbRequest(false);
   if(!success)
   {
@@ -282,129 +312,60 @@ setProcessDbRequest(false);
   //   };
   // }, []);
 
-  useEffect(() => {
-    console.log('useEffect ActivityList : ',activityList)
-  },[activityList])
+  // useEffect(() => {
+  //   console.log('useEffect ActivityList : ',activityList)
+  // },[activityList])
+
+  // useEffect(() => {
+  //   console.log('useEffect Edges : ',edges)
+  // },[edges])
+
+
+  // useEffect(() => {
+  //   console.log('useEffect Current Nodes : ',nodes)
+  // },[nodes])
 
 
   useEffect(() => {
 
-    async function fetchData() {
-      await extendTokenExpiration();
-      // let getAllDepartment = await getAllDepartments();
-      // setDepartmentList(getAllDepartment);
-      //let getAllGrp = await getAllGroup();
-      let getAllGrp = await getAllGroupDetails();
-      setWithoutAssetGroupList(getAllGrp);
-      let data = await getAllActiveFormInfo();
-      setLogbookIdListMap(data);
-      if (
-        dbTaskDetails !== null &&
-        dbTaskDetails !== undefined &&
-        dbTaskDetails !== ""
-      ) 
-
-      {
-        let activityconnections = [];
-        activityconnections = await getActivityConnectionsFromAPI(
-          dbTaskDetails.taskId
-        );
-        // setIsTaskNameMatched(true);
-        setTaskDetails(dbTaskDetails);
-        setActivityList(dbTaskDetails.activityList);
-        setTaskName(dbTaskDetails.taskName);
-        setSelectedAssetGroup(dbTaskDetails.assetGroup);
-        setDescription(dbTaskDetails.description);
-        setSelectedReviwer(dbTaskDetails.reviewer);
-
-        const nodesData = dbTaskDetails.activityList?.map((activity) => ({
-          id: activity.activityId,
-          type:"customNode",
-          data: { label: activity.activityName, sequence: activity.sequence },
-          position: { x: activity.xPos, y: activity.yPos },
-        }));
-
-        setNodes(nodesData);
-        console.log("AShok : ", activityconnections);
-        if (activityconnections.length !== 0) {
-          const linksData = activityconnections.map((connection) => ({
-            id: connection.sourceId + connection.targetId,
-            source: connection.sourceId,
-            target: connection.targetId,
-            animated: true,
-            data: {
-              sourceName: connection.source,
-              targetName: connection.target,
-            },
-          }));
-
-          console.log("linksData : ", linksData);
-
-          setEdges(linksData);
-        }
-      }
-    }
-
+   
     
     fetchData();
     fetchAllTaskData();
     fetchAllJobs();
+    fetchLogBookList();
     // fetchAllAddhocJobs();
   }, []);
 
-  const fetchAllJobs = async () => {
-    let jobs = await geAllJobsByTenant();
-   
-    if (jobs) {
-      jobs=jobs.filter(job=>job.adhoc)
-      console.log('Filtered Jobs : ',jobs)
-      setAdhocJobs(jobs);
-    }
-  };
+  async function fetchData() {
+    await extendTokenExpiration();
+    // let getAllDepartment = await getAllDepartments();
+    // setDepartmentList(getAllDepartment);
+    //let getAllGrp = await getAllGroup();
+    let getAllGrp = await getAllGroupDetails();
+    setWithoutAssetGroupList(getAllGrp);
+    let data = await getAllActiveFormInfo();
+    setLogbookIdListMap(data);
+    if (
+      dbTaskDetails !== null &&
+      dbTaskDetails !== undefined &&
+      dbTaskDetails !== ""
+    ) 
 
-
-  // const  fetchAllAddhocJobs=async()=>
-  // {
-
-  //   const allJobs=await geAllJobsByTenant();
-  //   console.log('All Jobs : ',allJobs)
-  //   const addhocJobs=allJobs?.filter(job=>job.addhoc)
-  //   console.log('All Addhoc Jobs : ',addhocJobs)
-  //   // setExistingAddhocJobs(addhocJobs);
-  // }
-
-
-  const   processTaskInformation=async(taskDetails)=>
-    //Here dbTaskDetails is the parameter task 
     {
-      try
-      {
       let activityconnections = [];
-      // const allTasks = await getAllTaskByTenantId();
-      // console.log('All Tasks : ',allTasks)
-      // if(allTasks)
-      // {
-      //   const foundTask= allTasks.find((task) => task?.taskId === dbTaskDetails?.taskId);
-      //   dbTaskDetails=foundTask??dbTaskDetails;
-      // }
-      if(taskDetails && taskDetails.taskId){
       activityconnections = await getActivityConnectionsFromAPI(
-        taskDetails.taskId
+        dbTaskDetails.taskId
       );
-    }
-
-      console.log('Activity Connections Data : ',activityconnections)
-
-
       // setIsTaskNameMatched(true);
-      setTaskDetails(taskDetails);
-      setActivityList(taskDetails.activityList);
-      // setTaskName(dbTaskDetails.taskName);
-      // setSelectedAssetGroup(dbTaskDetails.assetGroup);
-      // setDescription(dbTaskDetails.description);
-      // setSelectedReviwer(dbTaskDetails.reviewer);
+      setTaskDetails(dbTaskDetails);
+      setActivityList(dbTaskDetails.activityList);
+      setTaskName(dbTaskDetails.taskName);
+      setSelectedAssetGroup(dbTaskDetails.assetGroup);
+      setDescription(dbTaskDetails.description);
+      setSelectedReviwer(dbTaskDetails.reviewer);
 
-      const nodesData = taskDetails.activityList?.map((activity) => ({
+      const nodesData = dbTaskDetails.activityList?.map((activity) => ({
         id: activity.activityId,
         type:"customNode",
         data: { label: activity.activityName, sequence: activity.sequence },
@@ -428,35 +389,180 @@ setProcessDbRequest(false);
         console.log("linksData : ", linksData);
 
         setEdges(linksData);
-      //Setting a new Job if dbTaskDetails is not null that is the user initiated a new Addhoc Job creation
-      console.log('Current DbTaskDetails : ',dbTaskDetails)
-      if(!dbTaskDetails)
-      {
-        console.log('Previous Activity List : ',taskDetails.activityList)
-      const newActivityList=fetchCurrentActivityList(taskDetails.activityList,new Date(),7);
-      console.log("New Activity List for new Job : ",newActivityList);
-      setActivityList(newActivityList.map((activity) => {
-        return {
-          ...activity,
-          assetId: '',     // This is the asset that will be used to create the new task
-          assetName: '', 
-        };
-      }));
-      
       }
-
-
-      }
-
-
-      return true;
     }
-  catch(error)
-    {
-      console.log('Error processing Task Information : ',error)
+  }
+
+
+  const fetchAllJobs = async () => {
+    let jobs = await geAllJobsByTenant();
+   
+    if (jobs) {
+      jobs=jobs.filter(job=>job.adhoc)
+      console.log('Filtered Jobs : ',jobs)
+      setAdhocJobs(jobs);
+    }
+  };
+
+
+  // const  fetchAllAddhocJobs=async()=>
+  // {
+
+  //   const allJobs=await geAllJobsByTenant();
+  //   console.log('All Jobs : ',allJobs)
+  //   const addhocJobs=allJobs?.filter(job=>job.addhoc)
+  //   console.log('All Addhoc Jobs : ',addhocJobs)
+  //   // setExistingAddhocJobs(addhocJobs);
+  // }
+
+
+  const checkForAssetGroupSelection = () => {
+    if(!activityList || activityList.length === 0) return true; //preserve previous asset selections if any
+    console.log('Current Selected Asset Group : ',selectedAssetGroup)
+    const isValidAssetSelected=selectedAssetGroup ===taskFromExistingTask?.assetGroup;
+    console.warn('Returning isValidAssetSelected',isValidAssetSelected)
+    return selectedAssetGroup ? isValidAssetSelected : false;  
+  };
+  
+
+
+  const processTaskInformation = async (taskDetails) => {
+    console.log('processTaskInformation taskDetails:', taskDetails);
+    console.log('processTaskInformation activityList:', activityList);
+  
+    // if (!taskDetails && !activityList) return true;
+
+    // if(!taskFromExistingTask || Object.keys(taskFromExistingTask??{}).length === 0)
+    //   return true;
+
+    const selectedAssetGroup = checkForAssetGroupSelection();
+  
+    try {
+      let activityconnections = [];
+      if (taskDetails && taskDetails.taskId) {
+        activityconnections = await getActivityConnectionsFromAPI(taskDetails.taskId);
+      }
+  
+      console.log('Activity Connections Data:', activityconnections);
+
+      const taskDetailsWithoutAsset=taskDetails?.activityList?.map((activity) => {
+        return resetAssetInformation(activity);
+      })
+
+      console.log('Task Details without Asset:', taskDetailsWithoutAsset);
+  
+      // Merge taskDetails.activityList with existing activityList
+      let updatedActivityList = [];
+      if (taskDetails.activityList && activityList) {
+        const existingActivitiesMap = new Map(activityList.map((act) => [act.activityId, act]));
+        
+        updatedActivityList = taskDetails.activityList.map((activity) => {
+          if (existingActivitiesMap.has(activity.activityId)) {
+            const modifiedActivity={ ...activity, ...existingActivitiesMap.get(activity.activityId) };
+            // Preserve existing (user-modified) activity
+            return !selectedAssetGroup ? resetAssetInformation(modifiedActivity):modifiedActivity;
+          }
+          return !selectedAssetGroup ? resetAssetInformation(activity):activity; // New activity from API
+        });
+      } else {
+        updatedActivityList = !selectedAssetGroup ? taskDetailsWithoutAsset: taskDetails.activityList ||[];
+      }
+  
+      setActivityList(updatedActivityList);
+
+      console.log('Updated Activity List in processTaskInfo:', updatedActivityList);
+  
+      // Merge nodes
+      const nodesData = updatedActivityList?.map((activity) => ({
+        id: activity.activityId,
+        type: "customNode",
+        data: { label: activity.activityName, sequence: activity.sequence },
+        position: { x: activity.xPos, y: activity.yPos },
+      }));
+
+      console.log('Nodes Data:', nodesData);
+  
+      if (nodesData && nodes && nodesData.length > 0) {
+        const existingNodesMap = new Map(nodes.map((node) => [node.id, node]));
+  
+        const mergedNodes = nodesData.map((node) => {
+          if (existingNodesMap.has(node.id)) {
+            // Preserve user-modified node data (position, label, etc.)
+            return { ...node, ...existingNodesMap.get(node.id) };
+          }
+          return node;
+        });
+  
+        setNodes(mergedNodes);
+      } else {
+        setNodes(nodesData || []);
+      }
+  
+      console.log('Ashok activity connections:', activityconnections);
+  
+      // Set edges
+      if (activityconnections.length !== 0) {
+        const linksData = activityconnections?.map((connection) => ({
+          id: connection.sourceId + connection.targetId,
+          source: connection.sourceId,
+          target: connection.targetId,
+          animated: true,
+          data: {
+            sourceName: connection.source,
+            targetName: connection.target,
+          },
+        }));
+  
+        console.log('linksData:', linksData);
+        setEdges((prevEdges) => {
+          const existingIds = new Set(prevEdges.map(edge => edge.id));
+      
+          const newUniqueLinks = linksData.filter(link => !existingIds.has(link.id));
+
+          console.log('Previous Edges Data:', prevEdges);
+          console.log('new UniqueLinks:', newUniqueLinks);
+      
+          return [...prevEdges, ...newUniqueLinks];
+        });
+
+        console.log('Updated Links Data:', [...edges, ...linksData]);
+  
+        // Special case if dbTaskDetails is not set (new ad-hoc job)
+        console.log('Current dbTaskDetails:', dbTaskDetails);
+  
+        // if (!dbTaskDetails) {
+        //   console.log('Previous Activity List:', taskDetails.activityList);
+        //   const newActivityList = fetchCurrentActivityList(taskDetails.activityList, new Date(), 7);
+         
+  
+        //   console.log('New Activity List for new Job:', newActivityList);
+  
+        //   // setActivityList(newActivityList.map((activity) => ({
+        //   //   ...activity,
+        //   //   assetId: '',
+        //   //   assetName: '',
+        //   // })));
+        // }
+      }
+
+      // if(!selectedAssetGroup)
+      //   taskDetails.assetGroup='';
+
+
+      setTaskDetails(taskDetails);
+  
+      return true;
+    } catch (error) {
+      console.log('Error processing Task Information:', error);
       return false;
     }
-    }
+  };
+  
+
+  const resetAssetInformation = (activity) => {
+    return {...activity, assetId: '', assetName: '',logbook:'',assetNameList:[],assetIDList:[],activityUserGroupList:[]};
+  }
+  
 
 
  
@@ -471,21 +577,21 @@ setProcessDbRequest(false);
 
   // Objective: This useEffect is used to handle browser unload confirmation and fetch initial task details, group information, and logbook data from APIs.
 
-  useEffect(() => {
-    // First useEffect is for handling before unload confirmation (when the user tries to navigate away).
-    const handleBeforeUnload = (event) => {
-      const confirmationMessage = "Are you sure you want to leave?"; // The confirmation message shown to the user.
+  // useEffect(() => {
+  //   // First useEffect is for handling before unload confirmation (when the user tries to navigate away).
+  //   const handleBeforeUnload = (event) => {
+  //     const confirmationMessage = "Are you sure you want to leave?"; // The confirmation message shown to the user.
 
-      event.returnValue = confirmationMessage; // Set the return value to show a confirmation dialog.
-      return confirmationMessage; // Return the confirmation message.
-    };
+  //     event.returnValue = confirmationMessage; // Set the return value to show a confirmation dialog.
+  //     return confirmationMessage; // Return the confirmation message.
+  //   };
 
-    window.addEventListener("beforeunload", handleBeforeUnload); // Add event listener for beforeunload event when the window is closing.
+  //   window.addEventListener("beforeunload", handleBeforeUnload); // Add event listener for beforeunload event when the window is closing.
 
-    return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload); // Cleanup by removing the beforeunload event listener when the component unmounts.
-    };
-  }, []); // Empty dependency array ensures this runs only once when the component mounts.
+  //   return () => {
+  //     window.removeEventListener("beforeunload", handleBeforeUnload); // Cleanup by removing the beforeunload event listener when the component unmounts.
+  //   };
+  // }, []); // Empty dependency array ensures this runs only once when the component mounts.
 
   // useEffect(() => {
   //   // Second useEffect is for fetching data like task details, activity connections, group details, and logbook data.
@@ -568,6 +674,25 @@ setProcessDbRequest(false);
 
     
   // }, []); // Empty dependency array ensures this useEffect runs only once when the component mounts.
+
+
+
+    async function fetchLogBookList() {
+      // Function to fetch logbook list and related group/task details.
+      let data = await getAllActiveFormInfo(); // Fetch all active logbook information.
+      setAllActiveLogbooks(data); // Set all active logbooks to state.
+
+      let groups = await getAllGroupDetails(); // Fetch all group details.
+      setAllGroups(groups); // Set all groups to state.
+
+      const taskList = await getAllTaskByTenantId(); // Fetch all tasks by tenant ID.
+      setTaskList(
+        taskList === null || taskList === undefined || taskList === ""
+          ? []
+          : taskList // Set task list or empty array based on fetched data.
+      );
+    }
+
 
   async function getActivityConnectionsFromAPI(taskId) {
     // Function to fetch activity connections by taskId.
@@ -801,6 +926,11 @@ setProcessDbRequest(false);
     const stack = new Set(); // Set to keep track of the recursion stack.
 
     const dfs = (node) => {
+
+      if (!Array.isArray(graph[node])) {
+        return false; // Or handle it as needed
+      }
+      
       // Depth-first search to detect cycles.
       if (!visited.has(node)) {
         // If the node has not been visited yet.
@@ -977,9 +1107,9 @@ setProcessDbRequest(false);
   }
 
   const getJobStatusColor = (status) => {
-    const normalized = status.toLowerCase();
+    const normalized = status?.toLowerCase() ?? '';
     if (normalized === 'started' || normalized === 'completed') return 'success';
-    if (normalized === 'not started' || normalized === 'aborted') return 'error';
+    if (normalized === 'not started' || normalized === 'aborted' || normalized === 'rejected') return 'error';
     return 'primary';
   };
 
@@ -1463,11 +1593,37 @@ setProcessDbRequest(false);
     }
   };
 
-  const handleFromDateChange = (date) => {
-    // const formattedDate = dayjs(date).format("YYYY-MM-DDTHH:mm:ssZ");
-    console.log(" Date:", date);
-    setActivityList(fetchCurrentActivityList(activityList,date,7))
+  function debounce(func, timeout = 300){
+    let timer;
+    return (...args) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { func.apply(this, args); }, timeout);
+    };
   }
+
+  const handleFromDateChange = (date) => {
+    setProcessDbRequest(true); // start processing
+  
+    const selectedDate = dayjs(date);
+    const currentJobStart = dayjs(jobStartDate);
+  
+    console.log("Date:", selectedDate.format('YYYY-MM-DD HH:mm:ss'));
+    console.log("JobStartDate:", currentJobStart.format('YYYY-MM-DD HH:mm:ss'));
+  
+    if (currentJobStart.isBefore(selectedDate)) {
+      console.warn('Current JobStartTime is less than current datetime');
+      console.info('Modifying dates with current time');
+      
+      setJobStartDate(selectedDate.toDate()); // always set a Date object
+      setActivityList(fetchCurrentActivityList(activityList, currentJobStart.toDate(), 7));
+    } else {
+      setJobStartDate(selectedDate.toDate());
+      setActivityList(fetchCurrentActivityList(activityList, selectedDate.toDate(), 7));
+    }
+  
+    setProcessDbRequest(false); // done
+  };
+  
 
   // Objective: Renders the header for the table with a search input field.
   const renderHeader = () => {
@@ -1483,24 +1639,7 @@ setProcessDbRequest(false);
       >
         {/* <h5 className="mx-0 my-1">Manage Groups</h5> */}
         <h4 className="mx-0 my-1">Job Overview</h4>
-        <div>
-          {!assetDlg &&
-           <Calendar
-                          showIcon
-                          id="calendar-12h"
-                          dateFormat="dd/mm/yy"
-                          value={new Date(dayjs(jobStartDate))}
-                          onChange={(e) => {
-                            console.log(e.value)
-                            setJobStartDate(e.value);
-                            handleFromDateChange(e.value);
-                          }}
-                          disabled={jobDetails}
-                          showTime
-                          hourFormat="12"
-                          minDate={new Date()}                        
-                        />}
-        </div>
+        
         <span className="p-input-icon-left">
           <i className="pi pi-search" />
           <InputText
@@ -1620,8 +1759,10 @@ setProcessDbRequest(false);
         xPos: newNode.position.x,
         yPos: newNode.position.y,
         sequence: newNode.data.sequence,
-        assetName: assets,
-        assetId: assetIds,
+        assetName: '',
+        assetId: '',
+        assetIDList: assetIds ? assetIds.split(','):[],
+        assetNameList:assetIds  ? assets.split(","):[],  
         logbook:
           activityLogbook === null ||
           activityLogbook === undefined ||
@@ -1662,6 +1803,11 @@ setProcessDbRequest(false);
       };
 
       // Update the task details and activity list with the new activity
+      console.log("New Activity : ", newActivity);
+      console.log('Set Task Details : ', {
+        ...taskDetails,
+        activityList: [...taskDetails.activityList, newActivity],
+      });
       setTaskDetails({
         ...taskDetails,
         activityList: [...taskDetails.activityList, newActivity],
@@ -1686,6 +1832,8 @@ setProcessDbRequest(false);
   // Objective: Check if all nodes are connected within the graph.
   const checkConnections = () => {
     // If only one node exists, it's trivially connected.
+    console.log('Current Nodes : ',nodes)
+    console.log('Activity Details : ',activityList)
     if (nodes.length === 1) {
       return true;
     }
@@ -1712,7 +1860,11 @@ setProcessDbRequest(false);
       }
     }
 
+
+
     // If all nodes are visited, the graph is connected
+    console.log('Visited Nodes : ',visited)
+    console.log('All Nodes : ',nodes)
     if (visited.size === nodes.length) {
       return true;
     } else {
@@ -1803,12 +1955,15 @@ setProcessDbRequest(false);
           foundActivity?.activityUserGroupList[0] !== ""
         ) {
           let WithoutAssetLogbookData = [];
+         if( foundActivity?.activityUserGroupList[0] )
+         {
           WithoutAssetLogbookData = [
             {
               groups: foundActivity?.activityUserGroupList[0],
               logbook: foundActivity.logbook,
             },
           ];
+        }
 
           if (WithoutAssetLogbookData.length > 0) {
             setWithoutAssetLogbookData(WithoutAssetLogbookData);
@@ -1880,8 +2035,10 @@ setProcessDbRequest(false);
         xPos: tempNode !== null ? tempNode.position.x : 0,
         yPos: tempNode !== null ? tempNode.position.y : 0,
         sequence: tempNode !== null ? tempNode.data.sequence : 1,
-        assetName: assets,
-        assetId: assetIds,
+        assetName: '',
+        assetId: '',
+        assetIDList: assetIds ? assetIds.split(','):[],
+        assetNameList:assets  ? assets.split(","):[],
         logbook:
           activityLogbook === null ||
           activityLogbook === undefined ||
@@ -2143,11 +2300,16 @@ setProcessDbRequest(false);
 
     const scheduledStart=activityList[0]?.scheduledActivityStartTime?? new Date();
     console.log('Current Task Details : ',taskDetails);
-    console.log('Current Activity List : ',activityList);
+    console.log('Current Activity List : ',updatedActivityList);
     console.log('Schedule Start of first Activity: ',scheduledStart);
     const calculatedActivityList=fetchCurrentActivityList(updatedActivityList,scheduledStart,7);
     console.log('Calculated Activity List : ',calculatedActivityList);
     setActivityList(calculatedActivityList);
+
+    // const now = new Date();
+
+    // if(!dbTaskDetails)
+    //   setJobStartDate(new Date(now.getTime() + 5 * 60 * 1000));
     // const apiStatus1 = await handleSaveActivityConnections(edgesList);
     // // await handleSaveTask(parsed);
     // const apiStatus = await handleSaveTask(parsed);
@@ -2198,6 +2360,7 @@ setProcessDbRequest(false);
   const labelStyle = {
     marginRight: "2rem",
     width: "150px",
+    fontSize: "0.95rem",
   };
 
   const formWrapperStyle = {
@@ -2320,29 +2483,100 @@ setProcessDbRequest(false);
     );
   };
 
+  const copyPerformer = () => {
+    const selectedPerformer = activityList[0]?.performer;
+    const updatedActivityList = activityList.map((activity) => {
+     
+        return {
+          ...activity,
+          performer: selectedPerformer,
+        };
+      
+     
+    })
+
+    setActivityList(updatedActivityList);
+    setTaskDetails({
+      ...taskDetails,
+      activityList: updatedActivityList,
+    });
+  }
+
+  const copyApprover =()=>
+  {
+
+    const selectedApprover = activityList[0]?.approver;
+    const updatedActivityList = activityList.map((activity) => {
+     
+        return {
+          ...activity,
+          approver: selectedApprover,
+        };
+      
+     
+    })
+
+    setActivityList(updatedActivityList);
+    setTaskDetails({
+      ...taskDetails,
+      activityList: updatedActivityList,
+    });
+  }
 
 
-  const handleSaveTaskAndJob =  () => {
+  const handleSaveTaskAndJob =  async() => {
     console.log('Current Task Details : ',taskDetails);
     console.log('Current Job Details : ',jobDetails);
     console.log('Current Activity List : ',activityList);
     console.log('Current dbTaskDetails : ',dbTaskDetails);
+    console.log('Selected Reviewer : ',selectedReviwer);
+
+    if(dayjs(jobStartDate).isBefore(dayjs()) &&  !jobDetails)//This is the moment where we are creating a new Adhoc Job
+    {
+      setSnackbarText("Job Start Date should be in future !");
+      setsnackbarSeverity("error");
+      setSnackbarOpen(true);
+      return;
+    }
+
+    // select performer and approver both if selected anyone of them for any activity
+    const invalidActivity = activityList.find(activity =>
+      (activity.performer && !activity.approver) ||
+      (!activity.performer && activity.approver)
+    );
+    
+
+    console.log('Is Blank Performer or Approver : ',invalidActivity);
+
+    if (invalidActivity) {
+      setSnackbarText("Both Performer and Approver should be selected !");
+      setsnackbarSeverity("error");
+      setSnackbarOpen(true);
+      return;
+    }
+    
+
+    setProcessDbRequest(true)
+    // return;
   
     // const finalJobDetails =  {...jobDetails,activityList:activityList,taskDetails:taskDetails};
   
     const finalTaskDetails={...taskDetails,activityList:activityList};
+    finalTaskDetails.creationTime = null;//because getDate() is called in the backend
+    finalTaskDetails.taskName= taskName;
   
     let finalJob = null;
     if(!dbTaskDetails)//This is the moment where we are creating a new Addhoc Job
     {
       console.warn("New JobDetails entry is being created");
       const generatedTaskId = generateTaskId();
-      const activitysWithGeneratedTaskId= activityList.map((activity) => {
-        return {...activity,taskId:generatedTaskId};
+      const activitiesWithGeneratedTaskId= activityList.map((activity) => {
+        return {...activity,taskId:generatedTaskId,taskName:taskName,performer:activity.performer??'',approver: activity.approver??''};
       });
+      const jobScheduledJobEndTime=activitiesWithGeneratedTaskId[activitiesWithGeneratedTaskId?.length-1]?.scheduledActivityEndTime || null;
       finalJob=createJobDetails(
         //** creating the final Job Details object */
-        {...taskDetails,activityList:activitysWithGeneratedTaskId,taskId:generatedTaskId},
+        {...taskDetails,activityList:activitiesWithGeneratedTaskId,taskId:generatedTaskId},
         taskName,
         "J" + dayjs().format("YYYYMMDDTHHmmssSSS"),
         null,
@@ -2350,7 +2584,7 @@ setProcessDbRequest(false);
        getCurrentUser(),
         selectedReviwer,
         dayjs(jobStartDate).format("YYYY-MM-DDTHH:mm:ss.SSSZ"),
-       null,
+       jobScheduledJobEndTime,
         null,
         null,
         "low",
@@ -2359,86 +2593,222 @@ setProcessDbRequest(false);
         null,
         true
       );
+      
   
-      finalTaskDetails.taskId = generateTaskId();
+      finalTaskDetails.taskId = generatedTaskId;
+      finalTaskDetails.activityList = activitiesWithGeneratedTaskId;
+      finalTaskDetails.adhoc = activitiesWithGeneratedTaskId;// will change to adhoc
+
       
     }
     else //This is the moment where the user is updating the existing Job
     {
       finalJob=jobDetails;
+      finalJob.task.activityList=activityList;
     }
+    finalJob.adhoc=true;
     console.group("Final Job and Task Details : ");
     console.log('Final Job :',finalJob);
     console.log('Final Task : ',finalTaskDetails);
     console.groupEnd();
+
+    // Prepare the edges list with task and connection details
+    let edgesList = [];
+
+    edges.forEach((edge) => {
+      const newEdge = {
+        taskId: finalTaskDetails.taskId, // Set the task ID
+        sourceId: edge.source, // Set the source node ID
+        source: edge.data.sourceName, // Set the source node name
+        targetId: edge.target, // Set the target node ID
+        target: edge.data.targetName, // Set the target node name
+        tenantId: getTenantID(), // Set the tenant ID
+      };
+      edgesList = [...edgesList, newEdge]; // Add the new edge to the list
+    });
+
+    console.log('EdgesList for Db: ', edgesList);
+
+
+    //Call for API
+
+    //Saving Activity Connections 
+    const saveConnections = await handleSaveActivityConnections(edgesList);
+
+    console.log('Save Connections Status : ',saveConnections);
+
+
+    const saveTask = await handleSaveTask(finalTaskDetails);
+    console.log('Save Task Status : ',saveTask);
+
+    if(saveConnections && saveTask)
+    {
+      const saveJob = await updateJobAndActivity(finalJob);
+      if(saveJob)
+      {
+
+      console.log('Save Job Status : ',saveJob);
+      let updatedAdhocJobs;
+      const index = adhocJobs.findIndex((job) => job.jobID === finalJob.jobID);
+      
+      if (index !== -1) {
+        // Replace existing job
+        updatedAdhocJobs = adhocJobs.map((job) =>
+          job.jobID === finalJob.jobID ? { ...job, ...finalJob } : job
+        );
+      } else {
+        // Add new job
+        updatedAdhocJobs = [...adhocJobs, finalJob];
+      }
+      await fetchAllTaskData();
+      console.log('Updated Adhoc Jobs : ',updatedAdhocJobs);      
+      setAdhocJobs(updatedAdhocJobs);
+      setSnackbarText("Data saved successfully !");
+      setsnackbarSeverity("success");
+      setSnackbarOpen(true);
+
+      setTimeout(() => {  
+        setShowCreation(false); 
+      }, 1000);
+
+
+      
+      }
+    }
+    else
+    {
+      console.error("Task and connections not saved successfully so skipping Job creation !");
+      setSnackbarText("Error !");
+      setsnackbarSeverity("error");
+      setSnackbarOpen(true);
+    }
+
+    setProcessDbRequest(false);
+
+
+
    }
 
+   const fetchAllData = async () => {
+    try {
+      console.time('fetchAllData');
+  
+      const [data, tasks, jobs, logs] = await Promise.all([
+        // (async () => { console.time('fetchData'); const r = await fetchData(); console.timeEnd('fetchData'); return r; })(),
+        (async () => { console.time('fetchAllTaskData'); const r = await fetchAllTaskData(); console.timeEnd('fetchAllTaskData'); return r; })(),
+        (async () => { console.time('fetchAllJobs'); const r = await fetchAllJobs(); console.timeEnd('fetchAllJobs'); return r; })(),
+        (async () => { console.time('fetchLogBookList'); const r = await fetchLogBookList(); console.timeEnd('fetchLogBookList'); return r; })()
+      ]);
+  
+      console.timeEnd('fetchAllData');
+      return true;
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    }
+  };
+  
+  
    
-   const performerDropdown = (rowData) => {
 
-    const fetched_performerList = [];
-      allUsers.forEach((user) => {//* users who have access to 'Performer Page'  will be treated as performers
-        if (user.allotedPages.some((data)=>data.page.toLowerCase()==='performer' && user.active))
-        {
-          fetched_performerList.push(user);         
-  }});
-    return (
-      <Dropdown
-                  options={fetched_performerList}
-                   value={rowData.performer}
-                  onChange={(e) => {
-                    console.log('Current Row Data:', rowData);
-                    setActivityList((prevActivityList) => {
-                      return prevActivityList.map((act) => {
-                        if (act.activityId === rowData.activityId) {
-                          
-                          return {
-                            ...act,
-                            performer: e.value,
-                           
-                          };
-                        }
-                        return act;
-                      });
-                    });
-                  }}
-                  
-                  optionValue='userID'
-                  placeholder="Select Performer"
-                  // invalid={validationForActivityDetails && row.approver === ""}
-                  // disabled={assetGroup === ""}
-                   className="w-full"
-                  //  invalid={validationForJobDetailsForModal && approver === ""}
-                  // style={{
-                  //   // height: "30px",
-                  //   width: isMobile ? "6rem" : "10rem",
-                  // }}
-                  // disabled={booleanSelfApproved}
-                  itemTemplate={(option) => (
-                    <div>
-                      <span style={{ fontWeight: "bold" }}>
-                        {option.userName}
-                      </span>
-                      {isMobile?"":<span>
-                      {"( " + option.userID + " )"}
-                      </span>}
-                    </div>
-                  )}
-                  valueTemplate={(option) =>
-                    
-                    <UserValueTemplate
-                    option={option}
-                    defaultValue={"Performer"}
-                    statusVisible={false}
-                    />
-                  }
-                  optionLabel="userName"
-                  filter
-                  // optionLabel={"userName"}
-                  clearIcon
-                  />
+  const refreshJobs = async () => {
+    setProcessDbRequest(50);
+    const success = await fetchAllData();
+    // setSnackbarOpen(true);
+
+    console.log('Success in fetching data : ',success);
+    
+  
+    // Only reset or update if necessary
+    if (success) {
+      // Assuming setAdhocJobs is used to update the fetched data
+      // setAdhocJobs(fetchedJobsData); // Update with the actual data after fetching.
+      
+      // Snackbar notification
+      // setSnackbarText("Data refreshed successfully !");
+      // setsnackbarSeverity("success");
+      // setSnackbarOpen(true);
+
+      setProcessDbRequest(100);
+      setTimeout(() => {
+        setProcessDbRequest(false);
+      }, 1000);
+    } else {
+      setSnackbarText("Error in refreshing data !");
+      setsnackbarSeverity("error");
+      setSnackbarOpen(true);
+      setProcessDbRequest(false);
+    }
+  };
+  
+
+   const performerDropdown = (rowData) => {
+    const fetched_performerList = allUsers.filter(
+      (user) =>
+        user.allotedPages.some((data) => data.page.toLowerCase() === "performer") &&
+        user.active
     );
-  }
+  
+    return (
+      <>
+      {/* {rowData.actvityStatus}
+      {( rowData?.actvityStatus?.toLowerCase()?.trim() !== "not started") +"zhpjsfg"} */}
+        {rowData?.filterSelection?.toLowerCase() === "individuals" && 
+        
+        <Dropdown
+          options={fetched_performerList}
+          value={rowData.performer}
+          disabled={rowData?.actvityStatus?.toLowerCase()?.trim() !== "not started"  || processDbRequest}
+          // disabled={rowData.actvityStatus === 'Started'}
+          onChange={(e) => {
+            console.log("Current Row Data:", rowData);
+            setActivityList((prevActivityList) =>
+              prevActivityList.map((act) =>
+                act.activityId === rowData.activityId
+                  ? { ...act, performer: e.value }
+                  : act
+              )
+            );
+          }}
+          optionValue="userID"
+          placeholder="Select Performer"
+          className="w-full"
+          itemTemplate={(option) => (
+            <div>
+              <span style={{ fontWeight: "bold" }}>{option.userName}</span>
+              {!isMobile && <span>{` ( ${option.userID} )`}</span>}
+            </div>
+          )}
+          valueTemplate={(option) => (
+            <UserValueTemplate
+              option={option}
+              defaultValue={"Performer"}
+              statusVisible={false}
+            />
+          )}
+          optionLabel="userName"
+          filter
+          clearIcon
+        />}
+  
+        {rowData?.filterSelection?.toLowerCase() === "usergroup" && (
+          <Dropdown
+            style={{ maxWidth: isMobile ? "200px" : "" }}
+            disabled={rowData?.actvityStatus?.toLowerCase()?.trim() !== "not started"}
+            value={rowData.groupOrDeptName}
+            options={rowData?.activityUserGroupList}
+            // invalid={
+              
+            //   rowData?.filterSelection?.toLowerCase() === "usergroup" &&
+            //   rowData.groupOrDeptName === ""
+            // }
+            placeholder="Select Groups"
+            
+          />
+        )}
+      </>
+    );
+  };
+  
 
   const approverDropdown = (rowData) => {
 
@@ -2449,13 +2819,14 @@ setProcessDbRequest(false);
           fetchedApproverList.push(user);         
   }});
 
-  
+  console.log('rowData : ',rowData);
     return (
       <Dropdown
                   options={fetchedApproverList}
                   value={rowData.approver}
                   // onChange={(event) => setApprover(event.target.value)
                   // }
+                  disabled={rowData?.actvityStatus?.toLowerCase()?.trim() !== "not started" || processDbRequest}
                   optionValue='userID'
                   placeholder="Select Approver"
                   // invalid={validationForActivityDetails && row.approver === ""}
@@ -2509,10 +2880,49 @@ setProcessDbRequest(false);
                   />
     );
   }
+
+
+  const handleFilterChange = (row, radioValue) => {
+    if (row.filterSelection === radioValue) return;
+    console.group();
+    // console.log('handleFilterChange() called');
+    // console.log('Current Row : ', row);
+    // console.log('Current Row Value : ', radioValue);
+    // console.log('Current User Group Map : ', allGroupedUsersData);
+    console.groupEnd();
+  
+    const updatedRow = { ...row };
+  
+    if (radioValue === 'usergroup') {
+      if (updatedRow.activityUserGroupList.length > 0) {
+        updatedRow.groupOrDeptName = updatedRow?.activityUserGroupList?.length > 0 ? updatedRow.activityUserGroupList[0]:'';
+        updatedRow.performerType = 'Group';
+        updatedRow.groupOrDept = true;
+        updatedRow.performer = '';
+        updatedRow.filterSelection = 'usergroup';
+      }
+    } else {
+      // Default to individuals
+      updatedRow.filterSelection = radioValue;
+      updatedRow.groupOrDeptName = '';
+      updatedRow.performer = '';
+      updatedRow.groupOrDept = false;
+      updatedRow.performerType = 'individuals';
+    }
+  
+    const updatedActivityList = activityList.map(activity =>
+      activity.activityId === updatedRow.activityId ? updatedRow : activity
+    );
+  
+    setActivityList(updatedActivityList);
+  };
+  
     
   
 
-  
+  const iconStyle = { fontSize: '1rem',padding: '0 0.5rem 0 0',cursor: 'pointer' };
+
+
 
   return (
     <>
@@ -2578,6 +2988,7 @@ setProcessDbRequest(false);
                                 size="large"
                                 onClick={() => {
                                   setShowCreation(false);
+                                  handleReset();
                                 }}
                               >
                                 <HomeIcon />
@@ -2598,6 +3009,7 @@ setProcessDbRequest(false);
                         columnGap: "0.6rem",
                       }}
                     >
+                    {/* {activeStep} */}
                       {activeStep === 1 ? (
                         <Button
                           rounded
@@ -2636,7 +3048,7 @@ setProcessDbRequest(false);
 
                         <div style={formWrapperStyle}>
                           <form style={formStyle}>
-
+{/* Task Name is not mapped here everytime a Job is create that becomes a new Task then importing for which Task ? thats why this particular field is not visible  */}
                             {!jobDetails && (
                               <SelectButton
                                 className={`custom-toggle-button`}
@@ -2664,6 +3076,8 @@ setProcessDbRequest(false);
 
                             <div style={formGroupStyle}>
                               <label htmlFor="task-name" style={labelStyle}>
+                              {<i className="pi pi-briefcase
+" style={iconStyle}></i>}
                                 Job Name
                               </label>
                               <TextField
@@ -2682,24 +3096,69 @@ setProcessDbRequest(false);
                                 onChange={handleChange}
                               />
                             </div>
+                            { isExistingPublishedTask === options[1] && !dbTaskDetails &&<div style={formGroupStyle}>
+                              <label
+                                htmlFor="asset-group-dropdown"
+                                style={labelStyle}
+                              >
+                                {<i className="pi pi-file-import" style={iconStyle}></i>}
+                               Imported Task
+                               
+                              </label>
+
+                              <Dropdown
+                                className="w-full md:w-14rem"
+                                value={taskFromExistingTask}
+                                onChange={(e) => {
+                                  console.log('Current e.value : ',e.value);
+                                  setTaskFromExistingTask(e.value)
+                                  // setTaskDetails(null);
+                                  // setActivityList(null);
+                                  const foundAssetGroup = e?.value?.assetGroup?? ''
+                                  console.log('foundAssetGroup : ',foundAssetGroup);
+                                  console.log('taskFromExistingTask : ',e.value);
+                                  setSelectedAssetGroup(foundAssetGroup);
+                                }}
+                                optionLabel="taskName"
+                                placeholder="Import..."
+                                filter
+                                options={
+                                  // !selectedAssetGroup
+                                  //   ? filteredTasksByAssetGroup
+                                  //   : filteredTasksByAssetGroup.filter(task => task.assetGroup === selectedAssetGroup)
+                                  filteredTasksByAssetGroup
+                                }
+                                showClear
+                                disabled={dbTaskDetails}
+                              />
+                            </div>}
                             <div style={formGroupStyle}>
                               <label
                                 htmlFor="asset-group-dropdown"
                                 style={labelStyle}
                               >
-                                Select an Asset Group
+                                {/* Select an Asset Group {selectedAssetGroup} */}
+                                {<i className="pi pi-sitemap
+" style={iconStyle}></i>}
+                                Select an Asset Group 
                               </label>
                               <Dropdown
                                 id="asset-group-dropdown"
                                 value={selectedAssetGroup}
-                                onChange={(e) => setSelectedAssetGroup(e.value)}
+                                onChange={(e) =>{ 
+                                  setSelectedAssetGroup(e.value)
+                                  // setTaskFromExistingTask(null);
+                                  // setTaskDetails(null);
+                                  // setActivityList(null);
+                                }}
                                 options={assetGroups}
-                                disabled={
-                                  dbTaskDetails?.status === "Published" ||
-                                  dbTaskDetails?.status === "Pending"
-                                    ? true
-                                    : false
-                                }
+                                // disabled={
+                                //   dbTaskDetails?.status === "Published" ||
+                                //   dbTaskDetails?.status === "Pending"
+                                //     ? true
+                                //     : false
+                                // }
+                                disabled={dbTaskDetails}
                                 showClear
                                 filter
                                 variant="filled"
@@ -2709,30 +3168,7 @@ setProcessDbRequest(false);
                             </div>
 
 
-                           { isExistingPublishedTask === options[1] && <div style={formGroupStyle}>
-                              <label
-                                htmlFor="asset-group-dropdown"
-                                style={labelStyle}
-                              >
-                                Select Task
-                              </label>
-
-                              <Dropdown
-                                className="w-full md:w-14rem"
-                                value={taskFromExistingTask}
-                                onChange={(e) => setTaskFromExistingTask(e.value)}
-                                optionLabel="taskName"
-                                placeholder="Select Task"
-                                filter
-                                options={
-                                  !selectedAssetGroup
-                                    ? filteredTasksByAssetGroup
-                                    : filteredTasksByAssetGroup.filter(task => task.assetGroup === selectedAssetGroup)
-                                }
-                                showClear
-                                disabled={dbTaskDetails}
-                              />
-                            </div>}
+                         
 
 
                             <div style={formGroupStyle}>
@@ -2740,6 +3176,7 @@ setProcessDbRequest(false);
                                 htmlFor="reviewer-dropdown"
                                 style={labelStyle}
                               >
+                                {<i className="pi pi-verified" style={iconStyle }></i>}
                                 Select a Reviewer
                               </label>
                               <Dropdown
@@ -2747,7 +3184,7 @@ setProcessDbRequest(false);
                                 value={selectedReviwer}
                                 onChange={(e) => setSelectedReviwer(e.value)}
                                 options={reviewOptions}
-                                showClear
+                                // showClear
                                 filter
                                 variant="filled"
                                 placeholder="Select a Reviewer"
@@ -2758,10 +3195,21 @@ setProcessDbRequest(false);
                                     ? true
                                     : false
                                 }
+                                valueTemplate={(option) =>
+                    
+                                  <UserValueTemplate
+                                  option={allUsers?.find(user => user?.userID === option?.value) ??null}
+                                 
+                                  defaultValue={"Reviewer"}
+                                  statusVisible={false}
+                                  />
+                                }
                               />
                             </div>
                             <div style={formGroupStyle}>
                               <label htmlFor="description" style={labelStyle}>
+                              {<i className="pi pi-pen-to-square
+" style={iconStyle}></i>}
                                 Description
                               </label>
                               <TextField
@@ -2946,7 +3394,7 @@ setProcessDbRequest(false);
                                 xs={6}
                               >
                                 <Typography>
-                                  {taskDetails ? taskDetails.taskName : ""}
+                                  {taskName}
                                 </Typography>
                               </Grid>
 
@@ -3074,12 +3522,15 @@ setProcessDbRequest(false);
                               }}
                             >
                               <DataTable
+                              
                                 paginator
                                 rows={10}
                                 rowsPerPageOptions={[5, 10, 25, 50]}
                                 removableSort
+                                style={{fontSize:".8rem"}}
                                 className="UserInfoTableStyle dataTableStyle"
                                 stripedRows
+                                disabled={processDbRequest}
                                 // tableStyle={{ minWidth: "50rem" }}
                                 value={activityList}
                                 header={header}
@@ -3111,13 +3562,13 @@ setProcessDbRequest(false);
                                   }
                                   //style={{ width: "25%" }}
                                 /> */}
-                                <Column
+                                {/*<Column
                                   field="logbook"
                                   header="Logbook"
-                                  // body={groupIdTemplate}
+                                  body={groupIdTemplate}
                                   sortable
-                                  // style={{ width: "25%" }}
-                                />
+                                  style={{ width: "25%" }}
+                                />*/}
 
                                 <Column
                                   field="duration"
@@ -3172,20 +3623,24 @@ setProcessDbRequest(false);
   sortable
   body={(rowData) => {
     const assetNames = rowData?.assetNameList || [];
-    const assetIDs = rowData?.assetIDList || [];
+    const assetIds = rowData?.assetIDList || [];
 
     const options = assetNames.map((name, index) => ({
       assetName: name,
-      assetID: assetIDs[index]
+      assetId: assetIds[index]
     }));
 
     return (
+      <>
+      {/* {rowData.assetId} */}
       <Dropdown
         optionLabel="assetName"
-        optionValue="assetID"
+        optionValue="assetId"
         options={options}
         value={rowData.assetId}
         placeholder="Select Asset"
+        disabled={rowData.assetIDList.length === 0 || rowData.assetIDList.length===1 || rowData?.actvityStatus?.toLowerCase()?.trim() !== "not started"  || processDbRequest}
+        // disabled={rowData => rowData?.actvityStatus?.toLowerCase()?.trim() !== "not started"}
         onChange={(e) => {
           console.log("Event : ",e)
           setActivityList((prevActivityList) => {
@@ -3206,23 +3661,68 @@ setProcessDbRequest(false);
         }}
         
       />
+      </>
     );
   }}
 />
 
-                                <Column
+<Column
                                   // field="performer"
-                                  header="Performer"
-                                  sortable
-                                  body={performerDropdown}
+                                  header="Performer Type"
+                                  
+                                  body={(row) => (
+                                    <ButtonGroup
+                                    
+                                    >
+                                      <Tooltip title="Individuals">
+                                        <IconButton
+                                        disabled={row?.actvityStatus?.toLowerCase()?.trim() !== "not started"  || processDbRequest}
+                                          size="small"
+                                          onClick={() => handleFilterChange(row, "individuals")}
+                                          color={
+                                            row.filterSelection === "individuals" ? "primary" : "default"
+                                          }
+                                        >
+                                          <PersonIcon />
+                                        </IconButton>
+                                      </Tooltip>
+                                  
+                                      {row.activityUserGroupList.length > 0 && (
+                                        <Tooltip title="Group">
+                                          <IconButton
+                                          disabled={row?.actvityStatus?.toLowerCase()?.trim() !== "not started" || processDbRequest}
+                                            size="small"
+                                            onClick={() => handleFilterChange(row, "usergroup")}
+                                            color={
+                                              row.filterSelection === "usergroup" ? "primary" : "default"
+                                            }
+                                          >
+                                            <GroupIcon />
+                                          </IconButton>
+                                        </Tooltip>
+                                      )}
+                                    </ButtonGroup>
+                                  )}
+                                  
+                                  
                                   //style={{ width: "25%" }}
                                 />
 
                                 <Column
                                   // field="performer"
-                                  header="Approver"
-                                  sortable
+                                  header={<>Performer {activityList?.length>0 && activityList[0]?.performer &&<i className="pi pi-copy" style={iconStyle} onClick={copyPerformer}></i>}</>}
+                                  
+                                  body={performerDropdown}
+                                  // disabled={rowData => rowData?.actvityStatus?.toLowerCase()?.trim() !== "not started"}
+                                  //style={{ width: "25%" }}
+                                />
+
+                                <Column
+                                  // field="performer"
+                                  header={<>Approver {activityList?.length>0 && activityList[0]?.approver &&  <i onClick={copyApprover} className="pi pi-copy" style={iconStyle}></i>}</>}
+                                  // sortable
                                   body={approverDropdown}
+                                  // disabled={rowData => rowData?.actvityStatus?.toLowerCase()?.trim() !== "not started"}
                                   //style={{ width: "25%" }}
                                 />
                                  <Column
@@ -3251,13 +3751,35 @@ setProcessDbRequest(false);
                           severity="secondary"
                           rounded
                           size="small"
+                          disabled={processDbRequest}
                           icon="pi pi-arrow-left"
                           onClick={() => {
                             stepperRef.current.prevCallback();
                             setActiveStep(activeStep - 1);
                           }}
                         />
+                        <div>
+                         {!assetDlg &&
+           <Calendar
+                          showIcon
+                          id="calendar-12h"
+                          dateFormat="dd/mm/yy"
+                          value={new Date(dayjs(jobStartDate))}
+                          onChange={(e) => {
+                            console.log(e.value)
+
+                            
+                           
+                            handleFromDateChange(e.value);}}
+                        
+                          disabled={jobDetails || processDbRequest}
+                          showTime
+                          hourFormat="12"
+                          minDate={new Date()}  
+                          style={{ padding: "0 1.5rem 0 0" }}                      
+                        />}
                         <Button
+                        disabled={processDbRequest}
                           label={
                             !dbTaskDetails
                               ? "Create Job"
@@ -3282,6 +3804,9 @@ setProcessDbRequest(false);
                           //onClick={() => stepperRef.current.nextCallback()}
                           // onClick={}
                         />
+                         {processDbRequest && <Spin indicator={<LoadingOutlined spin />}  style={{paddingLeft:'1rem'}}/>}
+                        </div>
+
                       </div>
                     </StepperPanel>
                   </Stepper>
@@ -3426,7 +3951,7 @@ setProcessDbRequest(false);
                                           <br />
                                           <br />
                                           <div>
-                                            {assetLogbookData?.length !== 0 && ( // Check if there are existing asset logbooks
+                                            {assetLogbookData?.length > 0 && ( // Check if there are existing asset logbooks
                                               <DataTable
                                                 showGridlines // Show gridlines in the table
                                                 className="UserInfoTableStyle dataTableStyle" // Custom styles for table
@@ -3452,7 +3977,8 @@ setProcessDbRequest(false);
                                                 />
                                               </DataTable>
                                             )}
-                                            {withoutAssetLogbookData?.groups !== undefined && ( // Check if there are existing groups without asset logbooks
+                                            {/* {withoutAssetLogbookData.length} */}
+                                            {withoutAssetLogbookData.length>0 && ( // Check if there are existing groups without asset logbooks
                                               <DataTable
                                                 showGridlines // Show gridlines in the table
                                                 className="UserInfoTableStyle dataTableStyle" // Custom styles for table
@@ -3726,7 +4252,7 @@ setProcessDbRequest(false);
                                                 //   nameError ||
                                                 //   abbrError
                                                 // }
-                                                disabled={!(activityList.find(activity=> activity.activityId === selectedNodeId)?.actvityStatus?.toLowerCase() === "not started")}
+                                                disabled={!(activityList?.find(activity=> activity?.activityId === selectedNodeId)?.actvityStatus?.toLowerCase() === "not started")}
                                                 onClick={updateNodeName} // Click handler for updating activity
                                               ></Button>
                                               <Button
@@ -4051,7 +4577,19 @@ setProcessDbRequest(false);
           setTaskFromExistingTask={setTaskFromExistingTask}
           setJobStartDate={setJobStartDate}
           getJobStatusColor={getJobStatusColor}
+          setActiveStep={setActiveStep}
+          setSnackbarOpen={setSnackbarOpen}
+          handleReset={handleReset}
+          refreshJobs={refreshJobs}
+          processDbRequest={processDbRequest}
           />
+         
+           {/* <SnackbarComponent
+                    openPopup={snackbarOpen}
+                    setOpenPopup={setSnackbarOpen}
+                    dialogMessage={snackbarText}
+                    snackbarSeverity={snackbarSeverity}
+                  ></SnackbarComponent> */}
           <Tooltip title="Add Job" placement="top">
             <Fab
               size="large"
@@ -4060,8 +4598,9 @@ setProcessDbRequest(false);
               aria-label="add"
               sx={{ position: "fixed", left: "94%", bottom: "5%" }}
               onClick={() => {
-                setShowCreation(true);
                 handleReset();
+                setShowCreation(true);
+                
               }}
             >
               <i className="pi pi-plus-circle"></i>

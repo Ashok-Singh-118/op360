@@ -217,7 +217,7 @@ const userHasPageAccess = async () => {
               <Route path="/assetmaster" element={<AssetMasterTest />} />
 
               <Route path="/jobassign" element={<JobAssign />} />
-              <Route path="/addhocjob" element={<TaskCreationForAdhoc />} />
+              <Route path="/adhocjob" element={<TaskCreationForAdhoc />} />
               <Route path="/edittask" element={<TaskFormDialog />} />
               <Route path="/addtask" element={<AddTaskFormDialog />} />
               <Route path="/taskcreation" element={<TaskCreation />} />

@@ -27,14 +27,21 @@ class ErrorBoundary extends Component {
         
     };
 
-    handleGoHome = () => {
+    handleGoBack = () => {
         this.setState({ hasError: false });
         this.props.navigate(-1);  // Navigate Back
         sessionStorage.removeItem("pathName");
       sessionStorage.removeItem("lastState");
-        setTimeout(() => {
-            window.location.reload();
-        }, 10);
+        // setTimeout(() => {
+        //     window.location.reload();
+        // }, 5);
+    };
+
+    handleGoHome = () => {
+        this.setState({ hasError: false });
+        this.props.navigate("/");  // Navigate Back
+        sessionStorage.removeItem("pathName");
+      sessionStorage.removeItem("lastState");
     };
 
     render() {
@@ -88,7 +95,7 @@ class ErrorBoundary extends Component {
                         <Button
                             variant="outlined"
                             color="secondary"
-                            onClick={this.handleGoHome}
+                            onClick={this.handleGoBack}
                             startIcon={<ReplyAllIcon fontSize="small" />}
                             sx={{
                                 textTransform: "none",
@@ -104,7 +111,7 @@ class ErrorBoundary extends Component {
                         <Button
                             variant="contained"
                             color="error"
-                            onClick={this.handleBackToLogin}
+                            onClick={this.handleGoHome}
                             startIcon={<LoginIcon fontSize="small" />}
                             sx={{
                                 textTransform: "none",

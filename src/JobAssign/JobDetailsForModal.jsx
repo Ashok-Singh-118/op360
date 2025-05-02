@@ -140,7 +140,16 @@ const JobDetailForModal = ({
   async function fetchAllTaskData() {
     // console.log("fetchTagList() called");
         let taskList = await getAllTaskByTenantId();
-        const publishedTasks = taskList.filter(task => task.status.toLowerCase() === "published"); // Filter tasks with status "PUBLISHED"
+        const publishedTasks = taskList
+    .filter(task => task.status.toLowerCase() === "published" && !task.adhocJob)
+    .map(task => ({
+      ...task,
+      activityList: task.activityList?.map(activity => ({
+        ...activity,
+        assetId: '',
+        assetName: ''
+      })) ?? []
+    })); // Filter tasks with status "PUBLISHED"
     console.log(" Tasks from API : ", taskList);
     setTaskList(publishedTasks??[]);       
       }

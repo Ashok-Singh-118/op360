@@ -459,7 +459,10 @@ const JobAssign = () => {
 
          if (newJobs) {
           // console.warn('Main Jobs are updated')
-           fetchAllCalendarEvents(newJobs);
+          const regularJobs = newJobs.filter(job => !job.adhoc);
+           fetchAllCalendarEvents(regularJobs);
+          //  console.log('newJobs',newJobs);
+            // Filter first
           setAllJobs(newJobs); // Update state with new jobs
             }
            

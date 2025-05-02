@@ -1212,7 +1212,7 @@ const handleFilterChange=(row,index,radioValue)=>
                           <span>Select Asset</span> // Display when no option is selected
                         )
                       }
-                      disabled={row.assetIDList.length === 0}
+                      disabled={row.assetIDList.length === 0 || row.assetIDList.length===1}
                     />
                   </StyledTableCell>
                 </StyledTableRow>
