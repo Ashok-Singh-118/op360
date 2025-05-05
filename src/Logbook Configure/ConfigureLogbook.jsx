@@ -1013,36 +1013,36 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                       accept=".xlsx, .xls, .json, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, application/json"
                       customUpload={true}
                       uploadHandler={invoiceUploadHandler}
-                      mode="advanced"
+                      mode={excelLoading > 0 ? "basic" : "advanced"}
                       chooseLabel="Upload Excel or JSON"
                     />
 
                     {excelLoading > 0 && (
-                      // <Progress
-                      //   type="circle"
-                      //   size={20}
-                      //   status={excelLoading === 100 ? "success" : "active"}
-                      //   percent={excelLoading}
-                      // />
-                      <>
-                        {/* <LinearProgress /> */}
-                        <Box
-                          sx={{
-                            position: "fixed",
-                            top: "0",
-                            left: "0",
-                            width: "100%",
-                            height: "100%",
-                            backgroundColor: "rgba(0, 0, 0, 0.5)", // Semi-transparent background
-                            display: "flex",
-                            justifyContent: "center",
-                            alignItems: "center",
-                            zIndex: 9999, // Ensure it appears on top
-                          }}
-                        >
-                          <CircularProgress />
-                        </Box>
-                      </>
+                      <Progress
+                        type="circle"
+                        size={20}
+                        status={excelLoading === 100 ? "success" : "active"}
+                        percent={excelLoading}
+                      />
+                      // <>
+                      //   {/* <LinearProgress /> */}
+                      //   <Box
+                      //     sx={{
+                      //       position: "fixed",
+                      //       top: "0",
+                      //       left: "0",
+                      //       width: "100%",
+                      //       height: "100%",
+                      //       backgroundColor: "rgba(0, 0, 0, 0.5)", // Semi-transparent background
+                      //       display: "flex",
+                      //       justifyContent: "center",
+                      //       alignItems: "center",
+                      //       zIndex: 9999, // Ensure it appears on top
+                      //     }}
+                      //   >
+                      //     <CircularProgress />
+                      //   </Box>
+                      // </>
                     )}
                   </Flex>
                 </>

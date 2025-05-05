@@ -167,7 +167,7 @@ const updatedActivityWithJobTime = updatedTask.activityList.map((activity) => {
 <DataTable
 emptyMessage={adhocJobs? 'No Adhoc Jobs Found' :<ProgressBar mode="indeterminate" style={{ height: '6px' }}/>}
  className="UserInfoTableStyle HeaderColor"
- style={{fontSize:".9rem"}}
+ style={{fontSize:".9rem",cursor:'pointer'}}
   value={adhocJobs}
   removableSort
   paginator
