@@ -302,7 +302,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
         form.cellInfo.map((cell) => cell.cellId)
       );
       // Log the result
-      console.error("qwerty ::: ", qwerty);
+      // console.error("qwerty ::: ", qwerty);
 
       const parsedCells = qwerty.map((cell) => {
         const [_, row, col] = cell.split("_").map(Number); // Extract row and column as numbers
@@ -318,20 +318,20 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       }
       // Calculate the first row number and the minimum column number
       const firstRow = parsedCells[0].row; // Row number of the first element
-      console.log("firstRow ::: ", firstRow);
+      // console.log("firstRow ::: ", firstRow);
       const firstCol = Math.min(...parsedCells.map((cell) => cell.col)); // Minimum column value
-      console.log("firstCol ::: ", firstCol);
+      // console.log("firstCol ::: ", firstCol);
       // Transform the cell array based on new logic
       const transformedArray = parsedCells.map((cell) => {
         const newRow = cell.row + 1 - firstRow; // Subtract first row number
         const newCol = cell.col + 1 - firstCol; // Subtract minimum column value
-        console.log("cell.row ::: ", cell.row, " ::: newRow ::: ", newRow);
-        console.log("cell.col ::: ", cell.col, " ::: newCol ::: ", newCol);
-        console.log("---------------------------------------");
+        // console.log("cell.row ::: ", cell.row, " ::: newRow ::: ", newRow);
+        // console.log("cell.col ::: ", cell.col, " ::: newCol ::: ", newCol);
+        // console.log("---------------------------------------");
         return `_${newRow}_${newCol}`; // Rebuild the cellId
       });
 
-      console.log("transformedArray : : ", transformedArray);
+      // console.log("transformedArray : : ", transformedArray);
       compactArray(transformedArray);
 
       let tempSheetDetails = allSheet[selectedSheet];
@@ -533,7 +533,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
 
     try {
       const response = await axios.post(
-        "http://192.168.68.77:5000/upload-image/",
+        "https://op360.greenware.app:5000/upload-image/",
         formData,
         {
           headers: {
