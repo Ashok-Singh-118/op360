@@ -3835,11 +3835,17 @@ setProcessDbRequest(false);
                                           >
                                             <div
                                               className="font-bold" // Bold font for the activity name
-                                              style={{ display: "flex", alignItems: "center" }} // Flexbox for centering
+                                              style={{ display: "flex", alignItems: "center" ,justifyContent:"space-between" }} // Flexbox for centering
                                             >
                                               <Chip
                                                 label={updatedActivityName} // Display activity name
                                               />
+                                              <Chip 
+                                              label={activityList?.find(activity=> activity?.activityId === selectedNodeId)?.actvityStatus}
+                                              color={getJobStatusColor(activityList?.find(activity=> activity?.activityId === selectedNodeId)?.actvityStatus)}
+                                              size="small"
+                                              />
+                                              
                                             </div>
                   
                                             <Tooltip title="Delete Activity" placement="right">
@@ -3946,6 +3952,7 @@ setProcessDbRequest(false);
                                             rounded // Rounded button style
                                             size="small" // Small button size
                                             severity="help" // Help color for the button
+                                            disabled={!(activityList?.find(activity=> activity?.activityId === selectedNodeId)?.actvityStatus?.toLowerCase() === "not started")}
                                             onClick={handleAddAssetClick} // Click handler for adding logbook and asset
                                           />
                                           <br />
