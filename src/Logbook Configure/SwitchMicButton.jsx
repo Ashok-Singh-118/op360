@@ -4,6 +4,7 @@ import MicIcon from "@mui/icons-material/Mic";
 import MicOffIcon from "@mui/icons-material/MicOff";
 import * as SpeechSDK from "microsoft-cognitiveservices-speech-sdk";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
+import { Box, CircularProgress } from "@mui/material";
 
 const SwitchMicButton = ({
   isPublicAccess = false,
@@ -30,6 +31,7 @@ const SwitchMicButton = ({
   const [snackbarText, setSnackbarText] = useState("Data saved !"); // Text for the snackbar notification
   const [snackbarSeverity, setsnackbarSeverity] = useState("success"); // Severity level for the snackbar (success, error, etc.)
   const [snackbarOpen, setSnackbarOpen] = useState(false); // Boolean to control snackbar visibility
+  const [loading, setLoading] = useState(false);
 
   const recognizerRef = useRef(null);
   const socketRef = useRef(null);
@@ -44,7 +46,7 @@ const SwitchMicButton = ({
       stopConnectionAndMic();
       setIsPublicAccess(false);
       setIsDay(false);
-    }, 1 * 60 * 1000); // 1 minutes
+    }, 1 * 60 * 2000); // 1 minutes
   };
 
   const stopRecognition = () => {
@@ -69,12 +71,14 @@ const SwitchMicButton = ({
   };
 
   const startConnectionAndMic = () => {
-    const ws = new WebSocket("wss://op360.greenware.app:5090/ws");
+    setLoading(true);
+    const ws = new WebSocket("wss://op360.greenware.app:5000/ws");
     socketRef.current = ws;
 
     ws.onopen = () => {
       console.log("WebSocket connected.");
       startRecognition(ws);
+      setLoading(false);
     };
 
     ws.onmessage = (message) => {
@@ -86,8 +90,9 @@ const SwitchMicButton = ({
       stopRecognition();
       setIsDay(false);
       setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
-      setSnackbarText("Connection Faild !"); // Set success message for snackbar
+      setSnackbarText("Error!"); // Set success message for snackbar
       setSnackbarOpen(true);
+      setLoading(false);
     };
 
     ws.onclose = () => console.log("WebSocket closed.");
@@ -262,6 +267,7 @@ const SwitchMicButton = ({
       serviceRegion
     );
     speechConfig.speechRecognitionLanguage = "en-IN";
+    // speechConfig.speechRecognitionLanguage = "hi-IN";
     const audioConfig = SpeechSDK.AudioConfig.fromDefaultMicrophoneInput();
     const speechRecognizer = new SpeechSDK.SpeechRecognizer(
       speechConfig,
@@ -336,6 +342,27 @@ const SwitchMicButton = ({
           dialogMessage={snackbarText} // Message to display in the snackbar
           snackbarSeverity={snackbarSeverity} // Severity level of the snackbar (e.g., success, error)
         />
+        {loading && (
+          <>
+            {/* <LinearProgress /> */}
+            <Box
+              sx={{
+                position: "fixed",
+                top: "0",
+                left: "0",
+                width: "100%",
+                height: "100%",
+                backgroundColor: "rgba(0, 0, 0, 0.5)", // Semi-transparent background
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                zIndex: 9999, // Ensure it appears on top
+              }}
+            >
+              <CircularProgress />
+            </Box>
+          </>
+        )}
       </div>
     </div>
   );

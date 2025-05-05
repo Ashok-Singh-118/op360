@@ -7,7 +7,13 @@ import { FileUpload } from "primereact/fileupload";
 import React, { useEffect, useRef, useState } from "react";
 
 import HomeIcon from "@mui/icons-material/Home"; // Import home icon
-import { Avatar, Container, Tooltip } from "@mui/material";
+import {
+  Avatar,
+  Box,
+  CircularProgress,
+  Container,
+  Tooltip,
+} from "@mui/material";
 import { Flex, Progress } from "antd";
 import axios from "axios";
 import { Button } from "primereact/button";
@@ -220,15 +226,56 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       console.log(error);
     }
   };
+  //Without exception
+  // function updateSheetDetails(sheetDetails, fieldTypes) {
+  //   for (const sheetKey in sheetDetails) {
+  //     if (sheetDetails.hasOwnProperty(sheetKey)) {
+  //       sheetDetails[sheetKey].forEach((form) => {
+  //         form.cellInfo.forEach((cell) => {
+  //           const fieldTypeObj = fieldTypes[sheetKey]?.[cell.cellId];
+  //           if (fieldTypeObj && fieldTypeObj.datatype) {
+  //             const type = fieldTypeObj.datatype;
+  //             cell.fieldType = type;
+  //             cell.editable = true;
+  //             if (type === "DateTime") {
+  //               cell.datePattern = "dd/MM/yyyy hh:mm";
+  //             }
+  //           }
+  //         });
+  //       });
+  //     }
+  //   }
+  //   return sheetDetails;
+  // }
+
+  //with Exception
   function updateSheetDetails(sheetDetails, fieldTypes) {
     for (const sheetKey in sheetDetails) {
       if (sheetDetails.hasOwnProperty(sheetKey)) {
         sheetDetails[sheetKey].forEach((form) => {
           form.cellInfo.forEach((cell) => {
-            if (fieldTypes[sheetKey] && fieldTypes[sheetKey][cell.cellId]) {
-              cell.fieldType = fieldTypes[sheetKey][cell.cellId];
+            const fieldTypeObj = fieldTypes[sheetKey]?.[cell.cellId];
+            if (fieldTypeObj) {
+              // Check if Exception exists
+              // if (fieldTypeObj.Exception?.trim()) {
+              //   console.log(fieldTypeObj.Exception); // Print the exception message
+              //   console.log(
+              //     "My Exception : ",
+              //     fieldTypes[sheetKey]?.[cell.cellId],
+              //     fieldTypeObj,
+              //     fieldTypeObj.Exception
+              //   );
+              //   // setsnackbarSeverity("error");
+              //   // setSnackbarText(`Exception : ${fieldTypeObj.Exception}`);
+              //   // setSnackbarOpen(true);
+              //   return; // Exit the function early
+              // }
+
+              const type = fieldTypeObj.datatype;
+              cell.fieldType = type;
               cell.editable = true;
-              if (fieldTypes[sheetKey][cell.cellId] === "DateTime") {
+              cell.exception = fieldTypeObj.Exception;
+              if (type === "DateTime") {
                 cell.datePattern = "dd/MM/yyyy hh:mm";
               }
             }
@@ -238,6 +285,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     }
     return sheetDetails;
   }
+
   useEffect(() => {
     extendTokenExpiration();
     getCellDetailsByFormNameandVersion();
@@ -262,6 +310,12 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
         return { row, col };
       });
       console.log("parsedCells ::: ", parsedCells);
+      if (parsedCells?.length === 0) {
+        setsnackbarSeverity("error");
+        setSnackbarText("No Cell Found");
+        setSnackbarOpen(true);
+        return;
+      }
       // Calculate the first row number and the minimum column number
       const firstRow = parsedCells[0].row; // Row number of the first element
       console.log("firstRow ::: ", firstRow);
@@ -305,6 +359,18 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       console.log("Second useEffect completed");
     }
   }, [selectedSheet, allSheet]);
+  /*************  ✨ Windsurf Command ⭐  *************/
+  /**
+   * Compacts an array of cell IDs by normalizing the row and column numbers.
+   *
+   * The input array is expected to contain strings of the form "_<row>_<col>".
+   * The function will update the input array in place, replacing each cell ID
+   * with a new ID that is compacted based on the minimum and maximum row and
+   * column values.
+   *
+   * @param {string[]} inputArray - The array of cell IDs to compact.
+   */
+  /*******  8f25fa71-d14e-43c7-8931-7dfaeda1fc59  *******/
   function compactArray(inputArray) {
     // Parse the input to extract row and column numbers
     const parsedArray = inputArray.map((item) => {
@@ -466,25 +532,40 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     formData.append("file", file);
 
     try {
-      const response = await fetch("http://localhost:8000/final", {
-        method: "POST",
-        body: formData,
+      const response = await axios.post(
+        "http://192.168.68.77:5000/upload-image/",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+
+      console.log("My Image Response:", response.data);
+
+      // Convert base64 content to Blob and create a File object
+      const byteCharacters = atob(response.data.content);
+      const byteArrays = [];
+
+      for (let offset = 0; offset < byteCharacters.length; offset += 512) {
+        const slice = byteCharacters.slice(offset, offset + 512);
+        const byteNumbers = new Array(slice.length);
+        for (let i = 0; i < slice.length; i++) {
+          byteNumbers[i] = slice.charCodeAt(i);
+        }
+        byteArrays.push(new Uint8Array(byteNumbers));
+      }
+
+      const blob = new Blob(byteArrays, {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+      const reconstructedFile = new File([blob], response.data.filename, {
+        type: blob.type,
       });
 
-      const data = await response.json();
-      console.log("Server Response:", data);
-      const sheetList = Object.keys(data);
-
-      if (sheetList[0] === "error") {
-        console.log("I am Here guys");
-        setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
-        setSnackbarText("No Table Found in the Image"); // Set success message for snackbar
-        setSnackbarOpen(true);
-        return;
-      }
-      setAllSheet(data);
-      setSheetList(sheetList);
-      setIsFileUploaded(true);
+      // Pass to the uploadInvoice function
+      await uploadInvoice(reconstructedFile);
     } catch (error) {
       console.error("Error uploading file:", error);
     }
@@ -937,12 +1018,31 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                     />
 
                     {excelLoading > 0 && (
-                      <Progress
-                        type="circle"
-                        size={20}
-                        status={excelLoading === 100 ? "success" : "active"}
-                        percent={excelLoading}
-                      />
+                      // <Progress
+                      //   type="circle"
+                      //   size={20}
+                      //   status={excelLoading === 100 ? "success" : "active"}
+                      //   percent={excelLoading}
+                      // />
+                      <>
+                        {/* <LinearProgress /> */}
+                        <Box
+                          sx={{
+                            position: "fixed",
+                            top: "0",
+                            left: "0",
+                            width: "100%",
+                            height: "100%",
+                            backgroundColor: "rgba(0, 0, 0, 0.5)", // Semi-transparent background
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            zIndex: 9999, // Ensure it appears on top
+                          }}
+                        >
+                          <CircularProgress />
+                        </Box>
+                      </>
                     )}
                   </Flex>
                 </>

@@ -1,4 +1,4 @@
-import { Grid, Paper, Box } from "@mui/material";
+import { Grid, Paper, Box, Badge } from "@mui/material";
 import { Dialog } from "primereact/dialog";
 import { useEffect, useState } from "react";
 import FormDesign from "./FormDesign";
@@ -21,6 +21,8 @@ import FileDownloadComponent from "./FileDownloadComponent";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
 import DownloadForOfflineIcon from "@mui/icons-material/DownloadForOffline";
 import Tooltip from "@mui/material/Tooltip";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import InfoIcon from "@mui/icons-material/Info";
 const parseCssString = (cssString) => {
   return cssString
     ? cssString.split(";").reduce((acc, rule) => {
@@ -956,31 +958,57 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                             <br></br>
                             {cell.cellId}
                           </Tooltip> */}
-                          <Tooltip
-                            title={
-                              aliasIds ? (
-                                <div style={{ whiteSpace: "pre-line" }}>
-                                  {`Field Type : ${
-                                    cell.fieldType
-                                  }\nEditable : ${
-                                    cell.editable
-                                  }\nDependent : ${true}\nDependentFields : ${aliasIds}`}
-                                </div>
-                              ) : (
-                                <div style={{ whiteSpace: "pre-line" }}>
-                                  {`Field Type : ${cell.fieldType} \n Editable : ${cell.editable}`}
-                                </div>
-                              )
+
+                          <Badge
+                            anchorOrigin={{
+                              vertical: "top",
+                              horizontal: "left",
+                            }}
+                            badgeContent={
+                              // Badge to show creation time as a tooltip
+                              <>
+                                {cell.exception && (
+                                  <Tooltip
+                                    title={`AI Generated Exception for Field Type : ${cell.exception}`}
+                                    placement="top"
+                                  >
+                                    <InfoIcon
+                                      className="iconStyle"
+                                      color="error"
+                                    />{" "}
+                                    {/* Icon to indicate creation time */}
+                                  </Tooltip>
+                                )}
+                              </>
                             }
-                            arrow
-                            followCursor={true}
                           >
-                            <span>
-                              {cell.aliasId}
-                              <br />
-                              {cell.cellId}
-                            </span>
-                          </Tooltip>
+                            <Tooltip
+                              title={
+                                aliasIds ? (
+                                  <div style={{ whiteSpace: "pre-line" }}>
+                                    {`Field Type : ${
+                                      cell.fieldType
+                                    }\nEditable : ${
+                                      cell.editable
+                                    }\nDependent : ${true}\nDependentFields : ${aliasIds}`}
+                                  </div>
+                                ) : (
+                                  <div style={{ whiteSpace: "pre-line" }}>
+                                    {`Field Type : ${cell.fieldType} \n Editable : ${cell.editable}`}
+                                  </div>
+                                )
+                              }
+                              arrow
+                              followCursor={true}
+                            >
+                              <span>
+                                {cell.aliasId}
+
+                                <br />
+                                {cell.cellId}
+                              </span>
+                            </Tooltip>
+                          </Badge>
                         </span>
 
                         {/* <span style={{ fontSize: "0.8rem" }}>
