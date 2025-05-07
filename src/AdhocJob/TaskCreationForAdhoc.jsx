@@ -3952,7 +3952,7 @@ setProcessDbRequest(false);
                                             rounded // Rounded button style
                                             size="small" // Small button size
                                             severity="help" // Help color for the button
-                                            disabled={!(activityList?.find(activity=> activity?.activityId === selectedNodeId)?.actvityStatus?.toLowerCase() === "not started")}
+                                            disabled={!(activityList?.find(activity=> activity?.activityId === selectedNodeId)?.actvityStatus?.toLowerCase() === "not started") || !jobDetails} // Disable button based on conditions
                                             onClick={handleAddAssetClick} // Click handler for adding logbook and asset
                                           />
                                           <br />

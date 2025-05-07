@@ -138,6 +138,7 @@ import { Dialog } from "primereact/dialog";
 import JobOverview from "./JobOverview";
 import JobOverviewForMobile from "./JobOverviewForMobile";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
+import { useNetwork } from "react-haiku";
 
 //** */ PLEASE ADD 'BETTER COMMENTS' EXTENSION FOR BETTER READABILITY
 
@@ -1907,7 +1908,7 @@ console.log('eventSource.readyState',eventSource.readyState)
   };
 
   
- 
+  // const isOnline = useNetwork();
   
   
   return (
@@ -1920,6 +1921,7 @@ console.log('eventSource.readyState',eventSource.readyState)
         borderRadiusadius: "0.3rem",
       }}
     >
+{/* {isOnline ? "Online": "Offline"} */}
       <>
         {/* alert for any updates or errors */}
         <Snackbar
