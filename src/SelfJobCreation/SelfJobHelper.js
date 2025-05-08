@@ -1,20 +1,28 @@
 import dayjs from "dayjs";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
 
+
 /**
- * Sets local variables for self job.
- * @param {string} jobId - The ID of the job to be created
- * @param {string} activityId - The ID of the activity to be created
- * @param {string} jobName - The name of the job to be created
- * @param {string} reviewer - The reviewer of the job to be created
- * @param {string} performer - The performer of the job to be created
- * @param {string} status - The status of the job to be created
- * @param {string} remarks - The remarks of the job to be created
- * @param {string} formName - The name of the form to be used for the job
- * @param {string} formVersion - The version of the form to be used for the job
- * @param {string} jobstarttime - The start time of the job to be created
- * @param {string} jobendtime - The end time of the job to be created
- * @param {string} reviewerstarttime - The start time of the reviewer
+ * Sets the local variables for a given self job.
+ * This function takes in the relevant parameters and sets them in localStorage using the
+ * corresponding environment variables.
+ * @param {string} jobId - The job ID
+ * @param {string} activityId - The activity ID
+ * @param {string} jobName - The job name
+ * @param {string} reviewer - The reviewer ID
+ * @param {string} performer - The performer ID
+ * @param {string} status - The status of the job
+ * @param {string} remarks - The remarks for the job
+ * @param {string} formName - The name of the form
+ * @param {string} formVersion - The version of the form
+ * @param {string} jobstarttime - The actual job start time
+ * @param {string} jobendtime - The actual job end time
+ * @param {string} reviewerstarttime - The reviewer start time
+ * @param {string} tenant - The tenant ID
+ * @param {string} userName - The username
+ * @param {string} userPhone - The user phone number
+ * @param {string} userDept - The user department
+ * @returns {Object} An object with the local variables set
  */
 export function getLocalVariablesForSelfJob(
   jobId,
@@ -28,7 +36,11 @@ export function getLocalVariablesForSelfJob(
   formVersion,
   jobstarttime,
   jobendtime,
-  reviewerstarttime
+  reviewerstarttime,
+  tenant,
+  userName,
+  userPhone,
+  userDept
 ) {
   const env_jobId_key = process.env.REACT_APP_JOBID;
   const env_activityId_key = process.env.REACT_APP_ACTIVITYID;
@@ -42,6 +54,12 @@ export function getLocalVariablesForSelfJob(
   const env_jobstart_time = process.env.REACT_APP_ACTUALJOBSTARTTIME;
   const env_jobstop_time = process.env.REACT_APP_ACTUALJOBENDTIME;
   const env_reviewer_starttime = process.env.REACT_APP_REVIEWERINTIMATIONTIME;
+  const env_currentuser = process.env.REACT_APP_CURRENTPERFORMER;
+  const env_tenantId = process.env.REACT_APP_TENANTID;
+  const env_currentUserName = process.env.REACT_APP_USERNAME;
+  const env_userPhone = process.env.REACT_APP_PHONE;
+  const env_userDept= process.env.REACT_APP_USERDEPARTMENT;
+  const env_userID= process.env.REACT_APP_USERID;
 
   // Return the object
   return {
@@ -56,7 +74,16 @@ export function getLocalVariablesForSelfJob(
       [env_performer_key]: performer ?? '',
       [env_jobstart_time]: jobstarttime ?? '',
       [env_jobstop_time]: jobendtime ?? '',
-      [env_reviewer_starttime]: reviewerstarttime ?? ''
+      [env_reviewer_starttime]: reviewerstarttime ?? '',
+      [env_currentuser]: reviewerstarttime ?? '',
+      [env_reviewer_starttime]: reviewerstarttime ?? '',
+      [env_reviewer_starttime]: reviewerstarttime ?? '',
+      [env_reviewer_starttime]: reviewerstarttime ?? '',
+      [env_tenantId]: tenant ?? '',
+      [env_currentUserName]: userName ?? '',
+      [env_userPhone]: userPhone ?? '',
+      [env_userDept]: userDept ?? '',
+      [env_userID]: getCurrentUser() ?? ''
   };
 }
 

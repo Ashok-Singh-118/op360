@@ -139,6 +139,7 @@ export default function SelfJobCreation() {
   const [currentAutoJobName, setCurrentAutoJobName] = useState(`Self job`); // State to store the auto job name, initialized with 'Self job'
   const location = useLocation(); // Hook to access the current location object for routing purposes
   const [allSelfJobs, setAllSelfJobs] = useState([]); // State to store allSelfJobs
+  const [currentUser, setCurrentUser] = useState({}); // State to store the current user
 
   /**
    * Fetches all the asset groups for the tenant and updates the state 'assetGroupList' with the received data.
@@ -177,6 +178,7 @@ export default function SelfJobCreation() {
 
     let currentUserGroupDetails = [];
     if (userDetails) {
+      setCurrentUser(userDetails);
       currentUserGroupDetails = userDetails.group.map((data) => {
         return data.groupID;
       });
@@ -623,6 +625,7 @@ export default function SelfJobCreation() {
       // localStorage.setItem("formName", currentLogbookInfo.formName);
       // localStorage.setItem("versionNumber", currentLogbookInfo.versionNumber);
       //Setting Local Variables
+      console.log('Current User : ',currentUser)
      const logbook_lv= getLocalVariablesForSelfJob(
         generateJobId,
         generateActivityId,
@@ -634,7 +637,12 @@ export default function SelfJobCreation() {
         "",
         currentLogbookInfo.formName,
         currentLogbookInfo.versionNumber,
-        dayjs().format("DD-MM-YYYY HH:mm:ss")
+        dayjs().format("DD-MM-YYYY HH:mm:ss"),
+        getTenantID(),
+        currentUser?.userName ?? '',
+        currentUser?.phone ?? '',
+        currentUser?.department?.deptName?? '',
+
       );
 
       console.log('Local Variables set for Self Job : ',logbook_lv);
@@ -671,6 +679,7 @@ export default function SelfJobCreation() {
           setCurrentAssetInfo={setCurrentAssetInfo}
           setCurrentLogbookInfo={setCurrentAssetInfo}
           setCurrentAutoJobName={setCurrentAutoJobName}
+          currentUser={currentUser}
         />
       )}
       <MultipleLogbookModal
