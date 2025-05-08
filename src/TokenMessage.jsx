@@ -3,8 +3,19 @@ import { extendTokenExpiration } from './helper/AuthService';
 import { Button } from 'primereact/button';
  import { useNavigate } from 'react-router-dom';
  import { motion } from 'framer-motion';
+ import { useTabNotification } from 'react-haiku';
+ 
 
 function TokenMessage({  toastRef, ...props }) {
+    const {
+        setTitlePrefix,
+        setFlashMessage,
+        setIsShown,
+        setCustomTitle,
+        setShowFaviconDot,
+        setFaviconDotColor,
+      } = useTabNotification();
+    
     const [countDown, setCountDown] = useState(30); // Initialize countdown with 30 seconds
     // const [tokenExtended, setTokenExtended] = useState(false);
     const navigate = useNavigate();
@@ -21,9 +32,30 @@ function TokenMessage({  toastRef, ...props }) {
        
         const interval = setInterval(() => {
             setCountDown((prevCount) => {
-                 document.title = `⚠ Operations360`;
+                //  document.title = `⚠ Operations360`;
+                if(prevCount>=2)
+                    {
+                    // setTitlePrefix('[ALERT]');
+                    setFlashMessage('📢 Session expiring ‼️');
+                    setShowFaviconDot(true);
+                    setIsShown(true);
+                    }
+                    else
+                    {
+                        // setTitlePrefix('');
+                        // setFlashMessage('');
+                        console.log('Closing dot')
+                        setShowFaviconDot(false);
+                        setIsShown(false);
+                        document.title = `Operations360`;
+                    }
+               
+                 
                 console.log("Prev Count: ", prevCount);
                 if (prevCount > 0) {
+                    
+                    
+                    
                     return prevCount - 1; // Decrease countdown by 1 each second
                 }
                  else {
@@ -50,7 +82,19 @@ function TokenMessage({  toastRef, ...props }) {
         // Cleanup the interval when the component is unmounted
         return () => {
             clearInterval(interval);
-            document.title = `Operations360`
+
+            // setIsShown(false);
+            // setShowFaviconDot(false);
+            // setFaviconDotColor('');
+            document.title = `Operations360`;
+            // setCustomTitle('Operations360');
+            // setTimeout(() => {
+            //     setIsShown(false)
+            // setShowFaviconDot(false)
+            // }, 1000);
+            
+            
+           
         };
     }, []); 
     
@@ -115,6 +159,8 @@ function TokenMessage({  toastRef, ...props }) {
                             extendTokenExpiration();
                             // setTokenExtended(true);
                             console.log('Yes clicked');
+                            setIsShown(false)
+            setShowFaviconDot(false)
                              toastRef.current.clear();
                             // setTimeout(() => setVisible(true), 10000);
                         }}

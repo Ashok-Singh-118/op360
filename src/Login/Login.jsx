@@ -273,62 +273,84 @@ function Login() {
       open={changePasswordDialogOpen}
       onClose={() => setChangePasswordDialogOpen(false)}
       aria-labelledby="form-dialog-title"
+      fullWidth
+      maxWidth="sm"
+      PaperProps={{
+        sx: { borderRadius: 3, p: 3 }, // Material UI style if using MUI
+      }}
     >
       <DialogTitle id="form-dialog-title">Change Password</DialogTitle>
+  
       <DialogContent>
-        <DialogContentText>
+        <DialogContentText className="mb-6 text-gray-700">
           {loggedInUser?.firstLoginRequired
             ? "This is your first login. Please set a new password."
             : "Your password has expired. Please set a new password."}
         </DialogContentText>
-
-        {/* Input field for the new password */}
-        <div className="flex flex-wrap align-items-center mb-3 gap-2">
-          <label htmlFor="new password" className="p-sr-only">
+  
+        {/* New Password Field */}
+        <div className="mb-4">
+          <label
+            htmlFor="newPassword"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
             New Password
           </label>
           <InputText
             type="password"
             id="newPassword"
-            placeholder="New Password"
+            placeholder="Enter new password"
             required
-            className="p-invalid mr-2 p-inputtext-sm"
-            onChange={(e) => {
-              let pswrd = e.target.value.trim();
-              setNewPassword(pswrd);
-            }}
+            className={`w-full p-inputtext-sm ${
+              newPassword &&
+              confirmPassword &&
+              newPassword !== confirmPassword
+                ? "p-invalid"
+                : ""
+            }`}
+            onChange={(e) => setNewPassword(e.target.value.trim())}
             value={newPassword}
           />
         </div>
-
-        {/* Input field for confirming the new password */}
-        <div className="flex flex-wrap align-items-center mb-3 gap-2">
-          <label htmlFor="confirm password" className="p-sr-only">
+  
+        {/* Confirm Password Field */}
+        <div className="mb-4">
+          <label
+            htmlFor="confirmPassword"
+            className="block text-sm font-medium text-gray-700 mb-1"
+          >
             Confirm Password
           </label>
           <InputText
             type="password"
-            id="confirm password"
-            placeholder="Confirm Password"
-            className="p-invalid mr-2 p-inputtext-sm"
-            onChange={(e) => {
-              let pswrd = e.target.value.trim();
-              setConfirmPassword(pswrd);
-            }}
+            id="confirmPassword"
+            placeholder="Re-enter new password"
+            required
+            className={`w-full p-inputtext-sm ${
+              newPassword &&
+              confirmPassword &&
+              newPassword !== confirmPassword
+                ? "p-invalid"
+                : ""
+            }`}
+            onChange={(e) => setConfirmPassword(e.target.value.trim())}
             value={confirmPassword}
           />
         </div>
       </DialogContent>
-
-      {/* Buttons to cancel or change password */}
-      <DialogActions>
+  
+      <DialogActions className="px-6 pb-4">
         <Button
           onClick={() => setChangePasswordDialogOpen(false)}
-          color="primary"
+          color="error"
+          variant="contained"
+          size="small"
         >
           Cancel
         </Button>
         <Button
+         variant="contained"
+         size="small"
           onClick={async () => {
             const updatedLoggedInUser = {
               ...loggedInUser,
@@ -336,7 +358,7 @@ function Login() {
             };
             const response = await changeUserPassword(updatedLoggedInUser);
             if (response) {
-              navigate(`/?tenant=${updatedLoggedInUser.tenantId}`);
+              navigate(`/`);
             } else {
               handleClick();
               setSnackbarText("Error Changing password");
@@ -346,15 +368,21 @@ function Login() {
             setChangePasswordDialogOpen(false);
             setNewPassword("");
             setConfirmPassword("");
+            handleClick();
+              setSnackbarText("Successfully changed password !");
+              setsnackbarSeverity("success");
           }}
           color="primary"
-          disabled={newPassword !== confirmPassword}
+          disabled={
+            !newPassword || !confirmPassword || newPassword !== confirmPassword
+          }
         >
           Change Password
         </Button>
       </DialogActions>
     </Dialog>
   );
+  
 
   // const handleTenantCheck = useCallback(
   //   debounce(
