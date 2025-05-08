@@ -625,6 +625,7 @@ export default function SelfJobCreation() {
       // localStorage.setItem("formName", currentLogbookInfo.formName);
       // localStorage.setItem("versionNumber", currentLogbookInfo.versionNumber);
       //Setting Local Variables
+      console.log('Current User : ',currentUser)
      const logbook_lv= getLocalVariablesForSelfJob(
         generateJobId,
         generateActivityId,
@@ -678,6 +679,7 @@ export default function SelfJobCreation() {
           setCurrentAssetInfo={setCurrentAssetInfo}
           setCurrentLogbookInfo={setCurrentAssetInfo}
           setCurrentAutoJobName={setCurrentAutoJobName}
+          currentUser={currentUser}
         />
       )}
       <MultipleLogbookModal

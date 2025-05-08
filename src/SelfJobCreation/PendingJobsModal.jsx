@@ -35,6 +35,7 @@ import {
 import { createNewAutoJob, updateJobTime } from "./SelfJobCreationAPI"; // Importing API functions to create a new auto job and update job time from the SelfJobCreationAPI
 
 import { createAutoJob, getLocalVariablesForSelfJob } from "./SelfJobHelper"; // Importing a helper function to set local variables for the self-job creation process
+import { getTenantID } from "../UserModuleUpdated/UsermoduleApi";
 
 const style = {
   position: "absolute",
@@ -89,7 +90,8 @@ export default function PendingJobsModal({
   setMainLogbookSelection,
   setCurrentAssetInfo,
       setCurrentLogbookInfo,
-      setCurrentAutoJobName
+      setCurrentAutoJobName,
+      currentUser
 }) {
   const navigate = useNavigate();
   const [transactionData, setTransactionData] = useState({}); //Initially a blank object , for storing the transactions of a logbook
@@ -254,7 +256,11 @@ export default function PendingJobsModal({
           pendingJobDetailsForSelectedAsset.formname,
           pendingJobDetailsForSelectedAsset.logbookversion,
           // ,new Date()
-          dayjs().format("DD-MM-YYYY HH:mm:ss")
+          dayjs().format("DD-MM-YYYY HH:mm:ss"),
+          getTenantID(),
+          currentUser?.userName ?? '',
+          currentUser?.phone ?? '',
+          currentUser?.department?.deptName?? '',
         );
         navigate(
           "/workflow/LogbookForm"
@@ -365,7 +371,11 @@ export default function PendingJobsModal({
           ? dayjs(pendingJobDetailsForSelectedAsset.reviewstarttime).format(
               "DD-MM-YYYY HH:mm:ss"
             )
-          : null
+          : null,
+          getTenantID(),
+          currentUser?.userName ?? '',
+          currentUser?.phone ?? '',
+          currentUser?.department?.deptName?? '',
       );
       navigate(
         "/workflow/LogbookForm"

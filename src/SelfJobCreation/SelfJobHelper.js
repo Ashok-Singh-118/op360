@@ -58,7 +58,7 @@ export function getLocalVariablesForSelfJob(
   const env_tenantId = process.env.REACT_APP_TENANTID;
   const env_currentUserName = process.env.REACT_APP_USERNAME;
   const env_userPhone = process.env.REACT_APP_PHONE;
-  const env_userDept= process.env.REACT_APP_DEPARTMENT;
+  const env_userDept= process.env.REACT_APP_USERDEPARTMENT;
   const env_userID= process.env.REACT_APP_USERID;
 
   // Return the object
