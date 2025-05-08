@@ -166,8 +166,25 @@ const NavigationGuard = () => {
     return () => {
       window.removeEventListener("popstate", handleBackEvent);
       window.removeEventListener("beforeunload", handleBeforeUnload);
+      addHash();
     };
   }, []);
+  const addHash = () => {
+    const currentHash = sessionStorage.getItem("currentHash");
+    if (!currentHash) return; // Exit if currentHash doesn't exist
+  
+    let prevHashes = sessionStorage.getItem("prevHashes");
+  
+    if (prevHashes) {
+      const hashArray = prevHashes.split(",");
+      if (!hashArray.includes(currentHash)) {
+        hashArray.push(currentHash);
+        sessionStorage.setItem("prevHashes", hashArray.join(","));
+      }
+    } else {
+      sessionStorage.setItem("prevHashes", currentHash);
+    }
+  };
 
   // Confirm Leave - Navigate back
   const handleConfirmLeave = useCallback(() => {

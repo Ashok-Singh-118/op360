@@ -429,28 +429,7 @@ export default function MiniDrawer({ children }) {
         }))
       );
     }
-
-    //add Hash if coming from Logbook
-    addHash();
   };
-
-  const addHash = () => {
-    const currentHash = sessionStorage.getItem("currentHash");
-    if (!currentHash) return; // Exit if currentHash doesn't exist
-  
-    let prevHashes = sessionStorage.getItem("prevHashes");
-  
-    if (prevHashes) {
-      const hashArray = prevHashes.split(",");
-      if (!hashArray.includes(currentHash)) {
-        hashArray.push(currentHash);
-        sessionStorage.setItem("prevHashes", hashArray.join(","));
-      }
-    } else {
-      sessionStorage.setItem("prevHashes", currentHash);
-    }
-  };
-  
   // Function to convert name to initials
   const convertToInitials = (name) => {
     const parts = name.split(" ");
