@@ -181,6 +181,7 @@ const handleTerminateJobConfirm=()=>{
     const updatedJob = {
       ...job,
       remarks: remarks,
+      adhoc:approveOrRejectValue==='Completed'&&job.adhoc===true?false:job.adhoc,
       jobStatus: approveOrRejectValue,
       actualJobEndTime: new Date(),
     }; //update the value of the job
