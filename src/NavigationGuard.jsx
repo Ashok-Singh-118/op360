@@ -22,6 +22,7 @@ const NavigationGuard = () => {
         window.history.replaceState(null, "", location.pathname);
         navigate(-1);
       }
+      saveHashes();
       
       return;
     }
@@ -44,13 +45,62 @@ const NavigationGuard = () => {
       sessionStorage.removeItem("pathName");
       sessionStorage.removeItem("lastState");
     }
+    
+    saveHashes();
+
   }, []);
+
+  const saveHashes=()=>
+  {
+    let currentKey =sessionStorage.getItem("currentHash");
+    console.log('Current Key : ', currentKey);
+    if (currentKey) {
+      let prevHashes = sessionStorage.getItem("prevHashes");
+    
+      if (prevHashes) {
+        let hashArray = prevHashes.split(",");
+        if (!hashArray.includes(currentKey)) {
+          hashArray.push(currentKey);
+          sessionStorage.setItem("prevHashes", hashArray.join(","));
+        }
+      } else {
+        sessionStorage.setItem("prevHashes", currentKey);
+      }
+    }
+  }
+
+  const verifyHashes=(hashes)=>
+  {
+    console.log('Current Hash includes itself : ', hashes.split(",").includes(window.history.state.key));
+    if(hashes.split(",").includes(window.history.state.key)){
+    console.warn("User is trying to access the page directly......")
+    return false;
+    }
+    return true;
+  }
 
 
   useEffect(() => {
     console.log("Current location:", location.pathname);
     console.log("Navigation UseEffect called");
     sessionStorage.setItem("pathName", location.pathname);
+
+    //before unload add that hash so that the user can't go back only thorough UI it would be possibles
+    if(sessionStorage.getItem("prevHashes"))
+    {
+     const isValidHash= verifyHashes(sessionStorage.getItem("prevHashes"));
+     console.log('isValidHash : ',isValidHash)
+     if(!isValidHash){
+      let count = parseInt(sessionStorage.getItem("lastState"), 10) || 1;
+      console.log("Navigating back", count, "times");
+  
+      for (let i = 0; i < count+1; i++) {
+        window.history.replaceState(null, "", location.pathname);
+        navigate(-1);
+      }
+      return;
+     }
+    }
 
     if (Boolean(sessionStorage.getItem("dialogOpen") ?? false))
     {
@@ -132,6 +182,7 @@ const NavigationGuard = () => {
       window.history.replaceState(null, "", location.pathname);
       navigate(-1);
     }
+    saveHashes();
 
     sessionStorage.setItem("lastState", "0");
   }, [navigate, location.pathname]);

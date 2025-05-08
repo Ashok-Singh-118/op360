@@ -334,6 +334,7 @@ setProcessDbRequest(false);
     fetchAllTaskData();
     fetchAllJobs();
     fetchLogBookList();
+    console.log('Current Window States : ',window.history.state);
     // fetchAllAddhocJobs();
   }, []);
 
