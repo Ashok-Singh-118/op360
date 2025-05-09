@@ -69,6 +69,8 @@ import GwWhiteLogo from "../Image/GWWhiteLogo.png"; // Importing white logo imag
 import SockJS from "sockjs-client";
 import { Client } from "@stomp/stompjs";
 import { EventSourcePolyfill } from "event-source-polyfill";
+import { Spin } from "antd";
+import { LoadingOutlined } from '@ant-design/icons';
 
 // Environment variables to fetch tenant ID and user ID from session storage
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Tenant ID from environment variables
@@ -892,7 +894,8 @@ export default function MiniDrawer({ children }) {
               {/* Divider */}
               <Divider sx={{ borderColor: "#ffffff30" }} />
             </div>
-
+            {menuJson?.length>0 ?
+            <>
             {/* Navigation menu list */}
             <List>
               {menuJson && logbookReports === null && renderTree(menuJson)}
@@ -1049,7 +1052,12 @@ export default function MiniDrawer({ children }) {
                   );
                 })}
             </List>
+            </>:
+            <>
+           <Spin indicator={<LoadingOutlined spin />} style={{ padding: '1rem 1rem 1rem 1rem' }} />
 
+            </>
+            }
             {/* Divider */}
             <Divider />
 

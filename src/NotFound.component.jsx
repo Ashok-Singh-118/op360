@@ -1,18 +1,20 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import FindInPageIcon from "@mui/icons-material/FindInPage";
 import BackHandIcon from "@mui/icons-material/BackHand";
 import ReplyIcon from "@mui/icons-material/Reply";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import notfoundimg from "./page404.png"
 import { useEffect } from "react";
+import { Button, Result } from "antd";
 
 const NotFound = () => {
+  const navigate=useNavigate();
   useEffect(()=>{
     localStorage.clear()
   },[])
   return (
     <>
-      <br />
+      {/* <br />
       <div
         style={{
           display: "flex",
@@ -77,7 +79,13 @@ const NotFound = () => {
         <center>
           <br />
         </center>
-      </div>
+      </div> */}
+      <Result
+          status="404"
+          title="404"
+          subTitle="Sorry, the page you visited does not exist."
+          extra={<Button type="primary" onClick={() => navigate('/')}>Back Home</Button>}
+        />
     </>
   );
 };
