@@ -137,7 +137,7 @@ const JobPerformer = () => {
     if (!match) {
       setDateBasedRows([]);
       // setshowCalendar(true);
-      setTabvalue("2");
+      setTabvalue(enforcedActivityDetails?.length>0?"1":currentActivityDetails?.length>0?"2":pendingActivityDetails?.length>0?"3":upcomingActivityDetails?.length>0?"4":reviewedActivityDetails?.length>0?"5":"2");
       setSelectedDate(null);
     } //If match is not found then everything is reset to default state and calendar view
 
@@ -501,7 +501,7 @@ function formatLocalDate(input) {
 
         setDateBasedRows([]);
         // setshowCalendar(true);
-        setTabvalue("2");
+        setTabvalue(enforcedActivityDetails?.length>0?"1":currentActivityDetails?.length>0?"2":pendingActivityDetails?.length>0?"3":upcomingActivityDetails?.length>0?"4":reviewedActivityDetails?.length>0?"5":"2");
         setSelectedDate(null);
       }
       //Update the states
@@ -602,7 +602,11 @@ function formatLocalDate(input) {
                               if (newValue === true) {
                                 setDateBasedRows([]);
                                 setSelectedDate(null);
-                              }
+                               }
+                               if(newValue===false){
+                                setTabvalue(enforcedActivityDetails?.length>0?"1":currentActivityDetails?.length>0?"2":pendingActivityDetails?.length>0?"3":upcomingActivityDetails?.length>0?"4":reviewedActivityDetails?.length>0?"5":"2");
+                              
+                               }
                             }}
                             aria-label="toggle calendar/table view"
                           >
