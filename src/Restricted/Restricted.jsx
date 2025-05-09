@@ -4,7 +4,7 @@ import LockIcon from '@mui/icons-material/Lock';
 import ReplyIcon from "@mui/icons-material/Reply";
 import { Link, useNavigate } from 'react-router-dom';
 import LoginIcon from '@mui/icons-material/Login';
-import { Button, Result } from 'antd';
+import { Button, Result, Space } from 'antd';
 
 export default function Restricted() {
 
@@ -64,7 +64,12 @@ export default function Restricted() {
     status="403"
     title="403"
     subTitle="Sorry, you are not authorized to access this page."
-    extra={<Button type="primary" onClick={()=>navigate("/")}>Back Home</Button>}
+    extra={
+      <Space >
+    <Button type="primary" onClick={()=>navigate("/")}>Back Home</Button>
+    <Button type="primary" onClick={()=>navigate(-1)}>Go Back</Button>
+    </Space>
+  }
   />
   );
 }

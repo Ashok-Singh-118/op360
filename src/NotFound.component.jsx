@@ -5,7 +5,7 @@ import ReplyIcon from "@mui/icons-material/Reply";
 import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft";
 import notfoundimg from "./page404.png"
 import { useEffect } from "react";
-import { Button, Result } from "antd";
+import { Button, Result, Space } from "antd";
 
 const NotFound = () => {
   const navigate=useNavigate();
@@ -84,7 +84,12 @@ const NotFound = () => {
           status="404"
           title="404"
           subTitle="Sorry, the page you visited does not exist."
-          extra={<Button type="primary" onClick={() => navigate('/')}>Back Home</Button>}
+          extra={
+            <Space >
+          <Button type="primary" onClick={()=>navigate("/")}>Back Home</Button>
+          <Button type="primary" onClick={()=>navigate(-1)}>Go Back</Button>
+          </Space>
+          }
         />
     </>
   );
