@@ -2327,6 +2327,11 @@ export default function AddOrUpdateUser() {
                   <Grid xs={6}>
                     <Typography>
                       <ToggleButton
+                       className={`custom-toggle-button ${
+                        userDetails.firstLoginRequired
+                          ? "toggle-button-active"
+                          : "toggle-button-inactive"
+                      }`}
                         onLabel="Yes"
                         offLabel="No"
                         onIcon="pi pi-check"
