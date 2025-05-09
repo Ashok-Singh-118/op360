@@ -113,7 +113,7 @@ export default function UserOverview() {
   const { filteredSearchData, searchQuery, setSearchQuery } = useFilteredData(filteredRows);
 
   useEffect(() => {
-    // userHasPageAccess();
+    userHasPageAccess();
     /**
      * Asynchronously fetches all users and updates the state with modified user data.
      * - Displays a loading indicator while fetching data.

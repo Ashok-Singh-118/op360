@@ -376,7 +376,7 @@ export default function MiniDrawer({ children }) {
       try {
         const receivedData = JSON.parse(event.data);
         setBadgeDetails(receivedData)
-        console.log("Received data from SSE: ", receivedData);
+        // console.log("Received data from SSE: ", receivedData);
       } catch (err) {
         console.error("Failed to parse SSE data:", err);
       }
@@ -396,7 +396,7 @@ export default function MiniDrawer({ children }) {
   const fetchData = async () => {
     try {
       const menuData = await getMenuDetails(); //Function which fetch data for the menubar using api call
-
+      console.log('Menu Details : ',menuData)
       SetMenuJson(menuData?.items); //sets the data into the state
     } catch (error) {
       console.error("Error fetching data:", error);
@@ -894,7 +894,8 @@ export default function MiniDrawer({ children }) {
               {/* Divider */}
               <Divider sx={{ borderColor: "#ffffff30" }} />
             </div>
-            {menuJson?.length>0 ?
+            {
+            menuJson?.length>0 ?
             <>
             {/* Navigation menu list */}
             <List>
@@ -1052,7 +1053,8 @@ export default function MiniDrawer({ children }) {
                   );
                 })}
             </List>
-            </>:
+            </>
+            :
             <>
            <Spin indicator={<LoadingOutlined spin />} style={{ padding: '1rem 1rem 1rem 1rem' }} />
 
