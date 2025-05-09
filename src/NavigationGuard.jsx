@@ -46,7 +46,7 @@ const NavigationGuard = () => {
       sessionStorage.removeItem("lastState");
     }
     
-    saveHashes();
+    // saveHashes();
 
   }, []);
 
