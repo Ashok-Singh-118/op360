@@ -1611,16 +1611,20 @@ setProcessDbRequest(false);
     console.log("Date:", selectedDate.format('YYYY-MM-DD HH:mm:ss'));
     console.log("JobStartDate:", currentJobStart.format('YYYY-MM-DD HH:mm:ss'));
   
-    if (currentJobStart.isBefore(selectedDate)) {
-      console.warn('Current JobStartTime is less than current datetime');
-      console.info('Modifying dates with current time');
+    // if (currentJobStart.isBefore(selectedDate)) {
+    //   console.warn('Current JobStartTime is less than current datetime');
+    //   console.info('Modifying dates with current time');
       
-      setJobStartDate(selectedDate.toDate()); // always set a Date object
-      setActivityList(fetchCurrentActivityList(activityList, currentJobStart.toDate(), 7));
-    } else {
+    //   setJobStartDate(selectedDate.toDate()); // always set a Date object
+    //   setActivityList(fetchCurrentActivityList(activityList, currentJobStart.toDate(), 7));
+    //   return;
+    // } 
+    // console.log('Changing to default datetime : ')
+    // else {
+    //   console.log('')
       setJobStartDate(selectedDate.toDate());
       setActivityList(fetchCurrentActivityList(activityList, selectedDate.toDate(), 7));
-    }
+    // }
   
     setProcessDbRequest(false); // done
   };
