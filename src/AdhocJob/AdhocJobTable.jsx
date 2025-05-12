@@ -139,8 +139,15 @@ const updatedActivityWithJobTime = updatedTask.activityList.map((activity) => {
     setActivityList(updatedTask.activityList);
     
     setSelectedReviwer(foundTask.reviewer);
-    setDescription(foundTask.description)
-    setSelectedAssetGroup(foundTask.assetGroup)
+    setDescription(foundTask.description);
+    setSelectedAssetGroup(foundTask.assetGroup);
+    
+    console.log("Task Data:", {
+      reviewer: foundTask.reviewer,
+      description: foundTask.description,
+      assetGroup: foundTask.assetGroup
+    });
+    
     setTaskName(foundTask.taskName)
     setTaskFromExistingTask(updatedTask)
     setJobStartDate(selectedJob.task.activityList[0].scheduledActivityStartTime)
