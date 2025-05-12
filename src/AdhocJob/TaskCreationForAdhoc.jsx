@@ -2801,6 +2801,7 @@ setProcessDbRequest(false);
             disabled={rowData?.actvityStatus?.toLowerCase()?.trim() !== "not started"}
             value={rowData.groupOrDeptName}
             options={rowData?.activityUserGroupList}
+            onClick={(e) => e.preventDefault()}
             // invalid={
               
             //   rowData?.filterSelection?.toLowerCase() === "usergroup" &&
