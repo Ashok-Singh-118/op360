@@ -796,7 +796,7 @@ export default function ActivityReviewTable({
                           </TableCell>
                           <TableCell
                             align="center"
-                            className="MuiDatatableBodyPadding"
+                            className="MuiDatatableBodyPadding" style={{minWidth:150}}
                           >
                             {/* Scheduled Start and End Time */}
                             <>
@@ -805,7 +805,7 @@ export default function ActivityReviewTable({
                                   activity.scheduledActivityStartTime
                                 )}
                               </p>
-                              <p style={{ margin: 0, padding: 0 }}>
+                              <p style={{ margin: "", padding: 0 }}>
                                 {formatDatetime(
                                   activity.scheduledActivityEndTime
                                 )}
@@ -816,6 +816,7 @@ export default function ActivityReviewTable({
                           <TableCell
                             align="center"
                             className="MuiDatatableBodyPadding"
+                            style={{minWidth:150}}
                           >
                             {/* Actual Start and End Time */}
                             {/* If activity.actualActivityStartTime or activity.actualActivityEndTime is null, show "---" */}

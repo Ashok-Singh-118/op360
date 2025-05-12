@@ -845,7 +845,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       status: status === undefined || status === null ? "Not Ready" : status, // Default to "Not Ready" if status is null
       tenantId:
         tenantId === undefined || tenantId === null ? getTenantID() : tenantId, // Default to a tenant ID if null
-      addhocTask: false,
+      adhocTask: false,
     };
 
     // Save the task through the API and handle the response status
@@ -1486,12 +1486,14 @@ export default function TaskCreation({ dbTaskDetails }) {
           foundActivity?.activityUserGroupList[0] !== ""
         ) {
           let WithoutAssetLogbookData = [];
-          WithoutAssetLogbookData = [
-            {
-              groups: foundActivity?.activityUserGroupList[0],
-              logbook: foundActivity.logbook,
-            },
-          ];
+          if (foundActivity?.activityUserGroupList[0]) {
+            WithoutAssetLogbookData = [
+              {
+                groups: foundActivity?.activityUserGroupList[0],
+                logbook: foundActivity.logbook,
+              },
+            ];
+          }
 
           if (WithoutAssetLogbookData.length > 0) {
             setWithoutAssetLogbookData(WithoutAssetLogbookData);
@@ -2669,7 +2671,8 @@ export default function TaskCreation({ dbTaskDetails }) {
                               />
                             </DataTable>
                           )}
-                          {withoutAssetLogbookData?.groups !== undefined && ( // Check if there are existing groups without asset logbooks
+                          {console.log("My ", withoutAssetLogbookData)}
+                          {withoutAssetLogbookData.length !== 0 && ( // Check if there are existing groups without asset logbooks
                             <DataTable
                               showGridlines // Show gridlines in the table
                               className="UserInfoTableStyle dataTableStyle" // Custom styles for table
@@ -3163,6 +3166,10 @@ export default function TaskCreation({ dbTaskDetails }) {
                                   <br />
                                 </div>
                               </PrimeCard>
+                              {console.log(
+                                "My withoutAssetLogbookData In Return : ",
+                                withoutAssetLogbookData
+                              )}
                               <DataTable
                                 removableSort // Allow removing sort functionality
                                 className="UserInfoTableStyle HeaderColor dataTableStyle" // Custom styles for table

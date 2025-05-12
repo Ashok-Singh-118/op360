@@ -156,6 +156,10 @@ export default function AssetCreation({
       setDepartmentList(getAllDepartment); // Set the department list state with the fetched departments
 
       // Check if assetGroupId is not empty, undefined, or null
+      console.log("My assetGroupId : ", assetGroupId);
+      if (!assetGroupId) {
+        return;
+      }
       if (
         assetGroupId !== "" ||
         assetGroupId !== undefined ||
@@ -165,8 +169,18 @@ export default function AssetCreation({
         setLoader(true); // Set loading state to true
         const apiData = await getAssetGroupTree(assetGroupId); // Fetch asset group tree data
         console.log("APIDATA : ", apiData); // Log the API data
-        if (apiData[0].id === null) return; // Exit if the first item's id is null
 
+        if (apiData[0].id === null) {
+          //   setsnackbarSeverity("error"); // Set snackbar severity to error
+          // setSnackbarText("Please enter a Asset name !"); // Set snackbar message
+          // setSnackbarOpen(true); // Open snackbar
+          // setLoader(true);
+          // setShowCreation(true);
+          apiData[0].id = assetGroupId;
+          apiData[0].assetName = assetGroupName;
+          // return; // Exit if the first item's id is null
+          setData(apiData[0]);
+        }
         setData(apiData[0]); // Set the data state with the fetched API data
         setLoader(false); // Set loading state to false
         const result = await CheckAssetGroupExists(assetGroupName); // Check if the asset group exists
@@ -1485,7 +1499,7 @@ export default function AssetCreation({
                             }}
                           ></div>
                           {/* This empty div could be a placeholder for additional elements like headers or controls. */}
-
+                          {console.log("My tree data : ", data)}
                           <CustomTreeView
                             data={data}
                             renderTree={renderTree}
