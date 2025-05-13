@@ -2589,6 +2589,8 @@ setProcessDbRequest(false);
     const finalTaskDetails={...taskDetails,activityList:activityList};
     finalTaskDetails.creationTime = null;//because getDate() is called in the backend
     finalTaskDetails.taskName= taskName;
+    finalTaskDetails.reviewer=selectedReviwer;
+    finalTaskDetails.description=description;
   
     let finalJob = null;
     if(!dbTaskDetails)//This is the moment where we are creating a new Addhoc Job
@@ -2694,7 +2696,7 @@ setProcessDbRequest(false);
 
       setTimeout(() => {  
         setShowCreation(false); 
-      }, 1000);
+      }, 500);
 
 
       
@@ -3236,7 +3238,8 @@ setProcessDbRequest(false);
                               <label htmlFor="description" style={labelStyle}>
                               {<i className="pi pi-pen-to-square
 " style={iconStyle}></i>}
-                                Description
+                                Description 
+                                {/* {'Helo'+description} */}
                               </label>
                               <TextField
                                 id="description"
