@@ -29,9 +29,13 @@ const FullCalendarSkeleton=()=> {
       >
         {/* Left controls skeleton */}
         <Grid item>
-          <Stack direction="row" spacing={0.2}>
-            <Skeleton variant="rounded" width={50} height={40} />
-            <Skeleton variant="rounded" width={50} height={40} />
+          <Stack direction="row" spacing={2}>
+          <Stack direction="row" spacing={0.1}>
+            <Skeleton variant="rectangular" width={50} height={40} />
+            <Skeleton variant="rectangular" width={50} height={40} />
+          </Stack>
+          
+            <Skeleton variant="rounded" width={80} height={40}  sx={{marginLeft:"20px"}}  />
           </Stack>
         </Grid>
 
