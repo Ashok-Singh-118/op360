@@ -339,6 +339,7 @@ setProcessDbRequest(false);
   }, []);
 
   async function fetchData() {
+    console.log('Fetch Data called :')
     await extendTokenExpiration();
     // let getAllDepartment = await getAllDepartments();
     // setDepartmentList(getAllDepartment);
@@ -365,6 +366,11 @@ setProcessDbRequest(false);
       setSelectedAssetGroup(dbTaskDetails.assetGroup);
       setDescription(dbTaskDetails.description);
       setSelectedReviwer(dbTaskDetails.reviewer);
+
+      console.log('Current Selected Asset Group :',dbTaskDetails.assetGroup)
+      console.log('Current Reviewer :',dbTaskDetails.reviewer);
+      console.log('Current Description :',dbTaskDetails.description);
+
 
       const nodesData = dbTaskDetails.activityList?.map((activity) => ({
         id: activity.activityId,
@@ -458,7 +464,11 @@ setProcessDbRequest(false);
         const existingActivitiesMap = new Map(activityList.map((act) => [act.activityId, act]));
         
         updatedActivityList = taskDetails.activityList.map((activity) => {
+          if (!activity.actvityStatus?.trim()) {
+            activity.actvityStatus = "Not Started";
+          }
           if (existingActivitiesMap.has(activity.activityId)) {
+            
             const modifiedActivity={ ...activity, ...existingActivitiesMap.get(activity.activityId) };
             // Preserve existing (user-modified) activity
             return !selectedAssetGroup ? resetAssetInformation(modifiedActivity):modifiedActivity;
@@ -1611,16 +1621,20 @@ setProcessDbRequest(false);
     console.log("Date:", selectedDate.format('YYYY-MM-DD HH:mm:ss'));
     console.log("JobStartDate:", currentJobStart.format('YYYY-MM-DD HH:mm:ss'));
   
-    if (currentJobStart.isBefore(selectedDate)) {
-      console.warn('Current JobStartTime is less than current datetime');
-      console.info('Modifying dates with current time');
+    // if (currentJobStart.isBefore(selectedDate)) {
+    //   console.warn('Current JobStartTime is less than current datetime');
+    //   console.info('Modifying dates with current time');
       
-      setJobStartDate(selectedDate.toDate()); // always set a Date object
-      setActivityList(fetchCurrentActivityList(activityList, currentJobStart.toDate(), 7));
-    } else {
+    //   setJobStartDate(selectedDate.toDate()); // always set a Date object
+    //   setActivityList(fetchCurrentActivityList(activityList, currentJobStart.toDate(), 7));
+    //   return;
+    // } 
+    // console.log('Changing to default datetime : ')
+    // else {
+    //   console.log('')
       setJobStartDate(selectedDate.toDate());
       setActivityList(fetchCurrentActivityList(activityList, selectedDate.toDate(), 7));
-    }
+    // }
   
     setProcessDbRequest(false); // done
   };
@@ -2541,10 +2555,20 @@ setProcessDbRequest(false);
     }
 
     // select performer and approver both if selected anyone of them for any activity
-    const invalidActivity = activityList.find(activity =>
-      (activity.performer && !activity.approver) ||
-      (!activity.performer && activity.approver)
-    );
+    const invalidActivity = activityList.find(activity => {
+      const hasOnlyOneRole =
+        !activity.groupOrDept &&
+        ((activity.performer && !activity.approver) || (!activity.performer && activity.approver));
+    
+      const isGroupOrDeptIncomplete =
+        activity.groupOrDept &&
+        (!activity.groupOrDeptName || !activity.approver);
+    
+      return hasOnlyOneRole || isGroupOrDeptIncomplete;
+    });
+    
+    
+    
     
 
     console.log('Is Blank Performer or Approver : ',invalidActivity);
@@ -2565,6 +2589,8 @@ setProcessDbRequest(false);
     const finalTaskDetails={...taskDetails,activityList:activityList};
     finalTaskDetails.creationTime = null;//because getDate() is called in the backend
     finalTaskDetails.taskName= taskName;
+    finalTaskDetails.reviewer=selectedReviwer;
+    finalTaskDetails.description=description;
   
     let finalJob = null;
     if(!dbTaskDetails)//This is the moment where we are creating a new Addhoc Job
@@ -2670,7 +2696,7 @@ setProcessDbRequest(false);
 
       setTimeout(() => {  
         setShowCreation(false); 
-      }, 1000);
+      }, 500);
 
 
       
@@ -2797,6 +2823,7 @@ setProcessDbRequest(false);
             disabled={rowData?.actvityStatus?.toLowerCase()?.trim() !== "not started"}
             value={rowData.groupOrDeptName}
             options={rowData?.activityUserGroupList}
+            onClick={(e) => e.preventDefault()}
             // invalid={
               
             //   rowData?.filterSelection?.toLowerCase() === "usergroup" &&
@@ -3211,7 +3238,8 @@ setProcessDbRequest(false);
                               <label htmlFor="description" style={labelStyle}>
                               {<i className="pi pi-pen-to-square
 " style={iconStyle}></i>}
-                                Description
+                                Description 
+                                {/* {'Helo'+description} */}
                               </label>
                               <TextField
                                 id="description"
@@ -3856,6 +3884,8 @@ setProcessDbRequest(false);
                                                 text // Text button style
                                                 icon="pi pi-trash" // Trash icon
                                                 severity="danger" // Danger color for delete action
+                                                disabled={activityList?.find(activity => activity?.activityId === selectedNodeId)?.actvityStatus?.toLowerCase() !== "not started"}
+
                                                 onClick={deleteNode} // Click handler for deleting the activity
                                               ></Button>
                                             </Tooltip>
@@ -3953,7 +3983,7 @@ setProcessDbRequest(false);
                                             rounded // Rounded button style
                                             size="small" // Small button size
                                             severity="help" // Help color for the button
-                                            disabled={!(activityList?.find(activity=> activity?.activityId === selectedNodeId)?.actvityStatus?.toLowerCase() === "not started") || !jobDetails} // Disable button based on conditions
+                                           disabled= {activityList?.find(activity => activity?.activityId === selectedNodeId)?.actvityStatus?.toLowerCase() !== "not started"}// Disable button based on conditions
                                             onClick={handleAddAssetClick} // Click handler for adding logbook and asset
                                           />
                                           <br />
@@ -4260,7 +4290,8 @@ setProcessDbRequest(false);
                                                 //   nameError ||
                                                 //   abbrError
                                                 // }
-                                                disabled={!(activityList?.find(activity=> activity?.activityId === selectedNodeId)?.actvityStatus?.toLowerCase() === "not started")}
+                                                disabled={activityList?.find(activity => activity?.activityId === selectedNodeId)?.actvityStatus?.toLowerCase() !== "not started"}
+
                                                 onClick={updateNodeName} // Click handler for updating activity
                                               ></Button>
                                               <Button
@@ -4598,7 +4629,7 @@ setProcessDbRequest(false);
                     dialogMessage={snackbarText}
                     snackbarSeverity={snackbarSeverity}
                   ></SnackbarComponent> */}
-          <Tooltip title="Add Job" placement="top">
+          <Tooltip title="Create New" placement="top">
             <Fab
               size="large"
               variant="extended"
