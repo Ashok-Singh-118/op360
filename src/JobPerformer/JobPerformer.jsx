@@ -63,6 +63,7 @@ import {
 import Stats from "./Stats"; // Component for displaying statistics
 import dayjs from "dayjs";
 import  "./Performer.css"
+import JobPerformSekeleton from "./JobPerformSkeleton";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -563,6 +564,12 @@ function formatLocalDate(input) {
   return (
     <div>
       {/* Grid to wrap the calendar and tab */}
+      {showpipispinner &&
+      <JobPerformSekeleton/>
+
+      }
+      {!showpipispinner&&
+      <div>
       <Grid container>
         <Grid item xs={12}>
           <Container maxWidth="lg" sx={{ padding: isMobile ? 0 : "" }}>
@@ -1197,10 +1204,12 @@ function formatLocalDate(input) {
           
         /> */}
       </Grid>
-      {/* Overlay panel to display the explanation of the tabs*/}
+      // {/* Overlay panel to display the explanation of the tabs*/}
       <OverlayPanel ref={op}>
         <div>{customDialogContent}</div>
       </OverlayPanel>
+      </div>
+  }
     </div>
   );
 };
