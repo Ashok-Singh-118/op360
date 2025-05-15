@@ -82,6 +82,7 @@ import { InputText } from "primereact/inputtext"; // Importing 'InputText' from 
 
 import { Dropdown } from "primereact/dropdown";
 import GreenwaveComponent from "./GreenwaveComponent";
+import MaximizeWindow from "./MaximizeWindow";
 
 // This component handles user login for the application
 function Login() {
@@ -483,6 +484,7 @@ function Login() {
   return (
     // A container with a maximum width of "lg" and no padding
     <Container maxWidth="lg" sx={{ padding: "0" }}>
+    <MaximizeWindow/>
       <Box>
         {/* A box that centers the login form in the middle of the screen */}
         <Box
