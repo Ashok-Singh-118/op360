@@ -14,6 +14,7 @@ import SecurityIcon from "@mui/icons-material/Security"; // Icon for security or
 import TabContext from "@mui/lab/TabContext"; // Context component to manage tabbed interfaces
 import TabList from "@mui/lab/TabList"; // Component to create a list of tabs
 import TabPanel from "@mui/lab/TabPanel"; // Component to display tab content
+import { LoadingOutlined } from '@ant-design/icons';
 
 // MUI Components
 import {
@@ -87,6 +88,7 @@ import ContactPageIcon from "@mui/icons-material/ContactPage";
 import VerifiedIcon from "@mui/icons-material/Verified";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import useFilteredData from "./useFilteredData";
+import { Spin } from "antd";
 // import IconButton from '@mui/material/IconButton';
 
 export default function AddOrUpdateUser() {
@@ -148,6 +150,7 @@ export default function AddOrUpdateUser() {
   //This two states are used for the search functionality
   const [groupOrDepartmentData,setGroupOrDepartmentData]=useState([])
   const { filteredSearchData, searchQuery, setSearchQuery } = useFilteredData(groupOrDepartmentData);
+  const [ loading ,setLoading ] = useState(false);
 
 
   const [userDetails, setUserDetails] = useState(
@@ -511,6 +514,7 @@ export default function AddOrUpdateUser() {
  * @returns {Promise<void>}
  */
   const handleSaveOrUpdateUser = async () => {
+    setLoading(true);
     // console.log("handleSaveOrUpdateUser() called");
     const currentUser = { ...userDetails }; //will take care of department later on
     currentUser.userID = currentUser.userID.trim();
@@ -549,6 +553,7 @@ export default function AddOrUpdateUser() {
       setSnackbarMessage("Error !");
       setSnackbarOpen(true);
     }
+    setLoading(false);
   };
 
   const handleGroupDialogOpen = () => {
@@ -2790,10 +2795,12 @@ export default function AddOrUpdateUser() {
                 sx={{ borderRadius: "2rem" }}
                 color="success"
                 onClick={handleSaveOrUpdateUser}
+                disabled={loading}
                 // disabled={tabValue === "1"}
               >
                 {location.state?.userID ? "Update" : "Add"} User
               </Button>
+              {loading && <Spin style={{ marginLeft: "1rem" }} indicator={<LoadingOutlined spin />} />}
             </center>
           </TabPanel>
         </TabContext>
