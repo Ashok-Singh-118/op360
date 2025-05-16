@@ -33,7 +33,7 @@ const GreenwaveComponent = () => {
               initial="hidden"
               animate="visible"
               exit="hidden"
-              variants={letterAnimation}
+              // variants={letterAnimation}
               style={{ display: "inline-block" }}
             >
               {char === " " ? "\u00A0" : char}
@@ -45,11 +45,11 @@ const GreenwaveComponent = () => {
         <motion.a
           href="https://www.greenwave.co.in"
           target="_blank"
-          initial={{ opacity: 0, scale: 0 }}
+          // initial={{ opacity: 0, scale: 0 }}
           animate={{
-            opacity: 1,
-            scale: 1,
-            transition: { duration: 0.5, ease: "easeInOut", delay: text.length * 0.1 },
+            // opacity: 1,
+            // scale: 1,
+            // transition: { duration: 0.5, ease: "easeInOut", delay: text.length * 0.1 },
           }}
         >
           <img
