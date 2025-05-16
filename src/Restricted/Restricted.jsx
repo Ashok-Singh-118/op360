@@ -66,8 +66,8 @@ export default function Restricted() {
     subTitle="Sorry, you are not authorized to access this page."
     extra={
       <Space >
-    <Button type="primary" onClick={()=>navigate("/")}>Back Home</Button>
-    <Button type="primary" onClick={()=>navigate(-1)}>Go Back</Button>
+    <Button type="primary" onClick={()=>navigate("/")}>Back Login</Button>
+    {/* <Button type="primary" onClick={()=>navigate(-1)}>Go Back</Button> */}
     </Space>
   }
   />
