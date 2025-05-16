@@ -48,7 +48,7 @@ export default function ActivityReviewer() {
   const user = localStorage.getItem(REACT_APP_USERID); //fetch current user from session storage
   const reviewer = decryptTokenId(user); //decrypt it
   const [filter, setFilter] = useState(""); //State to store the filtered activities to review
-  const [showpipispinner, setShowpipispinner] = useState(true); //State to  show or hide the spinner
+  const [showloader, setshowloader] = useState(true); //State to  show or hide the spinner
   const [isDisabled, setDisabled] = useState([]); //state to hold the rows whose buttons are disabled
   const [renderTrigger, setRenderTrigger] = useState(0); //state to render useEffect when  changed
   const theme = useTheme();
@@ -83,7 +83,7 @@ export default function ActivityReviewer() {
   const handleUseeffectFunctions = async () => {
     await extendTokenExpiration(); //Function called to extend token expiration time
     await fetchData(); //Function to fetch data
-    setShowpipispinner(false); //hide the spinner after data is fetched
+    setshowloader(false); //hide the spinner after data is fetched
   };
   //Functions to be called when a row is update
   const handleRenderUseEffectOnStateChange = async () => {
@@ -115,24 +115,13 @@ export default function ActivityReviewer() {
   return (
     < >
       {/* Display spinner when data is still loading */}
-      {showpipispinner && (
-        <div
-          style={{
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: "translate(-50%, -50%)",
-          }}
-        >
-          <CircularProgress size={50} />
-        </div>
-      )}
-      {!showpipispinner && (
+      
         <Container maxWidth="lg" sx={{ padding: "0 !important", }}>
           
               <Paper elevation={1}>
                 {/*Component to render to review activities */}
                 <ActivityReviewTable
+                showloader={showloader}
                   renderTrigger={renderTrigger}
                   setRenderTrigger={setRenderTrigger}
                   filter={filter}
@@ -143,7 +132,7 @@ export default function ActivityReviewer() {
                 />
                 </Paper>
         </Container>
-      )}
+      
       
     </>
   );

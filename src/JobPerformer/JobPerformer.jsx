@@ -628,7 +628,7 @@ function formatLocalDate(input) {
                     </Box>
                   </PaddedPaper>
                 )}
-                {!isMobile && (
+                {/* {!isMobile && (
                   <Fab
                     size="small"
                     color="primary"
@@ -645,7 +645,7 @@ function formatLocalDate(input) {
                     <ViewComfyIcon sx={{ mr: 1, fontSize: "1.2rem" }} />
                     View Stats
                   </Fab>
-                )}
+                )} */}
                 {isMobile && ( // Check if on mobile device
                   <AppBar
                     position="fixed" // Fix position at the bottom
@@ -678,13 +678,13 @@ function formatLocalDate(input) {
                         }}
                       />
 
-                      <BottomNavigationAction
+                      {/* <BottomNavigationAction
                         label="View Stats" // Label for the button
                         icon={<ViewComfyIcon size="small" />} // Icon for the button
                         onClick={() => {
                           setStatsModal(true);
                         }}
-                      />
+                      /> */}
                     </BottomNavigation>
                   </AppBar>
                 )}

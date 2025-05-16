@@ -44,6 +44,7 @@ import RemarksDialog from "../ActivityReviewer/RemarksDialog"; // Component for 
 // Importing utility functions for job-related operations
 import { deriveInitials } from "../JobPerformer/JobHelper"; // Function to derive initials from names
 import { formatDatetime } from "../JobAssign/helper"; // Function for formatting date and time
+import { ProgressBar } from "primereact/progressbar";
 
 const styles = {
   typography: {
@@ -67,6 +68,7 @@ export default function SelfJobTable({
   rows,//property to hold the self jobs to review
   filter,//property to hold the filter
   setFilter,//property to set the filter
+  showloader
 }) {
   const [remarks, setRemarks] = useState(null);//state to add remarks for a self job
   const [openDialog, setOpenDialog] = useState(false);//state to open dialog when a self job is to be reviewed
@@ -214,7 +216,7 @@ export default function SelfJobTable({
         >
           <Table aria-label="table" stickyHeader>
             {/* Table header */}
-            {!filteredRows?.length>0&& 
+            {!filteredRows?.length>0&& !showloader&&
             <caption>No data available</caption>
             }
             <TableHead>
@@ -259,8 +261,16 @@ export default function SelfJobTable({
               </TableRow>
             </TableHead>
             <TableBody>
+              {showloader&&
+              <TableCell colSpan={10}>
+              <ProgressBar
+                      mode="indeterminate" // Indeterminate loading mode
+                      style={{ height: "6px" }} // Set height of the progress bar
+                    />
+                    </TableCell>
+                    }
               {/* iterate through the self jobs to render the table */}
-              {filteredRows?.map((row, index) => {
+              {!showloader&&filteredRows?.map((row, index) => {
                 return (
                   <React.Fragment key={index}>
                     <TableRow key={index}>
