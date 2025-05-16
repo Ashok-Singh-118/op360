@@ -40,7 +40,7 @@ const JobReviewer = () => {
   // const reviewer='info@greenwave.co.in'
   const user = localStorage.getItem(REACT_APP_USERID); //fetch user from session storeage
   const reviewer = decryptTokenId(user); //decrypt user
-  const [showpipispinner, setShowpipispinner] = useState(true); //state to show spinner before data load
+  const [showloader, setshowloader] = useState(true); //state to show spinner before data load
   const [isDisabled, setDisabled] = useState([]); //state to disable a row when a button is clicked for that row
   const [renderTrigger, setRenderTrigger] = useState(0); //state to render useeffect when a row is updated
   const theme = useTheme();
@@ -102,7 +102,7 @@ const JobReviewer = () => {
     await extendTokenExpiration(); //function to extend token
 
     await fetchData(); //Function to fetch data
-    setShowpipispinner(false);
+    setshowloader(false);
   };
   //Useeffect called when a row is updated for job details array
   useEffect(() => {
@@ -127,18 +127,7 @@ const JobReviewer = () => {
           <Grid container columnSpacing={2}></Grid>
           <Grid container mt={isMobile || isTab ? 0 : 3}>
             <Grid item xs={12}>
-              {showpipispinner ? (
-                <div
-                  style={{
-                    display: "grid",
-                    justifyItems: "center",
-                    height: "80vh",
-                    alignItems: "center",
-                  }}
-                >
-                  <CircularProgress color="info" size="3rem" />
-                </div>
-              ) : (
+              
                 
                   <TabView
                     activeIndex={isJobReviewer}
@@ -168,6 +157,7 @@ const JobReviewer = () => {
                             rows={jobs}
                             isDisabled={isDisabled}
                             setDisabled={setDisabled}
+                            showloader={showloader}
                           />
                         </Box>
                       </PaddedPaper>
@@ -195,12 +185,12 @@ const JobReviewer = () => {
                           rows={selfjobs}
                           isDisabled={isDisabled}
                           setDisabled={setDisabled}
+                          showloader={showloader}
                         />
                       </Paper>
                     </TabPanel>
                   </TabView>
                 
-              )}
             </Grid>
           </Grid>
         </Container>

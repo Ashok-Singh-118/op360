@@ -84,6 +84,8 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import ActivityTerminationDialog from "./ActivityTerminationDialog";
 
+import { ProgressBar } from "primereact/progressbar"; // Progress bar for showing loading state
+
 // Defining styles for various components
 const styles = {
   typography: {
@@ -111,6 +113,7 @@ export default function ActivityReviewTable({
   setDisabled, //prop to change the list of disabled rows
   renderTrigger, //prop to call useEffect on change
   setRenderTrigger, //prop to change render trigger,
+  showloader//prop to show loader
 }) {
   const [remarks, setRemarks] = useState(null); //State to store remarks of a given activity
   const [openDialog, setOpenDialog] = useState(false); //State to open popup
@@ -575,7 +578,7 @@ export default function ActivityReviewTable({
         <TableContainer
           component={Paper}
           sx={{
-            maxHeight: 600, //set the max height of the table container
+            maxHeight: 560, //set the max height of the table container
             border: "1px solid #e0e0e0", //set the border details of the table
             boxShadow: "none",
            
@@ -584,7 +587,7 @@ export default function ActivityReviewTable({
         >
           <Table aria-label="table" stickyHeader>
             {/* Table head of the  table */}
-            {!filteredRows?.length > 0 && <caption>No data available</caption>}
+            {!showloader&&!filteredRows?.length > 0 && <caption>No data available</caption>}
             <TableHead>
               <TableRow>
                 <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem"}}>
@@ -675,8 +678,14 @@ export default function ActivityReviewTable({
               </TableRow>
             </TableHead>
             <TableBody>
+              {showloader&&<TableCell colSpan={10}>
+              <ProgressBar
+                      mode="indeterminate" // Indeterminate loading mode
+                      style={{ height: "6px" }} // Set height of the progress bar
+                    />
+                    </TableCell>}
               {/* iterate through filtered rows to find  the matching row and display the data in the table body */}
-              {filteredRows.map((row, index) => {
+              {!showloader&&filteredRows.map((row, index) => {
                 return (
                   <React.Fragment key={index}>
                     {/* iterate through each activity in the row to display it in the table row */}
