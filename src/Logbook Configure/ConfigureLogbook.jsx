@@ -39,6 +39,7 @@ import LogbookMaster from "./LogbookMaster";
 import PickListDemo from "./PickListDemo";
 import SwitchButton from "./SwitchButton";
 import CustomizedSwitches from "./CustomizedSwitches";
+// import DownArrow from "./DownArrow";
 const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   console.log("tableForm : ", tableForm);
   const [isFileUploaded, setIsFileUploaded] = useState(false);
@@ -1099,18 +1100,19 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                     // header={`Document Information for ${selectedSheet}`}
                     headerTemplate={documentHeaderTemplate}
                   >
+                    {/* <DownArrow/> */}
                     {/* <ScrollToTop color="blue" smooth /> */}
                     <ScrollToTop
-                      width="15"
-                      height="15"
-                      style={{
-                        border: "1px solid gray",
-                        borderRadius: "50%", // Square-like radius
-                        // padding: "4px", // Adjust padding for better spacing
-                        backgroundColor: "white", // White background
-                        boxShadow: "0 9px 25px 0 rgba(132, 128, 177, 0.28)",
-                        borderColor: "#6cc3f3",
-                      }}
+                      // width="15"
+                      // height="15"
+                      // style={{
+                      //   border: "1px solid gray",
+                      //   borderRadius: "50%", // Square-like radius
+                      //   // padding: "4px", // Adjust padding for better spacing
+                      //   backgroundColor: "white", // White background
+                      //   boxShadow: "0 9px 25px 0 rgba(132, 128, 177, 0.28)",
+                      //   borderColor: "#6cc3f3",
+                      // }}
                       color="blue"
                       smooth
                     />
