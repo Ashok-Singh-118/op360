@@ -28,4 +28,5 @@ echo REACT_APP_LOGS_ENV=%REACT_APP_LOGS_ENV%
 
 REM Run the build command
 echo Starting the build process...
+npx update-browserslist-db@latest
 npm run build
