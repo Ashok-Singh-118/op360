@@ -1,4 +1,10 @@
-.fc .fc-popover
-{
+.fc .fc-popover {
     z-index: 7;
+}
+
+.tab-label {
+    text-transform:none !important;
+}
+.tab-info{
+    font-size: 1.1rem !important
 }
