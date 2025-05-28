@@ -304,7 +304,7 @@ export default function ApproveTable({
 
               <TableCell align="center" className="MuiDatatableTableHeader">
                 <Tooltip
-                  title={isMobile || isTab ? "Schedule Start vs Stop" : ""}
+                  title={isMobile || isTab ? "Scheduled Start vs Stop" : ""}
                   placement="top"
                 >
                   <Typography
@@ -314,7 +314,7 @@ export default function ApproveTable({
                         : "MuiDatatableTableHeader-Font"
                     }
                   >
-                    Schedule Start vs Stop
+                    Scheduled Start vs Stop
                   </Typography>
                 </Tooltip>
               </TableCell>
@@ -856,7 +856,7 @@ export default function ApproveTable({
                       }}
                       className="Expanded-MuiDatatableTableHeader"
                     >
-                      Schedule Start vs Stop
+                      Scheduled Start vs Stop
                     </TableCell>
 
                     <TableCell

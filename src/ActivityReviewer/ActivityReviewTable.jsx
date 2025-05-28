@@ -85,7 +85,7 @@ import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import ActivityTerminationDialog from "./ActivityTerminationDialog";
 
 import { ProgressBar } from "primereact/progressbar"; // Progress bar for showing loading state
-
+import './ActivityReviewer.css'
 // Defining styles for various components
 const styles = {
   typography: {
@@ -585,10 +585,10 @@ export default function ActivityReviewTable({
             borderRadius: 0,
           }}
         >
-          <Table aria-label="table" stickyHeader>
+          <Table aria-label="table" >
             {/* Table head of the  table */}
             {!showloader&&!filteredRows?.length > 0 && <caption>No data available</caption>}
-            <TableHead>
+            <TableHead className="table-head">
               <TableRow>
                 <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem"}}>
                   <Typography className="MuiDatatableTableHeader-Font">
@@ -610,11 +610,11 @@ export default function ActivityReviewTable({
                   </Typography>
                 </TableCell>
 
-                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"12.5rem"}}>
+                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"20rem"}}>
                   <Tooltip
                     title={
                       isMobile || isTab
-                        ? "Schedule Start Time vs Stop Time"
+                        ? "Scheduled Start Time vs Stop Time"
                         : ""
                     }
                     placement="top"
@@ -646,35 +646,27 @@ export default function ActivityReviewTable({
                     </Typography>
                   </Tooltip>
                 </TableCell>
-                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem"}}> 
+                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem", border:"none"}}> 
                   <Typography className="MuiDatatableTableHeader-Font">
                     Status
                   </Typography>
                 </TableCell>
-                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem"}}>
+                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem", border:"none"}}>
                   <Typography className="MuiDatatableTableHeader-Font">
                     Attachment
                   </Typography>
                 </TableCell>
-                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem"}}>
+                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem", border:"none"}}>
                   <Typography className="MuiDatatableTableHeader-Font">
                     Remarks
                   </Typography>
                 </TableCell>
-                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem"}}>
+                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem", border:"none"}}>
                   <Typography className="MuiDatatableTableHeader-Font">
                     Action
                   </Typography>
                 </TableCell>
-                <TableCell align="center" className="MuiDatatableTableHeader" sx={{width:"8rem"}}>
-                  <Typography className={
-                        isMobile || isTab
-                          ? "MuiDatatableTableHeader-Font ellipsisText"
-                          : "MuiDatatableTableHeader-Font"
-                      }>
-                    Abort Activity
-                  </Typography>
-                </TableCell>
+                
               </TableRow>
             </TableHead>
             <TableBody>
@@ -697,7 +689,11 @@ export default function ActivityReviewTable({
                             className="MuiDatatableBodyPadding"
                           >
                             <Tooltip title={row.jobID} placement="top">
-                              <Typography sx={{fontSize:"0.85rem",fontWeight:"600"}}>{row.jobName}</Typography>
+                              <Typography
+                                sx={{ fontSize: "0.85rem", fontWeight: "600" }}
+                              >
+                                {row.jobName}
+                              </Typography>
                             </Tooltip>
                           </TableCell>
                           <TableCell
@@ -805,7 +801,8 @@ export default function ActivityReviewTable({
                           </TableCell>
                           <TableCell
                             align="center"
-                            className="MuiDatatableBodyPadding" style={{minWidth:150}}
+                            className="MuiDatatableBodyPadding"
+                            style={{ minWidth: 150 }}
                           >
                             {/* Scheduled Start and End Time */}
                             <>
@@ -825,7 +822,7 @@ export default function ActivityReviewTable({
                           <TableCell
                             align="center"
                             className="MuiDatatableBodyPadding"
-                            style={{minWidth:150}}
+                            style={{ minWidth: 150 }}
                           >
                             {/* Actual Start and End Time */}
                             {/* If activity.actualActivityStartTime or activity.actualActivityEndTime is null, show "---" */}
@@ -1091,31 +1088,27 @@ export default function ActivityReviewTable({
                                 </Tooltip>
                               </Box>
                             )}
-                          </TableCell>
-                          <TableCell
-                            align="center"
-                            className="MuiDatatableBodyPadding"
-                          >
                             {/* If actiivity status is review started then show cloud download icon to download the file */}
                             {activity.actvityStatus === "Started" && (
-                              <MuiTooltip title="Abort Job" placement="right">
-                                          <PrimeReactButton
-                                            icon="pi pi-ban"
-                                            rounded
-                                            text
-                                            raised
-                                            severity="danger"
-                                            onClick={()=>handleTerminateActivityDialog(row, activity)}
-                                            style={{
-                                              height: "2.2rem",
-                                              width: "2.2rem",
-                                              cursor: "default",
-                                              boxShadow: "none",
-                                              background: "#fce4ec",
-                                            }}
-                                          />
-                                        </MuiTooltip>
-                               
+                              <MuiTooltip title="Abort Activity" placement="right">
+                                <PrimeReactButton
+                                  icon="pi pi-ban"
+                                  rounded
+                                  text
+                                  raised
+                                  severity="danger"
+                                  onClick={() =>
+                                    handleTerminateActivityDialog(row, activity)
+                                  }
+                                  style={{
+                                    height: "2.2rem",
+                                    width: "2.2rem",
+                                    cursor: "default",
+                                    boxShadow: "none",
+                                    background: "#fce4ec",
+                                  }}
+                                />
+                              </MuiTooltip>
                             )}
                           </TableCell>
                         </TableRow>
