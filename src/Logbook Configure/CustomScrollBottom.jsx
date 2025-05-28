@@ -3,6 +3,7 @@ import { Affix } from "antd";
 import React, { useEffect, useState } from "react";
 import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import { motion } from "framer-motion";
+import DownArrow from "./DownArrow";
 
 export default function CustomScrollBottom() {
   const [visible, setVisible] = useState(false);
@@ -35,19 +36,22 @@ export default function CustomScrollBottom() {
           }}
           style={{ display: "flex", justifyContent: "flex-end", zIndex: 5 }}
         >
-          <IconButton
+          <div  onClick={scrollToBottom}>
+           <DownArrow/>
+           </div>
+          {/* <IconButton
             sx={{
-              border: "1px solid gray",
-              borderRadius: "50%",
-              padding: "4px",
-              backgroundColor: "white",
-              boxShadow: "0 9px 25px 0 rgba(132, 128, 177, 0.28)",
-              borderColor: "#6cc3f3",
+              // border: "1px solid gray",
+              // // borderRadius: "50%",
+              // padding: "4px",
+              // backgroundColor: "white",
+              // boxShadow: "0 9px 25px 0 rgba(132, 128, 177, 0.28)",
+              // borderColor: "#6cc3f3",
             }}
             onClick={scrollToBottom}
           >
-            <ArrowDownwardIcon color="info" />
-          </IconButton>
+            <ArrowDownwardIcon color="blue" />
+          </IconButton> */}
         </motion.div>
       )}
     </Affix>

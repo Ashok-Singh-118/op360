@@ -26,6 +26,8 @@ import { adjustForWeekdays, calculateTotalDuration } from "./helper";
 import { getAllGroupId } from "./JobAssignAPI";
 import UserValueTemplate from "./UserValueTemplate";
 import { getAllTaskByTenantId } from "../Task/TaskAPI";
+import { InputText } from "primereact/inputtext";
+import { FloatLabel } from "primereact/floatlabel";
 
 
 
@@ -416,7 +418,7 @@ const JobDetailForModal = ({
 
         {/* Job Name field */}
         <Grid item xs={12}>
-          <TextField
+          {/* <TextField
             id="outlined-basic"
             label="JobName"
             variant="outlined"
@@ -427,7 +429,14 @@ const JobDetailForModal = ({
               setCurrentJobName(e.target.value);
             }}
             error={validationForJobDetailsForModal && currentJobName === ""}
-          />
+          /> */}
+
+          {/* <FloatLabel> */}
+    <InputText id="JobName" value={currentJobName} placeholder="Enter Job Name" onChange={(e) => {
+              setCurrentJobName(e.target.value);
+            }} invalid ={validationForJobDetailsForModal && currentJobName === ""} disabled={assetGroup === ""} className="w-full"/>
+    {/* <label htmlFor="JobName">JobName</label> */}
+{/* </FloatLabel> */}
         </Grid>
       
 
