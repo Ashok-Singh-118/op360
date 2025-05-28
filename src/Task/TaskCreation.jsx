@@ -1302,7 +1302,7 @@ export default function TaskCreation({ dbTaskDetails }) {
         assetName: assets,
         assetId: assetIds,
         assetNameList:
-          assets?.split(",") === undefined || "" ? [] : assetIds.split(","),
+          assets?.split(",") === undefined || "" ? [] : assets.split(","),
         assetIDList:
           assetIds.split(",") === undefined || "" ? [] : assetIds.split(","),
         logbook:
@@ -1424,7 +1424,7 @@ export default function TaskCreation({ dbTaskDetails }) {
     const foundActivity = activityList.find(
       (activity) => activity.activityId === node.id
     );
-
+    console.log("My found activity : ", foundActivity);
     if (foundActivity) {
       // console.log("My Found Activity : ", foundActivity);
       // console.log("withoutAssetLogbookData : ", withoutAssetLogbookData);
@@ -1567,6 +1567,10 @@ export default function TaskCreation({ dbTaskDetails }) {
         sequence: tempNode !== null ? tempNode.data.sequence : 1,
         assetName: assets,
         assetId: assetIds,
+        assetNameList:
+          assets?.split(",") === undefined || "" ? [] : assets.split(","),
+        assetIDList:
+          assetIds.split(",") === undefined || "" ? [] : assetIds.split(","),
         logbook:
           activityLogbook === null ||
           activityLogbook === undefined ||

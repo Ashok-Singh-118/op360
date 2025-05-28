@@ -353,17 +353,40 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
     //   JSON.stringify(tempSheetDetails, null, 2)
     // );
 
+    // const maxColNum = Math.max(
+    //   ...sheetDetails.flatMap((item) =>
+    //     item.cellInfo.map((cell) => cell.colNum)
+    //   )
+    // );
+    const allCells = sheetDetails.flatMap((item) =>
+      Array.isArray(item.cellInfo) ? item.cellInfo : []
+    );
+
+    // Compute max col considering colSpan
     const maxColNum = Math.max(
-      ...sheetDetails.flatMap((item) =>
-        item.cellInfo.map((cell) => cell.colNum)
-      )
+      ...allCells.map((cell) => {
+        const colNum = parseInt(cell.colNum, 10) || 0;
+        const colSpan = parseInt(cell.colSpan, 10) || 1;
+        return colNum + colSpan - 1;
+      })
     );
+
     console.log("maxColNum", maxColNum);
+    // const maxRowNum = Math.max(
+    //   ...sheetDetails.flatMap((item) =>
+    //     item.cellInfo.map((cell) => cell.rowNum)
+    //   )
+    // );
     const maxRowNum = Math.max(
-      ...sheetDetails.flatMap((item) =>
-        item.cellInfo.map((cell) => cell.rowNum)
-      )
+      ...allCells.map((cell) => {
+        const rowNum = parseInt(cell.rowNum, 10) || 0;
+        const rowSpan = parseInt(cell.rowSpan, 10) || 1;
+        return rowNum + rowSpan - 1;
+      })
     );
+
+    // console.log("maxRowNum:", maxRowNum);
+
     console.log("maxRowNum", maxRowNum);
     const minRowNum = Math.min(
       ...sheetDetails.flatMap((item) =>
@@ -1035,9 +1058,8 @@ const FormGrid = ({ sheetDetails, setSheetDetails, tableForm }) => {
                                 label={cell.aliasId}
                                 value={cell.value}
                                 disabled={cell.disabled}
-                                // onNumberChange={(e) =>
-                                //   onNumberChange(e, elem, gridDataTest, setGridDataTest)
-                                // }
+                                onNumberChange={() => {}}
+                                onValueNumberChange={() => {}}
                                 required={cell.requiredfield}
                                 max={cell.maxVal}
                                 min={cell.minVal}
