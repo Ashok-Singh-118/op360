@@ -546,10 +546,12 @@ function formatLocalDate(input) {
   }, [renderTrigger]);
   //Function called in useEffect which is called when an activity is updated
   const handleCallUseEffectOnValueChange = async () => {
+    
+    
+    await handleUseeffectFunctions();
     setDisabledButton([]); //The array which contains the list of activities whose start , stop button is disabled is reset
     setUploadFileDisabled([]); //The array which contains the list of activities whose start , stop button is disabled is reset
 
-    await handleUseeffectFunctions();
   };
   //Useffect called on interval
   useEffect(() => {
