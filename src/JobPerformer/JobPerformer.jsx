@@ -546,10 +546,12 @@ function formatLocalDate(input) {
   }, [renderTrigger]);
   //Function called in useEffect which is called when an activity is updated
   const handleCallUseEffectOnValueChange = async () => {
+    
+    
+    await handleUseeffectFunctions();
     setDisabledButton([]); //The array which contains the list of activities whose start , stop button is disabled is reset
     setUploadFileDisabled([]); //The array which contains the list of activities whose start , stop button is disabled is reset
 
-    await handleUseeffectFunctions();
   };
   //Useffect called on interval
   useEffect(() => {
@@ -772,10 +774,7 @@ function formatLocalDate(input) {
                                             color="info"
                                           >
                                             <Typography
-                                              sx={{
-                                                fontSize: "0.75rem",
-                                                fontWeight: "600",
-                                              }}
+                                              className="tab-label"
                                             >
                                               {/* Icon button to display the definition of icon button on click */}
                                               <IconButton
@@ -811,7 +810,7 @@ function formatLocalDate(input) {
                                                 }
                                               >
                                                 <InfoIcon
-                                                  sx={{ fontSize: "1.1rem" }}
+                                                  className="tab-info"
                                                 />
                                               </IconButton>{" "}
                                               Enforced Activities
@@ -832,10 +831,7 @@ function formatLocalDate(input) {
                                         color="info"
                                       >
                                         <Typography
-                                          sx={{
-                                            fontSize: "0.75rem",
-                                            fontWeight: "600",
-                                          }}
+                                          className="tab-label"
                                         >
                                           <IconButton
                                             onClick={(e) => {
@@ -844,7 +840,7 @@ function formatLocalDate(input) {
                                               op.current.toggle(e);
 
                                               setCustomDialogHeader(
-                                                "Current Activity"
+                                                "Today's Activities"
                                               );
                                               setCustomDialogContent(
                                                 "The activities scheduled for current date"
@@ -857,7 +853,7 @@ function formatLocalDate(input) {
                                               op.current.toggle(e);
 
                                               setCustomDialogHeader(
-                                                "Current Activity"
+                                                "Today's Activity"
                                               );
                                               setCustomDialogContent(
                                                 "The activities scheduled for current date"
@@ -869,10 +865,10 @@ function formatLocalDate(input) {
                                             }
                                           >
                                             <InfoIcon
-                                              sx={{ fontSize: "1.1rem" }}
+                                              className="tab-info"
                                             />
                                           </IconButton>
-                                          Current Activities
+                                          Today's Activities
                                         </Typography>
                                       </Badge>
                                     }
@@ -888,10 +884,8 @@ function formatLocalDate(input) {
                                         color="info"
                                       >
                                         <Typography
-                                          sx={{
-                                            fontSize: "0.75rem",
-                                            fontWeight: "600",
-                                          }}
+                                          className="tab-label"
+                                        
                                         >
                                           <IconButton
                                             onClick={(e) => {
@@ -900,7 +894,7 @@ function formatLocalDate(input) {
                                               op.current.toggle(e);
 
                                               setCustomDialogHeader(
-                                                "Pending Activity"
+                                                "Past Activities"
                                               );
                                               setCustomDialogContent(
                                                 "The activities scheduled for previous dates"
@@ -915,7 +909,7 @@ function formatLocalDate(input) {
                                               op.current.toggle(e);
 
                                               setCustomDialogHeader(
-                                                "Pending Activity"
+                                                "Past Activity"
                                               );
                                               setCustomDialogContent(
                                                 "The activities scheduled for previous dates"
@@ -927,10 +921,10 @@ function formatLocalDate(input) {
                                             }
                                           >
                                             <InfoIcon
-                                              sx={{ fontSize: "1.1rem" }}
+                                              className="tab-info"
                                             />
                                           </IconButton>
-                                          Pending Activities
+                                          Past Activities
                                         </Typography>
                                       </Badge>
                                     }
@@ -947,10 +941,8 @@ function formatLocalDate(input) {
                                         color="info"
                                       >
                                         <Typography
-                                          sx={{
-                                            fontSize: "0.75rem",
-                                            fontWeight: "600",
-                                          }}
+                                          className="tab-label"
+                                        
                                         >
                                           <IconButton
                                             onClick={(e) => {
@@ -959,7 +951,7 @@ function formatLocalDate(input) {
                                               op.current.toggle(e);
 
                                               setCustomDialogHeader(
-                                                "Upcoming Activity"
+                                                "Future Activities"
                                               );
                                               setCustomDialogContent(
                                                 "The activities scheduled for the upcoming dates "
@@ -971,7 +963,7 @@ function formatLocalDate(input) {
                                               op.current.toggle(e);
 
                                               setCustomDialogHeader(
-                                                "Upcoming Activity"
+                                                "Future Activities"
                                               );
                                               setCustomDialogContent(
                                                 "The activities scheduled for the upcoming dates "
@@ -983,10 +975,10 @@ function formatLocalDate(input) {
                                             }
                                           >
                                             <InfoIcon
-                                              sx={{ fontSize: "1.1rem" }}
+                                              className="tab-info"
                                             />
                                           </IconButton>
-                                          Upcoming Activities
+                                          Future Activities
                                         </Typography>
                                       </Badge>
                                     }
@@ -1003,10 +995,8 @@ function formatLocalDate(input) {
                                           color="info"
                                         >
                                           <Typography
-                                            sx={{
-                                              fontSize: "0.75rem",
-                                              fontWeight: "600",
-                                            }}
+                                            className="tab-label"
+                                        
                                           >
                                             <IconButton
                                               onClick={(e) => {
@@ -1040,7 +1030,7 @@ function formatLocalDate(input) {
                                               }
                                             >
                                               <InfoIcon
-                                                sx={{ fontSize: "1.1rem" }}
+                                                className="tab-info"
                                               />
                                             </IconButton>
                                             Activities Getting Reviewed
@@ -1204,7 +1194,7 @@ function formatLocalDate(input) {
           
         /> */}
       </Grid>
-      // {/* Overlay panel to display the explanation of the tabs*/}
+       {/* Overlay panel to display the explanation of the tabs*/}
       <OverlayPanel ref={op}>
         <div>{customDialogContent}</div>
       </OverlayPanel>

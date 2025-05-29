@@ -22,61 +22,61 @@ export default function LocalVariablesTab({ handleLabelClick }) {
             label: "TenantID",
             children: [],
           },
-          {
-            key: "lv_user.password",
-            label: "Password",
-            children: [],
-          },
+          // {
+          //   key: "lv_user.password",
+          //   label: "Password",
+          //   children: [],
+          // },
           {
             key: "lv_user.phone",
             label: "Phone",
             children: [],
           },
-          {
-            key: "lv_user.workFlowHomePage",
-            label: "WorkFlow HomePage",
-            children: [],
-          },
-          {
-            key: "lv_user.g360HomePage",
-            label: "G360 HomePage",
-            children: [],
-          },
-          {
-            key: "lv_user.createdOn",
-            label: "Created On",
-            children: [],
-          },
-          {
-            key: "lv_user.modifiedOn",
-            label: "Modified On",
-            children: [],
-          },
-          {
-            key: "lv_user.createdBy",
-            label: "Created By",
-            children: [],
-          },
-          {
-            key: "lv_user.modifiedBy",
-            label: "Modified By",
-            children: [],
-          },
+          // {
+          //   key: "lv_user.workFlowHomePage",
+          //   label: "WorkFlow HomePage",
+          //   children: [],
+          // },
+          // {
+          //   key: "lv_user.g360HomePage",
+          //   label: "G360 HomePage",
+          //   children: [],
+          // },
+          // {
+          //   key: "lv_user.createdOn",
+          //   label: "Created On",
+          //   children: [],
+          // },
+          // {
+          //   key: "lv_user.modifiedOn",
+          //   label: "Modified On",
+          //   children: [],
+          // },
+          // {
+          //   key: "lv_user.createdBy",
+          //   label: "Created By",
+          //   children: [],
+          // },
+          // {
+          //   key: "lv_user.modifiedBy",
+          //   label: "Modified By",
+          //   children: [],
+          // },
           {
             key: "lv_user.department",
             label: "Department",
             children: [],
           },
-          {
-            key: "lv_user.passwordExpiryDate",
-            label: "Password Expiry Date",
-            children: [],
-          },
-          {
-            key: "lv_user.lastLogin",
-            label: "Last Login",
-            children: [],
-          },
+          // {
+          //   key: "lv_user.passwordExpiryDate",
+          //   label: "Password Expiry Date",
+          //   children: [],
+          // },
+          // {
+          //   key: "lv_user.lastLogin",
+          //   label: "Last Login",
+          //   children: [],
+          // },
         ],
       },
       {
@@ -219,21 +219,21 @@ export default function LocalVariablesTab({ handleLabelClick }) {
             label: "Form Name",
             children: [],
           },
-          {
-            key: "lv_form.tableSQL",
-            label: "Table SQL",
-            children: [],
-          },
-          {
-            key: "lv_form.insertSql",
-            label: "Insert SQL",
-            children: [],
-          },
-          {
-            key: "lv_form.deleteSQL",
-            label: "Delete SQL",
-            children: [],
-          },
+          // {
+          //   key: "lv_form.tableSQL",
+          //   label: "Table SQL",
+          //   children: [],
+          // },
+          // {
+          //   key: "lv_form.insertSql",
+          //   label: "Insert SQL",
+          //   children: [],
+          // },
+          // {
+          //   key: "lv_form.deleteSQL",
+          //   label: "Delete SQL",
+          //   children: [],
+          // },
           {
             key: "lv_form.createdUser",
             label: "Created User",
@@ -251,7 +251,7 @@ export default function LocalVariablesTab({ handleLabelClick }) {
           },
           {
             key: "lv_form.selectedGrp",
-            label: "Selected Group",
+            label: "Group",
             children: [],
           },
           {
