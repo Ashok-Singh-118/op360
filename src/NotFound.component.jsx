@@ -9,9 +9,9 @@ import { Button, Result, Space } from "antd";
 
 const NotFound = () => {
   const navigate=useNavigate();
-  useEffect(()=>{
-    localStorage.clear()
-  },[])
+  // useEffect(()=>{
+  //   localStorage.clear()
+  // },[])
   return (
     <>
       {/* <br />
