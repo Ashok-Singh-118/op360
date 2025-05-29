@@ -13,7 +13,7 @@ function NumberBox({
   error,
   helperText,
 }) {
-  console.log("Current number value:", value);
+  // console.log("Current number value:", value);
   return (
     <TextField
       fullWidth

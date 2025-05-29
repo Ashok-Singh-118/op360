@@ -47,6 +47,7 @@ export default function CustomDialog({
       </Button> */}
 
         <Dialog
+          sx={{ zIndex: "999999" }}
           open={open}
           onClose={handleCloseDialog}
           aria-labelledby="alert-dialog-title"
