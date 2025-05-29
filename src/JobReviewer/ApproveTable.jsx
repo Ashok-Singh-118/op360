@@ -332,18 +332,7 @@ export default function ApproveTable({
                       : "MuiDatatableTableHeader-Font"
                   }
                 >
-                  Start Review
-                </Typography>
-              </TableCell>
-              <TableCell align="center" className="MuiDatatableTableHeader">
-                <Typography
-                  className={
-                    isMobile || isTab
-                      ? "MuiDatatableTableHeader-Font ellipsisText"
-                      : "MuiDatatableTableHeader-Font"
-                  }
-                >
-                  Abort Job
+                  Action
                 </Typography>
               </TableCell>
             </TableRow>
@@ -696,14 +685,7 @@ export default function ApproveTable({
                               {/* Display the button to reject the job if the job status is not completed or rejected */}
                             </Box>
                           )}
-                      </TableCell>
-
-                      <TableCell
-                        align="center"
-                        sx={styles.tableCell}
-                        className="MuiDatatableBodyPadding"
-                      >
-                        {/* If actiivity status is review started then show cloud download icon to download the file */}
+                          {/* If actiivity status is review started then show cloud download icon to download the file */}
                         {row.jobStatus === "Started" && (
                           // <IconButton
                           //   size="small"
@@ -731,7 +713,9 @@ export default function ApproveTable({
                             />
                           </MuiTooltip>
                         )}
+                      
                       </TableCell>
+
                     </TableRow>
                   </React.Fragment>
                 );
