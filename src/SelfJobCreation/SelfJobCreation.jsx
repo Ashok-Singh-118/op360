@@ -644,6 +644,8 @@ export default function SelfJobCreation() {
         currentUser?.department?.deptName?? '',
 
       );
+      logbook_lv.formId = currentLogbookInfo.formID; // Adding formId to the logbook local variables
+      
 
       console.log('Local Variables set for Self Job : ',logbook_lv);
       navigate(

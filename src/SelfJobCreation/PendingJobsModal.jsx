@@ -244,7 +244,7 @@ export default function PendingJobsModal({
         //   pendingJobDetailsForSelectedAsset.logbookversion
         // );
         //Set LocalVariables
-        const lgbook_lv=getLocalVariablesForSelfJob(
+        const logbook_lv=getLocalVariablesForSelfJob(
           // A similar new job is getting created
           generateJobId,
           generateActivityId,
@@ -262,10 +262,12 @@ export default function PendingJobsModal({
           currentUser?.phone ?? '',
           currentUser?.department?.deptName?? '',
         );
+
+        logbook_lv.formId=pendingJobDetailsForSelectedAsset.logbookid;
         navigate(
           "/workflow/LogbookForm"
           , {
-          state: lgbook_lv
+          state: logbook_lv
           }
         );
       }
@@ -377,6 +379,8 @@ export default function PendingJobsModal({
           currentUser?.phone ?? '',
           currentUser?.department?.deptName?? '',
       );
+
+      logbook_lv.formId=pendingJobDetailsForSelectedAsset.logbookid;
       navigate(
         "/workflow/LogbookForm"
           , {
@@ -465,20 +469,24 @@ export default function PendingJobsModal({
                     </Stack>
                     <Stack direction="column" spacing={2}>
                       <div>
-                        {pendingJobDetailsForSelectedAsset[
-                          pendingJobProps[index]
-                        ]?.length > 0 ? (
-                          <Chip
-                            label={
-                              pendingJobDetailsForSelectedAsset[
-                                pendingJobProps[index]
-                              ]
-                            }
-                          />
-                        ) : (
-                          <Chip label={"NA"} />
-                        )}
-                      </div>
+  {pendingJobDetailsForSelectedAsset[pendingJobProps[index]]?.length > 0 ? (
+    <Chip
+      label={pendingJobDetailsForSelectedAsset[pendingJobProps[index]]}
+      sx={{
+        whiteSpace: 'normal',
+        height: 'auto',
+        '& .MuiChip-label': {
+          whiteSpace: 'normal',
+          overflowWrap: 'break-word',
+          textAlign: 'left',
+        },
+      }}
+    />
+  ) : (
+    <Chip label="NA" />
+  )}
+</div>
+
                     </Stack>
                   </Stack>
                   <br />
