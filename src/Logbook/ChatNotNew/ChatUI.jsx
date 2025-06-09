@@ -23,26 +23,15 @@ import MicOffIcon from "@mui/icons-material/MicOff";
 import { Dropdown } from "primereact/dropdown";
 
 import { sendMessageToBot } from "./chatApi";
-import TypingIndicator from "../Chatbot/TypingIndicator";
 import { getAllActiveFormInfo } from "../LogbookApi";
 import { getUserDetailsByUserID } from "../../UserModuleUpdated/UsermoduleApi";
 import { getCurrentUser } from "../../UserModuleUpdated/helper";
 import { m } from "framer-motion";
+import TypingIndicator from "./TypingIndicator";
+import { Navigate } from "react-router-dom";
 
 const ChatUI = () => {
-  // const logbookOptions = [
-  //   { label: "Nimyle FC Pine With AAE Bulk", value: 2237 },
-
-  //   { label: "NimyleFC 80599", value: 37 },
-  //   // { label: "Downtime Shuffle V2", value: 36 },
-  //   // { label: "Downtime Shuffle", value: 35 },
-  //   // { label: "Downtime", value: 47 },
-  //   // { label: "Daily Report", value: 29 },
-  //   // { label: "Maintenance", value: 30 },
-  //   // { label: "Inspection Q1", value: 31 },
-  //   { label: "Safety Check", value: 32 },
-  //   { label: "Safety Test", value: 51 },
-  // ];
+  const [newCurrentUser, setnewCurrentUser] = React.useState(""); //state to show current user
   const [logbookOptions, setLogbookOptions] = useState([]);
   const [logbookId, setLogbookId] = useState(null);
   const [input, setInput] = useState("");
@@ -70,8 +59,23 @@ const ChatUI = () => {
   }, [logbookId]);
   useEffect(() => {
     fetchAllActiveForms();
+    fetchUserDetailsByUserId();
   }, []);
+  const fetchUserDetailsByUserId = async () => {
+    const userid = getCurrentUser(); //Function which returns decrypted userid from session storage
+    const userdetails = await getUserDetailsByUserID(userid); //Function to fetch user details by userid
+    if (!userdetails) {
+      return null;
+    }
 
+    const currentuser = userdetails.userName;
+    if (!currentuser) {
+      localStorage.clear(); // Clear the localStorage information
+      Navigate("/"); // Navigate to the '/' page if currentuser is undefined
+    } else {
+      setnewCurrentUser(currentuser); //set username of the current user
+    }
+  };
   const fetchAllActiveForms = async () => {
     // console.log("fetchAllActiveForms() called");
     // const userID='info@greenwave.co.in'
@@ -119,7 +123,19 @@ const ChatUI = () => {
     //   // console.log("Form Map : ", map);
     // }
   };
-
+  const convertToInitials = (name) => {
+    console.log("Name init : ", name);
+    const parts = name.split(" ");
+    if (parts.length >= 2) {
+      return (
+        parts[0].charAt(0).toUpperCase() + parts[1].charAt(0).toUpperCase()
+      );
+    } else if (parts.length === 1) {
+      return parts[0].charAt(0).toUpperCase();
+    } else {
+      return "";
+    }
+  };
   // Save chat to localStorage and scroll
   useEffect(() => {
     if (logbookId) {
@@ -134,48 +150,135 @@ const ChatUI = () => {
   const handleSend = async () => {
     if (!input.trim() || !logbookId) return;
 
-    const userMessage = { role: "user", content: input };
-    setMessages((prev) => [...prev, { sender: "user", text: input }]);
+    const messageToSend = input.trim();
     setInput("");
+
+    const userMessage = { role: "user", content: messageToSend };
+
+    // Add user's message to messages
+    setMessages((prev) => [...prev, { sender: "user", text: messageToSend }]);
+
+    // Show "Analysing..." bot message
+    setMessages((prev) => [
+      ...prev,
+      { sender: "analysing", text: "🔍 Finding..." },
+    ]);
+
+    // Optional: update typing state
     setIsTyping(true);
 
+    // Update chat history
     const updatedHistory = [...chatHistory, userMessage];
     setChatHistory(updatedHistory);
 
+    // Get bot response
     await fetchBotResponse(logbookId, updatedHistory);
   };
+  // const fetchBotResponse = async (logbookId, history) => {
+  //   let streamedMessage = "";
 
+  //   try {
+  //     const reply = await sendMessageToBot(logbookId, history);
+
+  //     const chunks = reply.split(""); // Simulate streaming by characters
+  //     for (let i = 0; i < chunks.length; i++) {
+  //       streamedMessage += chunks[i];
+  //       setMessages((prev) => {
+  //         const last = prev[prev.length - 1];
+  //         const updated = [...prev];
+  //         if (last?.sender === "streaming") updated.pop();
+  //         return [...updated, { sender: "streaming", text: streamedMessage }];
+  //       });
+  //       await new Promise((res) => setTimeout(res, 20));
+  //     }
+
+  //     setMessages((prev) => {
+  //       const updated = [...prev];
+  //       if (updated[updated.length - 1]?.sender === "streaming") {
+  //         updated.pop();
+  //       }
+  //       return [...updated, { sender: "bot", text: streamedMessage }];
+  //     });
+
+  //     const botMessage = { role: "assistant", content: streamedMessage };
+  //     setChatHistory((prev) => [...prev, botMessage]);
+  //   } catch (err) {
+  //     const errMsg = err.message || "Connection failed.";
+  //     setMessages((prev) => [...prev, { sender: "bot", text: errMsg }]);
+  //     setChatHistory((prev) => [
+  //       ...prev,
+  //       { role: "assistant", content: errMsg },
+  //     ]);
+  //   }
+
+  //   setIsTyping(false);
+  // };
   const fetchBotResponse = async (logbookId, history) => {
     let streamedMessage = "";
 
     try {
       const reply = await sendMessageToBot(logbookId, history);
 
-      const chunks = reply.split(""); // Simulate streaming by characters
-      for (let i = 0; i < chunks.length; i++) {
-        streamedMessage += chunks[i];
-        setMessages((prev) => {
-          const last = prev[prev.length - 1];
-          const updated = [...prev];
-          if (last?.sender === "streaming") updated.pop();
-          return [...updated, { sender: "streaming", text: streamedMessage }];
-        });
-        await new Promise((res) => setTimeout(res, 20));
-      }
-
+      // 🔥 Remove the "Analysing..." message
       setMessages((prev) => {
         const updated = [...prev];
+        const lastMsg = updated[updated.length - 1];
+
+        // Remove only if it's analysing
+        if (lastMsg?.sender === "analysing") {
+          updated.pop();
+        }
+
+        return updated;
+      });
+
+      const chunks = reply.split("");
+
+      // 📤 Simulate streaming response
+      for (let i = 0; i < chunks.length; i++) {
+        streamedMessage += chunks[i];
+
+        setMessages((prev) => {
+          const updated = [...prev];
+
+          if (updated[updated.length - 1]?.sender === "streaming") {
+            updated.pop(); // Replace if already streaming
+          }
+
+          return [...updated, { sender: "streaming", text: streamedMessage }];
+        });
+
+        await new Promise((res) => setTimeout(res, 2));
+      }
+
+      // 💬 Push final bot message
+      setMessages((prev) => {
+        const updated = [...prev];
+
         if (updated[updated.length - 1]?.sender === "streaming") {
           updated.pop();
         }
+
         return [...updated, { sender: "bot", text: streamedMessage }];
       });
 
+      // Save bot response in history
       const botMessage = { role: "assistant", content: streamedMessage };
       setChatHistory((prev) => [...prev, botMessage]);
     } catch (err) {
       const errMsg = err.message || "Connection failed.";
+
+      // Clean up potential leftover "analysing" message
+      setMessages((prev) => {
+        const updated = [...prev];
+        if (updated[updated.length - 1]?.sender === "analysing") {
+          updated.pop();
+        }
+        return updated;
+      });
+
       setMessages((prev) => [...prev, { sender: "bot", text: errMsg }]);
+
       setChatHistory((prev) => [
         ...prev,
         { role: "assistant", content: errMsg },
@@ -184,7 +287,6 @@ const ChatUI = () => {
 
     setIsTyping(false);
   };
-
   const handleClearChat = () => {
     if (logbookId) {
       localStorage.removeItem(`chatbot_messages_${logbookId}`);
@@ -223,6 +325,7 @@ const ChatUI = () => {
 
     recognition.onresult = async (event) => {
       let finalTranscript = "";
+
       for (let i = event.resultIndex; i < event.results.length; ++i) {
         if (event.results[i].isFinal) {
           finalTranscript += event.results[i][0].transcript;
@@ -236,12 +339,20 @@ const ChatUI = () => {
         const userMessage = { role: "user", content: finalTranscript };
         const updatedHistory = [...chatHistory, userMessage];
 
-        setChatHistory(updatedHistory);
+        // 🍌 Add user message to the UI
         setMessages((prev) => [
           ...prev,
           { sender: "user", text: finalTranscript },
         ]);
+
+        // 🍊 Show "Analysing..." message just like text input
+        setMessages((prev) => [
+          ...prev,
+          { sender: "analysing", text: "🔍 Analysing..." },
+        ]);
+
         setIsTyping(true);
+        setChatHistory(updatedHistory);
 
         await fetchBotResponse(logbookId, updatedHistory);
       }
@@ -256,40 +367,81 @@ const ChatUI = () => {
       maxWidth="sm"
       sx={{ py: 2, height: "100vh", display: "flex", flexDirection: "column" }}
     >
-      <Typography variant="h4" align="center" gutterBottom>
-        🤖 ChatBook 📖
-      </Typography>
-
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          mb: 1,
+      <div
+        style={{
+          background: "white",
+          borderRadius: "8px 8px 0 0",
+          //padding: "0.5rem",
         }}
       >
-        <Dropdown
-          value={logbookId}
-          onChange={(e) => setLogbookId(e.value)}
-          options={logbookOptions}
-          optionLabel="formName"
-          optionValue="formID"
-          placeholder="Select Logbook"
-          style={{ width: "200px" }}
-        />
-        <Button variant="outlined" color="error" onClick={handleClearChat}>
-          🗑️ Clear Chat
-        </Button>
-      </Box>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            borderBottom: "1px solid #eaeef2",
+            padding: "0.5rem 1rem",
+          }}
+        >
+          <Typography sx={{ fontSize: "1.15rem" }} align="center">
+            🤖 ChatBook
+          </Typography>
+          <Avatar
+            sx={{
+              width: 30,
+              height: 30,
+              background: "#DDEEE6",
+              color: "black",
+            }}
+          >
+            <Avatar
+              sx={{
+                width: 35,
+                height: 35,
+                fontSize: "0.9rem",
+                background: "#4097FF",
+                color: "white",
+              }}
+            >
+              {console.log("initaials : ", convertToInitials(newCurrentUser))}
+              {convertToInitials(newCurrentUser)}
+            </Avatar>
+          </Avatar>
+        </div>
 
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            mb: 1,
+          }}
+        >
+          <Dropdown
+            value={logbookId}
+            onChange={(e) => setLogbookId(e.value)}
+            options={logbookOptions}
+            optionLabel="formName"
+            optionValue="formID"
+            placeholder="Select Logbook"
+            style={{ width: "200px" }}
+          />
+          {logbookId && (
+            <Button variant="outlined" color="error" onClick={handleClearChat}>
+              🗑️ Clear Chat
+            </Button>
+          )}
+        </Box>
+      </div>
       <Paper
         sx={{
           flexGrow: 1,
           overflowY: "auto",
-          maxHeight: "60vh",
-          mb: 2,
+          maxHeight: "80vh",
+          // mb: 2,
           p: 2,
-          bgcolor: "#f5f5f5",
+          bgcolor: "#EAEEF2",
+          boxShadow: "none",
         }}
       >
         <List>
@@ -304,35 +456,53 @@ const ChatUI = () => {
             >
               <ListItemAvatar>
                 <Avatar
-                  sx={{ bgcolor: msg.sender === "bot" ? "orange" : "blue" }}
+                  sx={{ bgcolor: msg.sender === "bot" ? "#ffa726" : "#26c6da" }}
                 >
-                  {msg.sender === "bot" || msg.sender === "streaming"
+                  {msg.sender === "bot" ||
+                  msg.sender === "streaming" ||
+                  msg.sender === "analysing"
                     ? "🤖"
-                    : "🐵"}
+                    : "🐵 "}
                 </Avatar>
               </ListItemAvatar>
               <ListItemText
                 disableTypography
                 sx={{
-                  maxWidth: "75%",
-                  bgcolor: msg.sender === "user" ? "#1976d2" : "#e0e0e0",
+                  maxWidth: "100%",
+                  bgcolor: msg.sender === "user" ? "#1976d2" : "#FFFFFF",
                   color: msg.sender === "user" ? "#fff" : "#000",
                   px: 2,
                   py: 1,
-                  borderRadius: 2,
+                  borderRadius:
+                    msg.sender === "user"
+                      ? "1.2rem 1.2rem 0rem 1.2rem"
+                      : "1.2rem 1.2rem 1.2rem 0rem",
                   ml: msg.sender === "bot" ? 1 : 0,
                   mr: msg.sender === "user" ? 1 : 0,
                   whiteSpace: "pre-wrap",
                   wordBreak: "break-word",
+                  // margin: "0.3rem"
                 }}
               >
-                {msg.sender === "bot" || msg.sender === "streaming" ? (
+                {msg.sender === "bot" ||
+                msg.sender === "streaming" ||
+                msg.sender === "analysing" ? (
                   <div style={{ color: "#000" }}>
-                    {/* <ReactMarkdown>{msg.text}</ReactMarkdown> */}
-                    {msg.text ? (
-                      <ReactMarkdown>{msg.text}</ReactMarkdown>
+                    {msg.sender === "analysing" ? (
+                      <TypingIndicator text="Finding" />
                     ) : (
-                      <Typography variant="body1">Finding...</Typography>
+                      <ReactMarkdown
+                        components={{
+                          p: ({ node, ...props }) => (
+                            <p style={{ margin: "0.1rem" }} {...props} />
+                          ),
+                          li: ({ node, ...props }) => (
+                            <li style={{ marginBottom: "8px" }} {...props} />
+                          ),
+                        }}
+                      >
+                        {msg.text}
+                      </ReactMarkdown>
                     )}
                   </div>
                 ) : (
@@ -355,10 +525,15 @@ const ChatUI = () => {
         </Typography>
       )}
 
-      <Box display="flex" gap={1}>
+      <Box
+        display="flex"
+        gap={1}
+        sx={{ background: "white", padding: "0.4rem" }}
+      >
         <TextField
           fullWidth
           variant="outlined"
+          size="small"
           placeholder={
             logbookId
               ? "Type a message or use mic..."
