@@ -48,6 +48,7 @@ const FormDesign = ({
   const fileUploadRef = useRef(null);
   // States and their setters
   const [cellName, setCellName] = useState("");
+  const [cellContext, setCellContext] = useState("");
   // const [fieldType, setFieldType] = useState("Text");
   const [isJsonValid, setIsJsonValid] = useState(false);
   const [editable, setEditable] = useState(false);
@@ -103,6 +104,7 @@ const FormDesign = ({
   useEffect(() => {
     if (cell) {
       setCellName(cell.aliasId || "");
+      setCellContext(cell.context || cell.aliasId || "");
       setSelectedFieldType(cell.fieldType || null);
       setEditable(cell.editable || false);
       setRequired(cell.requiredfield || false);
@@ -181,6 +183,7 @@ const FormDesign = ({
   }, [cell]);
 
   // Handlers for updating state
+  const handleCellContextChange = (e) => setCellContext(e.target.value);
   const handleCellNameChange = (e) => setCellName(e.target.value);
   // const handleFieldTypeChange = (e) => setFieldType(e.value);
   const handleEditableChange = (e) => setEditable(e.value);
@@ -266,7 +269,7 @@ const FormDesign = ({
   const handleImageUpload = (e) => {
     const file = e.files[0];
     const reader = new FileReader();
-
+    console.log("My file in image : ", file);
     reader.onload = (event) => {
       const base64String = event.target.result; // Base64 string
       setFormValues({
@@ -295,17 +298,18 @@ const FormDesign = ({
     // console.log("My file content : ", formValues.fileContent);
     // console.log("Length : ", formValues.fileContent?.length);
     // debugger;
-    if (!cellName?.trim()) {
-      setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
-      setSnackbarText("Cell Name Should not be blank"); // Set success message for snackbar
-      setSnackbarOpen(true);
-      return;
-    }
+    // if (!cellName?.trim()) {
+    //   setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
+    //   setSnackbarText("Cell Name Should not be blank"); // Set success message for snackbar
+    //   setSnackbarOpen(true);
+    //   return;
+    // }
     const updatedCell = {
       ...cell,
       value: formValues.value || cell.value,
       url: formValues.url || cell.url | "",
-      aliasId: cellName || cell.aliasId,
+      aliasId: cellName,
+      context: cellContext || cell.context || cellName || cell.aliasId,
       colSpan: colSpan !== undefined ? colSpan : cell.colSpan,
       rowSpan: rowSpan !== undefined ? rowSpan : cell.rowSpan,
       fieldType: selectedFieldType || cell.fieldType,
@@ -617,7 +621,8 @@ const FormDesign = ({
                   style={{ width: "65%", textAlign: "left" }}
                 >
                   <FileUpload
-                    ref={fileUploadRef}
+                    // ref={fileUploadRef}
+                    auto
                     mode="basic"
                     accept="image/*"
                     maxFileSize={1000000}
@@ -886,6 +891,32 @@ const FormDesign = ({
                 id="cellName"
                 value={cellName}
                 onChange={handleCellNameChange}
+              />
+            </div>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginBottom: "10px",
+            }}
+          >
+            <div
+              className="p-field"
+              style={{ width: "25%", textAlign: "left" }}
+            >
+              <label htmlFor="cellContext">Cell Description</label>
+            </div>
+            <div className="p-field" style={{ width: "65%" }}>
+              {/* <label htmlFor="cellName">Cell Name</label> */}
+              <InputTextarea
+                id="cellContext"
+                value={cellContext}
+                onChange={handleCellContextChange}
+                rows={1}
+                autoResize
+                // cols={30}
               />
             </div>
           </div>

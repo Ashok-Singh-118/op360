@@ -21,6 +21,8 @@ import Tenant from "./Tenant/Tenant";
 // import UserProfile from "./UserProfile/UserProfile";
 
 import { lazy, Suspense } from "react";
+import ChatUI from "./Logbook/ChatNotNew/ChatUI.jsx";
+
 
 const WrappedRoutesLazy = lazy(() => import('./WrappedRoutes.js'));
  const Loader= () => {
@@ -55,6 +57,7 @@ function App() {
           {/* <Route path="/adhocJob" element={<AdhocJob />} /> */}
           {/* <Route path="/userProfile" element={<UserProfile />} /> */}
           {/* <Route path="usersoverview" element={<UserOverview />} /> */}
+          <Route path="/chatpro" element={<ChatUI />} />
         </Routes>
       </Suspense>
    
