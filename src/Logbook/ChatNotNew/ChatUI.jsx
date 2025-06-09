@@ -13,6 +13,7 @@ import {
   Avatar,
   Box,
   Button,
+  Card,
 } from "@mui/material";
 import ReactMarkdown from "react-markdown";
 
@@ -29,7 +30,7 @@ import { getCurrentUser } from "../../UserModuleUpdated/helper";
 import { m } from "framer-motion";
 import TypingIndicator from "./TypingIndicator";
 import { Navigate } from "react-router-dom";
-
+import DeleteIcon from '@mui/icons-material/Delete';
 const ChatUI = () => {
   const [newCurrentUser, setnewCurrentUser] = React.useState(""); //state to show current user
   const [logbookOptions, setLogbookOptions] = useState([]);
@@ -365,8 +366,9 @@ const ChatUI = () => {
   return (
     <Container
       maxWidth="sm"
-      sx={{ py: 2, height: "100vh", display: "flex", flexDirection: "column" }}
+      sx={{  display: "flex", flexDirection: "column",marginTop:"1rem" }}
     >
+      <Card  >
       <div
         style={{
           background: "white",
@@ -409,12 +411,12 @@ const ChatUI = () => {
           </Avatar>
         </div>
 
-        <Box
+         <Box
           sx={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            mb: 1,
+            padding: "0.5rem",
           }}
         >
           <Dropdown
@@ -426,18 +428,18 @@ const ChatUI = () => {
             placeholder="Select Logbook"
             style={{ width: "200px" }}
           />
-          {logbookId && (
-            <Button variant="outlined" color="error" onClick={handleClearChat}>
-              🗑️ Clear Chat
-            </Button>
-          )}
+          <Button size="small" variant="contained" sx={{background:"#ff5722",boxShadow:"none",borderRadius:"2rem"}} onClick={handleClearChat} startIcon={<DeleteIcon/>}
+
+          >
+             Clear Chat
+          </Button>
         </Box>
       </div>
       <Paper
         sx={{
           flexGrow: 1,
           overflowY: "auto",
-          maxHeight: "80vh",
+          height: "70vh !important",
           // mb: 2,
           p: 2,
           bgcolor: "#EAEEF2",
@@ -551,10 +553,11 @@ const ChatUI = () => {
         >
           {listening ? <MicOffIcon /> : <MicIcon />}
         </IconButton>
-        <IconButton color="primary" onClick={handleSend} disabled={!logbookId}>
+        <IconButton  onClick={handleSend} sx={{background:"#e0f7fa",color:"#0097a7"}} disabled={!logbookId}>
           <SendIcon />
         </IconButton>
       </Box>
+      </Card>
     </Container>
   );
 };
