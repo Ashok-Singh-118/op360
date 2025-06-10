@@ -37,7 +37,7 @@ function InputTextBox({
     <>
       <TextField
         fullWidth
-        label={elem.aliasId}
+        // label={elem.aliasId}
         value={elem.value || ""}
         onChange={(e) => onValueTextChange(e, elem)} // Uses default onValueTextChange if not passed
         onBlur={(e) => onTextChange(e, elem)} // Uses default onTextChange if not passed

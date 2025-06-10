@@ -1,22 +1,32 @@
 import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 
-const TypingIndicator = ({ text = "Analysing", dotCount = 3, speed = 500 }) => {
+const TypingIndicator = ({ text = "Analysing" }) => {
   const [dots, setDots] = useState("");
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setDots((prev) =>
-        prev.length < dotCount ? prev + "." : ""
-      );
-    }, speed);
+      setDots((prev) => (prev.length < 3 ? prev + "." : ""));
+    }, 400);
 
     return () => clearInterval(interval);
-  }, [dotCount, speed]);
+  }, []);
 
   return (
-    <span style={{ fontStyle: "italic", color: "#555" }}>
-      🔍 {text}{dots}
-    </span>
+    <motion.span
+      animate={{ opacity: [0.6, 1, 0.6] }}
+      transition={{ duration: 1.2, repeat: Infinity }}
+      style={{
+        fontStyle: "italic",
+        fontWeight: 500,
+        color: "#555",
+        display: "inline-block",
+      }}
+    >
+     {text==='Analysing'&&( `🔍 ${text}`)}
+      {text==='Listening'&&( `🎙️ ${text}`)}
+      {dots}
+    </motion.span>
   );
 };
 

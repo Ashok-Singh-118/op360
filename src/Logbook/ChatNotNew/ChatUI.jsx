@@ -30,7 +30,8 @@ import { getCurrentUser } from "../../UserModuleUpdated/helper";
 import { m } from "framer-motion";
 import TypingIndicator from "./TypingIndicator";
 import { Navigate } from "react-router-dom";
-import DeleteIcon from '@mui/icons-material/Delete';
+import DeleteIcon from "@mui/icons-material/Delete";
+import { DotLottieReact } from "@lottiefiles/dotlottie-react";
 const ChatUI = () => {
   const [newCurrentUser, setnewCurrentUser] = React.useState(""); //state to show current user
   const [logbookOptions, setLogbookOptions] = useState([]);
@@ -162,7 +163,7 @@ const ChatUI = () => {
     // Show "Analysing..." bot message
     setMessages((prev) => [
       ...prev,
-      { sender: "analysing", text: "🔍 Finding..." },
+      { sender: "analysing", text: "🔍 Analysing..." },
     ]);
 
     // Optional: update typing state
@@ -366,197 +367,212 @@ const ChatUI = () => {
   return (
     <Container
       maxWidth="sm"
-      sx={{  display: "flex", flexDirection: "column",marginTop:"1rem" }}
+      sx={{ display: "flex", flexDirection: "column", marginTop: "0rem" }}
     >
-      <Card  >
-      <div
-        style={{
-          background: "white",
-          borderRadius: "8px 8px 0 0",
-          //padding: "0.5rem",
-        }}
-      >
+      <Card>
         <div
           style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            borderBottom: "1px solid #eaeef2",
-            padding: "0.5rem 1rem",
+            background: "white",
+            borderRadius: "8px 8px 0 0",
+            //padding: "0.5rem",
           }}
         >
-          <Typography sx={{ fontSize: "1.15rem" }} align="center">
-            🤖 ChatBook
-          </Typography>
-          <Avatar
-            sx={{
-              width: 30,
-              height: 30,
-              background: "#DDEEE6",
-              color: "black",
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              borderBottom: "1px solid #eaeef2",
+              padding: "0.5rem 1rem",
             }}
           >
+            <Typography sx={{ fontSize: "1.15rem" }} align="center">
+              🤖 ChatBook
+            </Typography>
             <Avatar
               sx={{
-                width: 35,
-                height: 35,
-                fontSize: "0.9rem",
-                background: "#4097FF",
-                color: "white",
+                width: 30,
+                height: 30,
+                background: "#DDEEE6",
+                color: "black",
               }}
             >
-              {console.log("initaials : ", convertToInitials(newCurrentUser))}
-              {convertToInitials(newCurrentUser)}
+              <Avatar
+                sx={{
+                  width: 35,
+                  height: 35,
+                  fontSize: "0.9rem",
+                  background: "#4097FF",
+                  color: "white",
+                }}
+              >
+                {console.log("initaials : ", convertToInitials(newCurrentUser))}
+                {convertToInitials(newCurrentUser)}
+              </Avatar>
             </Avatar>
-          </Avatar>
-        </div>
+          </div>
 
-         <Box
+          <Box
+            sx={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              padding: "0.5rem",
+            }}
+          >
+            <Dropdown
+              value={logbookId}
+              onChange={(e) => setLogbookId(e.value)}
+              options={logbookOptions}
+              optionLabel="formName"
+              optionValue="formID"
+              placeholder="Select Logbook"
+              style={{ width: "200px" }}
+            />
+            <Button
+              size="small"
+              variant="contained"
+              sx={{
+                background: "#ff5722",
+                boxShadow: "none",
+                borderRadius: "2rem",
+              }}
+              onClick={handleClearChat}
+              startIcon={<DeleteIcon />}
+            >
+              Clear Chat
+            </Button>
+          </Box>
+        </div>
+        <Paper
           sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            padding: "0.5rem",
+            flexGrow: 1,
+            overflowY: "auto",
+            height: "65vh !important",
+            // mb: 2,
+            p: 2,
+            bgcolor: "#EAEEF2",
+            boxShadow: "none",
           }}
         >
-          <Dropdown
-            value={logbookId}
-            onChange={(e) => setLogbookId(e.value)}
-            options={logbookOptions}
-            optionLabel="formName"
-            optionValue="formID"
-            placeholder="Select Logbook"
-            style={{ width: "200px" }}
-          />
-          <Button size="small" variant="contained" sx={{background:"#ff5722",boxShadow:"none",borderRadius:"2rem"}} onClick={handleClearChat} startIcon={<DeleteIcon/>}
-
-          >
-             Clear Chat
-          </Button>
-        </Box>
-      </div>
-      <Paper
-        sx={{
-          flexGrow: 1,
-          overflowY: "auto",
-          height: "70vh !important",
-          // mb: 2,
-          p: 2,
-          bgcolor: "#EAEEF2",
-          boxShadow: "none",
-        }}
-      >
-        <List>
-          {messages.map((msg, i) => (
-            <ListItem
-              key={i}
-              sx={{
-                justifyContent:
-                  msg.sender === "user" ? "flex-end" : "flex-start",
-                flexDirection: msg.sender === "user" ? "row-reverse" : "row",
-              }}
-            >
-              <ListItemAvatar>
-                <Avatar
-                  sx={{ bgcolor: msg.sender === "bot" ? "#ffa726" : "#26c6da" }}
+          <List>
+            {messages.map((msg, i) => (
+              <ListItem
+                key={i}
+                sx={{
+                  justifyContent:
+                    msg.sender === "user" ? "flex-end" : "flex-start",
+                  flexDirection: msg.sender === "user" ? "row-reverse" : "row",
+                }}
+              >
+                <ListItemAvatar>
+                  <Avatar
+                    sx={{
+                      bgcolor: msg.sender === "bot" ? "#ffa726" : "#26c6da",
+                    }}
+                  >
+                    {msg.sender === "bot" ||
+                    msg.sender === "streaming" ||
+                    msg.sender === "analysing"
+                      ? "🤖"
+                      : "👤"}
+                  </Avatar>
+                </ListItemAvatar>
+                <ListItemText
+                  disableTypography
+                  sx={{
+                    maxWidth: "100%",
+                    bgcolor: msg.sender === "user" ? "#1976d2" : "#FFFFFF",
+                    color: msg.sender === "user" ? "#fff" : "#000",
+                    px: 2,
+                    py: 1,
+                    borderRadius:
+                      msg.sender === "user"
+                        ? "1.2rem 1.2rem 0rem 1.2rem"
+                        : "1.2rem 1.2rem 1.2rem 0rem",
+                    ml: msg.sender === "bot" ? 1 : 0,
+                    mr: msg.sender === "user" ? 1 : 0,
+                    whiteSpace: "pre-wrap",
+                    wordBreak: "break-word",
+                    // margin: "0.3rem"
+                  }}
                 >
                   {msg.sender === "bot" ||
                   msg.sender === "streaming" ||
-                  msg.sender === "analysing"
-                    ? "🤖"
-                    : "🐵 "}
-                </Avatar>
-              </ListItemAvatar>
-              <ListItemText
-                disableTypography
-                sx={{
-                  maxWidth: "100%",
-                  bgcolor: msg.sender === "user" ? "#1976d2" : "#FFFFFF",
-                  color: msg.sender === "user" ? "#fff" : "#000",
-                  px: 2,
-                  py: 1,
-                  borderRadius:
-                    msg.sender === "user"
-                      ? "1.2rem 1.2rem 0rem 1.2rem"
-                      : "1.2rem 1.2rem 1.2rem 0rem",
-                  ml: msg.sender === "bot" ? 1 : 0,
-                  mr: msg.sender === "user" ? 1 : 0,
-                  whiteSpace: "pre-wrap",
-                  wordBreak: "break-word",
-                  // margin: "0.3rem"
-                }}
-              >
-                {msg.sender === "bot" ||
-                msg.sender === "streaming" ||
-                msg.sender === "analysing" ? (
-                  <div style={{ color: "#000" }}>
-                    {msg.sender === "analysing" ? (
-                      <TypingIndicator text="Finding" />
-                    ) : (
-                      <ReactMarkdown
-                        components={{
-                          p: ({ node, ...props }) => (
-                            <p style={{ margin: "0.1rem" }} {...props} />
-                          ),
-                          li: ({ node, ...props }) => (
-                            <li style={{ marginBottom: "8px" }} {...props} />
-                          ),
-                        }}
-                      >
-                        {msg.text}
-                      </ReactMarkdown>
-                    )}
-                  </div>
-                ) : (
-                  msg.text
-                )}
-              </ListItemText>
-            </ListItem>
-          ))}
-        </List>
-        <div ref={messagesEndRef} />
-      </Paper>
+                  msg.sender === "analysing" ? (
+                    <div style={{ color: "#000" }}>
+                      {msg.sender === "analysing" ? (
+                        <TypingIndicator text="Analysing" />
+                      ) : (
+                        <ReactMarkdown
+                          components={{
+                            p: ({ node, ...props }) => (
+                              <p style={{ margin: "0.1rem" }} {...props} />
+                            ),
+                            li: ({ node, ...props }) => (
+                              <li style={{ marginBottom: "8px" }} {...props} />
+                            ),
+                          }}
+                        >
+                          {msg.text}
+                        </ReactMarkdown>
+                      )}
+                    </div>
+                  ) : (
+                    msg.text
+                  )}
+                </ListItemText>
+              </ListItem>
+            ))}
+          </List>
+          <div ref={messagesEndRef} />
+        </Paper>
 
-      {transcription && (
-        <Typography
-          variant="body2"
-          color="textSecondary"
-          sx={{ mb: 1, ml: 1, fontStyle: "italic" }}
-        >
-          🎙️ {transcription}
-        </Typography>
-      )}
+        {transcription && (
+          <Box sx={{ height: 35, width: "100%" }}>
+            <DotLottieReact
+              src="https://lottie.host/f0da09fd-3f53-4cb2-84bb-230ca093b217/UhOT3YE1ti.lottie"
+              loop
+              autoplay
+            />
+          </Box>
+        )}
 
-      <Box
-        display="flex"
-        gap={1}
-        sx={{ background: "white", padding: "0.4rem" }}
-      >
-        <TextField
-          fullWidth
-          variant="outlined"
-          size="small"
-          placeholder={
-            logbookId
-              ? "Type a message or use mic..."
-              : "Select logbook to chat..."
-          }
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSend()}
-          disabled={!logbookId}
-        />
-        <IconButton
-          onClick={startListening}
-          color={listening ? "error" : "primary"}
-          disabled={!logbookId}
+        <Box
+          display="flex"
+          gap={1}
+          sx={{ background: "white", padding: "0.4rem" }}
         >
-          {listening ? <MicOffIcon /> : <MicIcon />}
-        </IconButton>
-        <IconButton  onClick={handleSend} sx={{background:"#e0f7fa",color:"#0097a7"}} disabled={!logbookId}>
-          <SendIcon />
-        </IconButton>
-      </Box>
+          <TextField
+            fullWidth
+            variant="outlined"
+            size="small"
+            placeholder={
+              logbookId
+                ? "Type a message or use mic..."
+                : "Select logbook to chat..."
+            }
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleSend()}
+            disabled={!logbookId}
+          />
+          <IconButton
+            onClick={startListening}
+            color={listening ? "error" : "primary"}
+            disabled={!logbookId}
+            sx={{ background: "#eceff1", color: "#607d8b" }}
+          >
+            {listening ? <MicOffIcon /> : <MicIcon />}
+          </IconButton>
+          <IconButton
+            onClick={handleSend}
+            sx={{ background: "#e0f7fa", color: "#0097a7" }}
+            disabled={!logbookId}
+          >
+            <SendIcon />
+          </IconButton>
+        </Box>
       </Card>
     </Container>
   );

@@ -166,7 +166,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       );
 
       console.log("Data type Data : ", response.data);
-      fieldTypes = response.data;
+      fieldTypes = response.data.results;
     } catch (error) {
       console.error("Upload failed:", error);
     }

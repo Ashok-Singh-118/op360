@@ -54,6 +54,7 @@ import UserOverview from "./UserModuleUpdated/UserOverview";
 import UserProfile from "./UserProfile/UserProfile";
 import { getTokenExpirationTime, hastokenExpired } from "./helper";
 import { extendTokenExpiration } from "./helper/AuthService";
+import ChatUI from "./Logbook/ChatNotNew/ChatUI";
 
 
 export default function WrappedRoutes() {
@@ -250,6 +251,7 @@ const userHasPageAccess = async () => {
               <Route path="/FileUploadComponent" element={<FileUploadComponent />} />
               <Route path="/SocketTest" element={<MessageComponent />} />
               <Route path="/LogbookMaster" element={<LogbookMaster />} />
+              <Route path="/chatbook" element={<ChatUI />} />
 
             </Routes>
           </>

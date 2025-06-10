@@ -3,7 +3,7 @@ export const sendMessageToBot = async (logbookId, messages) => {
     throw new Error(`❌ logbookId must be number, got ${typeof logbookId}: ${logbookId}`);
   }
 
-  const res = await fetch('http://localhost:8078/api/chat', {
+  const res = await fetch(`${process.env.REACT_APP_MONGODBAPI}/api/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ logbookId, messages })
