@@ -38,7 +38,13 @@ import { MultiSelect } from "primereact/multiselect";
 
 export default function Dashboard() {
   const [visible, setVisible] = useState(false); // State for controlling sidebar visibility
-  const [fromDate, setFromDate] = useState(new Date()); // State to store the selected "from" date
+  // const [fromDate, setFromDate] = useState(new Date()); // State to store the selected "from" date
+  const [fromDate, setFromDate] = useState(() => {
+    const date = new Date();
+    date.setDate(date.getDate() - 14); // Subtract 7 days
+    return date;
+  });
+
   const [toDate, setToDate] = useState(new Date()); // State to store the selected "to" date
   const [groupBy, setGroupBy] = useState("Task"); // State to store the grouping option (default: "Task")
   const [logbooks, setLogbooks] = useState([]); // State to store fetched logbooks
