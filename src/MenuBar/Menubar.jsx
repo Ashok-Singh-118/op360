@@ -71,6 +71,7 @@ import { Client } from "@stomp/stompjs";
 import { EventSourcePolyfill } from "event-source-polyfill";
 import { Spin } from "antd";
 import { LoadingOutlined } from '@ant-design/icons';
+import AccountBoxIcon from '@mui/icons-material/AccountBox';
 
 // Environment variables to fetch tenant ID and user ID from session storage
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Tenant ID from environment variables
@@ -1102,7 +1103,7 @@ export default function MiniDrawer({ children }) {
                         <Typography sx={{fontSize:"0.9rem"}}>{newCurrentUser}</Typography>
                       </Box>
                       <Box display="flex" alignItems="center" gap={1}>
-                        <KeyIcon sx={{fontSize:"1.2rem"}}/>
+                        <AccountBoxIcon sx={{fontSize:"1.2rem"}}/>
                         <Typography sx={{fontSize:"0.9rem"}}>{tenantId}</Typography>
                       </Box>
                     </div>

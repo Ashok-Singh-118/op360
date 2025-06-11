@@ -2944,6 +2944,23 @@ setProcessDbRequest(false);
   
     setActivityList(updatedActivityList);
   };
+
+
+  const resetActivityStatus = (task) => {
+    const updatedActivityList = task.activityList.map((activity) => {
+      return {
+        ...activity,
+        actvityStatus: "Not Started", // Resetting the activity status to "Not Started"
+      };
+    });
+
+    return {
+      ...task,
+      activityList: updatedActivityList,
+    };
+  };
+
+  
   
     
   
@@ -3139,7 +3156,9 @@ setProcessDbRequest(false);
                                 value={taskFromExistingTask}
                                 onChange={(e) => {
                                   console.log('Current e.value : ',e.value);
-                                  setTaskFromExistingTask(e.value)
+                                  // setTaskFromExistingTask(e.value);
+                                  const updatedTask=resetActivityStatus(e.value);
+                                  setTaskFromExistingTask(updatedTask);
                                   // setTaskDetails(null);
                                   // setActivityList(null);
                                   const foundAssetGroup = e?.value?.assetGroup?? ''

@@ -726,7 +726,7 @@ export default function SelfJobCreation() {
               sx={{
                 //width: { xs: "100%", sm: "90%", md: "27rem" },
                 // width:"100%",
-                 height: "100%",
+                height: "100%",
                 //marginLeft: "45px",
                 borderRadius: 2,
                 boxShadow: 1,
@@ -797,9 +797,9 @@ export default function SelfJobCreation() {
                         //   console.log("Chip clicked");
                         //   logbookSelectRef.current.click();
                         // }}
-                        sx={{boxShadow:1}}
+                        sx={{ boxShadow: 1 }}
                       />
-                    
+
                       <PrimeReactDropdown
                         value={mainLogbookSelection}
                         onChange={(e) => handleMainLogbookChange(e)}
@@ -812,7 +812,7 @@ export default function SelfJobCreation() {
                       <Chip
                         label="Select An Asset"
                         variant="filled"
-                        sx={{boxShadow:3}}
+                        sx={{ boxShadow: 3 }}
                         color="primary"
                         onClick={handleSelectAssetModal}
                         avatar={
@@ -837,9 +837,7 @@ export default function SelfJobCreation() {
                             ></i>
                           </Box>
                         }
-                        
                       />
-                    
                     </Stack>
                   </CardContent>
                 </Grid>
@@ -881,7 +879,7 @@ export default function SelfJobCreation() {
                     <Fieldset
                       className="fieldSetStyle"
                       style={{ marginTop: "0.5rem" }}
-                      legend="Asset Info"Ō
+                      legend="Asset Info"
                     >
                       {logbookAssetPropsName.map((element, index) => (
                         <Fragment key={index}>
@@ -962,11 +960,20 @@ export default function SelfJobCreation() {
                                   ""
                                 ) : (
                                   <Chip
-                                    size="small"
+                                    // size="small"
                                     label={
-                                      currentLogbookInfo[
-                                        logBookPropsValue[index]
-                                      ]
+                                      <span
+                                        style={{
+                                          whiteSpace: "normal",
+                                          wordWrap: "break-word",
+                                        }}
+                                      >
+                                        {
+                                          currentLogbookInfo[
+                                            logBookPropsValue[index]
+                                          ]
+                                        }
+                                      </span>
                                     }
                                   />
                                 )}
@@ -1004,7 +1011,6 @@ export default function SelfJobCreation() {
                           </Stack>
                           <Stack direction="column" spacing={4}>
                             <div style={{ marginTop: "0px" }}>
-                             
                               <Dropdown
                                 value={currentLogbookApprover}
                                 options={approverList}
@@ -1109,7 +1115,6 @@ export default function SelfJobCreation() {
                                 onChange={(e) =>
                                   setCurrentAutoJobName(e.target.value)
                                 }
-                                
                               />
                             </div>
                           </Stack>
