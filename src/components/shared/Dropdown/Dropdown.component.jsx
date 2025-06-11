@@ -172,7 +172,14 @@ function Dropdown({
         optionValue="itemValue"
         disabled={elem.disabled}
         filter
-        showClear
+        showClear={
+          (elem.dropDownFields || []).find(
+            (option) =>
+              option.itemValue?.toLowerCase?.() === elem.value?.toLowerCase?.()
+          )?.itemValue
+            ? true
+            : false
+        }
         invalid={error && !elem.value}
       />
       {error && !elem.value && (
