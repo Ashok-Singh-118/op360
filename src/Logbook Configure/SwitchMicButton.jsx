@@ -9,8 +9,8 @@ import { Box, CircularProgress } from "@mui/material";
 const SwitchMicButton = ({
   isPublicAccess = false,
   setIsPublicAccess,
-  offLabel = "Mic OFF",
-  onLabel = "Mic ON",
+  offLabel = "",
+  onLabel = "",
   OffIcon = MicOffIcon,
   OnIcon = MicIcon,
   updatedGridDataTest,
@@ -317,14 +317,8 @@ const SwitchMicButton = ({
 
   return (
     <div>
-      <div
-        className={`switch-container ${isDay ? "night" : "day"}`}
-        onClick={toggleSwitch}
-      >
-        <div className="switch-ball">{isDay ? <OnIcon /> : <OffIcon />}</div>
-        <span className={`switch-label ${isDay ? "label-day" : "label-night"}`}>
-          {isDay ? onLabel : offLabel}
-        </span>
+      <div onClick={toggleSwitch}>
+        <div>{isDay ? <OnIcon color="info" /> : <OffIcon color="error" />}</div>
       </div>
       {isDay && (
         <div className="transcription-container">

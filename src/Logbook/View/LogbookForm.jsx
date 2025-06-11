@@ -5340,19 +5340,21 @@ function LogbookForm({ logData }) {
           )}
           {Object.keys(logData ?? {}).length === 0 && <CustomScrollBottom />}
           <div id="logbook">
-            <SwitchMicButton
-              isPublicAccess={isPublicAccess}
-              setIsPublicAccess={setIsPublicAccess}
-              offLabel="Mic OFF (Beta)"
-              onLabel="Mic ON (Beta)"
-              OffIcon={MicOffIcon}
-              OnIcon={MicIcon}
-              updatedGridDataTest={gridDataTest}
-              setGridDataTest={setGridDataTest}
-              onPassiveFieldChange={onPassiveFieldChange}
-              pollObj={pollObj}
-              setPollObj={setPollObj}
-            />
+            {logData === undefined && (
+              <SwitchMicButton
+                isPublicAccess={isPublicAccess}
+                setIsPublicAccess={setIsPublicAccess}
+                offLabel="Mic OFF"
+                onLabel="Mic ON"
+                OffIcon={MicOffIcon}
+                OnIcon={MicIcon}
+                updatedGridDataTest={gridDataTest}
+                setGridDataTest={setGridDataTest}
+                onPassiveFieldChange={onPassiveFieldChange}
+                pollObj={pollObj}
+                setPollObj={setPollObj}
+              />
+            )}
             <Grid style={containerStyle}>
               {gridDataTest.map((item, index) =>
                 item.cellData.map((elem, ind) => (
@@ -6110,9 +6112,9 @@ function LogbookForm({ logData }) {
             onHide={() => setRemarkDiag(false)}
           >
             <div sx={style}>
-              <Typography id="modal-modal-title" variant="h6" component="h2">
+              {/* <Typography id="modal-modal-title" variant="h6" component="h2">
                 Confirm Changes
-              </Typography>
+              </Typography> */}
               {/* <Typography id="modal-modal-description" sx={{ mt: 2 }}>
               Duis mollis, est non commodo luctus, nisi erat porttitor ligula.
             </Typography> */}

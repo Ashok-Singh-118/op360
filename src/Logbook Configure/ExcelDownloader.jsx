@@ -58,9 +58,10 @@ const ExcelDownloader = ({ data, selectedSheet }) => {
   return (
     <Button
       size="small"
-      icon="pi pi-download"
-      label="Excel"
+      icon="pi pi-file-excel"
+      // label="Excel"
       className="p-button-raised p-button-secondary"
+      style={{ background: "#185C37" }}
       onClick={handleDownload}
     />
   );
