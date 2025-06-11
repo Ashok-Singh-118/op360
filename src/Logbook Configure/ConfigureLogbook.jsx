@@ -5,11 +5,12 @@ import PersonIcon from "@mui/icons-material/Person";
 import { Dropdown } from "primereact/dropdown"; // Import Dropdown
 import { FileUpload } from "primereact/fileupload";
 import React, { useEffect, useRef, useState, version } from "react";
-
+import BookIcon from "@mui/icons-material/MenuBook";
 import HomeIcon from "@mui/icons-material/Home"; // Import home icon
 import {
   Avatar,
   Box,
+  Chip,
   CircularProgress,
   Container,
   Tooltip,
@@ -778,17 +779,15 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     console.log("My finalOutput Don't : ", finalOutput);
 
     console.log("Final Form Object:", formObject);
+
     // const mongoApiStatus = SaveLogbookMetaInfoToMongo(finalOutput);
     const response = await saveLogbook(formObject, true);
+    console.log("Last Form Object : ", response.data);
     if (response?.status === 200) {
       setsnackbarSeverity(); // Clear any previous snackbar severity (might need a value)
       setSnackbarText("Logbook Saved Successfully"); // Set success message for snackbar
       setSnackbarOpen(true); // Open the snackbar to show the message
-      setExistingForm({
-        ...formObject,
-        formID: response.data.formID,
-        versionNumber: response.data.versionNumber,
-      });
+      setExistingForm(formObject);
       setLoading(false);
     } else {
       setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
@@ -923,33 +922,13 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
 
         <div className="flex align-items-center gap-2">
           {/* Red delete icon */}
+
           <Button
             size="small"
-            label="Export" // Button label
-            icon="pi pi-download" // PrimeIcons download icon
-            className="p-button p-link mr-4" // Use PrimeReact's built-in class for default styling
-            style={{
-              backgroundColor: "#003366", // Lighter navy blue color (change as needed)
-              color: "white", // White text color
-              padding: "10px 20px", // Padding for the button
-              borderRadius: "5px", // Rectangular shape with slightly rounded corners
-              border: "none", // No border
-              cursor: "pointer", // Pointer cursor on hover
-            }}
-            // onClick={() => {
-            //   const jsonString = JSON.stringify(sheetDetails, null, 2); // Pretty print with indentation
-            //   const blob = new Blob([jsonString], { type: "application/json" });
-            //   const url = URL.createObjectURL(blob);
-
-            //   const a = document.createElement("a");
-            //   a.href = url;
-            //   a.download = `${fileName}.json`;
-            //   document.body.appendChild(a);
-            //   a.click();
-            //   document.body.removeChild(a);
-            //   URL.revokeObjectURL(url); // Clean up
-            // }}
-
+            // icon="pi pi-file-excel"
+            label="Json {...}"
+            className="p-button-raised p-button-secondary"
+            style={{ backgroundColor: "#003366" }}
             onClick={() => {
               const wrappedData = {
                 formId: existingForm?.formID || 0,
@@ -1112,16 +1091,16 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                   >
                     {/* <ScrollToTop color="blue" smooth /> */}
                     <ScrollToTop
-                      width="15"
-                      height="15"
-                      style={{
-                        border: "1px solid gray",
-                        borderRadius: "50%", // Square-like radius
-                        // padding: "4px", // Adjust padding for better spacing
-                        backgroundColor: "white", // White background
-                        boxShadow: "0 9px 25px 0 rgba(132, 128, 177, 0.28)",
-                        borderColor: "#6cc3f3",
-                      }}
+                      // width="15"
+                      // height="15"
+                      // style={{
+                      //   border: "1px solid gray",
+                      //   borderRadius: "50%", // Square-like radius
+                      //   // padding: "4px", // Adjust padding for better spacing
+                      //   backgroundColor: "white", // White background
+                      //   boxShadow: "0 9px 25px 0 rgba(132, 128, 177, 0.28)",
+                      //   borderColor: "#6cc3f3",
+                      // }}
                       color="blue"
                       smooth
                     />
@@ -1266,7 +1245,15 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
           </div>
           <div>
             <Dialog
-              header={selectedSheet}
+              header={
+                <Chip
+                  label={selectedSheet}
+                  color="primary"
+                  variant="outlined"
+                  size="small"
+                  icon={<BookIcon />}
+                />
+              }
               visible={isViewLogbook}
               maximizable
               maskClassName="zindexforDailog"
