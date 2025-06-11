@@ -53,6 +53,7 @@ import {
 import { updateActivityStatus } from "../../JobPerformer/JobPerformerAPI";
 import { updateJobTime } from "../../SelfJobCreation/SelfJobCreationAPI";
 import {
+  SaveTransactionToMongo,
   SaveTransaction,
   getAllCellInfoByFormNameAndVersion,
   getAllTransactions,
@@ -76,6 +77,11 @@ import ScrollToTop from "react-scroll-to-top";
 import NavigationGuard from "../../NavigationGuard";
 import CustomScrollBottom from "../../Logbook Configure/CustomScrollBottom";
 import { Affix } from "antd";
+import { Dialog } from "primereact/dialog";
+import { DataTable } from "primereact/datatable";
+import { Column } from "primereact/column";
+import { InputTextarea } from "primereact/inputtextarea";
+import { Paginator } from "primereact/paginator";
 
 /**
  * LogbookForm Component
@@ -150,6 +156,8 @@ function LogbookForm({ logData }) {
   const [snackbarSeverity, setsnackbarSeverity] = useState("success"); // Severity level for the snackbar (success, error, etc.)
   const [snackbarOpen, setSnackbarOpen] = useState(false); // Boolean to control snackbar visibility
 
+  const [sqlErrorList, setsqlErrorList] = useState([]);
+
   // const [pollObj, setPollObj] = useState([
   // {
   //   autoRefresh: false,
@@ -158,6 +166,27 @@ function LogbookForm({ logData }) {
   // },
   // ]);
   const [pollObj, setPollObj] = useState([]);
+
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [openError, setOpenError] = useState(false);
+
+  useEffect(() => {
+    if (sqlErrorList.length > 0) {
+      setCurrentIndex(0);
+      setOpenError(true);
+    }
+  }, [sqlErrorList]);
+
+  const handleCloseError = () => {
+    setOpenError(false);
+    if (currentIndex < sqlErrorList.length - 1) {
+      // Show next snackbar after short delay
+      setTimeout(() => {
+        setCurrentIndex((prev) => prev + 1);
+        setOpenError(true);
+      }, 300); // Delay between snackbars
+    }
+  };
 
   function cellIdToExcelReference(cellId) {
     // Split the cellId into row and column parts
@@ -2418,7 +2447,19 @@ function LogbookForm({ logData }) {
             acc +
             `data updated from ${oldValue} to ${newValue} in cell id ${cellId} `
           );
-        else return "please check";
+        else {
+          const errorObj = {
+            id: cellId, // Auto-increment ID
+            value: `${cellId} : @error in expression or logic`, // Example value
+          };
+
+          // Update the state with the new object appended
+          // setObjArr(prevArr => [...prevArr, newObj]);
+          setsqlErrorList((prevArr) =>
+            Array.isArray(prevArr) ? [...prevArr, errorObj] : [errorObj]
+          );
+          return "@error";
+        }
       },
       ""
     );
@@ -2607,13 +2648,25 @@ function LogbookForm({ logData }) {
               acc +
               `data updated from ${oldValue} to ${newValue} in cell id ${cellId} `
             );
-          else return "please check";
+          else {
+            const errorObj = {
+              id: cellId, // Auto-increment ID
+              value: `${cellId} : @error in expression or logic`, // Example value
+            };
+
+            // Update the state with the new object appended
+            setsqlErrorList((prevArr) =>
+              Array.isArray(prevArr) ? [...prevArr, errorObj] : [errorObj]
+            );
+            return "@error";
+          }
         },
         ""
       );
       console.log(userRemarks);
 
       const obj = {
+        logbookId: state.formId,
         transactionId: tId,
         jobId: jobId,
         activityId: activityId,
@@ -2663,11 +2716,12 @@ function LogbookForm({ logData }) {
       }
 
       console.log("My Blob List : ", blobFileList);
-
+      console.log("My Obj of transaction : ", obj);
       const status = await SaveTransaction(obj); //api calling to save the transaction history
+      const mongoApiStatus = await SaveTransactionToMongo(obj);
       const status1 = await handleSaveTransactionAttachment(blobFileList);
       console.log(status);
-      if (status === 200 && status1 === 200) {
+      if (status === 200 && status1 === 200 && mongoApiStatus === 200) {
         const formInfo = await getFormInfoByFormName(formName);
         console.log("formInfo", formInfo);
         const activeForm = formInfo.filter(
@@ -4376,7 +4430,19 @@ function LogbookForm({ logData }) {
                             if (sqlRes) {
                               element.value = Object.values(sqlRes)[0];
                             } else {
-                              element.value = "Please Check";
+                              const errorObj = {
+                                id: element.cellId, // Auto-increment ID
+                                value: `${element.cellId} : @error in expression or logic`, // Example value
+                              };
+
+                              // Update the state with the new object appended
+                              setsqlErrorList((prevArr) =>
+                                Array.isArray(prevArr)
+                                  ? [...prevArr, errorObj]
+                                  : [errorObj]
+                              );
+
+                              element.value = "@error";
                             }
                             // console.log(
                             //   "Object.values(sqlRes)[0]",
@@ -4886,12 +4952,33 @@ function LogbookForm({ logData }) {
   const fillCell = (logData) => {
     console.log("in cell Fill : ", logData);
     if (logData) {
+      const allCells = logData.flatMap((item) =>
+        Array.isArray(item.cellInfo) ? item.cellInfo : []
+      );
+
+      // Compute max col considering colSpan
       const maxColNum = Math.max(
-        ...logData.flatMap((item) => item.cellData.map((cell) => cell.colNum))
+        ...allCells.map((cell) => {
+          const colNum = parseInt(cell.colNum, 10) || 0;
+          const colSpan = parseInt(cell.colSpan, 10) || 1;
+          return colNum + colSpan - 1;
+        })
       );
+
+      console.log("maxColNum", maxColNum);
+      // const maxRowNum = Math.max(
+      //   ...sheetDetails.flatMap((item) =>
+      //     item.cellInfo.map((cell) => cell.rowNum)
+      //   )
+      // );
       const maxRowNum = Math.max(
-        ...logData.flatMap((item) => item.cellData.map((cell) => cell.rowNum))
+        ...allCells.map((cell) => {
+          const rowNum = parseInt(cell.rowNum, 10) || 0;
+          const rowSpan = parseInt(cell.rowSpan, 10) || 1;
+          return rowNum + rowSpan - 1;
+        })
       );
+
       const occupiedGrid = Array.from({ length: maxRowNum }, () =>
         Array(maxColNum).fill(false)
       );
@@ -5285,7 +5372,8 @@ function LogbookForm({ logData }) {
                       elem.editable &&
                       elem.fieldType !== "Image" &&
                       elem.fieldType !== "Button" &&
-                      elem.fieldType !== "File" && (
+                      elem.fieldType !== "File" &&
+                      elem.value && (
                         <AccessTimeIcon
                           onClick={(e) =>
                             handleOpen(
@@ -5817,6 +5905,7 @@ function LogbookForm({ logData }) {
                     variant="contained"
                     color="primary"
                     startIcon={<CheckCircleIcon />}
+                    // disabled={cellChanges.length === 0}
                     // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
                     onClick={async (e) =>
                       handleSave(
@@ -5919,14 +6008,108 @@ function LogbookForm({ logData }) {
             </Box>
           </Modal>
           {/* modal to show cell transaction history for confirmations before the DB save transaction of all cell in table format  */}
-          <Modal
-            open={remarkDiag}
-            onClose={(e) => handleRemarkClose(e, setRemarkDiag)}
-            aria-labelledby="modal-modal-title"
-            aria-describedby="modal-modal-description"
-            disableScrollLock={true}
+          {/* <Dialog
+  header="Confirm Changes"
+  visible={remarkDiag}
+  style={{ width: "80vw" }}
+  modal
+  onHide={() => setRemarkDiag(false)}
+>
+  <DataTable
+    value={cellChanges.slice(
+      pageRemarksTable * rowsPerPageTable,
+      pageRemarksTable * rowsPerPageTable + rowsPerPageTable
+    )}
+    scrollable
+    scrollHeight="400px"
+    tableStyle={{ minWidth: "700px" }}
+  >
+    <Column field="cellId" header="Cell Id" />
+    <Column field="oldValue" header="Old Value" />
+    <Column field="newValue" header="New Value" />
+    <Column
+      header="Remarks"
+      body={(rowData) => (
+        <InputTextarea
+          autoResize
+          rows={1}
+          value={rowData.remarks || ""}
+          onChange={(e) => onRemarksChange(e, rowData, setCellChanges)}
+          onKeyUp={(e) => e.target.focus()} // keep focus after each key press
+        />
+      )}
+      style={{ minWidth: "250px", textAlign: "center" }}
+    />
+  </DataTable>
+
+  <Paginator
+    first={pageRemarksTable * rowsPerPageTable}
+    rows={rowsPerPageTable}
+    totalRecords={cellChanges.length}
+    rowsPerPageOptions={[10, 25, 100]}
+    onPageChange={(e) => {
+      setPageRemarksTable(e.page);
+      setRowsPerPageTable(e.rows);
+    }}
+  />
+
+  <div
+    style={{
+      marginTop: "1rem",
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+    }}
+  >
+    <PrimeReactButton
+      label="Save as Draft"
+      icon="pi pi-save"
+      className="p-button-primary"
+      onClick={(e) =>
+        handleSaveAsDraft(
+          e,
+          cellChanges,
+          setRemarkDiag,
+          jobId,
+          activityId,
+          formName,
+          versionNumber,
+          userId,
+          newTransacData
+        )
+      }
+    />
+    <PrimeReactButton
+      label="Save & Close"
+      icon="pi pi-check"
+      className="p-button-success"
+      onClick={(e) =>
+        handleSaveClose(
+          e,
+          gridDataTest,
+          cellChanges,
+          setRemarkDiag,
+          jobId,
+          activityId,
+          formName,
+          versionNumber,
+          userId,
+          newTransacData,
+          navigate
+        )
+      }
+    />
+  </div>
+</Dialog> */}
+
+          <Dialog
+            header="Confirm Changes"
+            visible={remarkDiag}
+            style={{ width: "80vw" }}
+            modal
+            onHide={() => setRemarkDiag(false)}
           >
-            <Box sx={style}>
+            <div sx={style}>
               <Typography id="modal-modal-title" variant="h6" component="h2">
                 Confirm Changes
               </Typography>
@@ -5934,7 +6117,7 @@ function LogbookForm({ logData }) {
               Duis mollis, est non commodo luctus, nisi erat porttitor ligula.
             </Typography> */}
               {/* table of All cell transaction history before save*/}
-              <TableContainer component={Paper} sx={{ mt: 2, maxHeight: 400 }}>
+              {/* <TableContainer component={Paper} sx={{ mt: 2, maxHeight: 400 }}>
                 <Table
                   stickyHeader
                   sx={{ minWidth: 700 }}
@@ -6007,8 +6190,50 @@ function LogbookForm({ logData }) {
                     setPageRemarksTable
                   )
                 }
+              /> */}
+
+              <DataTable
+                value={cellChanges.slice(
+                  pageRemarksTable * rowsPerPageTable,
+                  pageRemarksTable * rowsPerPageTable + rowsPerPageTable
+                )}
+                stripedRows
+                scrollable
+                scrollHeight="400px"
+                tableStyle={{ minWidth: "700px" }}
+              >
+                <Column field="cellId" header="Cell Id" />
+                <Column field="oldValue" header="Old Value" />
+                <Column field="newValue" header="New Value" />
+                <Column
+                  header="Remarks"
+                  body={(rowData) => (
+                    <InputTextarea
+                      autoResize
+                      rows={1}
+                      value={rowData.remarks || ""}
+                      onChange={(e) =>
+                        onRemarksChange(e, rowData, setCellChanges)
+                      }
+                      onKeyUp={(e) => e.target.focus()} // keep focus after each key press
+                    />
+                  )}
+                  // style={{ minWidth: "250px", textAlign: "center" }}
+                />
+              </DataTable>
+
+              <Paginator
+                first={pageRemarksTable * rowsPerPageTable}
+                rows={rowsPerPageTable}
+                totalRecords={cellChanges.length}
+                rowsPerPageOptions={[10, 25, 100]}
+                onPageChange={(e) => {
+                  setPageRemarksTable(e.page);
+                  setRowsPerPageTable(e.rows);
+                }}
               />
-              <Box
+
+              <div
                 sx={{
                   mt: 2,
                   display: "flex",
@@ -6018,6 +6243,7 @@ function LogbookForm({ logData }) {
               >
                 {/* button to save the data to the database as draft */}
                 <Button
+                  style={{ marginRight: "10px" }}
                   variant="contained"
                   color="primary"
                   // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
@@ -6045,6 +6271,7 @@ function LogbookForm({ logData }) {
 
                 {/* button for the save the all transactions and close the logbook */}
                 <Button
+                  style={{ marginRight: "10px" }}
                   variant="contained"
                   color="primary"
                   // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
@@ -6070,9 +6297,9 @@ function LogbookForm({ logData }) {
                 >
                   Save & Close
                 </Button>
-              </Box>
-            </Box>
-          </Modal>
+              </div>
+            </div>
+          </Dialog>
           <div>
             <SnackbarComponent
               openPopup={snackbarOpen} // State to control snackbar open/close
@@ -6081,6 +6308,16 @@ function LogbookForm({ logData }) {
               snackbarSeverity={snackbarSeverity} // Severity level of the snackbar (e.g., success, error)
             />
           </div>
+          {console.log("My sqlErrorList : ", sqlErrorList)}
+          {sqlErrorList.length > 0 && (
+            <SnackbarComponent
+              openPopup={openError}
+              setOpenPopup={setOpenError}
+              dialogMessage={sqlErrorList[currentIndex].value}
+              snackbarSeverity="error"
+              onCloseOverride={handleCloseError}
+            />
+          )}
         </Container>
       </div>
       <br />

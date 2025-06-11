@@ -4,7 +4,7 @@ import ImageIcon from "@mui/icons-material/Image";
 import PersonIcon from "@mui/icons-material/Person";
 import { Dropdown } from "primereact/dropdown"; // Import Dropdown
 import { FileUpload } from "primereact/fileupload";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, version } from "react";
 
 import HomeIcon from "@mui/icons-material/Home"; // Import home icon
 import {
@@ -23,7 +23,10 @@ import ScrollToTop from "react-scroll-to-top";
 import CustomDialog from "../components/shared/dialog/dialog.component";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import { extendTokenExpiration } from "../helper/AuthService";
-import { getAllCellInfoByFormNameAndVersion } from "../Logbook/LogbookApi";
+import {
+  getAllCellInfoByFormNameAndVersion,
+  SaveLogbookMetaInfoToMongo,
+} from "../Logbook/LogbookApi";
 import LogbookForm from "../Logbook/View/LogbookForm";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
 import {
@@ -38,8 +41,7 @@ import FormGrid from "./FormGrid";
 import LogbookMaster from "./LogbookMaster";
 import PickListDemo from "./PickListDemo";
 import SwitchButton from "./SwitchButton";
-import CustomizedSwitches from "./CustomizedSwitches";
-// import DownArrow from "./DownArrow";
+
 const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   console.log("tableForm : ", tableForm);
   const [isFileUploaded, setIsFileUploaded] = useState(false);
@@ -57,7 +59,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   const [allSheet, setAllSheet] = useState(null);
   const [sheetDetails, setSheetDetails] = useState([]);
   const [logTblQuery, setLogTblQuery] = useState("SELECT 1");
-  const [department, setDepartment] = useState(null);
+  const [department, setDepartment] = useState("");
   const [group, setGroup] = useState([]); // Change initial state to an array for multiselect
   const [documentId, setDocumentId] = useState("");
   const [formatID, setformatID] = useState("");
@@ -68,35 +70,13 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   const [isViewLogbook, setIsViewLogbook] = useState(false);
   const [verChnageOpen, setVerChnageOpen] = useState(false);
   const [disable, setDisable] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [delOpen, setDelOpen] = useState(false); // Boolean to control delete confirmation dialog visibility
   const [isPublicAccess, setIsPublicAccess] = useState(false);
   const loggedInUser = getCurrentUser();
   const [excelLoading, setExcelLoading] = useState(0);
-  // const invoiceUploadHandler = ({ files, options }) => {
-  //   const [file] = files;
 
-  //   if (
-  //     !file ||
-  //     ![
-  //       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  //       "application/vnd.ms-excel",
-  //     ].includes(file.type)
-  //   ) {
-  //     alert("File should be an Excel file");
-
-  //     // Reset the file input
-  //     if (options && options.clear) {
-  //       options.clear();
-  //     }
-
-  //     return;
-  //   }
-
-  //   setExcelLoading(50);
-  //   uploadInvoice(file);
-  // };
-
-  const invoiceUploadHandler = ({ files, options }) => {
+  const invoiceUploadHandler = async ({ files, options }) => {
     const [file] = files;
 
     if (!file) return;
@@ -108,8 +88,11 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
 
     const isJSON = file.type === "application/json";
 
-    if (!isExcel && !isJSON) {
-      alert("Only Excel or JSON files are supported.");
+    // Added image type check
+    const isImage = file.type.startsWith("image/");
+
+    if (!isExcel && !isJSON && !isImage) {
+      alert("Only Excel, JSON, or Image files are supported.");
       if (options && options.clear) {
         options.clear();
       }
@@ -155,11 +138,17 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       return;
     }
 
+    // If Image file, log some info and return
+    if (isImage) {
+      console.log("Image uploaded:", file); // Simple log of the file object
+      await handleImageUpload(file);
+      return;
+    }
+
     // If Excel, continue the upload process
     setExcelLoading(50);
     uploadInvoice(file);
   };
-
   const uploadInvoice = async (invfile) => {
     const file = new FormData();
     file.append("file", invfile);
@@ -177,7 +166,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       );
 
       console.log("Data type Data : ", response.data);
-      fieldTypes = response.data;
+      fieldTypes = response.data.results;
     } catch (error) {
       console.error("Upload failed:", error);
     }
@@ -199,7 +188,9 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
         console.log("Upload Excel Only");
 
         setExcelLoading(0);
-
+        setsnackbarSeverity("error");
+        setSnackbarText("invalid file");
+        setSnackbarOpen(true);
         // setSheetList([]);
         // setSelectedSheet(null);
         // setSheetDetails([]);
@@ -210,6 +201,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       const updatedSheetDetails = updateSheetDetails(mainSheetData, fieldTypes);
       console.log(updatedSheetDetails);
       // setAllSheet(response.data);
+      // setAllSheet(mainSheetData);
       setAllSheet(updatedSheetDetails);
 
       setSheetList(sheetList); // Set the sheet list from response
@@ -222,7 +214,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       setTimeout(() => {
         setIsFileUploaded(true);
         setExcelLoading(0);
-      }, 1000);
+      }, 200);
     } catch (error) {
       console.log(error);
     }
@@ -276,6 +268,8 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
               cell.fieldType = type;
               cell.editable = true;
               cell.exception = fieldTypeObj.Exception;
+              cell.context = fieldTypeObj.Explanation;
+              cell.aliasId = "";
               if (type === "DateTime") {
                 cell.datePattern = "dd/MM/yyyy hh:mm";
               }
@@ -307,7 +301,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
 
       const parsedCells = qwerty.map((cell) => {
         const [_, row, col] = cell.split("_").map(Number); // Extract row and column as numbers
-        console.log("{ row, col } ::: ", { row, col });
+        // console.log("{ row, col } ::: ", { row, col });
         return { row, col };
       });
       console.log("parsedCells ::: ", parsedCells);
@@ -460,7 +454,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
         setSnackbarText("No Cell Found");
         setSnackbarOpen(true);
         setLoadingPercentage(100);
-        setTimeout(() => setLoadingPercentage(0), 1000);
+        setTimeout(() => setLoadingPercentage(0), 200);
         return;
       }
 
@@ -524,14 +518,13 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       setExistingForm(form);
     }
   };
-  const handleImageUpload = async (event) => {
-    const file = event.files[0];
-
-    if (!file) return;
+  const handleImageUpload = async (file) => {
+    setExcelLoading(10);
 
     const formData = new FormData();
     formData.append("file", file);
-
+    setExcelLoading(20);
+    // console.log("FprmData : ", formData);
     try {
       const response = await axios.post(
         "https://op360.greenware.app:5000/upload-image/",
@@ -544,7 +537,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       );
 
       console.log("My Image Response:", response.data);
-
+      setExcelLoading(40);
       // Convert base64 content to Blob and create a File object
       const byteCharacters = atob(response.data.content);
       const byteArrays = [];
@@ -561,10 +554,11 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       const blob = new Blob(byteArrays, {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
+      setExcelLoading(50);
       const reconstructedFile = new File([blob], response.data.filename, {
         type: blob.type,
       });
-
+      setExcelLoading(60);
       // Pass to the uploadInvoice function
       await uploadInvoice(reconstructedFile);
     } catch (error) {
@@ -671,6 +665,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     setDelOpen(false);
   };
   const handleChangeVersion = async () => {
+    setLoading(true);
     // Reset states
     console.log("Version Changed");
     console.log("Final Sheet Details: ", sheetDetails);
@@ -697,21 +692,50 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       cellInfo: sheetDetails.flatMap((form) => form.cellInfo),
     };
 
-    console.log("Final Form Object versionchange:", formObject);
+    const cellData = {};
+    formObject.cellInfo.forEach((cell) => {
+      cellData[cell.cellId] = cell.context || cell.aliasId;
+    });
 
+    // Destructure and rebuild the object with dynamic logbookId = formID
+    const { cellInfo, formID, ...rest } = formObject;
     const response = await saveLogbook(formObject, false);
-    if (response?.status === 200) {
+    console.log("Save Logbook Response : ", response.data);
+
+    const finalOutput = {
+      ...rest,
+
+      data: cellData,
+      logbookId: response.data.formID, // <- dynamic assignment
+      formID: response.data.formID,
+      versionNumber: response.data.versionNumber,
+    };
+
+    console.log("My finalOutput : ", finalOutput);
+
+    console.log("Final Form Object versionchange:", formObject);
+    const mongoApiStatus = await SaveLogbookMetaInfoToMongo(finalOutput);
+
+    if (response?.status === 200 && mongoApiStatus === 200) {
       setsnackbarSeverity(); // Clear any previous snackbar severity (might need a value)
       setSnackbarText("Logbook Saved Successfully"); // Set success message for snackbar
       setSnackbarOpen(true); // Open the snackbar to show the message
-      setExistingForm(formObject);
+      // setExistingForm(formObject);
+      setExistingForm({
+        ...formObject,
+        formID: response.data.formID,
+        versionNumber: response.data.versionNumber,
+      });
+      setLoading(false);
     } else {
       setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
       setSnackbarText("Database Error"); // Set success message for snackbar
       setSnackbarOpen(true);
+      setLoading(false);
     }
   };
   const handleDontChangeVersion = async () => {
+    setLoading(true);
     // Reset states
     console.log("Version Not Change : ", group);
     // console.log("Version Changed");
@@ -739,18 +763,38 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       cellInfo: sheetDetails.flatMap((form) => form.cellInfo),
     };
 
-    console.log("Final Form Object:", formObject);
+    const cellData = {};
+    formObject.cellInfo.forEach((cell) => {
+      cellData[cell.cellId] = cell.aliasId;
+    });
 
+    // Create the final output object excluding 'cellInfo' and including 'Data'
+    const { cellInfo, ...rest } = formObject;
+    const finalOutput = {
+      ...rest,
+      Data: cellData,
+    };
+
+    console.log("My finalOutput Don't : ", finalOutput);
+
+    console.log("Final Form Object:", formObject);
+    // const mongoApiStatus = SaveLogbookMetaInfoToMongo(finalOutput);
     const response = await saveLogbook(formObject, true);
     if (response?.status === 200) {
       setsnackbarSeverity(); // Clear any previous snackbar severity (might need a value)
       setSnackbarText("Logbook Saved Successfully"); // Set success message for snackbar
       setSnackbarOpen(true); // Open the snackbar to show the message
-      setExistingForm(formObject);
+      setExistingForm({
+        ...formObject,
+        formID: response.data.formID,
+        versionNumber: response.data.versionNumber,
+      });
+      setLoading(false);
     } else {
       setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
       setSnackbarText("Database Error"); // Set success message for snackbar
       setSnackbarOpen(true);
+      setLoading(false);
     }
   };
 
@@ -992,85 +1036,51 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                 OffIcon={DescriptionIcon}
               ></SwitchButton>
               <br></br> <br></br> */}
-              <CustomizedSwitches
+              {/* <CustomizedSwitches
                 checked={isExcelUpload}
                 setChecked={setIsExcelUpload}
               ></CustomizedSwitches>
-              <br></br>
-              {!isExcelUpload ? (
-                <>
-                  <Flex align="center" wrap gap={30}>
-                    {/* <FileUpload
-                      name="invoice"
-                      accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                      customUpload={true}
-                      uploadHandler={invoiceUploadHandler}
-                      mode="advanced"
-                      // auto={true}
-                      chooseLabel="Upload Excel"
-                    /> */}
-                    <FileUpload
-                      name="invoice"
-                      accept=".xlsx, .xls, .json, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, application/json"
-                      customUpload={true}
-                      uploadHandler={invoiceUploadHandler}
-                      mode={excelLoading > 0 ? "basic" : "advanced"}
-                      chooseLabel="Upload Excel or JSON"
-                    />
+              <br></br> */}
 
-                    {excelLoading > 0 && (
-                      <Progress
-                        type="circle"
-                        size={20}
-                        status={excelLoading === 100 ? "success" : "active"}
-                        percent={excelLoading}
-                      />
-                      // <>
-                      //   {/* <LinearProgress /> */}
-                      //   <Box
-                      //     sx={{
-                      //       position: "fixed",
-                      //       top: "0",
-                      //       left: "0",
-                      //       width: "100%",
-                      //       height: "100%",
-                      //       backgroundColor: "rgba(0, 0, 0, 0.5)", // Semi-transparent background
-                      //       display: "flex",
-                      //       justifyContent: "center",
-                      //       alignItems: "center",
-                      //       zIndex: 9999, // Ensure it appears on top
-                      //     }}
-                      //   >
-                      //     <CircularProgress />
-                      //   </Box>
-                      // </>
-                    )}
-                  </Flex>
-                </>
-              ) : (
-                <>
-                  <Flex align="center" wrap gap={30}>
-                    <FileUpload
-                      name="file"
-                      accept="image/jpeg, image/png, image/gif"
-                      customUpload={true}
-                      uploadHandler={handleImageUpload}
-                      mode="advanced"
-                      // auto={true}
-                      chooseLabel="Upload Image"
+              <>
+                <Flex align="center" wrap gap={30}>
+                  <FileUpload
+                    name="invoice"
+                    accept=".xlsx, .xls, .json, image/*, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel, application/json"
+                    customUpload={true}
+                    uploadHandler={invoiceUploadHandler}
+                    mode={excelLoading > 0 ? "basic" : "advanced"}
+                    chooseLabel="Upload Excel, JSON, or Image"
+                  />
+                  {excelLoading > 0 && (
+                    <Progress
+                      type="circle"
+                      size={20}
+                      status={excelLoading === 100 ? "success" : "active"}
+                      percent={excelLoading}
                     />
-
-                    {excelLoading > 0 && (
-                      <Progress
-                        type="circle"
-                        size={20}
-                        status={excelLoading === 100 ? "success" : "active"}
-                        percent={excelLoading}
-                      />
-                    )}
-                  </Flex>
-                </>
-              )}
+                    // <>
+                    //   {/* <LinearProgress /> */}
+                    //   <Box
+                    //     sx={{
+                    //       position: "fixed",
+                    //       top: "0",
+                    //       left: "0",
+                    //       width: "100%",
+                    //       height: "100%",
+                    //       backgroundColor: "rgba(0, 0, 0, 0.5)", // Semi-transparent background
+                    //       display: "flex",
+                    //       justifyContent: "center",
+                    //       alignItems: "center",
+                    //       zIndex: 9999, // Ensure it appears on top
+                    //     }}
+                    //   >
+                    //     <CircularProgress />
+                    //   </Box>
+                    // </>
+                  )}
+                </Flex>
+              </>
             </>
           ) : (
             // Show the main content after file upload
@@ -1100,19 +1110,18 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                     // header={`Document Information for ${selectedSheet}`}
                     headerTemplate={documentHeaderTemplate}
                   >
-                    {/* <DownArrow/> */}
                     {/* <ScrollToTop color="blue" smooth /> */}
                     <ScrollToTop
-                      // width="15"
-                      // height="15"
-                      // style={{
-                      //   border: "1px solid gray",
-                      //   borderRadius: "50%", // Square-like radius
-                      //   // padding: "4px", // Adjust padding for better spacing
-                      //   backgroundColor: "white", // White background
-                      //   boxShadow: "0 9px 25px 0 rgba(132, 128, 177, 0.28)",
-                      //   borderColor: "#6cc3f3",
-                      // }}
+                      width="15"
+                      height="15"
+                      style={{
+                        border: "1px solid gray",
+                        borderRadius: "50%", // Square-like radius
+                        // padding: "4px", // Adjust padding for better spacing
+                        backgroundColor: "white", // White background
+                        boxShadow: "0 9px 25px 0 rgba(132, 128, 177, 0.28)",
+                        borderColor: "#6cc3f3",
+                      }}
                       color="blue"
                       smooth
                     />
@@ -1290,8 +1299,29 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
               proceedButtonClick={handleChangeVersion} // Function to call on proceed
               cancelButtonText={"NO"} // Text for the cancel button
               notProceedButtonClick={handleDontChangeVersion}
-              content={"Do you want to chnage the version number ?"}
+              content={"Do you want to change the version number ?"}
             />
+
+            <>
+              {loading && (
+                <Box
+                  sx={{
+                    position: "fixed",
+                    top: "0",
+                    left: "0",
+                    width: "100%",
+                    height: "100%",
+                    backgroundColor: "rgba(0, 0, 0, 0.5)", // Semi-transparent background
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    zIndex: 9999, // Ensure it appears on top
+                  }}
+                >
+                  <CircularProgress />
+                </Box>
+              )}
+            </>
           </div>
         </Container>
       ) : (

@@ -13,7 +13,7 @@ function CommentBox({
     <>
       <TextField
         fullWidth
-        label={label}
+        // label={label}
         multiline
         rows={4} // Adjust the number of rows as needed
         defaultValue={value ? value : ""}

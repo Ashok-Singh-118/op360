@@ -13,6 +13,7 @@ SET REACT_APP_JOBAPI=https://op360.greenware.app:8443/jobapi_op360
 SET REACT_APP_MAILAPI=https://op360.greenware.app:8443/mail_op360
 SET REACT_APP_HOME=https://op360.greenware.app
 SET REACT_APP_PERFORMERPAGE=https://op360.greenware.app/workflow/performer
+SET REACT_APP_MONGODBAPI=https://op360.greenware.app:8443/chatbot_op360
 
 echo All API endpoints are configured
 REM Delete the previous build folder
@@ -28,5 +29,4 @@ echo REACT_APP_LOGS_ENV=%REACT_APP_LOGS_ENV%
 
 REM Run the build command
 echo Starting the build process...
-npx update-browserslist-db@latest
 npm run build

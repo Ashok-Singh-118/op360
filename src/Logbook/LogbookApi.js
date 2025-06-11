@@ -236,7 +236,7 @@ export const SaveTransaction = async (requestBody) => {
   requestBody.tenantid = getTenantID();
 
   // Log the transaction data for debugging
-  console.log("SaveTransaction::", JSON.stringify(requestBody));
+  // console.log("SaveTransaction::", JSON.stringify(requestBody));
 
   try {
     // Make a POST request to save the transaction data on the server
@@ -258,6 +258,39 @@ export const SaveTransaction = async (requestBody) => {
     // Log the error if the transaction save fails and return null
     console.error("Error saving transaction data.", error);
     return null;
+  }
+};
+
+
+export const SaveTransactionToMongo = async (requestBody) => {
+  
+  try {
+    const response = await axios.post(`${process.env.REACT_APP_MONGODBAPI}/api/chat/logbook/data`, requestBody, {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+    console.log('Response:', response.data);
+    return response.status;
+  } catch (error) {
+    console.error('Error posting data:', error);
+    return null
+  }
+};
+
+export const SaveLogbookMetaInfoToMongo = async (requestBody) => {
+  
+  try {
+    const response = await axios.post(`${process.env.REACT_APP_MONGODBAPI}/api/chat/metainfo`, requestBody, {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+    console.log('Response:', response.data);
+    return response.status;
+  } catch (error) {
+    console.error('Error posting data:', error);
+    return null
   }
 };
 

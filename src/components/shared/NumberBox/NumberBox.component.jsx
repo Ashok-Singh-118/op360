@@ -17,7 +17,7 @@ function NumberBox({
   return (
     <TextField
       fullWidth
-      label={label}
+      // label={label}
       type="number"
       value={value} // Use value for controlled component
       onChange={(e) => onValueNumberChange(e)} // Real-time value updates
@@ -28,6 +28,11 @@ function NumberBox({
         inputProps: {
           max: max,
           min: min,
+        },
+      }}
+      slotProps={{
+        inputLabel: {
+          shrink: true,
         },
       }}
       error={error && (value === null || value === undefined || value === "")}
