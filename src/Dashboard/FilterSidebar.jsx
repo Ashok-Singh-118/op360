@@ -35,6 +35,8 @@ import "./styles.css"; // Importing custom CSS styles for the dashboard
 import { extendTokenExpiration } from "../helper/AuthService";
 import { Dropdown } from "primereact/dropdown";
 import { MultiSelect } from "primereact/multiselect";
+import { Spin } from "antd";
+import { LoadingOutlined } from '@ant-design/icons';
 
 export default function Dashboard() {
   const [visible, setVisible] = useState(false); // State for controlling sidebar visibility
@@ -633,7 +635,7 @@ export default function Dashboard() {
         {loading ? (
           <div className="spinner-container">
             {/* Display CircularProgress component while data is loading */}
-            <CircularProgress size={50} />
+           <Spin size="large" indicator={<LoadingOutlined spin  />}  style={{paddingLeft:'1rem'}}/>
           </div>
         ) : (
           <>
