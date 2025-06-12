@@ -97,7 +97,7 @@ export default function SelfJobCreation() {
   const logBookProps = ["Workspace Name", "Workspace Id", "Workspace Version"]; // Array holding the display names of logbook properties
   const logBookPropsValue = ["formName", "formID", "versionNumber"]; // Array holding the corresponding property values for logbook info
 
-  const [allActiveFormsMap, setAllActiveFormsMap] = useState([]); // State to store all active forms data (mapped)
+  const [allActiveFormsMap, setAllActiveFormsMap] = useState(null); // State to store all active forms data (mapped)
 
   const [snackbarOpen, setSnackbarOpen] = useState(false); // State to control the open/close status of the snackbar
   const [snackbarMessage, setSnackbarMessage] = useState(""); // State to store the message displayed in the snackbar
@@ -210,6 +210,7 @@ export default function SelfJobCreation() {
       setAllActiveFormsMap(map);
       // console.log("Form Map : ", map);
     }
+    else setAllActiveFormsMap([])
   };
 
   /**
@@ -803,10 +804,11 @@ export default function SelfJobCreation() {
                       <PrimeReactDropdown
                         value={mainLogbookSelection}
                         onChange={(e) => handleMainLogbookChange(e)}
-                        placeholder="Select Workspace"
+                        placeholder={!allActiveFormsMap ?'Loading...' : 'Select Workspace'}
                         filter
+                        loading={!allActiveFormsMap}
                         optionLabel="formName"
-                        options={Array.from(allActiveFormsMap.values())}
+                        options={Array.from(allActiveFormsMap?.values()??[])}
                         clearIcon
                       />
                       <Chip
