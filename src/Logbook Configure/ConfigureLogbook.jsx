@@ -1298,7 +1298,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                     left: "0",
                     width: "100%",
                     height: "100%",
-                    backgroundColor: "rgba(0, 0, 0, 0.5)", // Semi-transparent background
+                    backgroundColor: "rgba(245, 238, 238, 0.5)", // Semi-transparent background
                     display: "flex",
                     justifyContent: "center",
                     alignItems: "center",
