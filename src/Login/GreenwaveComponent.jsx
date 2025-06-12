@@ -4,7 +4,7 @@ import Typography from "@mui/material/Typography";
 import Greenwavelogo from "../Image/gw-logo.png";
 
 const GreenwaveComponent = () => {
-  const text = "by Greenwave Solutions Pvt Ltd";
+  const text = ""//"by Greenwave Solutions Pvt Ltd";
 
   // Animation variants for each letter
   const letterAnimation = {
@@ -52,11 +52,11 @@ const GreenwaveComponent = () => {
             // transition: { duration: 0.5, ease: "easeInOut", delay: text.length * 0.1 },
           }}
         >
-          <img
+          {/* <img
             style={{ width: "30px", height: "30px" }}
             src={"/gw-logo.png"}
             alt="Greenwave Logo"
-          />
+          /> */}
         </motion.a>
       </div>
     ),

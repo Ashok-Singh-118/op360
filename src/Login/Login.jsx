@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect } from "react";
+import "./LoginPage.css"
 // Importing React library, along with 'useEffect' hook, which allows performing side effects in the component.
-
+import LoginIcon from '@mui/icons-material/Login';
 import {
   Button,
   Container,
@@ -483,6 +484,7 @@ function Login() {
   // The main component that returns a login form layout
   return (
     // A container with a maximum width of "lg" and no padding
+    <div className="background-image">
     <Container maxWidth="lg" sx={{ padding: "0" }}>
     <MaximizeWindow/>
       <Box>
@@ -493,7 +495,7 @@ function Login() {
             top: "50%", // Moves the box halfway down the screen
             left: "50%", // Moves the box halfway across the screen
             transform: "translate(-50%, -50%)", // Centers the box perfectly
-            width: isMobile ? "90%" : "55rem", // Sets the width based on whether it's on mobile or not
+            width: isMobile ? "90%" : "70%", // Sets the width based on whether it's on mobile or not
             borderRadius: 3,
           }}
         >
@@ -501,15 +503,22 @@ function Login() {
           <Grid
             container
             sx={{
-              background: "#f9f9fb", // Sets the background color to white
-              boxShadow: 2, // Adds a shadow around the grid
+              background: "none", // Sets the background color to white
+              boxShadow: 0, // Adds a shadow around the grid
             }}
             spacing={0} // No space between grid items
           >
             {/* First half of the grid - the login form */}
-            <Grid item xs={12} sm={6}>
+            <Grid item xs={12} sm={8}>
               {/* A card to hold the form */}
-              <Card sx={{ boxShadow: 0, p: 3 }}>
+             
+            </Grid>
+
+            {/* Second half of the grid - an image shown only on non-mobile screens */}
+            
+              <Grid item xs={12} sm={4}>
+              {/* A card to hold the form */}
+              <Card sx={{ boxShadow: 0,padding:2,borderRadius:2}}>
                 {" "}
                 {/* No shadow on this card and padding of 3 */}
                 {/* Another grid inside the card for aligning content */}
@@ -527,25 +536,28 @@ function Login() {
                     item
                     xs={12}
                   >
+                    <img
+                        style={{ width: "35px", height: "35px" }}
+                        src={"/logo.png"} // Source of the company logo
+                        alt="Operations360 Logo" // No alternate text
+                      />
+                    
                     <Box
                       sx={{
                         textAlign: "left",
                         display: "flex",
-                        alignItems: "center",
+                        alignItems: "left",
                         columnGap: "1rem",
-                        justifyItems: "center",
-                        justifyContent: "center",
+                        marginTop:"0.8rem",
+                        //justifyItems: "center",
+                        //justifyContent: "center",
                       }}
                     >
-                      <Typography sx={{ fontSize: "1rem" }}>
-                        Welcome to Operations360™
+                      <Typography sx={{ fontSize: "1.3rem",color:"#499CF6" ,fontWeight:'600'}}>
+                       Operations360™
                       </Typography>
 
-                      <img
-                        style={{ width: "30px", height: "30px" }}
-                        src={"/logo.png"} // Source of the company logo
-                        alt="Operations360 Logo" // No alternate text
-                      />
+                      
                     </Box>
                   </Grid>
                 </Grid>
@@ -710,12 +722,15 @@ function Login() {
                   {/* The login button */}
                   <Button
                     variant="contained" // The button is solid
-                    fullWidth // Makes the button take full width
-                    size="medium" // Medium size button
+                     // Makes the button take full width
+                    size="small" // Medium size button
                     disabled={loading} // Disables the button if loading is true
                     sx={{
                       mb: 3,
-                      mt: 2.5, // Adds margins around the button
+                      mt: 2, // Adds margins around the button
+                          padding: "0.4rem 1.7rem",
+    borderRadius: "2rem",
+    boxShadow: "none"
                       // cursor: loading ? "none" : "pointer", // Sets cursor to 'none' when loading is true, otherwise 'pointer'
                     }}
                     onClick={async () => {
@@ -750,6 +765,7 @@ function Login() {
                       }
                     }}
                     //autoFocus
+                    endIcon={<LoginIcon/>}
                   >
                     Log In
                     {/* Button text */}
@@ -774,44 +790,7 @@ function Login() {
                 </Box>
               </Card>
             </Grid>
-
-            {/* Second half of the grid - an image shown only on non-mobile screens */}
-            {!isMobile && (
-              <Grid item xs={6}>
-                <div
-                  style={{
-                    position: "relative",
-                    width: "100%",
-                    height: "100%",
-                    borderLeft: "1px solid #d6d6d6", // Adds a border on the left
-                    // borderBottom: "1px solid #f9f9fb",
-                  }}
-                >
-                  <video
-                    autoPlay
-                    loop
-                    muted
-                    style={{
-                      // backgroundImage: `url(${h})`, // Background image
-                      backgroundSize: "cover", // Image covers the entire space
-                      backgroundPosition: "center", // Image is centered
-                      width: "100%", // Takes full width of the container
-                      height: "100%", // Takes full height of the container
-                      borderLeft: "1px solid #d6d6d6", // Adds a border on the left
-                      pointerEvents: "none",
-                      // width: "100%",
-                      // height: "100%",
-                      objectFit: "cover", // Ensures the video covers the entire container
-                      // zIndex: -1, // Places the video behind any other content
-                    }}
-                  >
-                    <source src={"/loginVideo.mp4"} type="video/mp4" />
-                    {/* Your browser does not support the video tag. */}
-                  </video>
-                  {/* Additional content can be placed here */}
-                </div>
-              </Grid>
-            )}
+            
           </Grid>
         </Box>
       </Box>
@@ -836,6 +815,7 @@ function Login() {
       {/* Renders a "Change Password" form if the user is logged in */}
       {renderChangePassword(loggedInUser)}
     </Container>
+    </div>
   );
 }
 
