@@ -386,34 +386,22 @@ function LogbookForm({ logData }) {
    * @param {Function} setGridDataTest - The state updater function to update the grid data.
    */
   const onDateTimeChange = async (e, elem, gridDataTest, setGridDataTest) => {
-    console.log("date time picker event - ", e);
-    // console.log("picker - ", e["$d"]);
+    if (!e?.value || !gridDataTest) return;
 
-    // Format the date components
-    let formattedDate = "";
-    if (elem.fieldType === "DateTime") {
-      // Format the components into 'YYYY-MM-DD HH:mm:ss' format
-      // formattedDate = dayjs(new Date(e["$d"])).format("YYYY-MM-DD HH:mm:ss"); // For MUI
-      formattedDate = dayjs(new Date(e.value)).format("YYYY-MM-DD HH:mm:ss"); // For PrimeReact
-      console.log("My Formated Date : ", formattedDate);
+    const dayjsObj = dayjs(e.value); // PrimeReact returns JS Date, so this is safe
+
+    if (!dayjsObj.isValid()) {
+      console.warn("Invalid date selected");
+      return;
     }
 
-    console.log("Hii Date : ", formattedDate);
+    // Format options
+    const displayFormat = "DD-MM-YYYY hh:mm:ss A";
+    const storageFormat = "YYYY-MM-DD HH:mm:ss"; // ✔ good for backend & native JS Date()
 
-    // setGridDataTest((prevArray) => {
-    //   return prevArray.map((item) => ({
-    //     ...item,
-    //     cellData: item.cellData.map((cell) => {
-    //       if (cell.cellId === elem.cellId) {
-    //         return {
-    //           ...cell,
-    //           value: formattedDate,
-    //         };
-    //       }
-    //       return cell;
-    //     }),
-    //   }));
-    // });
+    const formattedDisplay = dayjsObj.format(displayFormat); // optional for UI only
+    const formattedStorage = dayjsObj.format(storageFormat); // ✅ store this
+    // OR use toISOString if full UTC timestamp is needed: dayjsObj.toISOString()
 
     let updatedGridDataTest = gridDataTest.map((item) => ({
       ...item,
@@ -422,7 +410,8 @@ function LogbookForm({ logData }) {
           // console.log("text value : ", e.target.value);
           return {
             ...cell,
-            value: formattedDate,
+            value: formattedStorage, // 👈 change here if you want to store ISO or display
+            displayValue: formattedDisplay, // (optional)
           };
         }
         return cell;
@@ -2017,6 +2006,7 @@ function LogbookForm({ logData }) {
    */
   async function findSQL(sql, elem, gridData) {
     console.log("Sql is : ", sql);
+    // console.log("Expression Test ", eval(sql));
     try {
       while (sql?.includes("{{")) {
         let firstIndex = sql.indexOf("{{") + 2;
@@ -2036,7 +2026,10 @@ function LogbookForm({ logData }) {
           .replace("}}", "");
       }
       console.log("element before final sql : ", elem);
+      console.log(" My eval STR :" + sql);
+      // console.log("my Eval : ", eval(sql));
       console.log(" final sql is:" + sql);
+
       return sql;
     } catch (error) {
       console.error("Error fetching SQL:", error);
@@ -3247,8 +3240,18 @@ function LogbookForm({ logData }) {
                   let sqlRes = await getQueryResult(sql);
                   element.dropDownFields = sqlRes;
                 } else if (element.fieldType === "Number") {
-                  let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
-                  element.value = Object.values(sqlRes)[0];
+                  if (element.depExpressionType === "Expression") {
+                    console.log(
+                      "Expression and result for Number Type : ",
+                      sql,
+                      " ==> Result ==> ",
+                      eval(sql)
+                    );
+                    element.value = eval(sql);
+                  } else {
+                    let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+                    element.value = Object.values(sqlRes)[0];
+                  }
                 } else {
                   let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
                   console.log("New SQL RS : ", sqlRes);
@@ -4395,10 +4398,19 @@ function LogbookForm({ logData }) {
                           element.dropDownFields = sqlRes;
                           console.log("sqlRes test", sqlRes);
                         } else if (element.fieldType === "Number") {
-                          let sqlRes = await getQueryResultForGlobalCellUpdate(
-                            sql
-                          );
-                          element.value = Object.values(sqlRes)[0];
+                          if (element.depExpressionType === "Expression") {
+                            console.log(
+                              "Expression and result for Number Type : ",
+                              sql,
+                              " ==> Result ==> ",
+                              eval(sql)
+                            );
+                            element.value = eval(sql);
+                          } else {
+                            let sqlRes =
+                              await getQueryResultForGlobalCellUpdate(sql);
+                            element.value = Object.values(sqlRes)[0];
+                          }
                           // element.value = "45";
                           // if (sqlRes.length > 0) {
                           //   element.setNumVal(parseFloat(element.value));
