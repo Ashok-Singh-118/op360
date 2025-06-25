@@ -220,8 +220,11 @@ export default function ActivityReviewTable({
     if (activity.logbook === null || activity.logbook === "") return;
     const activeForms = await getAllActiveFormInfo(); //fetches all active forms
     let version = 0;
+    let formId=null
     activeForms.map((obj) => {
-      if (obj.formName.trim().toLowerCase() === activity.logbook.trim().toLowerCase()) version = obj.versionNumber;
+      if (obj.formName.trim().toLowerCase() === activity.logbook.trim().toLowerCase()){ version = obj.versionNumber;
+        formId=obj.formID
+      }
     }); //finds the version of current  logbook form
 
     const logbooktransaction = await getAllTransactions(
@@ -237,7 +240,8 @@ export default function ActivityReviewTable({
     ); //Function to fetch job information based on  job id
 
     const jobInfo = addLocalVariablesForJob(jobdetails, activity, version); //Function to store information of the job in local storage
-
+    jobInfo.formId=formId
+    console.log("Formid:",formId)
     navigate("/workflow/LogbookForm", {
       state: jobInfo,
     });

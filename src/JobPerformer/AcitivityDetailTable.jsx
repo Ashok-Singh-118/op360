@@ -147,11 +147,13 @@ export default function ActivityDetailTable({
   async function handleLinkClick(row) {
     const activeForms = await getAllActiveFormInfo(); //Fetches all active forms
     let version = 0;
+    let formId=null;
     activeForms.map((obj) => {
       if (
         obj.formName.trim().toLowerCase() === row.logbook.trim().toLowerCase()
       )
         version = obj.versionNumber;
+        formId=obj.formID;
     }); //Find the version of the logbook associated with the current activity
     const logbooktransaction = await getAllTransactions(
       row.jobid,
@@ -179,6 +181,7 @@ export default function ActivityDetailTable({
       location: location.pathname,
       groupType: row.performerType,
       approver: row.approver,
+      formId:formId
     };
     navigate("/workflow/LogbookForm", { state: jobInfo }); //navigate to the logbook page
   }
