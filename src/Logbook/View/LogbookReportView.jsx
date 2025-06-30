@@ -90,9 +90,13 @@ const LogbookReportView = () => {
       const versions = allFormInfo
         .filter((item) => item.formName === selectedLogbook) // Find versions for the selected logbook
         .map((item) => item.versionNumber); // Get the version numbers
-      const activeLogbookVersion = allFormInfo.find(
+
+      const activeForm = allFormInfo.find(
         (item) => item.formName === selectedLogbook && item.isActiveForm
-      ).versionNumber; // Find versions for the selected logbook
+      );
+
+      const activeLogbookVersion = activeForm?.versionNumber ?? 0;
+
       setSelectedVersion(activeLogbookVersion);
       setVersions(versions); // Set the versions in state
       // setSelectedVersion(0); // Reset selected version
