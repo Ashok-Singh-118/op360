@@ -215,9 +215,6 @@ export default function MiniDrawer({ children }) {
     setOpenMenu(false); // Closes the menu
   };
 
-  /*
-   * function to set the length of all  reports of the current user
-   */
   
   
   //Function to check whether page access ids given
