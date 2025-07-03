@@ -89,6 +89,7 @@ import VerifiedIcon from "@mui/icons-material/Verified";
 import { fetchAllotedPagesByUserId } from "../CommonAPI";
 import useFilteredData from "./useFilteredData";
 import { Spin } from "antd";
+import RecommendIcon from '@mui/icons-material/Recommend';
 // import IconButton from '@mui/material/IconButton';
 
 export default function AddOrUpdateUser() {
@@ -2442,7 +2443,8 @@ export default function AddOrUpdateUser() {
                         (item) => item.page === option
                       );
                       return (
-                        <div>
+                        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                          <div>
                           <input
                             type="checkbox"
                             checked={userDetails.workflowAllottedPageList.some(
@@ -2452,6 +2454,8 @@ export default function AddOrUpdateUser() {
                             style={{ marginRight: "0.5rem" }}
                           />
                           {item.aliasName}
+                          </div>
+                         {/* <RecommendIcon color="success" fontSize="small"/> */}
                         </div>
                       );
                     }}
