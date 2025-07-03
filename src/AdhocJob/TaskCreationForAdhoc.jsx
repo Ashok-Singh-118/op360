@@ -3103,6 +3103,7 @@ setProcessDbRequest(false);
                                   paddingBottom: "1rem",
                                 }}
                                 value={isExistingPublishedTask}
+                                allowEmpty={false}
                                 onChange={(e) =>{
                                   setIsExistingPublishedTask(e.value);
                                   console.log("Current Selection",e.value);
