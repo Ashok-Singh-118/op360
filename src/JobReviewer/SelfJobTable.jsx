@@ -125,6 +125,9 @@ export default function SelfJobTable({
       row.activityendtime,
       row.reviewstarttime
     );//call function to fetch details of the self  job into local storage
+    lv.formId=row.logbookid;
+    console.log("Logbook row:",row)
+    console.log("Logbook view:",lv)
     navigate("/workflow/LogbookForm",{state:lv});//navigate to logbook
 
     
