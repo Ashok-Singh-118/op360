@@ -316,7 +316,7 @@ export default function SelectAssetModal({
               <PrimeReactDropdown
                 value={selectedAsset}
                 onChange={(e) => handleSelectAssetchange(e)}
-                placeholder="Select Asset"
+                placeholder="Select AssetGroup"
                 filter
                 optionLabel="groupName"
                 // optionValue="groupId"
