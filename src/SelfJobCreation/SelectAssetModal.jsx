@@ -116,7 +116,7 @@ export default function SelectAssetModal({
     // console.log("handleNodeSelection() called ", node);
     // const logbookAssetPropsValues=["aliasName","nodeName"]
     //aliasName is the node.assetName and nodeName is the node.id
-
+    setCurrentLogbookInfo({});//Resetting the current logbook info
     setFirstRender(true);
     const assetId = node.id;
     setSelectedLogbook("");
