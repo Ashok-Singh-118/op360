@@ -28,7 +28,8 @@ import { Toast } from "primereact/toast"; // Toast component for displaying noti
 
 import { useEffect, useRef, useState } from "react"; // React hooks for component lifecycle and state management
 
-import "../Admin/css/Admin.css"; // CSS file for admin-specific styles
+// import "../Admin/css/Admin.css"; 
+import "./Admin.css"// CSS file for admin-specific styles
 
 import AdminButton from "../components/shared/tag/AdminButton"; // Custom admin button component
 
