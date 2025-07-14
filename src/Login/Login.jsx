@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect } from "react";
-import "./LoginPage.css"
+import "./LoginPage.css";
 // Importing React library, along with 'useEffect' hook, which allows performing side effects in the component.
-import LoginIcon from '@mui/icons-material/Login';
+import LoginIcon from "@mui/icons-material/Login";
 import {
   Button,
   Container,
@@ -84,6 +84,8 @@ import { InputText } from "primereact/inputtext"; // Importing 'InputText' from 
 import { Dropdown } from "primereact/dropdown";
 import GreenwaveComponent from "./GreenwaveComponent";
 import MaximizeWindow from "./MaximizeWindow";
+
+import GreenwaveLogoPNG from "../Image/gw-logo.png"
 
 // This component handles user login for the application
 function Login() {
@@ -278,18 +280,18 @@ function Login() {
       fullWidth
       maxWidth="sm"
       PaperProps={{
-        sx: { borderRadius: 3, p: 3 }, // Material UI style if using MUI
+        sx: { borderRadius: 3, p: 1 }, // Material UI style if using MUI
       }}
     >
-      <DialogTitle id="form-dialog-title">Change Password</DialogTitle>
-  
+      <DialogTitle className="py-2">Change Password</DialogTitle>
+
       <DialogContent>
-        <DialogContentText className="mb-6 text-gray-700">
+        <DialogContentText className="mb-3 text-gray-700">
           {loggedInUser?.firstLoginRequired
             ? "This is your first login. Please set a new password."
             : "Your password has expired. Please set a new password."}
         </DialogContentText>
-  
+
         {/* New Password Field */}
         <div className="mb-4">
           <label
@@ -304,9 +306,7 @@ function Login() {
             placeholder="Enter new password"
             required
             className={`w-full p-inputtext-sm ${
-              newPassword &&
-              confirmPassword &&
-              newPassword !== confirmPassword
+              newPassword && confirmPassword && newPassword !== confirmPassword
                 ? "p-invalid"
                 : ""
             }`}
@@ -314,12 +314,12 @@ function Login() {
             value={newPassword}
           />
         </div>
-  
+
         {/* Confirm Password Field */}
-        <div className="mb-4">
+        <div className="mb-1">
           <label
             htmlFor="confirmPassword"
-            className="block text-sm font-medium text-gray-700 mb-1"
+            className="block text-sm font-medium text-gray-700 "
           >
             Confirm Password
           </label>
@@ -329,9 +329,7 @@ function Login() {
             placeholder="Re-enter new password"
             required
             className={`w-full p-inputtext-sm ${
-              newPassword &&
-              confirmPassword &&
-              newPassword !== confirmPassword
+              newPassword && confirmPassword && newPassword !== confirmPassword
                 ? "p-invalid"
                 : ""
             }`}
@@ -340,8 +338,8 @@ function Login() {
           />
         </div>
       </DialogContent>
-  
-      <DialogActions className="px-6 pb-4">
+
+      <DialogActions className="px-4 py-2">
         <Button
           onClick={() => setChangePasswordDialogOpen(false)}
           color="error"
@@ -351,8 +349,8 @@ function Login() {
           Cancel
         </Button>
         <Button
-         variant="contained"
-         size="small"
+          variant="contained"
+          size="small"
           onClick={async () => {
             const updatedLoggedInUser = {
               ...loggedInUser,
@@ -371,8 +369,8 @@ function Login() {
             setNewPassword("");
             setConfirmPassword("");
             handleClick();
-              setSnackbarText("Successfully changed password !");
-              setsnackbarSeverity("success");
+            setSnackbarText("Successfully changed password !");
+            setsnackbarSeverity("success");
           }}
           color="primary"
           disabled={
@@ -384,7 +382,6 @@ function Login() {
       </DialogActions>
     </Dialog>
   );
-  
 
   // const handleTenantCheck = useCallback(
   //   debounce(
@@ -484,337 +481,348 @@ function Login() {
   // The main component that returns a login form layout
   return (
     // A container with a maximum width of "lg" and no padding
-    <div className="background-image">
-    <Container maxWidth="lg" sx={{ padding: "0" }}>
-    <MaximizeWindow/>
-      <Box>
-        {/* A box that centers the login form in the middle of the screen */}
-        <Box
-          sx={{
-            position: "absolute", // Makes the box position absolute to the screen
-            top: "50%", // Moves the box halfway down the screen
-            left: "50%", // Moves the box halfway across the screen
-            transform: "translate(-50%, -50%)", // Centers the box perfectly
-            width: isMobile ? "90%" : "70%", // Sets the width based on whether it's on mobile or not
-            borderRadius: 3,
-          }}
-        >
-          {/* A grid layout to arrange items horizontally */}
-          <Grid
-            container
+    <div className="background-image" style={{
+      //display:isMobile?"none":"block"
+    }}>
+    <div>
+      <img src={GreenwaveLogoPNG} alt="Greenwave Logo" className="gwLogoStyle"/>
+    </div>
+      <Container maxWidth="lg" sx={{ padding: "0" }}>
+        <MaximizeWindow />
+        <Box>
+          {/* A box that centers the login form in the middle of the screen */}
+          <Box
             sx={{
-              background: "none", // Sets the background color to white
-              boxShadow: 0, // Adds a shadow around the grid
+              position: "absolute", // Makes the box position absolute to the screen
+              top: "50%", // Moves the box halfway down the screen
+              left: "50%", // Moves the box halfway across the screen
+              transform: "translate(-50%, -50%)", // Centers the box perfectly
+              width: isMobile ? "90%" : "70%", // Sets the width based on whether it's on mobile or not
+              borderRadius: 3,
+              boxShadow: isMobile ? 2 : ""
             }}
-            spacing={0} // No space between grid items
           >
-            {/* First half of the grid - the login form */}
-            <Grid item xs={12} sm={8}>
-              {/* A card to hold the form */}
-             
-            </Grid>
+            {/* A grid layout to arrange items horizontally */}
+            <Grid
+              container
+              sx={{
+                background: "none", // Sets the background color to white
+                boxShadow: 0, // Adds a shadow around the grid
+              }}
+              spacing={0} // No space between grid items
+            >
+              {/* First half of the grid - the login form */}
+              <Grid item xs={12} sm={8}>
+                {/* A card to hold the form */}
+              </Grid>
 
-            {/* Second half of the grid - an image shown only on non-mobile screens */}
-            
+              {/* Second half of the grid - an image shown only on non-mobile screens */}
+
               <Grid item xs={12} sm={4}>
-              {/* A card to hold the form */}
-              <Card sx={{ boxShadow: 0,padding:2,borderRadius:2}}>
-                {" "}
-                {/* No shadow on this card and padding of 3 */}
-                {/* Another grid inside the card for aligning content */}
-                <Grid container>
-                  {/* The company logo at the top */}
-                  <Grid
-                    // sx={{ mb: 1.5, mt: 1.5,display:"flex",alignItems: 'center',columnGap:"1rem", justifyContent: 'center' }}
-                    item
-                    xs={12}
-                  ></Grid>
+                {/* A card to hold the form */}
+                <Card sx={{ boxShadow: 0, padding: 2, borderRadius: 2 }}>
+                  {" "}
+                  {/* No shadow on this card and padding of 3 */}
+                  {/* Another grid inside the card for aligning content */}
+                  <Grid container>
+                    {/* The company logo at the top */}
+                    <Grid
+                      // sx={{ mb: 1.5, mt: 1.5,display:"flex",alignItems: 'center',columnGap:"1rem", justifyContent: 'center' }}
+                      item
+                      xs={12}
+                    ></Grid>
 
-                  {/* Welcome text */}
-                  <Grid
-                    sx={{ display: "grid", alignItems: "center" }} // Centers the text
-                    item
-                    xs={12}
-                  >
-                    <img
+                    {/* Welcome text */}
+                    <Grid
+                      sx={{ display: "grid", alignItems: "center" }} // Centers the text
+                      item
+                      xs={12}
+                    >
+                      <img
                         style={{ width: "35px", height: "35px" }}
                         src={"/logo.png"} // Source of the company logo
                         alt="Operations360 Logo" // No alternate text
                       />
-                    
-                    <Box
-                      sx={{
-                        textAlign: "left",
-                        display: "flex",
-                        alignItems: "left",
-                        columnGap: "1rem",
-                        marginTop:"0.8rem",
-                        //justifyItems: "center",
-                        //justifyContent: "center",
-                      }}
-                    >
-                      <Typography sx={{ fontSize: "1.3rem",color:"#499CF6" ,fontWeight:'600'}}>
-                       Operations360™
-                      </Typography>
 
-                      
-                    </Box>
-                  </Grid>
-                </Grid>
-                {/* The login form */}
-                <form>
-                  <TextField
-                    fullWidth
-                    label="Email"
-                    variant="outlined"
-                    margin="normal"
-                    size="small"
-                    value={username}
-                    onChange={handleUsernameChange} // Use debounced function on change
-                    InputLabelProps={{ shrink: true }}
-                  />
-                  {/* Combined tenant selection dropdown or text field */}
-                  {tenantDialogOpen ? (
-                    // Display Dropdown when tenantDialogOpen is true
-                    multipleTenants?.length > 1 ? (
-                      <Dropdown
-                        placeholder="Select a Tenant"
-                        defaultValue={null}
-                        value={tenant}
-                        options={[
-                          ...multipleTenants.map((tenant) => ({
-                            label: tenant,
-                            value: tenant,
-                          })),
-                        ]}
-                        onChange={(e) => {
-                          const selectedTenant = e.value;
-                          setTenant(selectedTenant);
-                          setTenantDialogOpen(false); // Close dropdown and switch to Chip
-                          // localStorage.setItem("savedTenant", selectedTenant);
+                      <Box
+                        sx={{
+                          textAlign: "left",
+                          display: "flex",
+                          alignItems: "left",
+                          columnGap: "1rem",
+                          marginTop: "0.8rem",
+                          //justifyItems: "center",
+                          //justifyContent: "center",
                         }}
-                        className="p-mt-2 p-dropdown"
-                        style={{ width: "100%", marginTop: "0.55rem" }}
-                      />
-                    ) : multipleTenants?.length === 1 ? (
-                      <>
-                        <Box
-                          display="flex"
-                          alignItems="center"
-                          justifyContent="flex-star"
-                          marginTop="0.55rem"
+                      >
+                        <Typography
+                          sx={{
+                            fontSize: "1.3rem",
+                            color: "#499CF6",
+                            fontWeight: "600",
+                          }}
                         >
-                          <Typography whiteSpace={"nowrap"}>
-                            Tenant :{" "}
-                          </Typography>
-                          <Chip
-                            label={`${multipleTenants[0]}`}
-                            variant="outlined"
-                            size="small"
-                            sx={{ padding: 0, margin: 0, marginLeft: "10px" }}
-                          />
-                        </Box>
-                      </>
-                    ) : (
-                      ""
-                    )
-                  ) : (
-                    // Display Chip and Save Tenant checkbox when tenantDialogOpen is false
-                    tenant &&
-                    !oneTenantPresent && (
-                      <>
-                        <Box
-                          display="flex"
-                          alignItems="center"
-                          justifyContent="flex-star"
-                          marginTop="0.55rem"
-                          //background="red"
-                        >
-                          <Typography fontSize={".95rem"} whiteSpace={"nowrap"}>
-                            Tenant :{" "}
-                          </Typography>
-                          <Chip
-                            label={tenant}
-                            variant="outlined"
-                            size="small"
-                            sx={{ marginLeft: "10px" }}
-                            onClick={async () => {
-                              await fetchUserWiseTenant();
-                              if (multipleTenants?.length > 0) {
-                                setTenantDialogOpen(true);
-                              }
-                            }}
-                            onDelete={async () => {
-                              localStorage.removeItem("savedTenant");
-                              setTenant(null); // Remove the chip by clearing the tenant state
-                              await fetchUserWiseTenant();
-                              if (multipleTenants?.length > 0) {
-                                setTenantDialogOpen(true);
-                              }
-                            }}
-                            deleteIcon={<CloseIcon />}
-                          />
-                        </Box>
-                        <Tooltip title="Save This Tenant">
-                          <Checkbox
-                            sx={{
-                              "& .MuiSvgIcon-root": { fontSize: 15 },
-                              display: "none",
-                            }}
-                            checked={isChecked}
-                            onChange={(e) => {
-                              const checked = e.target.checked;
-                              setIsChecked(checked); // Update checkbox state
-                              if (checked) {
-                                localStorage.setItem("savedTenant", tenant); // Save tenant if checked
-                              }
-                            }}
-                          />
-                        </Tooltip>
-                      </>
-                    )
-                  )}
-
-                  {/* Input field for entering the password */}
-                  <TextField
-                    fullWidth
-                    label="Password" // The label above the input
-                    type={showPassword ? "text" : "password"} // Toggles between text and password types
-                    variant="outlined"
-                    margin="normal"
-                    size="small"
-                    value={password} // Binds to the password state
-                    onChange={(e) => setPassword(e.target.value)} // Updates password when typing
-                    InputLabelProps={{ shrink: true }} // Forces the label to stay above
-                    InputProps={{
-                      endAdornment: (
-                        <InputAdornment position="end">
-                          <IconButton
-                            size="small"
-                            aria-label="toggle password visibility"
-                            style={{
-                              padding: 2, // Reduce padding to make the button more compact
-                              fontSize: "0.8rem", // Adjust icon size
-                            }}
-                            onMouseDown={() => setShowPassword(true)} // Show password when holding
-                            onMouseUp={() => setShowPassword(false)} // Hide password when released
-                            onMouseLeave={() => setShowPassword(false)} // Hide password if the mouse leaves the button
-                            onTouchStart={() => setShowPassword(true)} // Show password when touched (Mobile)
-                            onTouchEnd={() => setShowPassword(false)} // Hide password when touch ends (Mobile)
+                          Operations360™
+                        </Typography>
+                      </Box>
+                    </Grid>
+                  </Grid>
+                  {/* The login form */}
+                  <form>
+                    <TextField
+                      fullWidth
+                      label="Email"
+                      variant="outlined"
+                      margin="normal"
+                      size="small"
+                      value={username}
+                      onChange={handleUsernameChange} // Use debounced function on change
+                      InputLabelProps={{ shrink: true }}
+                    />
+                    {/* Combined tenant selection dropdown or text field */}
+                    {tenantDialogOpen ? (
+                      // Display Dropdown when tenantDialogOpen is true
+                      multipleTenants?.length > 1 ? (
+                        <Dropdown
+                          placeholder="Select a Tenant"
+                          defaultValue={null}
+                          value={tenant}
+                          options={[
+                            ...multipleTenants.map((tenant) => ({
+                              label: tenant,
+                              value: tenant,
+                            })),
+                          ]}
+                          onChange={(e) => {
+                            const selectedTenant = e.value;
+                            setTenant(selectedTenant);
+                            setTenantDialogOpen(false); // Close dropdown and switch to Chip
+                            // localStorage.setItem("savedTenant", selectedTenant);
+                          }}
+                          className="p-mt-2 p-dropdown"
+                          style={{ width: "100%", marginTop: "0.55rem" }}
+                        />
+                      ) : multipleTenants?.length === 1 ? (
+                        <>
+                          <Box
+                            display="flex"
+                            alignItems="center"
+                            justifyContent="flex-star"
+                            marginTop="0.55rem"
                           >
-                            {showPassword ? (
-                              <Visibility fontSize="small" />
-                            ) : (
-                              <VisibilityOff fontSize="small" />
-                            )}
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        // When "Enter" is pressed, it triggers login
-                        handleLogin(username, password, tenant);
-                      }
-                    }}
-                  />
-
-                  {/* The login button */}
-                  <Button
-                    variant="contained" // The button is solid
-                     // Makes the button take full width
-                    size="small" // Medium size button
-                    disabled={loading} // Disables the button if loading is true
-                    sx={{
-                      mb: 3,
-                      mt: 2, // Adds margins around the button
-                          padding: "0.4rem 1.7rem",
-    borderRadius: "2rem",
-    boxShadow: "none"
-                      // cursor: loading ? "none" : "pointer", // Sets cursor to 'none' when loading is true, otherwise 'pointer'
-                    }}
-                    onClick={async () => {
-                      if (username && (!tenant || tenant == null)) {
-                        handleClick();
-                        setSnackbarText("Select a Tenant");
-                        setsnackbarSeverity("error");
-                        // Call fetchUserWiseTenant if username is filled
-                        fetchUserWiseTenant();
-                      }
-                      // const userTenant = await userWiseTenant(username);
-                      if (multipleTenants?.length === 1) {
-                        if (tenant && tenant !== null) {
-                          setTenant(tenant);
-                          handleLogin(
-                            username,
-                            password,
-                            tenant
-                            // urlParams.get("tenant")
-                          ); // Triggers the login function
-                        }
-                      } else {
-                        if (tenant && tenant !== null) {
-                          setTenant(tenant);
-                          handleLogin(
-                            username,
-                            password,
-                            tenant
-                            // urlParams.get("tenant")
-                          ); // Triggers the login function
-                        }
-                      }
-                    }}
-                    //autoFocus
-                    endIcon={<LoginIcon/>}
-                  >
-                    Log In
-                    {/* Button text */}
-                    {/* A loading spinner inside the button when loading is true */}
-                    {loading && (
-                      <i className="pi pi-spin pi-spinner-dotted"></i>
+                            <Typography whiteSpace={"nowrap"}>
+                              Tenant :{" "}
+                            </Typography>
+                            <Chip
+                              label={`${multipleTenants[0]}`}
+                              variant="outlined"
+                              size="small"
+                              sx={{ padding: 0, margin: 0, marginLeft: "10px" }}
+                            />
+                          </Box>
+                        </>
+                      ) : (
+                        ""
+                      )
+                    ) : (
+                      // Display Chip and Save Tenant checkbox when tenantDialogOpen is false
+                      tenant &&
+                      !oneTenantPresent && (
+                        <>
+                          <Box
+                            display="flex"
+                            alignItems="center"
+                            justifyContent="flex-star"
+                            marginTop="0.55rem"
+                            //background="red"
+                          >
+                            <Typography
+                              fontSize={".95rem"}
+                              whiteSpace={"nowrap"}
+                            >
+                              Tenant :{" "}
+                            </Typography>
+                            <Chip
+                              label={tenant}
+                              variant="outlined"
+                              size="small"
+                              sx={{ marginLeft: "10px" }}
+                              onClick={async () => {
+                                await fetchUserWiseTenant();
+                                if (multipleTenants?.length > 0) {
+                                  setTenantDialogOpen(true);
+                                }
+                              }}
+                              onDelete={async () => {
+                                localStorage.removeItem("savedTenant");
+                                setTenant(null); // Remove the chip by clearing the tenant state
+                                await fetchUserWiseTenant();
+                                if (multipleTenants?.length > 0) {
+                                  setTenantDialogOpen(true);
+                                }
+                              }}
+                              deleteIcon={<CloseIcon />}
+                            />
+                          </Box>
+                          <Tooltip title="Save This Tenant">
+                            <Checkbox
+                              sx={{
+                                "& .MuiSvgIcon-root": { fontSize: 15 },
+                                display: "none",
+                              }}
+                              checked={isChecked}
+                              onChange={(e) => {
+                                const checked = e.target.checked;
+                                setIsChecked(checked); // Update checkbox state
+                                if (checked) {
+                                  localStorage.setItem("savedTenant", tenant); // Save tenant if checked
+                                }
+                              }}
+                            />
+                          </Tooltip>
+                        </>
+                      )
                     )}
-                  </Button>
-                </form>
-                {/* Social icon to visit the company's website */}
-                <Box
-                  sx={{
-                    textAlign: "left",
-                    display: "flex",
-                    alignItems: "center",
-                    columnGap: "1rem",
-                    justifyItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <GreenwaveComponent />
-                </Box>
-              </Card>
+
+                    {/* Input field for entering the password */}
+                    <TextField
+                      fullWidth
+                      label="Password" // The label above the input
+                      type={showPassword ? "text" : "password"} // Toggles between text and password types
+                      variant="outlined"
+                      margin="normal"
+                      size="small"
+                      value={password} // Binds to the password state
+                      onChange={(e) => setPassword(e.target.value)} // Updates password when typing
+                      InputLabelProps={{ shrink: true }} // Forces the label to stay above
+                      InputProps={{
+                        endAdornment: (
+                          <InputAdornment position="end">
+                            <IconButton
+                              size="small"
+                              aria-label="toggle password visibility"
+                              style={{
+                                padding: 2, // Reduce padding to make the button more compact
+                                fontSize: "0.8rem", // Adjust icon size
+                              }}
+                              onMouseDown={() => setShowPassword(true)} // Show password when holding
+                              onMouseUp={() => setShowPassword(false)} // Hide password when released
+                              onMouseLeave={() => setShowPassword(false)} // Hide password if the mouse leaves the button
+                              onTouchStart={() => setShowPassword(true)} // Show password when touched (Mobile)
+                              onTouchEnd={() => setShowPassword(false)} // Hide password when touch ends (Mobile)
+                            >
+                              {showPassword ? (
+                                <Visibility fontSize="small" />
+                              ) : (
+                                <VisibilityOff fontSize="small" />
+                              )}
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          // When "Enter" is pressed, it triggers login
+                          handleLogin(username, password, tenant);
+                        }
+                      }}
+                    />
+
+                    {/* The login button */}
+                    <Button
+                      variant="contained" // The button is solid
+                      // Makes the button take full width
+                      size="small" // Medium size button
+                      disabled={loading} // Disables the button if loading is true
+                      sx={{
+                        mb: 3,
+                        mt: 2, // Adds margins around the button
+                        padding: "0.4rem 1.7rem",
+                        borderRadius: "2rem",
+                        boxShadow: "none",
+                        // cursor: loading ? "none" : "pointer", // Sets cursor to 'none' when loading is true, otherwise 'pointer'
+                      }}
+                      onClick={async () => {
+                        if (username && (!tenant || tenant == null)) {
+                          handleClick();
+                          setSnackbarText("Select a Tenant");
+                          setsnackbarSeverity("error");
+                          // Call fetchUserWiseTenant if username is filled
+                          fetchUserWiseTenant();
+                        }
+                        // const userTenant = await userWiseTenant(username);
+                        if (multipleTenants?.length === 1) {
+                          if (tenant && tenant !== null) {
+                            setTenant(tenant);
+                            handleLogin(
+                              username,
+                              password,
+                              tenant
+                              // urlParams.get("tenant")
+                            ); // Triggers the login function
+                          }
+                        } else {
+                          if (tenant && tenant !== null) {
+                            setTenant(tenant);
+                            handleLogin(
+                              username,
+                              password,
+                              tenant
+                              // urlParams.get("tenant")
+                            ); // Triggers the login function
+                          }
+                        }
+                      }}
+                      //autoFocus
+                      endIcon={<LoginIcon />}
+                    >
+                      Log In
+                      {/* Button text */}
+                      {/* A loading spinner inside the button when loading is true */}
+                      {loading && (
+                        <i className="pi pi-spin pi-spinner-dotted"></i>
+                      )}
+                    </Button>
+                  </form>
+                  {/* Social icon to visit the company's website */}
+                  <Box
+                    sx={{
+                      textAlign: "left",
+                      display: "flex",
+                      alignItems: "center",
+                      columnGap: "1rem",
+                      justifyItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <GreenwaveComponent />
+                  </Box>
+                </Card>
+              </Grid>
             </Grid>
-            
-          </Grid>
+          </Box>
         </Box>
-      </Box>
-      {/* A pop-up message (Snackbar) that shows up when something happens */}
-      <Snackbar
-        open={open} // Opens the Snackbar when 'open' is true
-        autoHideDuration={3000} // Automatically hides after 3 seconds
-        onClose={handleClose} // Function to close the Snackbar
-        TransitionComponent={Slide} // Animation when it shows up
-        anchorOrigin={{ vertical: "top", horizontal: "right" }} // Position of the Snackbar
-      >
-        <Alert
-          onClose={handleClose} // Function to close the alert
-          severity={snackbarSeverity} // The type of alert (success, error, etc.)
-          variant="filled" // Makes the alert a filled color
-          sx={{ width: "100%" }} // Takes full width of the Snackbar
+        {/* A pop-up message (Snackbar) that shows up when something happens */}
+        <Snackbar
+          open={open} // Opens the Snackbar when 'open' is true
+          autoHideDuration={3000} // Automatically hides after 3 seconds
+          onClose={handleClose} // Function to close the Snackbar
+          TransitionComponent={Slide} // Animation when it shows up
+          anchorOrigin={{ vertical: "top", horizontal: "right" }} // Position of the Snackbar
         >
-          {snackbarText} {/* The message inside the alert */}
-        </Alert>
-      </Snackbar>
-      {/* Logs the logged-in user to the console */}
-      {/* Renders a "Change Password" form if the user is logged in */}
-      {renderChangePassword(loggedInUser)}
-    </Container>
+          <Alert
+            onClose={handleClose} // Function to close the alert
+            severity={snackbarSeverity} // The type of alert (success, error, etc.)
+            variant="filled" // Makes the alert a filled color
+            sx={{ width: "100%" }} // Takes full width of the Snackbar
+          >
+            {snackbarText} {/* The message inside the alert */}
+          </Alert>
+        </Snackbar>
+        {/* Logs the logged-in user to the console */}
+        {/* Renders a "Change Password" form if the user is logged in */}
+        {renderChangePassword(loggedInUser)}
+      </Container>
     </div>
   );
 }

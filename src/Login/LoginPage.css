@@ -7,4 +7,17 @@
   background: url('../../public/LoginPage.svg') no-repeat center center;
   background-size: cover;
   z-index: -1; /* So content goes above */
+  
+}
+.gwLogoStyle{
+  width: 60px;
+  height: 60px;
+  position: absolute;
+  right: 1rem;
+  top: 0.5rem;
+}
+@media (max-width: 768px) {
+  .background-image {
+    background: rgb(248, 247, 247);  
+  }
 }
