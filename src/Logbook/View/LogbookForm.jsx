@@ -2036,6 +2036,21 @@ function LogbookForm({ logData }) {
       return "";
     }
   }
+  function base64ToHex(base64) {
+    const raw = atob(base64); // decode base64 to binary string
+
+    let result = "0x"; // SQL Server hex prefix
+
+    for (let i = 0; i < raw.length; i++) {
+      let hex = raw.charCodeAt(i).toString(16);
+
+      if (hex.length === 1) hex = "0" + hex;
+
+      result += hex;
+    }
+
+    return result.toUpperCase(); // optional: SQL is case-insensitive
+  }
 
   /**
    * Finds and returns the value of a cell identified by `cellId` within the provided `gridData`.
@@ -2063,6 +2078,19 @@ function LogbookForm({ logData }) {
           console.log("col num : ", rowData.cellData[colNum]);
           const val = rowData?.cellData[colNum].value;
           console.log("final va : ", val);
+          console.log("final value for file : ", rowData?.cellData[colNum]);
+
+          if (rowData?.cellData[colNum].fieldType === "File") {
+            // console.log(
+
+            //   "File Content  => ",
+
+            //   rowData?.cellData[colNum].fileContent
+
+            // );
+
+            return base64ToHex(rowData?.cellData[colNum].fileContent);
+          }
           if (rowData?.cellData[colNum].fieldType === "Number") {
             // console.log("Number => ", Number(val));
             return Number(val);
