@@ -2036,20 +2036,49 @@ function LogbookForm({ logData }) {
       return "";
     }
   }
-  function base64ToHex(base64) {
-    const raw = atob(base64); // decode base64 to binary string
-
-    let result = "0x"; // SQL Server hex prefix
-
-    for (let i = 0; i < raw.length; i++) {
-      let hex = raw.charCodeAt(i).toString(16);
-
-      if (hex.length === 1) hex = "0" + hex;
-
-      result += hex;
+  function toHexForSQLServer(input) {
+    // If input is an array (byte array)
+    if (Array.isArray(input)) {
+      return (
+        "0x" +
+        input
+          .map((byte) => {
+            let hex = byte.toString(16);
+            return hex.length === 1 ? "0" + hex : hex;
+          })
+          .join("")
+          .toUpperCase()
+      );
     }
 
-    return result.toUpperCase(); // optional: SQL is case-insensitive
+    // If input is a string, assume it's Base64
+    if (typeof input === "string") {
+      // Convert URL-safe Base64 to standard
+      let base64 = input.replace(/-/g, "+").replace(/_/g, "/");
+      // Add padding if necessary
+      while (base64.length % 4 !== 0) {
+        base64 += "=";
+      }
+
+      try {
+        const raw = atob(base64); // base64 → binary string
+        let result = "0x";
+
+        for (let i = 0; i < raw.length; i++) {
+          let hex = raw.charCodeAt(i).toString(16);
+          if (hex.length === 1) hex = "0" + hex;
+          result += hex;
+        }
+
+        return result.toUpperCase();
+      } catch (e) {
+        console.error("Invalid Base64 string:", e);
+        return null;
+      }
+    }
+
+    console.error("Unsupported input type:", typeof input, input);
+    return null;
   }
 
   /**
@@ -2081,15 +2110,13 @@ function LogbookForm({ logData }) {
           console.log("final value for file : ", rowData?.cellData[colNum]);
 
           if (rowData?.cellData[colNum].fieldType === "File") {
-            // console.log(
+            console.log(
+              "File Content  => ",
 
-            //   "File Content  => ",
+              rowData?.cellData[colNum].fileContent
+            );
 
-            //   rowData?.cellData[colNum].fileContent
-
-            // );
-
-            return base64ToHex(rowData?.cellData[colNum].fileContent);
+            return toHexForSQLServer(rowData?.cellData[colNum].fileContent);
           }
           if (rowData?.cellData[colNum].fieldType === "Number") {
             // console.log("Number => ", Number(val));
@@ -2491,7 +2518,10 @@ function LogbookForm({ logData }) {
 
     // Iterate through the data object to get the Blob_File values
     for (const key in newTransacData) {
-      if (newTransacData[key].value === "Blob_File") {
+      if (
+        newTransacData[key].value === "Blob_File" &&
+        newTransacData[key].fieldType === "file"
+      ) {
         // Initialize the object with the cellId and value
         const cellInfo = {
           cellId: key,
@@ -2706,7 +2736,10 @@ function LogbookForm({ logData }) {
 
       // Iterate through the data object to get the Blob_File values
       for (const key in newTransacData) {
-        if (newTransacData[key].value === "Blob_File") {
+        if (
+          newTransacData[key].value === "Blob_File" &&
+          newTransacData[key].fieldType === "File"
+        ) {
           // Initialize the object with the cellId and value
           const cellInfo = {
             cellId: key,
@@ -2759,7 +2792,6 @@ function LogbookForm({ logData }) {
           executableSQL
         );
         console.log("saveSQLResult", saveSQLResult);
-
         if (jobId.substring(0, 2) === "AJ") {
           //if block, for the Auto JOB
           const autoJob = {
