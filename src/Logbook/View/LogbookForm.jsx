@@ -2778,11 +2778,7 @@ function LogbookForm({ logData }) {
       const mongoApiStatus = await SaveTransactionToMongo(obj);
       const status1 = await handleSaveTransactionAttachment(blobFileList);
       console.log(status);
-      if (
-        status === 200 &&
-        status1 === 200
-        // && mongoApiStatus === 200
-      ) {
+      if (status === 200 && status1 === 200 && mongoApiStatus === 200) {
         const formInfo = await getFormInfoByFormName(formName);
         console.log("formInfo", formInfo);
         const activeForm = formInfo.filter(
