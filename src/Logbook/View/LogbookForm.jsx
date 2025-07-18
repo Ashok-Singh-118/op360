@@ -2518,10 +2518,7 @@ function LogbookForm({ logData }) {
 
     // Iterate through the data object to get the Blob_File values
     for (const key in newTransacData) {
-      if (
-        newTransacData[key].value === "Blob_File" &&
-        newTransacData[key].fieldType === "file"
-      ) {
+      if (newTransacData[key].value === "Blob_File") {
         // Initialize the object with the cellId and value
         const cellInfo = {
           cellId: key,
@@ -2539,7 +2536,10 @@ function LogbookForm({ logData }) {
             if (cell.cellId === key) {
               // Add aliasId to the object if cellId matches
               cellInfo.aliasId = cell.aliasId;
-              cellInfo.fileContent = cell.fileContent;
+              // cellInfo.fileContent = cell.fileContent;
+              cellInfo.fileContent = Array.isArray(cell.fileContent)
+                ? cell.fileContent
+                : null;
               cellInfo.fileName = cell.imagePath;
               break; // Exit the loop once the aliasId is found
             }
@@ -2630,6 +2630,7 @@ function LogbookForm({ logData }) {
     newTransacData,
     navigate
   ) => {
+    setLoading(true);
     let newErrors = {};
 
     // Check for required fields (including file uploads)
@@ -2659,6 +2660,7 @@ function LogbookForm({ logData }) {
 
     // If errors exist, set the error state to highlight the fields
     if (Object.keys(newErrors).length > 0) {
+      setLoading(false);
       console.log("New Error : ", newErrors);
       setErrors(newErrors); // Update errors state to trigger re-render
       setRemarkDiag(false);
@@ -2736,10 +2738,7 @@ function LogbookForm({ logData }) {
 
       // Iterate through the data object to get the Blob_File values
       for (const key in newTransacData) {
-        if (
-          newTransacData[key].value === "Blob_File" &&
-          newTransacData[key].fieldType === "File"
-        ) {
+        if (newTransacData[key].value === "Blob_File") {
           // Initialize the object with the cellId and value
           const cellInfo = {
             cellId: key,
@@ -2757,7 +2756,11 @@ function LogbookForm({ logData }) {
               if (cell.cellId === key) {
                 // Add aliasId to the object if cellId matches
                 cellInfo.aliasId = cell.aliasId;
-                cellInfo.fileContent = cell.fileContent;
+                // cellInfo.fileContent = cell.fileContent;
+                cellInfo.fileContent = Array.isArray(cell.fileContent)
+                  ? cell.fileContent
+                  : null;
+
                 cellInfo.fileName = cell.imagePath;
                 break; // Exit the loop once the aliasId is found
               }
@@ -2775,7 +2778,11 @@ function LogbookForm({ logData }) {
       const mongoApiStatus = await SaveTransactionToMongo(obj);
       const status1 = await handleSaveTransactionAttachment(blobFileList);
       console.log(status);
-      if (status === 200 && status1 === 200 && mongoApiStatus === 200) {
+      if (
+        status === 200 &&
+        status1 === 200
+        // && mongoApiStatus === 200
+      ) {
         const formInfo = await getFormInfoByFormName(formName);
         console.log("formInfo", formInfo);
         const activeForm = formInfo.filter(
@@ -2792,6 +2799,7 @@ function LogbookForm({ logData }) {
           executableSQL
         );
         console.log("saveSQLResult", saveSQLResult);
+        console.log("first job : ", jobId.substring(0, 2) === "AJ");
         if (jobId.substring(0, 2) === "AJ") {
           //if block, for the Auto JOB
           const autoJob = {
@@ -2838,11 +2846,13 @@ function LogbookForm({ logData }) {
         sessionStorage.setItem("saveClose", "true");
         navigate(-1); //navigate to the previous page
       } else {
+        setLoading(false);
         setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
         setSnackbarText("Databse Error"); // Set success message for snackbar
         setSnackbarOpen(true);
         return;
       }
+      setLoading(false);
     }
   };
 
