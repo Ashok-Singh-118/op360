@@ -365,6 +365,20 @@ export default function ActivityReviewTable({
           [approver]
         ); //function called to send mail to reviewer
     }
+    if(approveOrRejectValue==='Rejected'){
+      let notDisabledApprovedReject = JSON.parse(
+      localStorage.getItem("notDisabledApprovedReject")
+    );
+    //jobId: row.jobID, activityId: activity.activityId
+      notDisabledApprovedReject=notDisabledApprovedReject.filter((obj)=>obj.jobId!==job.jobID&& obj.activityId!==activity.activityId)
+    console.log("Not disabled approved reject:",notDisabledApprovedReject)
+    // Update localStorage with the modified object
+    localStorage.setItem(
+      "notDisabledApprovedReject",
+      JSON.stringify(notDisabledApprovedReject)
+    );
+    
+    }
     if(response?.status===200){
       setOpenSnackbar(true)
       setSnackContent({dialog:approveOrRejectValue==='Aborted'?"Aborted Successfully":"Update Successful",severity:'success'})
