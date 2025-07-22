@@ -37,16 +37,16 @@ export default function LogbookReportViewComponent({
   assetName, // This is the name of the asset.
   handleExportPDF, // This is a function to export the report as a PDF.
 }) {
-  // Console logs to see what's happening with our data.
-  console.log("gridData ::--> ", gridData);
-  console.log("gridData.transactionId ::--> ", gridData.transactionId);
-  console.log("formatId ::--> ", formatId);
-  console.log("documentId ::--> ", documentId);
-  console.log("isLoading ::--> ", isLoading);
-  console.log("tenentUserData ::--> ", tenentUserData);
-  console.log("taskName ::--> ", taskName);
-  console.log("activityName ::--> ", activityName);
-  console.log("assetName ::--> ", assetName);
+  // // Console logs to see what's happening with our data.
+  // console.log("gridData ::--> ", gridData);
+  // console.log("gridData.transactionId ::--> ", gridData.transactionId);
+  // console.log("formatId ::--> ", formatId);
+  // console.log("documentId ::--> ", documentId);
+  // console.log("isLoading ::--> ", isLoading);
+  // console.log("tenentUserData ::--> ", tenentUserData);
+  // console.log("taskName ::--> ", taskName);
+  // console.log("activityName ::--> ", activityName);
+  // console.log("assetName ::--> ", assetName);
 
   // State variables to hold our data and loading status.
   const [colTot, setColTot] = useState(); // This will hold the total number of columns.
@@ -58,7 +58,7 @@ export default function LogbookReportViewComponent({
   const [snackbarSeverity, setsnackbarSeverity] = useState(""); // Severity level of snackbar messages
   const [attachmentData, setAttachmentData] = useState(null);
 
-  console.log("tenentUserData : ", tenentUserData);
+  // console.log("tenentUserData : ", tenentUserData);
 
   useEffect(() => {
     // This runs when the component mounts and when gridData changes.
@@ -78,7 +78,7 @@ export default function LogbookReportViewComponent({
         setErrorOpen(true); // Show Snackbar
         return;
       } else {
-        console.log("data ::--> ", data); // Log the data we received.
+        // console.log("data ::--> ", data); // Log the data we received.
         setCellData(data); // Save the data we got into state.
         // Calculate the total number of columns from the data.
         setColTot(() =>
@@ -142,12 +142,15 @@ export default function LogbookReportViewComponent({
         />
       );
     } else if (elem.fieldType === "File" && elem.editable === false) {
+      const file = attachmentData.find((file) => file.cellId === elem.cellId);
       return (
         <>
-          <FileDownloadComponent
-            byteArray={elem?.fileContent}
-            fileNamePath={elem?.imagePath}
-          />
+          {file?.fileContent && (
+            <FileDownloadComponent
+              byteArray={file?.fileContent}
+              fileNamePath={file?.fileName}
+            />
+          )}
         </>
       );
     } else if (elem.fieldType === "File" && elem.editable === true) {
@@ -240,7 +243,6 @@ export default function LogbookReportViewComponent({
                 <Grid item xs={3}>
                   <Typography>
                     <span style={{ fontWeight: "600" }}>Timestamp:</span>
-                    {console.log("My Date : ", gridData?.transactionTimestamp)}
                     {gridData?.transactionTimestamp
                       ? formatDatetime(gridData.transactionTimestamp) // Format the timestamp.
                       : ""}
