@@ -2,12 +2,13 @@ import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 
 const FileDownloadComponent = ({ byteArray, fileNamePath }) => {
+  console.log("My binary Array for download: ", byteArray);
   // console.log("My byte Array for download: ", byteArray);
   const [file, setFile] = useState(null);
   // console.log("My file ByteArr : ", byteArray);
 
   useEffect(() => {
-    if (byteArray) {
+    if (byteArray && byteArray !== "Query returned no results") {
       let uint8Array;
 
       if (typeof byteArray === "string") {
@@ -22,6 +23,7 @@ const FileDownloadComponent = ({ byteArray, fileNamePath }) => {
         uint8Array = new Uint8Array(byteArray);
       } else {
         console.error("Invalid file content format.");
+        setFile(null);
         return;
       }
 
@@ -92,6 +94,7 @@ const FileDownloadComponent = ({ byteArray, fileNamePath }) => {
   }, [byteArray]);
 
   const handleDownload = () => {
+    console.log("My File In component : ", file);
     if (file) {
       // console.log("File for download:", file); // Debugging to check the file object
 

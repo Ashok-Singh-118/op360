@@ -2299,7 +2299,7 @@ function LogbookForm({ logData }) {
     }
 
     console.log("My rows : ", rows);
-
+    console.log("My tracnsaction rows : ", newCellObj);
     setCellChanges(rows);
     setNewTransacData(newCellObj);
 
@@ -2459,6 +2459,125 @@ function LogbookForm({ logData }) {
    * @param {String} userId - The user identifier.
    * @param {Object} newTransacData - The transaction data object containing cell values and remarks.
    */
+
+  // function normalizeToByteArray(input) {
+  //   if (Array.isArray(input)) {
+  //     // Already a byte array, return as-is
+  //     return input;
+  //   }
+
+  //   if (typeof input === "string") {
+  //     // Normalize base64 (URL-safe → standard)
+  //     let base64 = input.replace(/-/g, "+").replace(/_/g, "/");
+  //     while (base64.length % 4 !== 0) base64 += "=";
+
+  //     try {
+  //       const binary = atob(base64); // Decode base64 to binary string
+  //       const byteArray = [];
+
+  //       for (let i = 0; i < binary.length; i++) {
+  //         byteArray.push(binary.charCodeAt(i)); // Convert each char to byte
+  //       }
+
+  //       return byteArray;
+  //     } catch (e) {
+  //       console.error("Invalid base64 input:", e);
+  //       return null;
+  //     }
+  //   }
+
+  //   console.error("Unsupported input type:", typeof input, input);
+  //   return null;
+  // }
+  function detectFileType(byteArray) {
+    if (!byteArray || byteArray.length < 4) return "bin";
+
+    const hex = byteArray
+      .slice(0, 8)
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+
+    if (hex.startsWith("89504e47")) return "png";
+    if (hex.startsWith("ffd8ffe0") || hex.startsWith("ffd8ffe1")) return "jpeg";
+    if (hex.startsWith("25504446")) return "pdf";
+    if (hex.startsWith("504b0304")) {
+      // Could be zip, docx, xlsx, pptx (all are ZIP containers)
+      return "zip-based";
+    }
+    if (hex.startsWith("52617221")) return "rar";
+    if (hex.startsWith("d0cf11e0")) return "doc"; // Old Office (DOC, XLS, PPT)
+    if (hex.startsWith("efbbbf") || hex.startsWith("0efbbbf")) return "txt"; // UTF-8 w/ BOM
+
+    return "bin"; // fallback
+  }
+
+  function normalizeToByteArray(input, fileName = "") {
+    let fileExtension = "";
+
+    // Remove data URI prefix if present
+    if (typeof input === "string" && input.startsWith("data:")) {
+      const mimeMatch = input.match(/^data:([\w\/\-\.]+);base64,/);
+      if (mimeMatch) {
+        const mimeType = mimeMatch[1];
+        fileExtension = mimeType.split("/")[1]; // e.g., "png"
+      }
+      input = input.replace(/^data:[^,]+,/, ""); // remove data prefix
+    }
+
+    // Base64 normalization
+    if (typeof input === "string") {
+      let base64 = input.replace(/-/g, "+").replace(/_/g, "/");
+      while (base64.length % 4 !== 0) base64 += "=";
+
+      try {
+        const binary = atob(base64);
+        const byteArray = [];
+
+        for (let i = 0; i < binary.length; i++) {
+          byteArray.push(binary.charCodeAt(i));
+        }
+
+        // If no extension yet, try to detect from byteArray
+        if (!fileExtension) {
+          const detected = detectFileType(byteArray);
+
+          if (detected === "zip-based") {
+            // Try inferring Office files based on content types (optional, can inspect full zip content)
+            if (
+              binary.includes("[Content_Types].xml") &&
+              binary.includes("word/")
+            ) {
+              fileExtension = "docx";
+            } else if (binary.includes("xl/")) {
+              fileExtension = "xlsx";
+            } else if (binary.includes("ppt/")) {
+              fileExtension = "pptx";
+            } else {
+              fileExtension = "zip";
+            }
+          } else {
+            fileExtension = detected;
+          }
+        }
+
+        return { byteArray, fileExtension };
+      } catch (e) {
+        console.error("Invalid base64 input:", e);
+        return { byteArray: null, fileExtension: "" };
+      }
+    }
+
+    if (Array.isArray(input)) {
+      if (!fileExtension) {
+        fileExtension = detectFileType(input);
+      }
+      return { byteArray: input, fileExtension };
+    }
+
+    console.error("Unsupported input type:", typeof input, input);
+    return { byteArray: null, fileExtension: "" };
+  }
+
   const handleSaveAsDraft = async (
     e,
     cellChanges,
@@ -2470,6 +2589,7 @@ function LogbookForm({ logData }) {
     userId,
     newTransacData
   ) => {
+    setLoading(true);
     // console.log(cellChanges);
     //generate random transaction
     const tId = `T${new Date()
@@ -2531,17 +2651,23 @@ function LogbookForm({ logData }) {
         };
 
         // Find the aliasId from the sheetDetails array
+        console.log("Grid Data Test : ", gridDataTest);
         for (const sheet of gridDataTest) {
           for (const cell of sheet.cellData) {
             if (cell.cellId === key) {
-              // Add aliasId to the object if cellId matches
+              console.log("My Cell for file");
               cellInfo.aliasId = cell.aliasId;
-              // cellInfo.fileContent = cell.fileContent;
-              cellInfo.fileContent = Array.isArray(cell.fileContent)
-                ? cell.fileContent
-                : null;
-              cellInfo.fileName = cell.imagePath;
-              break; // Exit the loop once the aliasId is found
+
+              const { byteArray, fileExtension } = normalizeToByteArray(
+                cell.fileContent,
+                cell.imagePath
+              );
+
+              cellInfo.fileContent = byteArray;
+              cellInfo.fileExtension = fileExtension;
+              cellInfo.fileName = cell.imagePath || `file.${fileExtension}`;
+
+              break;
             }
           }
         }
@@ -2551,7 +2677,7 @@ function LogbookForm({ logData }) {
       }
     }
 
-    console.log("My Blob List : ", blobFileList);
+    console.log("My Blob List for draft : ", blobFileList);
 
     const obj = {
       transactionId: tId,
@@ -2575,6 +2701,7 @@ function LogbookForm({ logData }) {
       setSnackbarText("Transaction Saved"); // Set success message for snackbar
       setSnackbarOpen(true);
     } else {
+      setLoading(false);
       setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
       setSnackbarText("Database Error"); // Set success message for snackbar
       setSnackbarOpen(true);
@@ -2582,6 +2709,7 @@ function LogbookForm({ logData }) {
     console.log(status);
     console.log(status1);
     setRemarkDiag(false);
+    setLoading(false);
   };
 
   function checkRequiredFields(gridData) {
@@ -2754,15 +2882,19 @@ function LogbookForm({ logData }) {
           for (const sheet of gridDataTest) {
             for (const cell of sheet.cellData) {
               if (cell.cellId === key) {
-                // Add aliasId to the object if cellId matches
+                console.log("My Cell for file");
                 cellInfo.aliasId = cell.aliasId;
-                // cellInfo.fileContent = cell.fileContent;
-                cellInfo.fileContent = Array.isArray(cell.fileContent)
-                  ? cell.fileContent
-                  : null;
 
-                cellInfo.fileName = cell.imagePath;
-                break; // Exit the loop once the aliasId is found
+                const { byteArray, fileExtension } = normalizeToByteArray(
+                  cell.fileContent,
+                  cell.imagePath
+                );
+
+                cellInfo.fileContent = byteArray;
+                cellInfo.fileExtension = fileExtension;
+                cellInfo.fileName = cell.imagePath || `file.${fileExtension}`;
+
+                break;
               }
             }
           }
@@ -2772,7 +2904,7 @@ function LogbookForm({ logData }) {
         }
       }
 
-      console.log("My Blob List : ", blobFileList);
+      console.log("My Blob List for close : ", blobFileList);
       console.log("My Obj of transaction : ", obj);
       const status = await SaveTransaction(obj); //api calling to save the transaction history
       const mongoApiStatus = await SaveTransactionToMongo(obj);
