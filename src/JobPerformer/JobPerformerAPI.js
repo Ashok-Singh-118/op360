@@ -69,6 +69,39 @@ export async function getPerformerStats(userlist) {
   }
 }
 
+// Export an async function to fetch historical activities for a given user and the groups associated with the user
+export async function fetchHistoricalActivities(performergrouplist,fromDate,toDate) {
+  try {
+    // Get the tenant ID from session storage
+    const tenant = localStorage.getItem(REACT_APP_TENANTID);
+
+    // Get the user ID from session storage
+    const user = localStorage.getItem(REACT_APP_USERID);
+
+    // Decrypt the tenant ID and user ID using the decryptTokenId function
+    const tenantid = decryptTokenId(tenant);
+    const performer = decryptTokenId(user);
+
+    // Make a GET request to the job API to retrieve the jobs
+    const response = await axios.get(
+      `${REACT_APP_JOBAPI}/jobperform/historicaldata/${tenantid}/${performergrouplist}/${fromDate}/${toDate}`,
+      {
+        // Set the headers for the request
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization token
+          "Content-Type": "application/json", // Set the content type to JSON
+        },
+      }
+    );
+
+    // Return the response
+    return response.data;
+  } catch (error) {
+    // Log any errors that occur during the request
+    console.error("Error in fetchJobs:", fetchJobs);
+  }
+}
+
 // Export an async function to fetch jobs for a given user list
 export async function fetchJobs(userlist) {
   try {

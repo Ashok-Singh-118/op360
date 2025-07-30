@@ -9,7 +9,7 @@ import timeGridPlugin from "@fullcalendar/timegrid"; // Plugin for time grid vie
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth"; // Icon for calendar month
 import InfoIcon from "@mui/icons-material/Info"; // Icon for information
 import TableChartIcon from "@mui/icons-material/TableChart"; // Icon for table chart
-import ViewComfyIcon from "@mui/icons-material/ViewComfy"; // Icon for comfy view
+import HistoryIcon from '@mui/icons-material/History';
 
 // Importing components from Material UI for layout and styling
 import { TabContext, TabList, TabPanel } from "@mui/lab"; // Tab components for navigation
@@ -60,10 +60,11 @@ import {
   getPerformerStats, // Function to get performer statistics
 } from "./JobPerformerAPI"; // API functions for job performer related actions
 
-import Stats from "./Stats"; // Component for displaying statistics
+// import Stats from "./Stats"; // Component for displaying statistics
 import dayjs from "dayjs";
 import  "./Performer.css"
 import JobPerformSekeleton from "./JobPerformSkeleton";
+import ActivityHistory from "./ActivityHistory";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -96,7 +97,7 @@ const JobPerformer = () => {
   const [isDisabledButton, setDisabledButton] = useState([]); //state to hold the row  of the start/stop button which is disabled
   const [uploadFileDisabled, setUploadFileDisabled] = useState([]); //state to hold the row  of the file upload button which is disabled
   const [tableType, setTableType] = useState("Individual"); //state to hold the table type of tabular view
-  const [statsModal, setStatsModal] = useState(false); //state to hold whether to display stats modal or not
+  const [activityHistoryModal, setActivityHistoryModal] = useState(false); //state to hold whether to display stats modal or not
   const [customDialogVisibility, setCustomDialogVisibility] = useState(false); //state to hold whether to display custom dialog or not,currently not used
   const [customDialogContent, setCustomDialogContent] = useState(""); //state to  hold the content of custom dialog
   const [customDialogHeader, setCustomDialogHeader] = useState(""); //state to hold custom dialog header,currently not used
@@ -630,7 +631,7 @@ function formatLocalDate(input) {
                     </Box>
                   </PaddedPaper>
                 )}
-                {/* {!isMobile && (
+                {!isMobile && (
                   <Fab
                     size="small"
                     color="primary"
@@ -641,13 +642,13 @@ function formatLocalDate(input) {
                       bottom: "3%",
                     }}
                     onClick={() => {
-                      setStatsModal(true);
+                      setActivityHistoryModal(true);
                     }}
                   >
-                    <ViewComfyIcon sx={{ mr: 1, fontSize: "1.2rem" }} />
-                    View Stats
+                    <HistoryIcon sx={{ mr: 1, fontSize: "1.2rem" }} />
+                    View History
                   </Fab>
-                )} */}
+                )}
                 {isMobile && ( // Check if on mobile device
                   <AppBar
                     position="fixed" // Fix position at the bottom
@@ -680,13 +681,13 @@ function formatLocalDate(input) {
                         }}
                       />
 
-                      {/* <BottomNavigationAction
-                        label="View Stats" // Label for the button
-                        icon={<ViewComfyIcon size="small" />} // Icon for the button
+                      <BottomNavigationAction
+                        label="View History" // Label for the button
+                        icon={<HistoryIcon size="small" />} // Icon for the button
                         onClick={() => {
-                          setStatsModal(true);
+                          setActivityHistoryModal(true);
                         }}
-                      /> */}
+                      />
                     </BottomNavigation>
                   </AppBar>
                 )}
@@ -1182,15 +1183,15 @@ function formatLocalDate(input) {
         </Grid>
         {/* Stats Modal  to display the stats*/}
 
-        <Stats
-          open={statsModal}
-          setOpen={setStatsModal}
+        {/* <Stats
+          open={activityHistoryModal}
+          setOpen={setActivityHistoryModal}
           data={stats}
           jobDetails={jobDetails}
-        />
+        /> */}
         {/* <JobDetails
-          open={statsModal}
-          setOpen={setStatsModal}
+          open={activityHistoryModal}
+          setOpen={setActivityHistoryModal}
           
         /> */}
       </Grid>
@@ -1198,6 +1199,7 @@ function formatLocalDate(input) {
       <OverlayPanel ref={op}>
         <div>{customDialogContent}</div>
       </OverlayPanel>
+      <ActivityHistory performer={performer} setActivityHistoryModal={setActivityHistoryModal} activityHistoryModal={activityHistoryModal}/>
       </div>
   }
     </div>
