@@ -3435,6 +3435,10 @@ function LogbookForm({ logData }) {
               );
               console.log("New SQL : ", sql);
               if (sql) {
+                if (element.fieldType === "File") {
+                  let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+                  element.fileContent = Object.values(sqlRes)[0];
+                }
                 if (element.fieldType === "Dropdown") {
                   let sqlRes = await getQueryResult(sql);
                   element.dropDownFields = sqlRes;
@@ -3451,10 +3455,6 @@ function LogbookForm({ logData }) {
                     let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
                     element.value = Object.values(sqlRes)[0];
                   }
-                }
-                if (element.fieldType === "File") {
-                  let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
-                  element.fileContent = Object.values(sqlRes)[0];
                 } else {
                   let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
                   console.log("New SQL RS : ", sqlRes);

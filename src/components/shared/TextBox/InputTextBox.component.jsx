@@ -42,7 +42,7 @@ function InputTextBox({
         onChange={(e) => onValueTextChange(e, elem)} // Uses default onValueTextChange if not passed
         onBlur={(e) => onTextChange(e, elem)} // Uses default onTextChange if not passed
         type="text"
-        disabled={elem.disabled}
+        disabled={elem?.disabled}
         required={elem.requiredfield}
         // error={elem.value === "" && elem.requiredfield && !elem.disabled}
         // helperText={
@@ -50,6 +50,8 @@ function InputTextBox({
         //     ? "This field cannot be empty"
         //     : ""
         // }
+        multiline={elem.fieldType === "CommentBox" ? true : false}
+        maxRows={elem.fieldType === "CommentBox" ? 10 : 1}
         error={
           error &&
           (elem.value === null || elem.value === undefined || elem.value === "")
