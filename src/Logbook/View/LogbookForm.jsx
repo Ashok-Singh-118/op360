@@ -36,7 +36,7 @@ import dayjs from "dayjs";
 import React, { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { updateJobStatus } from "../../ActivityReviewer/ActivityReviewerAPI";
-import CommentBox from "../../components/shared/CommentBox/CommentBox.component";
+// import CommentBox from "../../components/shared/CommentBox/CommentBox.component";
 import DateField from "../../components/shared/DateField/DateField.component";
 import DateTimeField from "../../components/shared/DateField/DateTimeField.component";
 import TimeField from "../../components/shared/DateField/TimeField.component";
@@ -2907,7 +2907,8 @@ function LogbookForm({ logData }) {
       console.log("My Blob List for close : ", blobFileList);
       console.log("My Obj of transaction : ", obj);
       const status = await SaveTransaction(obj); //api calling to save the transaction history
-      const mongoApiStatus = await SaveTransactionToMongo(obj);
+      const mongoApiStatus = 200;
+      // await SaveTransactionToMongo(obj);
       const status1 = await handleSaveTransactionAttachment(blobFileList);
       console.log(status);
       if (status === 200 && status1 === 200 && mongoApiStatus === 200) {
@@ -3450,6 +3451,10 @@ function LogbookForm({ logData }) {
                     let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
                     element.value = Object.values(sqlRes)[0];
                   }
+                }
+                if (element.fieldType === "File") {
+                  let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+                  element.fileContent = Object.values(sqlRes)[0];
                 } else {
                   let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
                   console.log("New SQL RS : ", sqlRes);
@@ -5865,18 +5870,44 @@ function LogbookForm({ logData }) {
                       //   // onBlur={() => onCellValueChange(col)}
                       //   required={elem.requiredfield}
                       // />
-                      <CommentBox
-                        label={elem.aliasId}
-                        value={elem.value}
-                        onCommentChange={(e) =>
-                          onCommentChange(
+                      // <CommentBox
+                      //   label={elem.aliasId}
+                      //   value={elem.value}
+                      //   onCommentChange={(e) =>
+                      //     onCommentChange(
+                      //       e,
+                      //       elem,
+                      //       gridDataTest,
+                      //       setGridDataTest
+                      //     )
+                      //   }
+                      //   required={elem.requiredfield}
+                      //   error={errors[elem.cellId] !== undefined} // Check if error exists for this field
+                      //   helperText={errors[elem.cellId]}
+                      //    elem={elem}
+                      // />
+                      <InputTextBox
+                        elem={elem}
+                        onTextChange={(e) =>
+                          onTextChange(
+                            e,
+                            elem,
+                            gridDataTest,
+                            setGridDataTest,
+                            pollObj,
+                            setPollObj
+                          )
+                        }
+                        onValueTextChange={(e) =>
+                          onValueTextChange(
                             e,
                             elem,
                             gridDataTest,
                             setGridDataTest
                           )
                         }
-                        required={elem.requiredfield}
+                        gridDataTest={gridDataTest}
+                        setGridDataTest={setGridDataTest}
                         error={errors[elem.cellId] !== undefined} // Check if error exists for this field
                         helperText={errors[elem.cellId]}
                       />
@@ -6064,21 +6095,24 @@ function LogbookForm({ logData }) {
                     )}
 
                     {elem.editable && elem.fieldType === "Boolean" && (
-                      <Checkbox
-                        title={elem.aliasId}
-                        // checked={elem.tickVal || false}
-                        checked={elem.value || false}
-                        onChange={(e) =>
-                          onBooleanChange(
-                            e,
-                            elem,
-                            gridDataTest,
-                            setGridDataTest
-                          )
-                        }
-                        required={elem.requiredfield}
-                        // disabled={!elem.editable || elem.disabled}
-                      />
+                      <>
+                        <Checkbox
+                          title={elem.aliasId}
+                          // checked={elem.tickVal || false}
+
+                          checked={elem.value || false}
+                          onChange={(e) =>
+                            onBooleanChange(
+                              e,
+                              elem,
+                              gridDataTest,
+                              setGridDataTest
+                            )
+                          }
+                          required={elem.requiredfield}
+                          disabled={!elem.editable || elem.disabled}
+                        />
+                      </>
                     )}
                   </Paper>
                 ))
