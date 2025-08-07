@@ -3767,6 +3767,7 @@ function LogbookForm({ logData }) {
     // }
 
     if (elem.buttonLogic) {
+      setLoading(true);
       const sql = await findSQL(elem.buttonLogic, elem, gridDataTest);
       console.log("sql query for button click : ", sql);
       if (elem.buttonType === "SQL") {
@@ -4032,7 +4033,9 @@ function LogbookForm({ logData }) {
             }
           });
         }
+        setLoading(false);
       } else if (elem.buttonType === "Expression") {
+        setLoading(true);
         let cellValue = eval(sql);
         let updatedGridDataTest = gridDataTest.map((item) => ({
           ...item,
@@ -4064,6 +4067,7 @@ function LogbookForm({ logData }) {
         //     return cell;
         //   }),
         // }));
+        setLoading(false);
       }
     }
 
