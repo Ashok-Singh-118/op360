@@ -2004,38 +2004,80 @@ function LogbookForm({ logData }) {
    * @param {Array} gridData The logbook form data.
    * @returns {String} The modified SQL string.
    */
-  async function findSQL(sql, elem, gridData) {
-    console.log("Sql is : ", sql);
-    // console.log("Expression Test ", eval(sql));
-    try {
-      while (sql?.includes("{{")) {
-        let firstIndex = sql.indexOf("{{") + 2;
-        let lastIndex = sql.indexOf("}}");
-        console.log(sql, "--", firstIndex, lastIndex);
-        let cellId = sql.substring(firstIndex, lastIndex);
-        console.log("cellId => ", cellId);
-        let cellValue = await findCellValue(cellId, elem, gridData);
-        console.log("cell after cell finding : ", elem);
-        console.log("cellValue after cell finding : ", cellValue);
-        if (!cellValue) {
-          return;
-        }
-        sql = sql
-          .replace(cellId, cellValue === "'" + null + "'" ? "''" : cellValue)
-          .replace("{{", "")
-          .replace("}}", "");
-      }
-      console.log("element before final sql : ", elem);
-      console.log(" My eval STR :" + sql);
-      // console.log("my Eval : ", eval(sql));
-      console.log(" final sql is:" + sql);
+  // async function findSQL(sql, elem, gridData) {
+  //   console.log("Sql is : ", sql);
+  //   // console.log("Expression Test ", eval(sql));
+  //   try {
+  //     while (sql?.includes("{{")) {
+  //       let firstIndex = sql.indexOf("{{") + 2;
+  //       let lastIndex = sql.indexOf("}}");
+  //       console.log(sql, "--", firstIndex, lastIndex);
+  //       let cellId = sql.substring(firstIndex, lastIndex);
+  //       console.log("cellId => ", cellId);
+  //       let cellValue = await findCellValue(cellId, elem, gridData);
+  //       console.log("cell after cell finding : ", elem);
+  //       console.log("cellValue after cell finding : ", cellValue);
+  //       if (!cellValue) {
+  //         return;
+  //       }
+  //       sql = sql
+  //         .replace(cellId, cellValue === "'" + null + "'" ? "''" : cellValue)
+  //         .replace("{{", "")
+  //         .replace("}}", "");
+  //     }
+  //     console.log("element before final sql : ", elem);
+  //     console.log(" My eval STR :" + sql);
+  //     // console.log("my Eval : ", eval(sql));
+  //     console.log(" final sql is:" + sql);
 
+  //     return sql;
+  //   } catch (error) {
+  //     console.error("Error fetching SQL:", error);
+  //     return "";
+  //   }
+  // }
+  /*************  ✨ Windsurf Command 🌟  *************/
+  /**
+   * This function takes an SQL string and replaces all {{...}} placeholders
+   * with the actual value of the cellId in the provided gridData.
+   * Returns the modified SQL string.
+   *
+   * @param {String} sql The SQL string to modify.
+   * @param {Object} elem The logbook form element.
+   * @param {Array} gridData The logbook form data.
+   * @returns {String} The modified SQL string.
+   */
+  async function findSQL(sql, elem, gridData) {
+    try {
+      // This regex matches all {{...}} placeholders
+      const regex = /{{(.*?)}}/g;
+      let match;
+      // We'll use a loop to handle async replacements
+      while ((match = regex.exec(sql)) !== null) {
+        const cellId = match[1].trim();
+        const cellValue = await findCellValue(cellId, elem, gridData);
+        if (cellValue === undefined) {
+          return ""; // or handle as you wish
+        }
+        // Replace only the current placeholder (not all occurrences)
+        sql = sql.replace(match[0], cellValue == null ? "''" : cellValue);
+        // Reset regex lastIndex to start from the beginning after replacement
+        regex.lastIndex = 0;
+      }
       return sql;
     } catch (error) {
       console.error("Error fetching SQL:", error);
       return "";
     }
   }
+
+  /**
+   * This function takes a byte array or a Base64 string and converts it to
+   * a hexadecimal string that can be used in SQL Server.
+   *
+   * @param {Array|String} input The byte array or Base64 string to convert.
+   * @returns {String} The hexadecimal string.
+   */
   function toHexForSQLServer(input) {
     // If input is an array (byte array)
     if (Array.isArray(input)) {
@@ -2057,6 +2099,7 @@ function LogbookForm({ logData }) {
       let base64 = input.replace(/-/g, "+").replace(/_/g, "/");
       // Add padding if necessary
       while (base64.length % 4 !== 0) {
+        /*******  47f9701c-e914-4e16-b080-a69964ac28b0  *******/
         base64 += "=";
       }
 
@@ -3452,7 +3495,9 @@ function LogbookForm({ logData }) {
                     );
                     element.value = eval(sql);
                   } else {
+                    console.log("My Sql --> is  : ", sql);
                     let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+                    console.log("My Sql result --> is  : ", sql);
                     element.value = Object.values(sqlRes)[0];
                   }
                 } else {
@@ -3467,6 +3512,7 @@ function LogbookForm({ logData }) {
                     element.value = eval(val);
                   } else {
                     if (sqlRes) {
+                      console.log("please debug SQL True : ", sqlRes);
                       element.value = Object.values(sqlRes)[0];
                       const updatedData = updatedGridDataTest?.map((form) => ({
                         ...form,
@@ -3478,7 +3524,8 @@ function LogbookForm({ logData }) {
                       }));
                       setGridDataTest(updatedData);
                     } else {
-                      element.value = "please debug";
+                      console.log("please debug SQL : ", sqlRes);
+                      element.value = "please debug SQL";
                     }
                   }
                 }
