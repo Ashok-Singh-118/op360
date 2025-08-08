@@ -209,7 +209,7 @@ export default function ActivityFlowToRevertActivities({
         visible={showDialog}
         header={
           <Tooltip title="Click on a particular node to revert back to that particular sequence of activity">
-            Revert back to a particular activity
+            Revert back to a particular activity for <span style={{ color: "red" }}>{job.jobName} </span>?
           </Tooltip>
         }
         onHide={() => {
