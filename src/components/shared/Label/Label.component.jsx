@@ -23,7 +23,32 @@ function useInterval(callback, delay) {
     }
   }, [delay]);
 }
+const parseCssString = (cssString) => {
+  const toCamelCase = (str) =>
+    str.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
 
+  return cssString
+    ? cssString.split(";").reduce((acc, rule) => {
+        const [property, value] = rule.split(":");
+        if (property && value) {
+          const key = toCamelCase(property.trim());
+          let val = value.trim();
+
+          // Convert fontSize to number if possible
+          if (key === "fontSize") {
+            if (val.endsWith("px")) val = parseInt(val, 10);
+            else if (!isNaN(Number(val))) val = Number(val);
+          }
+          // Convert fontWeight to number if possible
+          if (key === "fontWeight") {
+            if (!isNaN(Number(val))) val = Number(val);
+          }
+          acc[key] = val;
+        }
+        return acc;
+      }, {})
+    : {};
+};
 function Label({
   elem,
   pollObj,
@@ -33,6 +58,7 @@ function Label({
   findSQL,
   getQueryResultForGlobalCellUpdate,
 }) {
+  const parsedStyles = parseCssString(elem.cellCSS);
   console.log("Label Call");
   let cellObj = pollObj.find((item) => {
     // console.log("item.cell.cellId", item.cell.cellId);
@@ -76,14 +102,13 @@ function Label({
 
   return (
     <>
-      <Typography title={elem.aliasId} variant="h7" sx={{ fontSize: "1rem" }}>
-        {/* {elem.dependent || elem.pollable ? elem.value : elem.aliasId} */}
+      <span sx={{ ...parsedStyles }}>
         {elem.fieldType === "File"
           ? elem.aliasId
           : elem.value || elem.value === 0
           ? elem.value
           : elem.aliasId}
-      </Typography>
+      </span>
     </>
   );
 }

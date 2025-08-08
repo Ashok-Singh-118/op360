@@ -247,7 +247,32 @@ function useEffectCallback(callback, dependencies) {
     callback();
   }, dependencies);
 }
+const parseCssString = (cssString) => {
+  const toCamelCase = (str) =>
+    str.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
 
+  return cssString
+    ? cssString.split(";").reduce((acc, rule) => {
+        const [property, value] = rule.split(":");
+        if (property && value) {
+          const key = toCamelCase(property.trim());
+          let val = value.trim();
+
+          // Convert fontSize to number if possible
+          if (key === "fontSize") {
+            if (val.endsWith("px")) val = parseInt(val, 10);
+            else if (!isNaN(Number(val))) val = Number(val);
+          }
+          // Convert fontWeight to number if possible
+          if (key === "fontWeight") {
+            if (!isNaN(Number(val))) val = Number(val);
+          }
+          acc[key] = val;
+        }
+        return acc;
+      }, {})
+    : {};
+};
 // LabelApi Component
 function LabelApi({
   elem,
@@ -258,6 +283,7 @@ function LabelApi({
   findSQL,
   getQueryResultForGlobalCellUpdate,
 }) {
+  const parsedStyles = parseCssString(elem.cellCSS);
   console.log("Cell for API: ", elem);
   console.log("Poll Object: ", pollObj);
 
@@ -406,9 +432,10 @@ function LabelApi({
       : elem.value || elem.aliasId;
 
   return (
-    <Typography title={elem.aliasId} variant="h6">
-      {renderValue}
-    </Typography>
+    // <Typography title={elem.aliasId} variant="h6">
+    //   {renderValue}
+    // </Typography>
+    <span sx={{ ...parsedStyles }}>{renderValue}</span>
   );
 }
 
