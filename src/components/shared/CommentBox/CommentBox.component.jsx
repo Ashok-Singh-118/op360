@@ -2,6 +2,7 @@ import { TextField } from "@mui/material";
 import React from "react";
 
 function CommentBox({
+  elem,
   label,
   value,
   onCommentChange,
@@ -21,6 +22,7 @@ function CommentBox({
         onChange={onCommentChange}
         // onBlur={() => onCellValueChange(col)}
         required={required}
+        // disabled={elem.disabled}
         error={error && (value === null || value === undefined || value === "")}
         helperText={helperText} // Pass helperText to display error message
       />
