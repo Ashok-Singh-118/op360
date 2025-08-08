@@ -438,7 +438,7 @@ function LabelApi({
     <span
       style={{
         fontWeight: parsedStyles.fontWeight || 500,
-        fontSize: parsedStyles.fontSize || "0.87rem",
+        fontSize: parsedStyles.fontSize || "0.95rem",
       }}
       // sx={{ ...parsedStyles }}
     >

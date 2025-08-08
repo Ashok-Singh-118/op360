@@ -106,7 +106,7 @@ function Label({
         // sx={{ ...parsedStyles }}
         style={{
           fontWeight: parsedStyles.fontWeight || 500,
-          fontSize: parsedStyles.fontSize || "0.87rem",
+          fontSize: parsedStyles.fontSize || "0.95rem",
         }}
       >
         {elem.fieldType === "File"
