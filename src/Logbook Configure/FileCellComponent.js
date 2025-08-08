@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import * as XLSX from "xlsx";
+import { Dialog } from 'primereact/dialog';
 import { Button, IconButton, Typography, Box, Input } from "@mui/material";
 import { CloudUpload, Download, Delete, Visibility } from "@mui/icons-material";
 
@@ -327,97 +328,61 @@ const FileCellComponent = ({
 
       {/* Modal for preview */}
       {showModal && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            background: "rgba(0,0,0,0.5)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-          }}
-          onClick={() => setShowModal(false)}
-        >
-          <div
-            style={{
-              background: "#fff",
-              padding: "20px",
-              borderRadius: "8px",
-              maxWidth: "90vw",
-              maxHeight: "90vh",
-              overflow: "auto",
-              position: "relative",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              style={{
-                position: "absolute",
-                top: 10,
-                right: 10,
-                background: "#dc3545",
-                color: "#fff",
-                border: "none",
-                borderRadius: "50%",
-                width: "30px",
-                height: "30px",
-                cursor: "pointer",
-                fontSize: "18px",
-              }}
-              onClick={() => setShowModal(false)}
-            >
-              &times;
-            </button>
-            {fileType.startsWith("image/") && (
-              <img
-                src={previewUrl}
-                alt="Preview"
-                style={{
-                  maxWidth: "80vw",
-                  maxHeight: "70vh",
-                  display: "block",
-                  margin: "0 auto",
-                }}
-              />
-            )}
-            {fileType === "application/pdf" && (
-              <iframe
-                src={previewUrl}
-                title="PDF Preview"
-                style={{
-                  maxWidth: "80vw",
-                  maxHeight: "70vh",
-                  display: "block",
-                  margin: "0 auto",
-                }}
-                width="600"
-                height="500"
-              />
-            )}
-            {(fileType === "text/plain" ||
-              fileType === "application/json") && (
-              <pre
-                style={{
-                  maxWidth: "80vw",
-                  maxHeight: "70vh",
-                  overflow: "auto",
-                  background: "#f8f9fa",
-                  padding: "10px",
-                  borderRadius: "4px",
-                  fontFamily: "monospace",
-                  fontSize: "14px",
-                  whiteSpace: "pre-wrap",
-                }}
-              >
-                {textContent}
-              </pre>
-            )}
-          </div>
-        </div>
+        <Dialog
+  header="File Preview"
+  visible={showModal}
+//   style={{ width: '80vw', maxWidth: 900 }}
+  onHide={() => setShowModal(false)}
+  modal
+  dismissableMask
+  resizable
+  maximizable
+  contentStyle={{ padding: 0, minHeight: 200 }}
+>
+  <div style={{ position: "relative", minHeight: 200 }}>
+    {fileType.startsWith("image/") && (
+      <img
+        src={previewUrl}
+        alt="Preview"
+        style={{
+          maxWidth: "100%",
+          maxHeight: "70vh",
+          display: "block",
+          margin: "0 auto",
+        }}
+      />
+    )}
+    {fileType === "application/pdf" && (
+      <iframe
+        src={previewUrl}
+        title="PDF Preview"
+        style={{
+          width: "100vw",
+          height: "100vh",
+          display: "block",
+          border: "none",
+        }}
+      />
+    )}
+    {(fileType === "text/plain" || fileType === "application/json") && (
+      <pre
+        style={{
+          maxWidth: "100%",
+          maxHeight: "70vh",
+          overflow: "auto",
+          background: "#f8f9fa",
+          padding: "10px",
+          borderRadius: "4px",
+          fontFamily: "monospace",
+          fontSize: "14px",
+          whiteSpace: "pre-wrap",
+        }}
+      >
+        {textContent}
+      </pre>
+    )}
+  </div>
+</Dialog>
       )}
     </Box>
   );
