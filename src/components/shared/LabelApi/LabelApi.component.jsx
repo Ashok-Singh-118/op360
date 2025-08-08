@@ -435,7 +435,15 @@ function LabelApi({
     // <Typography title={elem.aliasId} variant="h6">
     //   {renderValue}
     // </Typography>
-    <span sx={{ ...parsedStyles }}>{renderValue}</span>
+    <span
+      style={{
+        fontWeight: parsedStyles.fontWeight || 500,
+        fontSize: parsedStyles.fontSize || "0.87rem",
+      }}
+      // sx={{ ...parsedStyles }}
+    >
+      {renderValue}
+    </span>
   );
 }
 

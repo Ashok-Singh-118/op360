@@ -102,7 +102,13 @@ function Label({
 
   return (
     <>
-      <span sx={{ ...parsedStyles }}>
+      <span
+        // sx={{ ...parsedStyles }}
+        style={{
+          fontWeight: parsedStyles.fontWeight || 500,
+          fontSize: parsedStyles.fontSize || "0.87rem",
+        }}
+      >
         {elem.fieldType === "File"
           ? elem.aliasId
           : elem.value || elem.value === 0
