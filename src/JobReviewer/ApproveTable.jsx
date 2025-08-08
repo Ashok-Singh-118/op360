@@ -56,6 +56,7 @@ import JobTerminationDialog from "./JobTerminationDialog";
 import ActivityFlow from "./ActivityFlow";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import { ProgressBar } from "primereact/progressbar";
+import ActivityFlowToRevertActivities from "./ActivityFlowToRevertActivities";
 
 // Defining styles for various components using a styles object
 const styles = {
@@ -105,6 +106,9 @@ export default function ApproveTable({
   const [terminateJob, setTerminateJob] = useState(null);
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [snackContent, setSnackContent] = useState(null);
+  const [showRevertActivitiesDialog, setRevertActivitiesDialog] =
+    useState(false);
+  const [jobToRevertActivities, setJobToRevertActivities] = useState(null);
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -215,6 +219,10 @@ export default function ApproveTable({
     setConfirmLabel(null);
   };
 
+  const handleShowRevertActivitiesDialog = (job) => {
+    setJobToRevertActivities(job);
+    setRevertActivitiesDialog(true);
+  };
   return (
     <Box>
       {/* Main container for the job details section */}
@@ -257,7 +265,9 @@ export default function ApproveTable({
       >
         {/* collapsible table */}
         <Table aria-label="collapsible table" stickyHeader>
-          {!filteredRows?.length > 0 && !showloader&& <caption>No data available</caption>}
+          {!filteredRows?.length > 0 && !showloader && (
+            <caption>No data available</caption>
+          )}
           {/* Table header */}
           <TableHead>
             <TableRow>
@@ -685,7 +695,7 @@ export default function ApproveTable({
                               {/* Display the button to reject the job if the job status is not completed or rejected */}
                             </Box>
                           )}
-                          {/* If actiivity status is review started then show cloud download icon to download the file */}
+                        {/* If actiivity status is review started then show cloud download icon to download the file */}
                         {row.jobStatus === "Started" && (
                           // <IconButton
                           //   size="small"
@@ -695,27 +705,56 @@ export default function ApproveTable({
                           // >
                           //   <StopIcon sx={{ color: "#ff5a5f" }} />
                           // </IconButton>
-                          <MuiTooltip title="Abort Job" placement="right">
-                            <PrimeReactButton
-                              icon="pi pi-ban"
-                              rounded
-                              text
-                              raised
-                              severity="danger"
-                              onClick={() => handleTerminateJobDialog(row)}
-                              style={{
-                                height: "2.2rem",
-                                width: "2.2rem",
-                                cursor: "default",
-                                boxShadow: "none",
-                                background: "#fce4ec",
-                              }}
-                            />
-                          </MuiTooltip>
+                          <Box
+                            sx={{
+                              display: "flex",
+                              flexDirection: "row",
+                              columnGap: "0.7rem",
+                              justifyContent: "center",
+                            }}
+                          >
+                            <MuiTooltip title="Abort Job" placement="right">
+                              <PrimeReactButton
+                                icon="pi pi-ban"
+                                rounded
+                                text
+                                raised
+                                severity="danger"
+                                onClick={() => handleTerminateJobDialog(row)}
+                                style={{
+                                  height: "2.2rem",
+                                  width: "2.2rem",
+                                  cursor: "default",
+                                  boxShadow: "none",
+                                  background: "#fce4ec",
+                                }}
+                              />
+                            </MuiTooltip>
+                            <MuiTooltip
+                              title="Revert to a particular activity"
+                              placement="right"
+                            >
+                              <PrimeReactButton
+                                icon="pi pi-undo"
+                                rounded
+                                text
+                                raised
+                                severity="danger"
+                                onClick={() =>
+                                  handleShowRevertActivitiesDialog(row)
+                                }
+                                style={{
+                                  height: "2.2rem",
+                                  width: "2.2rem",
+                                  cursor: "default",
+                                  boxShadow: "none",
+                                  background: "#fce4ec",
+                                }}
+                              />
+                            </MuiTooltip>
+                          </Box>
                         )}
-                      
                       </TableCell>
-
                     </TableRow>
                   </React.Fragment>
                 );
@@ -1305,6 +1344,16 @@ export default function ApproveTable({
         dialogMessage={snackContent?.dialog}
         snackbarSeverity={snackContent?.severity}
       />
+      {showRevertActivitiesDialog && (
+        <ActivityFlowToRevertActivities
+          job={jobToRevertActivities}
+          setJob={setJobToRevertActivities}
+          showDialog={showRevertActivitiesDialog}
+          setShowDialog={setRevertActivitiesDialog}
+          setOpenSnackbar={setOpenSnackbar}
+          setSnackbarContent={setSnackContent}
+        />
+      )}
     </Box>
   );
 }

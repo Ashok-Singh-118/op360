@@ -12,7 +12,8 @@ export default function CustomDialog(
     setOpen,
     proceedButtonText,
     proceedButtonClick,
-    cancelButtonText
+    cancelButtonText,
+    title
 }
 ) {
 //   const [open, setOpen] = React.useState(false);
@@ -29,6 +30,7 @@ export default function CustomDialog(
   };
 
   return (
+    
     <div >
     <React.Fragment>
       {/* <Button variant="outlined" onClick={handleClickOpen}>
@@ -43,11 +45,15 @@ export default function CustomDialog(
         sx={{zIndex:10000}}
       >
         <DialogTitle id="alert-dialog-title">
-        <div style={{display:'flex'}}>
-          <WarningAmberIcon  sx={{color:'#FFC700'}}/>&nbsp;
-          <span style={{fontSize:"17px"}}>
-              Are you sure you want to proceed ?
-          </span>
+        <div style={{ display: 'flex' }}>
+            <WarningAmberIcon sx={{ color: '#FFC700' }} />
+            &nbsp;
+            {!title && (
+              <span style={{ fontSize: '17px' }}>
+                Are you sure you want to proceed?
+              </span>
+            )}
+            {title && <span style={{ fontSize: '17px' }}>{title}</span>}
           </div>
         </DialogTitle>
         <DialogActions>

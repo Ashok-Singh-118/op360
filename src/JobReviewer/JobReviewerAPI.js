@@ -59,3 +59,57 @@ export async function fetchApprovedJobsCount() {
     console.log("Error in fetchApprovedJobsCount", error);
   }
 }
+
+export async function updateSequentialStatus(
+  jobid,
+  activityid,
+  sequence
+) {
+  try {
+    //fetch tenant and user from session storage and then decrypt it
+
+    const tenant = localStorage.getItem(REACT_APP_TENANTID);
+    const tenantid = decryptTokenId(tenant);
+
+    const response = await axios.put(
+      `${REACT_APP_JOBAPI}/jobs/updateSequentialStatus/${jobid}/${activityid}/${sequence}/${tenantid}`,{},
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    console.log("Job successfully updated")
+    return response;
+  } catch (error) {
+    console.log("Error in updateSequentialStatus", error);
+  }
+}
+
+export async function fetchJobDetails(
+  jobid
+) {
+  try {
+    //fetch tenant and user from session storage and then decrypt it
+
+    const tenant = localStorage.getItem(REACT_APP_TENANTID);
+    const tenantid = decryptTokenId(tenant);
+
+    const response = await axios.get(
+      `${REACT_APP_JOBAPI}/jobs/${jobid}/${tenantid}`,
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    
+    return response;
+  } catch (error) {
+    console.log("Error in fetchJobDetails", error);
+  }
+}
