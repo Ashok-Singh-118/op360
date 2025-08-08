@@ -26,6 +26,8 @@ import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import PickListAPI from "./PickListAPI";
 import ApiRequestForm from "./ApiRequestForm";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
+import CellCssBuilder from "./CellCssBuilder";
+import { Dialog } from "primereact/dialog";
 
 const FormDesign = ({
   tableForm,
@@ -46,6 +48,9 @@ const FormDesign = ({
   console.log("result array : ", depDataList);
   console.log("My Slected Cells : ", selectedCells);
   const fileUploadRef = useRef(null);
+  const [showCssDialog, setShowCssDialog] = useState(false);
+  const [cssDraft, setCssDraft] = useState(""); // local draft for dialog
+  // const [showCssDialog, setShowCssDialog] = useState(false);
   // States and their setters
   const [cellName, setCellName] = useState("");
   const [cellContext, setCellContext] = useState("");
@@ -1630,9 +1635,19 @@ const FormDesign = ({
               <h4>Cell CSS</h4>
             </div>
             <div className="p-field" style={{ width: "65%" }}>
+              <Button
+                label="Edit CSS"
+                icon="pi pi-cog"
+                onClick={() => {
+                  setCssDraft(cellCSS); // initialize with current value
+                  setShowCssDialog(true);
+                }}
+                className="p-button-outlined"
+              />
               <InputText
                 value={cellCSS}
-                onChange={handleCellCSSChange}
+                readOnly
+                style={{ width: "100%", marginTop: 8 }}
                 placeholder="text-align:center;"
               />
             </div>
@@ -1655,6 +1670,26 @@ const FormDesign = ({
           snackbarSeverity={snackbarSeverity} // Severity level of the snackbar (e.g., success, error)
         />
       </div>
+      <Dialog
+        header="Cell CSS Builder"
+        visible={showCssDialog}
+        style={{ width: "50vw", minWidth: 400 }}
+        onHide={() => setShowCssDialog(false)}
+        modal
+      >
+        <CellCssBuilder value={cssDraft} onChange={setCssDraft} />
+        <div style={{ marginTop: 16, textAlign: "right" }}>
+          <Button
+            label="OK"
+            icon="pi pi-check"
+            onClick={() => {
+              setCellCSS(cssDraft); // save to parent
+              setShowCssDialog(false);
+            }}
+            autoFocus
+          />
+        </div>
+      </Dialog>
     </div>
   );
 };

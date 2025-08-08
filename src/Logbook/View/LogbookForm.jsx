@@ -82,6 +82,7 @@ import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { InputTextarea } from "primereact/inputtextarea";
 import { Paginator } from "primereact/paginator";
+import FileCellComponent from "../../Logbook Configure/FileCellComponent";
 
 /**
  * LogbookForm Component
@@ -2168,7 +2169,8 @@ function LogbookForm({ logData }) {
             // console.log("Value Incoming --> ", val);
             if (!val) {
               // console.log("When null  ---> ", "'" + null + "'");
-              return "'" + null + "'";
+              // return "" + null + "'";
+              return null;
             }
             // console.log(
             //   "String Val  --> ",
@@ -3326,7 +3328,7 @@ function LogbookForm({ logData }) {
     for (const item of updatedGridDataTest) {
       for (const element of item.cellData) {
         if (element.cellId === itm.cellId) {
-          if (element.fieldType === "Image") {
+          if (element.fieldType === "Image" || element.fieldType === "File") {
             let sql = await findSQL(
               element.depExpressionLogic,
               element,
@@ -3640,8 +3642,9 @@ function LogbookForm({ logData }) {
       alert(`Circular dependency detected! Full path: ${path.join(" -> ")}`);
       return; // Stop further recursion
     }
-
+    console.log("I am Here ");
     if (cell.dependentFields) {
+      console.log("I am Here 1 ");
       for (const itm of cell.dependentFields) {
         await onDepenedentCellUpdate(
           itm,
@@ -3779,22 +3782,38 @@ function LogbookForm({ logData }) {
           updatedGridDataTest = gridDataTest.map((item) => ({
             ...item,
             cellData: item.cellData.map((cell) => {
-              if (
-                sqltest.hasOwnProperty(cell.cellId) ||
-                sqltest.hasOwnProperty(cell.aliasId)
-              ) {
-                return {
-                  ...cell,
-                  value:
-                    sqltest[cell.cellId] !== undefined
-                      ? sqltest[cell.cellId]
-                      : sqltest[cell.aliasId],
-                };
+              // Find the key in sqltest (cellId or aliasId)
+              let key = null;
+              if (sqltest.hasOwnProperty(cell.cellId)) {
+                key = cell.cellId;
+              } else if (sqltest.hasOwnProperty(cell.aliasId)) {
+                key = cell.aliasId;
               }
+
+              if (key !== null) {
+                // Prepare the updated cell
+                let updatedCell = {
+                  ...cell,
+                  value: sqltest[key], // This will set null if value is null
+                };
+
+                // If fieldType is 'File', also set fileContent
+                if (cell.fieldType === "File" || cell.fieldType === "Image") {
+                  updatedCell.fileContent = sqltest[key];
+                }
+
+                return updatedCell;
+              }
+
+              // If no matching key, return cell as is
               return cell;
             }),
           }));
-          // console.log(first)
+
+          console.log(
+            "Button latest updatedGridDataTest : ",
+            updatedGridDataTest
+          );
           await setGridDataTest(updatedGridDataTest);
 
           await gridDataTest.forEach((item) => ({
@@ -4632,7 +4651,10 @@ function LogbookForm({ logData }) {
                         data
                       );
                       if (sql) {
-                        if (element.fieldType === "Image") {
+                        if (
+                          element.fieldType === "Image" ||
+                          element.fieldType === "File"
+                        ) {
                           let sqlRes = await getQueryResultForGlobalCellUpdate(
                             sql
                           );
@@ -5710,15 +5732,31 @@ function LogbookForm({ logData }) {
                       // >
                       //   Download
                       // </Button>
-                      <FileDownloadComponent
-                        byteArray={elem.fileContent}
-                        fileNamePath={
-                          elem.imagePath === undefined ||
-                          elem.imagePath === null ||
-                          elem.imagePath === ""
-                            ? "Attachment"
-                            : elem.imagePath
+                      // <FileDownloadComponent
+                      //   byteArray={elem.fileContent}
+                      //   fileNamePath={
+                      //     elem.imagePath === undefined ||
+                      //     elem.imagePath === null ||
+                      //     elem.imagePath === ""
+                      //       ? "Attachment"
+                      //       : elem.imagePath
+                      //   }
+                      // />
+                      <FileCellComponent
+                        elem={elem}
+                        onFileUpload={(byteArray, file) =>
+                          handleFileUpload(
+                            byteArray,
+                            file,
+                            elem, // This should refer to the clicked elem
+                            gridDataTest,
+                            setGridDataTest
+                          )
                         }
+                        byteArray={elem.fileContent}
+                        fileNamePath={elem.imagePath}
+                        error={errors[elem.cellId]}
+                        editable={elem.editable}
                       />
                     )}
                     {/* {File can be replace at the time of the perform} */}
@@ -5757,7 +5795,7 @@ function LogbookForm({ logData }) {
                       //   console.log("div element : ", elem);
                       // }}
                       >
-                        <FileUploadComponent
+                        {/* <FileUploadComponent
                           // requiredField={elem.requiredfield}
                           error={errors[elem.cellId]}
                           elem={elem}
@@ -5774,6 +5812,22 @@ function LogbookForm({ logData }) {
                             )
                           }
                           fileNamePath={elem.imagePath}
+                        /> */}
+                        <FileCellComponent
+                          elem={elem}
+                          onFileUpload={(byteArray, file) =>
+                            handleFileUpload(
+                              byteArray,
+                              file,
+                              elem, // This should refer to the clicked elem
+                              gridDataTest,
+                              setGridDataTest
+                            )
+                          }
+                          byteArray={elem.fileContent}
+                          fileNamePath={elem.imagePath}
+                          error={errors[elem.cellId]}
+                          editable={elem.editable}
                         />
                       </div>
                     )}

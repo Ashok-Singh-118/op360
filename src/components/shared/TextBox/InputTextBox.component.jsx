@@ -35,6 +35,7 @@ function InputTextBox({
   // Rendering the TextField with the provided or default behaviors
   return (
     <>
+      {elem.requiredfield && <span style={{ color: "red" }}>*</span>}{" "}
       <TextField
         fullWidth
         // label={elem.aliasId}

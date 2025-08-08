@@ -12,9 +12,10 @@ const FileUploadComponent = ({
 }) => {
   const [file, setFile] = useState(null);
   const [showUpload, setShowUpload] = useState(true);
-
   useEffect(() => {
+    console.log("File download byteArray : ", byteArray);
     if (byteArray) {
+      // ... your existing code for setting file
       let uint8Array;
 
       if (typeof byteArray === "string") {
@@ -50,9 +51,12 @@ const FileUploadComponent = ({
 
       setFile(fileFromProps);
       setShowUpload(false);
+    } else {
+      // If byteArray is null, clear the file and show upload
+      setFile(null);
+      setShowUpload(true);
     }
   }, [byteArray, fileNamePath]);
-
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (selectedFile) {
@@ -93,38 +97,41 @@ const FileUploadComponent = ({
   return (
     <Box display="flex" flexDirection="column" alignItems="center" p={2}>
       {showUpload && (
-        <Button
-          sx={{
-            border:
-              error &&
-              (elem.value === null ||
-                elem.value === undefined ||
-                elem.value === "")
-                ? "2px solid red"
-                : "none",
-          }} // Red outline when error
-          component="label"
-          variant="contained"
-          color="primary"
-          startIcon={<CloudUpload />}
-        >
-          {/* {elem?.requiredfield && (
-            <Typography component="span" color="error" sx={{ ml: 0.5 }}>
-              *
-            </Typography>
-          )} */}
-          Upload File
+        <>
+          {" "}
           {elem?.requiredfield && (
             <Typography component="span" color="error" sx={{ ml: 0.5 }}>
               *
             </Typography>
-          )}
-          <Input
-            type="file"
-            onChange={handleFileChange}
-            sx={{ display: "none" }}
-          />
-        </Button>
+          )}{" "}
+          <Button
+            sx={{
+              border:
+                error &&
+                (elem.value === null ||
+                  elem.value === undefined ||
+                  elem.value === "")
+                  ? "2px solid red"
+                  : "none",
+            }} // Red outline when error
+            component="label"
+            variant="contained"
+            color="primary"
+            startIcon={<CloudUpload />}
+          >
+            {/* {elem?.requiredfield && (
+            <Typography component="span" color="error" sx={{ ml: 0.5 }}>
+              *
+            </Typography>
+          )} */}
+            Upload File
+            <Input
+              type="file"
+              onChange={handleFileChange}
+              sx={{ display: "none" }}
+            />
+          </Button>
+        </>
       )}
 
       {file && !showUpload && (
