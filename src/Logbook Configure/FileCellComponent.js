@@ -282,12 +282,14 @@ const FileCellComponent = ({
             variant="contained"
             color="primary"
             startIcon={<CloudUpload />}
+              disabled={elem.disabled}
           >
             Upload File
             <Input
               type="file"
               onChange={handleFileChange}
               sx={{ display: "none" }}
+              disabled={elem.disabled}
             />
           </Button>
         </>

@@ -3335,7 +3335,8 @@ function LogbookForm({ logData }) {
               updatedGridDataTest
             );
             let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
-            element.fileContent = Object.values(sqlRes)[0];
+            element.fileContent =
+              sqlRes === null ? null : Object.values(sqlRes)[0];
           }
           if (element.fieldType === "API") {
             if (element.pollStartExpType === "Expression") {
@@ -3564,6 +3565,7 @@ function LogbookForm({ logData }) {
                     element,
                     updatedGridDataTest
                   );
+                  console.log("Disable SQL in onDependentCellUpdate : ", sql);
                   let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
                   let disabled = sqlRes ? Object.values(sqlRes)[0] : 0;
                   element.disabled = disabled === 1 || disabled === "1";
@@ -5530,7 +5532,7 @@ function LogbookForm({ logData }) {
     };
   };
 
-  const handleFileUpload = (
+  const handleFileUpload = async (
     byteArray,
     file,
     elem,
@@ -5552,6 +5554,16 @@ function LogbookForm({ logData }) {
       }),
     }));
     setGridDataTest(updatedGridDataTest);
+    if (elem.dependentFields) {
+      setLoading(true);
+      console.log("dependent Persent ");
+      await Promise.all(
+        elem.dependentFields.map((itm) =>
+          onDepenedentCellUpdate(itm, updatedGridDataTest, setGridDataTest)
+        )
+      );
+      setLoading(false);
+    }
   };
 
   return gridDataTest?.length > 0 ? (
