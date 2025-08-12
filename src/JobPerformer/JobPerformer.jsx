@@ -113,15 +113,15 @@ const JobPerformer = () => {
   //const performer='ashok.singh@greenwave.co.in'
   const user = localStorage.getItem(REACT_APP_USERID); //Encrypted User taken from session storage
   const performer = decryptTokenId(user); //Decrypted user
-  const [upcomingDetails, setUpcomingDetails] = useState(null); //activities which will begin in near future
   const [allJobsForTenant, setAllJobsForTenant] = useState(null);
+  const [groupDetails,setGroupDetails]=useState(null)
   // const tenantid=localStorage.getItem("tenantId")
   const [valueBottomNavigation, setBottomNavigation] = useState(0);
   const theme = useTheme();
   // Checking if the screen size is mobile based on theme breakpoints
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const isTab = useMediaQuery(theme.breakpoints.down("md"));
-
+  
   /**
    *
    * Function called when a date is clicked or on interval call
@@ -246,11 +246,13 @@ function formatLocalDate(input) {
   const fetchData = async () => {
     try {
       const allJobDetailsTenant = await geAllJobsByTenant(); //Function to fetch all jobs based on tenant
+      
+      console.log("All job details for tenant:",allJobDetailsTenant)
       setAllJobsForTenant(allJobDetailsTenant); //Set all jobs for the given tenant
       const loggedInUser = getCurrentUser(); //Find current user
       const responsedata = await getUserDetailsByUserID(loggedInUser); //Find  user details based on user ID
       const responseUserGroupName = responsedata.group; //Find the group with which the user is associated with
-
+      setGroupDetails(responsedata.group)
       let groups = "";
       responseUserGroupName.forEach((group) => {
         groups += group.groupName + ","; // Concatenate group names with a comma
@@ -389,6 +391,7 @@ function formatLocalDate(input) {
                     (expectedStartTime?.getTime() - new Date().getTime()) / 1000
                   )
                 : 0, //countdown time to start an activity
+            sequence:activity.sequence
           };
           //Add the current activity to allactivities
           allActivities = [...allActivities, jobDetail];
@@ -458,46 +461,7 @@ function formatLocalDate(input) {
         });
       });
       let expectedActs = [];
-      /*For upcoming jobs whose previous jobs are sent for approval */
-      allJobDetailsTenant.map((currentJob) => {
-        //Iterate through all jobs for the given tenant
-        currentJob?.task?.activityList?.map((currentActivity, index) => {
-          const previoussequenceactivities =
-            currentJob?.task?.activityList?.filter(
-              (activity) => activity?.sequence === currentActivity?.sequence - 1
-            );
-
-          if (
-            currentActivity?.sequence > 1 &&
-            currentActivity.performer.toLowerCase() ===
-              loggedInUser.toLowerCase() &&
-            previoussequenceactivities.every(
-              (act) =>
-                act.actvityStatus === "Completed" ||
-                act.actvityStatus === "Sent For Approval"
-            ) &&
-            //checks whether the activities belong in completed or sent for approval status
-            !previoussequenceactivities.every(
-              (act) => act.actvityStatus === "Completed"
-            ) &&
-            //checks whether all activities are not completed as it will show the activities in activity list and not in the upcoming
-
-            currentActivity.actvityStatus === "Not Started"
-            // && currentActivity?.enableStart!==true//check whether the activitynot enabled
-            //also check whether the current activity is not started then push the job details in the expectedActs array
-          ) {
-            expectedActs.push({
-              ...currentActivity,
-              activityStatus: currentActivity.actvityStatus,
-              scheduledStartTime: currentActivity.scheduledActivityStartTime,
-              scheduledEndTime: currentActivity.scheduledActivityEndTime,
-              jobname: currentJob.jobName,
-            });
-          }
-        });
-      });
-      setUpcomingDetails(expectedActs);
-
+    
       if (calenderDetails.length === 0) {
         //reset the date based rows if  there are no activities
 
@@ -1062,6 +1026,9 @@ function formatLocalDate(input) {
                                   setDisabled={setDisabledButton}
                                   uploadFileDisabled={uploadFileDisabled}
                                   setUploadFileDisabled={setUploadFileDisabled}
+                                  allJobDetailsForTenant={allJobsForTenant}
+                                  groupDetails={groupDetails}
+                                  performer={performer}
                                 />
                               </TabPanel>
                               {/* tab panel of current activities */}
@@ -1081,8 +1048,9 @@ function formatLocalDate(input) {
                                   setDisabled={setDisabledButton}
                                   uploadFileDisabled={uploadFileDisabled}
                                   setUploadFileDisabled={setUploadFileDisabled}
-                                  expectedUpcomingActivities={upcomingDetails}
                                   allJobDetailsForTenant={allJobsForTenant}
+                                  groupDetails={groupDetails}
+                                  performer={performer}
                                 />
                               </TabPanel>
                               {/* tab panel of pending activities */}
@@ -1102,6 +1070,9 @@ function formatLocalDate(input) {
                                   setDisabled={setDisabledButton}
                                   uploadFileDisabled={uploadFileDisabled}
                                   setUploadFileDisabled={setUploadFileDisabled}
+                                  allJobDetailsForTenant={allJobsForTenant}
+                                  groupDetails={groupDetails}
+                                  performer={performer}
                                 />
                               </TabPanel>
                               {/* tab panel of upcoming activities */}
@@ -1123,6 +1094,9 @@ function formatLocalDate(input) {
                                   setDisabled={setDisabledButton}
                                   uploadFileDisabled={uploadFileDisabled}
                                   setUploadFileDisabled={setUploadFileDisabled}
+                                  allJobDetailsForTenant={allJobsForTenant}
+                                  groupDetails={groupDetails}
+                                  performer={performer}
                                 />
                               </TabPanel>
                               {/* tab panel of activities getting reviewed */}
@@ -1147,6 +1121,9 @@ function formatLocalDate(input) {
                                     setUploadFileDisabled={
                                       setUploadFileDisabled
                                     }
+                                    allJobDetailsForTenant={allJobsForTenant}
+                                    groupDetails={groupDetails}
+                                    performer={performer}
                                   />
                                 </TabPanel>
                               )}
@@ -1170,6 +1147,9 @@ function formatLocalDate(input) {
                               setDisabled={setDisabledButton}
                               uploadFileDisabled={uploadFileDisabled}
                               setUploadFileDisabled={setUploadFileDisabled}
+                              allJobDetailsForTenant={allJobsForTenant}
+                              groupDetails={groupDetails}
+                              performer={performer}
                             />
                           </Box>
                         )}

@@ -14,6 +14,7 @@ import PersonIcon from "@mui/icons-material/Person"; // Icon representing an ind
 import SearchIcon from "@mui/icons-material/Search"; // Icon for search functionality
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import SaveAsIcon from "@mui/icons-material/SaveAs";
+import { Button as PrimeReactButton } from "primereact/button"; // Button component from PrimeReact, renamed to PrimeReactButton
 import LinearProgress from "@mui/material/LinearProgress";
 import {
   deriveInitials,
@@ -87,6 +88,7 @@ import {
 } from "./JobPerformerAPI"; // API for job performer-related functions
 import { OverlayPanel } from "primereact/overlaypanel";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
+import ActivityFlowForUpcomingActivities from "./ActivityFlowForUpcomingActivities";
 export default function ActivityDetailTable({
   activityDetails, //prop to hold activity details
   filter, //prop to filter activity details
@@ -100,7 +102,7 @@ export default function ActivityDetailTable({
   renderTrigger, //prop to hold a property which will trigger re-render of useEffect
   setRenderTrigger, //prop to change render trigger
   allJobDetailsForTenant, //prop to Fetch all job details for tenanat,
-  expectedUpcomingActivities,
+  groupDetails,performer
 }) {
   const [fileContent, setFileContent] = useState(null); //State to store file content
   const [fileUrl, setFileUrl] = useState(null); //state to store file url
@@ -120,12 +122,15 @@ export default function ActivityDetailTable({
   const [modalInfo, setModalInfo] = useState(null); //state to hold modal info
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [snackContent, setSnackContent] = useState(null);
+  const [showUpcomingActivities,setshowUpcomingActivities]=useState(false)
+  const [jobToShowUpcomingActivities,setJobToShowUpcomingActivities]=useState(null)
+  const [currentSequence,setCurrentSequence]=useState(null)
   const currentuser = fetchCurrentUser();
   const op = useRef(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const isTab = useMediaQuery(theme.breakpoints.down("md"));
-
+  
   // const [expectedUpcomingActivities,setExpectedUpcomingActivities]=useState(null)
   const navigate = useNavigate(); //React hook to navigate to a page
   const filteredRows = activityDetails.filter(
@@ -147,13 +152,13 @@ export default function ActivityDetailTable({
   async function handleLinkClick(row) {
     const activeForms = await getAllActiveFormInfo(); //Fetches all active forms
     let version = 0;
-    let formId=null;
+    let formId = null;
     activeForms.map((obj) => {
       if (
         obj.formName.trim().toLowerCase() === row.logbook.trim().toLowerCase()
       )
         version = obj.versionNumber;
-        formId=obj.formID;
+      formId = obj.formID;
     }); //Find the version of the logbook associated with the current activity
     const logbooktransaction = await getAllTransactions(
       row.jobid,
@@ -181,7 +186,7 @@ export default function ActivityDetailTable({
       location: location.pathname,
       groupType: row.performerType,
       approver: row.approver,
-      formId:formId
+      formId: formId,
     };
     navigate("/workflow/LogbookForm", { state: jobInfo }); //navigate to the logbook page
   }
@@ -432,9 +437,15 @@ export default function ActivityDetailTable({
       setSnackContent({ dialog: "Error", severity: "error" });
     }
     setRenderTrigger((renderTrigger) => renderTrigger + 1);
-    
   };
-
+  const handleShowUpcomingActivitiesDialog=(jobid,sequence)=>{
+    console.log("All jobs==>"+allJobDetailsForTenant)
+    console.log("Sequence:",sequence)
+    const job=allJobDetailsForTenant?.find((job)=>job.jobID===jobid)
+    setJobToShowUpcomingActivities(job)
+    setCurrentSequence(sequence)
+    setshowUpcomingActivities(true)
+  }
   /**
    * Function to send email notifications to activity reviewers
    * @param {array} jobsToMail - Array of objects containing job details
@@ -729,12 +740,13 @@ export default function ActivityDetailTable({
           component={Paper}
         >
           <Table stickyHeader>
-            {!filteredRows?.length > 0 &&
-              !expectedUpcomingActivities?.length > 0 && (
-                <caption>No data available</caption>
-              )}
+            
             <TableHead>
               <TableRow>
+                <TableCell
+                  align="center"
+                  className="MuiDatatableTableHeader"
+                ></TableCell>
                 <BoldTableCell
                   sx={{ padding: 1 }}
                   align="center"
@@ -887,6 +899,35 @@ export default function ActivityDetailTable({
                       tableType === "Individual") ||
                     tableType === null) && (
                     <TableRow key={index}>
+                      <TableCell
+                        align="center"
+                        className="MuiDatatableBodyPadding"
+                        width="10px"
+                      >
+                        <Tooltip title='View upcoming activities of this particular job'>
+                        <IconButton
+                          aria-label="expand row"
+                          size="small"
+                          onClick={() =>handleShowUpcomingActivitiesDialog(row.jobid,row.sequence)} //Function called to expand the row
+                        >
+                          <PrimeReactButton
+                            icon="pi pi-eye"
+                            rounded
+                            text
+                            raised
+                            //size="small"
+                            style={{
+                              height: "2.2rem",
+                              width: "2.2rem",
+                              cursor: "pointer",
+                              boxShadow: "none",
+                              background: "#e3f2fd",
+                            }}
+                            aria-label="Filter"
+                          />
+                        </IconButton>
+                        </Tooltip>
+                      </TableCell>
                       <TableCell
                         align="center"
                         className="MuiDatatableBodyPadding"
@@ -1215,108 +1256,7 @@ export default function ActivityDetailTable({
                     </TableRow>
                   )
               )}
-              {/* Upcoming activities which are expected*/}
-              {expectedUpcomingActivities &&
-                expectedUpcomingActivities.length > 0 &&
-                expectedUpcomingActivities.map((row, index) => (
-                  <TableRow key={index}>
-                    <TableCell align="center">
-                      <Tooltip
-                        title={
-                          <>
-                            Job Name: {row.jobname} <br />
-                            Job ID: {row.jobId}
-                          </>
-                        }
-                        placement="right"
-                      >
-                        <Typography
-                          sx={{
-                            fontSize: "0.85rem",
-                            fontWeight: "600",
-                            whiteSpace: "pre-line",
-                            maxWidth: "9rem",
-                          }}
-                        >
-                          {row.jobname}
-                        </Typography>
-                      </Tooltip>
-                    </TableCell>
-
-                    <TableCell align="center">
-                      <div style={{ display: "flex", flexDirection: "row" }}>
-                        {/* activate the logbook only when the activity is started and logbook is not null */}
-
-                        <Tooltip title={row.logbook} placement="right">
-                          <Chip size="small" label={row.activityName} />
-                        </Tooltip>
-                      </div>
-                    </TableCell>
-                    <TableCell align="center">
-                      <Tooltip placement="top" title={row.approver}>
-                        <Badge
-                          sx={{
-                            "& .MuiBadge-badge": {
-                              // backgroundColor: "#9c27b0",
-                            },
-                          }}
-                          overlap="circular"
-                        >
-                          <Avatar
-                            //sizes={10}
-                            sx={{
-                              // bgcolor: "#9c27b0",
-                              fontSize: "0.90rem",
-                              width: "35px",
-                              height: "35px",
-                            }}
-                          >
-                            {
-                              deriveInitials(row.approver) //function to derive initials of the approver
-                            }
-                          </Avatar>
-                        </Badge>
-                      </Tooltip>
-                    </TableCell>
-                    <TableCell align="center">
-                      {
-                        <>
-                          <p
-                            style={{
-                              margin: "0 0 4px 0",
-                              padding: 0,
-                              fontSize: "0.85rem",
-                              fontWeight: "100",
-                              color: "gray",
-                            }}
-                          >
-                            {formatDatetime(row.scheduledStartTime)}
-                          </p>
-                          <p
-                            style={{
-                              margin: "0 0 4px 0",
-                              padding: 0,
-                              fontSize: "0.85rem",
-                              fontWeight: "100",
-                              color: "gray",
-                            }}
-                          >
-                            {formatDatetime(row.scheduledEndTime)}
-                          </p>
-                        </>
-                      }
-                    </TableCell>
-
-                    <TableCell align="center">
-                      {
-                        // table cell to display activity status
-                        <Chip label={row.activityStatus} size="small"></Chip>
-                      }
-                    </TableCell>
-                    <TableCell align="center" colSpan={3}></TableCell>
-                    <TableCell align="center">Upcoming...</TableCell>
-                  </TableRow>
-                ))}
+              
             </TableBody>
           </Table>
         </TableContainer>
@@ -1378,6 +1318,9 @@ export default function ActivityDetailTable({
         dialogMessage={snackContent?.dialog}
         snackbarSeverity={snackContent?.severity}
       />
+      {showUpcomingActivities&&
+        <ActivityFlowForUpcomingActivities job={jobToShowUpcomingActivities} setJob={setJobToShowUpcomingActivities} showDialog={showUpcomingActivities} setShowDialog={setshowUpcomingActivities} groupDetails={groupDetails} currentSequence={currentSequence} performer={performer}/>
+      }
     </Box>
   );
 }
