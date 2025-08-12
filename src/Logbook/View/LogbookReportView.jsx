@@ -137,6 +137,9 @@ const LogbookReportView = () => {
   }, [transactionData, currentIndex]);
 
   useEffect(() => {
+    // Reset navigation & views when form changes
+    setCurrentIndex(0);
+
     // This checks if the form is valid
     setIsFormValid(
       selectedGroup && selectedLogbook && selectedVersion && fromDate && toDate

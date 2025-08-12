@@ -20,8 +20,14 @@ import {
   Typography, // Text typography component
 } from "@mui/material"; // Material UI library for components
 import { Visibility, VisibilityOff } from "@mui/icons-material"; // Icons for showing/hiding passwords
-import { fetchPlantDataApi, userSignUpApi } from "./TenantApi"; // Functions for API calls
+import {
+  fetchPlantDataApi,
+  userSignUpApi,
+  loginCheckBeforeTenant,
+} from "./TenantApi"; // Functions for API calls
 import { Card } from "primereact/card"; // Card component from PrimeReact
+import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi";
+import { useNavigate } from "react-router-dom";
 
 // This page will allow an admin to create tenant which will assigned with a tenantID and and plant details
 
@@ -37,7 +43,7 @@ const Tenant = () => {
     phoneNumber: "", // Admin's phone number
     accountOwnerCustomer: "", // Customer account owner
     accountOwnerGW: "", // GW account owner
-    homepage: "", // Homepage URL
+    // homepage: "", // Homepage URL
     plantName: "", // Name of the plant
     plantID: "", // ID of the plant
     address: "", // Address of the plant
@@ -108,26 +114,39 @@ const Tenant = () => {
   const homePageNames = ["/workflow/admin"];
 
   // Sample email lists for customer and GW accounts
-  const allCustomerAccountEmailList = [
-    "customer1@example.com",
-    "customer2@example.com",
-  ];
+  const [allCustomerList, setAllCustomerList] = useState([]);
 
-  const allGWAccountEmailList = ["gw1@example.com", "gw2@example.com"];
+  const [allGWAdminList, setAllGWAdminList] = useState([]);
+
+  function printAdminUserId(user) {
+    const hasAdminAccess = user.allotedPages.some(
+      (page) => page.page === "Admin"
+    );
+    if (hasAdminAccess) {
+      setAllGWAdminList((prev) => [...prev, user.userID]);
+    } else {
+      setAllCustomerList((prev) => [...prev, user.userID]);
+    }
+  }
 
   // Predefined package names available for selection
   const packageNameList = ["Silver", "Bronze", "Gold"];
 
-  // useEffect to fetch plant data when the component mounts
-  useEffect(() => {
-    fetchPlantData(); // Call function to fetch plant data
-  }, []); // Empty dependency array means it runs only once
+  const navigate = useNavigate();
+  const [loginCheckBeforeTenantCheck, setLoginCheckBeforeTenantCheck] =
+    useState(true);
 
   // Function to fetch plant data from the API
   const fetchPlantData = async () => {
     try {
       const data = await fetchPlantDataApi(); // Call API to get plant data
       console.log("plantDetails : ", data); // Log the fetched plant data
+
+      if (!data) {
+        // Null or undefined check
+        setLoginCheckBeforeTenantCheck(false);
+        return;
+      }
 
       // Filter the plant list to remove plants with name "NA"
       const filteredPlantList = data.filter(
@@ -139,8 +158,39 @@ const Tenant = () => {
       setPlantList(filteredPlantList);
     } catch (error) {
       console.log(error); // Log any errors that occur
+      setLoginCheckBeforeTenantCheck(false);
     }
   };
+
+  // Function to fetch all users data from the API
+  const fetchAllUsersData = async () => {
+    try {
+      const allusers = await fetchAllUsers();
+      console.log("allusers ==== >> ", allusers);
+
+      if (!allusers) {
+        setLoginCheckBeforeTenantCheck(false);
+        return;
+      }
+
+      allusers.forEach(printAdminUserId);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      setLoginCheckBeforeTenantCheck(false);
+    }
+  };
+
+  // useEffect to fetch plant data when the component mounts
+  useEffect(() => {
+    fetchPlantData(); // Call function to fetch plant data
+    fetchAllUsersData();
+  }, []); // Empty dependency array means it runs only once
+
+  useEffect(() => {
+    if (!loginCheckBeforeTenantCheck) {
+      navigate("/"); // redirect to login page
+    }
+  }, [loginCheckBeforeTenantCheck, navigate]);
 
   // Function to handle changes in the autocomplete input for plants
   const handleAutocompleteChange = (e, newValue) => {
@@ -196,29 +246,63 @@ const Tenant = () => {
       return; // Stop further execution
     }
 
+    // const response = await userSignUpApi(formData);
+    // const responseMessage = await response.text();
+    // try {
+    //   if (!response.status === 201) {
+    //     throw new Error("Failed to submit the form"); // Throw an error if the response is not OK
+    //   }
+    //   console.log("Form submitted successfully:"); // Log success message
+    //   handleClick(); // Show error message.
+    //   setSnackbarText(`${responseMessage}`); // Set the error message text.
+    //   setsnackbarSeverity("success"); // Set severity to error.
+    //   return; // Stop the function here.
+    // } catch (error) {
+    //   console.error("Error submitting the form:", error); // Log any errors that occur
+    //   handleClick(); // Show error message.
+    //   setSnackbarText(`${responseMessage}`); // Set the error message text.
+    //   setsnackbarSeverity("error"); // Set severity to error.
+    //   return; // Stop the function here.
+    // }
+
     try {
       // Call the API to submit the form data
       const response = await userSignUpApi(formData);
-      if (!response.ok) {
-        throw new Error("Failed to submit the form"); // Throw an error if the response is not OK
+      if (response.status === 201) {
+        const responseMessage = await response.text(); // or .json() if your backend sends JSON
+        console.log("Form submitted successfully:");
+        handleClick();
+        setSnackbarText(responseMessage);
+        setsnackbarSeverity("success");
+      } else {
+        const responseMessage = await response.text(); // read response text
+        throw new Error(responseMessage); // trigger catch
       }
-      const result = await response.json(); // Parse the response data
-      console.log("Form submitted successfully:", result); // Log success message
-      handleClick(); // Show error message.
-      setSnackbarText(`Form submitted successfully:`); // Set the error message text.
-      setsnackbarSeverity("error"); // Set severity to error.
-      return; // Stop the function here.
     } catch (error) {
-      console.error("Error submitting the form:", error); // Log any errors that occur
-      handleClick(); // Show error message.
-      setSnackbarText(`Error submitting the form:`); // Set the error message text.
-      setsnackbarSeverity("error"); // Set severity to error.
-      return; // Stop the function here.
+      console.error("Error submitting the form:", error);
+      handleClick();
+      setSnackbarText(error.message || "Something went wrong");
+      setsnackbarSeverity("error");
     }
   };
 
   // Render the component
   return (
+    // !loginCheckBeforeTenantCheck ? (
+    //   <Container
+    //     maxWidth="lg"
+    //     sx={{ padding: "0 !important", marginTop: "1rem" }}
+    //   >
+    //     <Card
+    //       className="primeCardStyle"
+    //       title={
+    //         <Typography sx={{ fontWeight: 600, marginBottom: "1rem" }}>
+    //           Login First
+    //         </Typography>
+    //       }
+    //     ></Card>
+    //   </Container>
+    // ) : (
     <Container
       maxWidth="lg"
       sx={{ padding: "0 !important", marginTop: "1rem" }}
@@ -264,6 +348,7 @@ const Tenant = () => {
                     inputProps={{
                       readOnly: true, // Make this field read-only
                     }}
+                    autoFocus
                     label="PlantID"
                     autoComplete="PlantID"
                     name="PlantID"
@@ -284,6 +369,7 @@ const Tenant = () => {
                   }}
                   required
                   fullWidth
+                  autoFocus
                   name="address"
                   label="Address"
                   id="address"
@@ -301,6 +387,7 @@ const Tenant = () => {
                   }}
                   required
                   fullWidth
+                  autoFocus
                   name="division"
                   label="Division"
                   id="division"
@@ -318,6 +405,7 @@ const Tenant = () => {
                   }}
                   required
                   fullWidth
+                  autoFocus
                   name="customer"
                   label="Customer"
                   id="customer"
@@ -688,7 +776,7 @@ const Tenant = () => {
                   {/* Autocomplete lets you pick an email from a list or type one */}
                   <Autocomplete
                     id="accountOwnerCustomer"
-                    options={allCustomerAccountEmailList} // List of email options to choose from
+                    options={allCustomerList} // List of email options to choose from
                     value={formData.accountOwnerCustomer} // The current value of the email input
                     onChange={(event, newValue) => {
                       // When the email is changed (either picked or typed)
@@ -761,7 +849,7 @@ const Tenant = () => {
                 >
                   <Autocomplete
                     id="accountOwnerGW"
-                    options={allGWAccountEmailList} // List of email options to choose from
+                    options={allGWAdminList} // List of email options to choose from
                     value={formData.accountOwnerGW} // The current value of the email input
                     onChange={(event, newValue) => {
                       // When the email is changed (either picked or typed)
@@ -823,51 +911,7 @@ const Tenant = () => {
                   />
                 </FormControl>
               </Grid>
-              <Grid item xs={6}>
-                {/* This is a box for selecting a Homepage */}
-                <FormControl fullWidth error={formErrors.homepage}>
-                  <InputLabel id="homepage-label">Homepage</InputLabel>
-                  <Select
-                    labelId="homepage-label"
-                    label="Homepage"
-                    id="homepage"
-                    value={formData.homepage} // The current value of the homepage selection
-                    onChange={(e) => {
-                      // When the homepage is changed
-                      const selectedHomepage = e.target.value; // Get the selected homepage
-                      setFormData({
-                        ...formData,
-                        homepage: selectedHomepage, // Update the form data with the selected homepage
-                      });
-                      // Check if the homepage is selected
-                      if (selectedHomepage !== "") {
-                        setFormErrors({
-                          ...formErrors,
-                          homepage: false, // No error for homepage
-                        });
-                      } else {
-                        setFormErrors({
-                          ...formErrors,
-                          homepage: true, // Set error because the homepage is not selected
-                        });
-                      }
-                    }}
-                  >
-                    <MenuItem value="">
-                      <h5>Select Homepage</h5> {/* Placeholder option */}
-                    </MenuItem>
-                    {homePageNames.map((page) => (
-                      // Map through homepage names to create options
-                      <MenuItem key={page} value={page}>
-                        {page} {/* Display the homepage name */}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                  {formErrors.homepage && (
-                    <FormHelperText>Homepage must be filled</FormHelperText> // Message if homepage is not selected
-                  )}
-                </FormControl>
-              </Grid>
+
               <Grid item xs={6}>
                 {/* This is a box for the Database Name input */}
                 <TextField
@@ -1003,6 +1047,42 @@ const Tenant = () => {
                   helperText={
                     formErrors.databasePassword &&
                     "Database Password must be filled" // Message if Database Password is not filled
+                  }
+                />
+              </Grid>
+              <Grid item xs={6}>
+                {/* This is a box for the Database Password input */}
+                <TextField
+                  required // This input must be filled out
+                  fullWidth // Make the input take up the full width of the box
+                  name="databaseDriver" // Name of the input
+                  label="Database Driver" // Label that shows what the input is for
+                  id="databaseDriver" // Unique ID for this input
+                  // type="password" // Make the input type password (hidden characters)
+                  value={formData.databaseDriver} // Current value of the Database Driver input
+                  onBlur={(e) => {
+                    // When the user clicks away from the input
+                    setFormData({
+                      ...formData,
+                      databaseDriver: e.target.value.trim(), // Update the form data with the trimmed value
+                    });
+                  }}
+                  onChange={(e) => {
+                    // When the user types in the input
+                    setFormData({
+                      ...formData,
+                      databaseDriver: e.target.value.trim(), // Update the form data with the trimmed value
+                    });
+                    // Check if the input is empty
+                    setFormErrors({
+                      ...formErrors,
+                      databaseDriver: e.target.value.trim() === "", // Set error if the input is empty
+                    });
+                  }}
+                  error={formErrors.databaseDriver} // Check if there's an error for the Database Driver input
+                  helperText={
+                    formErrors.databaseDriver &&
+                    "Database Driver must be filled" // Message if Database Driver is not filled
                   }
                 />
               </Grid>

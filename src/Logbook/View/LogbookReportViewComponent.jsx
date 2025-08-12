@@ -13,6 +13,8 @@ import {
   Snackbar,
   Slide, // This shows a spinning circle to indicate loading.
 } from "@mui/material";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import CancelIcon from "@mui/icons-material/Cancel";
 import { extendTokenExpiration } from "../../helper/AuthService"; // This helps keep the user's session active.
 import {
   getAllCellInfoByFormNameAndVersion,
@@ -38,7 +40,7 @@ export default function LogbookReportViewComponent({
   handleExportPDF, // This is a function to export the report as a PDF.
 }) {
   // // Console logs to see what's happening with our data.
-  // console.log("gridData ::--> ", gridData);
+  console.log("gridData ::--> ", gridData);
   // console.log("gridData.transactionId ::--> ", gridData.transactionId);
   // console.log("formatId ::--> ", formatId);
   // console.log("documentId ::--> ", documentId);
@@ -78,7 +80,6 @@ export default function LogbookReportViewComponent({
         setErrorOpen(true); // Show Snackbar
         return;
       } else {
-        // console.log("data ::--> ", data); // Log the data we received.
         setCellData(data); // Save the data we got into state.
         // Calculate the total number of columns from the data.
         setColTot(() =>
@@ -131,6 +132,7 @@ export default function LogbookReportViewComponent({
 
   // This function decides what to show in each cell based on its type.
   const renderContent = (elem) => {
+    console.log("elem :: ", elem);
     if (elem.fieldType === "Image") {
       // If the field type is "Image", show an image.
       return (
@@ -141,6 +143,19 @@ export default function LogbookReportViewComponent({
           alt="logo" // Alternate text for the image.
         />
       );
+    } else if (elem.fieldType === "Boolean") {
+      console.log(
+        "Boolean field found",
+        gridData?.logbookData?.[elem.cellId]?.value
+      );
+
+      const val = gridData?.logbookData?.[elem.cellId]?.value;
+
+      // Convert to string and lowercase for safer comparison
+      if (String(val).toLowerCase() === "true") {
+        return <CheckCircleIcon />; // or return <CheckCircleIcon />
+      }
+      return <CancelIcon />; // or return <CancelIcon />
     } else if (elem.fieldType === "File" && elem.editable === false) {
       const file = attachmentData.find((file) => file.cellId === elem.cellId);
       return (
