@@ -444,10 +444,10 @@ function LogbookForm({ logData }) {
             // console.log("cell.aliasId", cell.aliasId);
             return {
               ...cell,
-              value:
-                sqltest[cell.cellId] !== undefined
-                  ? sqltest[cell.cellId]
-                  : sqltest[cell.aliasId],
+              value: sqltest[cell.cellId] || null,
+              // sqltest[cell.cellId] !== undefined
+              //   ? sqltest[cell.cellId]
+              //   : sqltest[cell.aliasId],
             };
           }
           return cell;
@@ -643,10 +643,9 @@ function LogbookForm({ logData }) {
             // console.log("cell.aliasId", cell.aliasId);
             return {
               ...cell,
-              value:
-                sqltest[cell.cellId] !== undefined
-                  ? sqltest[cell.cellId]
-                  : sqltest[cell.aliasId],
+              value: sqltest[cell.cellId] || null,
+              // ? sqltest[cell.cellId]
+              // : sqltest[cell.aliasId],
             };
           }
           return cell;
@@ -1059,10 +1058,10 @@ function LogbookForm({ logData }) {
             // console.log("cell.aliasId", cell.aliasId);
             return {
               ...cell,
-              value:
-                sqltest[cell.cellId] !== undefined
-                  ? sqltest[cell.cellId]
-                  : sqltest[cell.aliasId],
+              value: sqltest[cell.cellId] || null,
+              // sqltest[cell.cellId] !== undefined
+              //   ? sqltest[cell.cellId]
+              //   : sqltest[cell.aliasId],
             };
           }
           return cell;
@@ -2058,10 +2057,10 @@ function LogbookForm({ logData }) {
         const cellId = match[1].trim();
         const cellValue = await findCellValue(cellId, elem, gridData);
         if (cellValue === undefined) {
-          return ""; // or handle as you wish
+          return null; // or handle as you wish
         }
         // Replace only the current placeholder (not all occurrences)
-        sql = sql.replace(match[0], cellValue == null ? "''" : cellValue);
+        sql = sql.replace(match[0], cellValue == null ? null : cellValue);
         // Reset regex lastIndex to start from the beginning after replacement
         regex.lastIndex = 0;
       }
@@ -2157,10 +2156,18 @@ function LogbookForm({ logData }) {
             console.log(
               "File Content  => ",
 
-              rowData?.cellData[colNum].fileContent
+              rowData?.cellData[colNum].fileContent === "" ||
+                rowData?.cellData[colNum].fileContent === undefined ||
+                rowData?.cellData[colNum].fileContent === null
+                ? null
+                : toHexForSQLServer(rowData.cellData[colNum].fileContent)
             );
 
-            return toHexForSQLServer(rowData?.cellData[colNum].fileContent);
+            return rowData?.cellData[colNum].fileContent === "" ||
+              rowData?.cellData[colNum].fileContent === undefined ||
+              rowData?.cellData[colNum].fileContent === null
+              ? null
+              : toHexForSQLServer(rowData.cellData[colNum].fileContent);
           }
           if (rowData?.cellData[colNum].fieldType === "Number") {
             // console.log("Number => ", Number(val));
