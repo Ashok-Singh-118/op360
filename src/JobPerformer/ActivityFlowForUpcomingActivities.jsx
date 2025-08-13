@@ -13,7 +13,7 @@ import { getActivityConnections } from "../Task/TaskAPI";
 import CustomNode from "../Task/CustomNode";
 import { Dialog } from "primereact/dialog";
 import { useMediaQuery } from "react-haiku";
-import { useTheme, Tooltip as MuiTooltip, Badge } from "@mui/material";
+import { useTheme, Tooltip as MuiTooltip, Badge, Tooltip } from "@mui/material";
 import { Hourglass } from "react-loader-spinner";
 
 export default function ActivityFlowForUpcomingActivities({
@@ -214,6 +214,8 @@ export default function ActivityFlowForUpcomingActivities({
   return (
     <Dialog
       visible={showDialog}
+      header={<div>Upcoming activities of <span style={{ color: "red" }}>{job.jobName} </span>.The sandbar indicates the upcoming activities for this particular job
+          </div>}
       onHide={() => {
         setShowDialog(false);
         setJob(null);
