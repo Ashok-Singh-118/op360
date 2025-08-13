@@ -3542,6 +3542,81 @@ function LogbookForm({ logData }) {
               }
             }
 
+            if (element.globalExpressionLogic) {
+              // Get SQL query result
+              const sql = await findSQL(
+                element.globalExpressionLogic,
+                element,
+                updatedGridDataTest
+              );
+              const sqltest = await getQueryResultForGlobalCellUpdate(sql);
+              console.log("sql query => ", sql, "sql result => ", sqltest);
+
+              // Update cell values based on SQL test result
+              //               const updatedData = await updatedGridDataTest.map((item) => ({
+              //                 ...item,
+              //                 cellData: item.cellData.map((cell) => {
+              //                   if (
+              //                     sqltest &&
+              //                     (sqltest.hasOwnProperty(cell.cellId) ||
+              //                       sqltest.hasOwnProperty(cell.aliasId))
+              //                   ) {
+              //                     return {
+              //                       ...cell,
+              //                       value: sqltest[cell.cellId] || null,
+              //                     };
+              //                   }
+              //                   return cell;
+              //                 }),
+              //               }));
+              // console.log("Global Data : ",updatedData)
+              //               setGridDataTest(updatedData);
+              updatedGridDataTest?.forEach((form) => {
+                form.cellData.forEach((cell) => {
+                  if (
+                    sqltest &&
+                    (sqltest.hasOwnProperty(cell.cellId) ||
+                      sqltest.hasOwnProperty(cell.aliasId))
+                  ) {
+                    // If fieldType is 'File', use FileContent
+                    if (
+                      cell.fieldType === "File" ||
+                      cell.fieldType === "Image"
+                    ) {
+                      cell.fileContent = sqltest[cell.cellId] || null;
+                      // cell.value = sqltest[cell.cellId] || null;
+                    } else {
+                      cell.value = sqltest[cell.cellId] || null;
+                    }
+                  }
+                });
+              });
+
+              console.log("Global Data :", updatedGridDataTest);
+              setGridDataTest(updatedGridDataTest);
+
+              // console.log("before calling the passive value change");
+              updatedGridDataTest.forEach((item) => ({
+                ...item,
+                cellData: item.cellData.forEach(async (cell) => {
+                  if (
+                    sqltest &&
+                    (sqltest.hasOwnProperty(cell.cellId) ||
+                      sqltest.hasOwnProperty(cell.aliasId))
+                  ) {
+                    await onPassiveFieldChange(
+                      // await onPassiveFieldChangeDep
+                      cell,
+                      updatedGridDataTest,
+                      setGridDataTest,
+                      pollObj,
+                      setPollObj
+                    );
+                  }
+                }),
+              }));
+            }
+
             // Handle disableExpressionLogic
             if (
               element.disableExpressionLogic &&
@@ -3588,6 +3663,7 @@ function LogbookForm({ logData }) {
                 }
               }
             }
+
             if (element.fieldType === "Dropdown") {
               return;
             }
@@ -3650,6 +3726,76 @@ function LogbookForm({ logData }) {
       );
       alert(`Circular dependency detected! Full path: ${path.join(" -> ")}`);
       return; // Stop further recursion
+    }
+    if (cell.globalExpressionLogic) {
+      // Get SQL query result
+      const sql = await findSQL(
+        cell.globalExpressionLogic,
+        cell,
+        updatedGridDataTest
+      );
+      const sqltest = await getQueryResultForGlobalCellUpdate(sql);
+      console.log("sql query => ", sql, "sql result => ", sqltest);
+
+      // Update cell values based on SQL test result
+      //               const updatedData = await updatedGridDataTest.map((item) => ({
+      //                 ...item,
+      //                 cellData: item.cellData.map((cell) => {
+      //                   if (
+      //                     sqltest &&
+      //                     (sqltest.hasOwnProperty(cell.cellId) ||
+      //                       sqltest.hasOwnProperty(cell.aliasId))
+      //                   ) {
+      //                     return {
+      //                       ...cell,
+      //                       value: sqltest[cell.cellId] || null,
+      //                     };
+      //                   }
+      //                   return cell;
+      //                 }),
+      //               }));
+      // console.log("Global Data : ",updatedData)
+      //               setGridDataTest(updatedData);
+      updatedGridDataTest?.forEach((form) => {
+        form.cellData.forEach((cell) => {
+          if (
+            sqltest &&
+            (sqltest.hasOwnProperty(cell.cellId) ||
+              sqltest.hasOwnProperty(cell.aliasId))
+          ) {
+            // If fieldType is 'File', use FileContent
+            if (cell.fieldType === "File" || cell.fieldType === "Image") {
+              cell.fileContent = sqltest[cell.cellId] || null;
+              // cell.value = sqltest[cell.cellId] || null;
+            } else {
+              cell.value = sqltest[cell.cellId] || null;
+            }
+          }
+        });
+      });
+      console.log("Global Data :", updatedGridDataTest);
+      setGridDataTest(updatedGridDataTest);
+
+      // console.log("before calling the passive value change");
+      updatedGridDataTest.forEach((item) => ({
+        ...item,
+        cellData: item.cellData.forEach(async (cell) => {
+          if (
+            sqltest &&
+            (sqltest.hasOwnProperty(cell.cellId) ||
+              sqltest.hasOwnProperty(cell.aliasId))
+          ) {
+            await onPassiveFieldChange(
+              // await onPassiveFieldChangeDep
+              cell,
+              updatedGridDataTest,
+              setGridDataTest,
+              pollObj,
+              setPollObj
+            );
+          }
+        }),
+      }));
     }
     console.log("I am Here ");
     if (cell.dependentFields) {
