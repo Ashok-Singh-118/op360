@@ -283,19 +283,24 @@ function LogbookForm({ logData }) {
     console.log("Updated grid data for text _3_2 : ", updatedGridDataTest);
     await setGridDataTest(updatedGridDataTest);
 
-    if (elem.dependentFields) {
-      updatedGridDataTest = await processDependentFields(
-        elem.dependentFields,
-        updatedGridDataTest
-      );
-      setGridDataTest(updatedGridDataTest);
-    }
+    // if (elem.dependentFields) {
+    //   updatedGridDataTest = await processDependentFields(
+    //     elem.dependentFields,
+    //     updatedGridDataTest
+    //   );
+    //   setGridDataTest(updatedGridDataTest);
+    // }
     if (elem.dependentFields) {
       setLoading(true);
       console.log("dependent Persent ");
       await Promise.all(
         elem.dependentFields.map((itm) =>
-          onDepenedentCellUpdate(itm, updatedGridDataTest, setGridDataTest)
+          onDepenedentCellUpdate(
+            itm,
+            updatedGridDataTest,
+            setGridDataTest,
+            [elem.cellId] // seed path
+          )
         )
       );
       setLoading(false);
@@ -365,15 +370,28 @@ function LogbookForm({ logData }) {
 
     console.log("date element : ", elem);
     if (elem.dependentFields) {
-      elem.dependentFields.forEach(
-        async (itm, idx) =>
-          await onDepenedentCellUpdate(
-            //cell,
+      // elem.dependentFields.forEach(
+      //   async (itm, idx) =>
+      //     await onDepenedentCellUpdate(
+      //       //cell,
+      //       itm,
+      //       updatedGridDataTest,
+      //       setGridDataTest
+      //     )
+      // );
+      setLoading(true);
+      console.log("dependent Persent ");
+      await Promise.all(
+        elem.dependentFields.map((itm) =>
+          onDepenedentCellUpdate(
             itm,
             updatedGridDataTest,
-            setGridDataTest
+            setGridDataTest,
+            [elem.cellId] // seed path
           )
+        )
       );
+      setLoading(false);
     }
   };
 
@@ -477,10 +495,14 @@ function LogbookForm({ logData }) {
     }
     if (elem.dependentFields) {
       setLoading(true);
-      console.log("dependent Persent ");
       await Promise.all(
         elem.dependentFields.map((itm) =>
-          onDepenedentCellUpdate(itm, updatedGridDataTest, setGridDataTest)
+          onDepenedentCellUpdate(
+            itm,
+            updatedGridDataTest,
+            setGridDataTest,
+            [elem.cellId] // seed path
+          )
         )
       );
       setLoading(false);
@@ -741,7 +763,12 @@ function LogbookForm({ logData }) {
       console.log("dependent Persent ");
       await Promise.all(
         elem.dependentFields.map((itm) =>
-          onDepenedentCellUpdate(itm, updatedGridDataTest, setGridDataTest)
+          onDepenedentCellUpdate(
+            itm,
+            updatedGridDataTest,
+            setGridDataTest,
+            [elem.cellId] // seed path
+          )
         )
       );
       setLoading(false);
@@ -1091,10 +1118,14 @@ function LogbookForm({ logData }) {
     }
     if (elem.dependentFields) {
       setLoading(true);
-      console.log("dependent Persent ");
       await Promise.all(
         elem.dependentFields.map((itm) =>
-          onDepenedentCellUpdate(itm, updatedGridDataTest, setGridDataTest)
+          onDepenedentCellUpdate(
+            itm,
+            updatedGridDataTest,
+            setGridDataTest,
+            [elem.cellId] // seed path
+          )
         )
       );
       setLoading(false);
@@ -1718,7 +1749,12 @@ function LogbookForm({ logData }) {
       console.log("dependent Persent ");
       await Promise.all(
         elem.dependentFields.map((itm) =>
-          onDepenedentCellUpdate(itm, updatedGridDataTest, setGridDataTest)
+          onDepenedentCellUpdate(
+            itm,
+            updatedGridDataTest,
+            setGridDataTest,
+            [elem.cellId] // seed path
+          )
         )
       );
       setLoading(false);
@@ -3313,24 +3349,21 @@ function LogbookForm({ logData }) {
     itm,
     updatedGridDataTest,
     setGridDataTest,
-    path = [] // Add path parameter to track cell dependency path
+    path = []
   ) => {
     // setLoading(true);
     console.log("onDependentCellUpdate call");
 
     // Add current cellId to the path
-    path.push(itm.cellId);
+    const id = itm.cellId;
 
-    // Check for circular dependency
-    if (path.filter((id) => id === itm.cellId).length > 1) {
-      // If the current cellId is already in the path, it's a circular dependency
-      alert(`Circular Dependency Detected! Full path: ${path.join(" -> ")}`);
-      console.log(
-        `Circular Dependency Detected! Full path: ${path.join(" -> ")}`
-      );
-      return; // Exit the function to prevent further recursion
+    if (path.includes(id)) {
+      const fullPath = [...path, id].join(" -> ");
+      alert(`Circular Dependency Detected! Full path: ${fullPath}`);
+      console.log(`Circular Dependency Detected! Full path: ${fullPath}`);
+      return;
     }
-
+    const nextPath = [...path, id];
     // Loop through the grid data to find the dependent cell
     for (const item of updatedGridDataTest) {
       for (const element of item.cellData) {
@@ -3670,11 +3703,16 @@ function LogbookForm({ logData }) {
             // Handle dependent fields recursively
             if (element.dependentFields?.length) {
               for (const dependentItm of element.dependentFields) {
+                if (
+                  !dependentItm?.cellId ||
+                  dependentItm.cellId === element.cellId
+                )
+                  continue; // skip self
                 await onDepenedentCellUpdate(
                   dependentItm,
                   updatedGridDataTest,
                   setGridDataTest,
-                  [...path] // Pass the updated path with current cellId
+                  nextPath
                 );
               }
             }
@@ -3716,19 +3754,96 @@ function LogbookForm({ logData }) {
     console.log("passive value cell  : ", cell);
 
     // Add the current cell to the path
-    path.push(cell.cellId);
+    // path.push(cell.cellId);
 
-    // Check for circular dependency by verifying if the cellId already exists in the path
-    if (path.filter((id) => id === cell.cellId).length > 1) {
-      console.error(
-        "Circular dependency detected! Full path:",
-        path.join(" -> ")
-      );
-      alert(`Circular dependency detected! Full path: ${path.join(" -> ")}`);
-      return; // Stop further recursion
+    // // Check for circular dependency by verifying if the cellId already exists in the path
+    // if (path.filter((id) => id === cell.cellId).length > 1) {
+    //   console.error(
+    //     "Circular dependency detected! Full path:",
+    //     path.join(" -> ")
+    //   );
+    //   alert(`Circular dependency detected! Full path: ${path.join(" -> ")}`);
+    //   return; // Stop further recursion
+    // }
+    if (path.includes(cell.cellId)) {
+      const fullPath = [...path, cell.cellId].join(" -> ");
+      console.error("Circular dependency detected! Full path:", fullPath);
+      alert(`Circular dependency detected! Full path: ${fullPath}`);
+      return;
     }
+    const nextPath = [...path, cell.cellId];
+    // if (cell.globalExpressionLogic) {
+    //   // Get SQL query result
+    //   const sql = await findSQL(
+    //     cell.globalExpressionLogic,
+    //     cell,
+    //     updatedGridDataTest
+    //   );
+    //   const sqltest = await getQueryResultForGlobalCellUpdate(sql);
+    //   console.log("sql query => ", sql, "sql result => ", sqltest);
+
+    //   // Update cell values based on SQL test result
+    //   //               const updatedData = await updatedGridDataTest.map((item) => ({
+    //   //                 ...item,
+    //   //                 cellData: item.cellData.map((cell) => {
+    //   //                   if (
+    //   //                     sqltest &&
+    //   //                     (sqltest.hasOwnProperty(cell.cellId) ||
+    //   //                       sqltest.hasOwnProperty(cell.aliasId))
+    //   //                   ) {
+    //   //                     return {
+    //   //                       ...cell,
+    //   //                       value: sqltest[cell.cellId] || null,
+    //   //                     };
+    //   //                   }
+    //   //                   return cell;
+    //   //                 }),
+    //   //               }));
+    //   // console.log("Global Data : ",updatedData)
+    //   //               setGridDataTest(updatedData);
+    //   updatedGridDataTest?.forEach((form) => {
+    //     form.cellData.forEach((cell) => {
+    //       if (
+    //         sqltest &&
+    //         (sqltest.hasOwnProperty(cell.cellId) ||
+    //           sqltest.hasOwnProperty(cell.aliasId))
+    //       ) {
+    //         // If fieldType is 'File', use FileContent
+    //         if (cell.fieldType === "File" || cell.fieldType === "Image") {
+    //           cell.fileContent = sqltest[cell.cellId] || null;
+    //           // cell.value = sqltest[cell.cellId] || null;
+    //         } else {
+    //           cell.value = sqltest[cell.cellId] || null;
+    //         }
+    //       }
+    //     });
+    //   });
+    //   console.log("Global Data :", updatedGridDataTest);
+    //   setGridDataTest(updatedGridDataTest);
+
+    //   // console.log("before calling the passive value change");
+    //   updatedGridDataTest.forEach((item) => ({
+    //     ...item,
+    //     cellData: item.cellData.forEach(async (cell) => {
+    //       if (
+    //         sqltest &&
+    //         (sqltest.hasOwnProperty(cell.cellId) ||
+    //           sqltest.hasOwnProperty(cell.aliasId))
+    //       ) {
+    //         await onPassiveFieldChange(
+    //           // await onPassiveFieldChangeDep
+    //           cell,
+    //           updatedGridDataTest,
+    //           setGridDataTest,
+    //           pollObj,
+    //           setPollObj
+    //         );
+    //       }
+    //     }),
+    //   }));
+    // }
+    // console.log("I am Here ");
     if (cell.globalExpressionLogic) {
-      // Get SQL query result
       const sql = await findSQL(
         cell.globalExpressionLogic,
         cell,
@@ -3737,75 +3852,74 @@ function LogbookForm({ logData }) {
       const sqltest = await getQueryResultForGlobalCellUpdate(sql);
       console.log("sql query => ", sql, "sql result => ", sqltest);
 
-      // Update cell values based on SQL test result
-      //               const updatedData = await updatedGridDataTest.map((item) => ({
-      //                 ...item,
-      //                 cellData: item.cellData.map((cell) => {
-      //                   if (
-      //                     sqltest &&
-      //                     (sqltest.hasOwnProperty(cell.cellId) ||
-      //                       sqltest.hasOwnProperty(cell.aliasId))
-      //                   ) {
-      //                     return {
-      //                       ...cell,
-      //                       value: sqltest[cell.cellId] || null,
-      //                     };
-      //                   }
-      //                   return cell;
-      //                 }),
-      //               }));
-      // console.log("Global Data : ",updatedData)
-      //               setGridDataTest(updatedData);
-      updatedGridDataTest?.forEach((form) => {
-        form.cellData.forEach((cell) => {
+      // Update affected cells immutably and collect only changed cells to propagate
+      const changedCells = [];
+      updatedGridDataTest.forEach((form) => {
+        form.cellData.forEach((c) => {
           if (
             sqltest &&
-            (sqltest.hasOwnProperty(cell.cellId) ||
-              sqltest.hasOwnProperty(cell.aliasId))
+            (Object.prototype.hasOwnProperty.call(sqltest, c.cellId) ||
+              Object.prototype.hasOwnProperty.call(sqltest, c.aliasId))
           ) {
-            // If fieldType is 'File', use FileContent
-            if (cell.fieldType === "File" || cell.fieldType === "Image") {
-              cell.fileContent = sqltest[cell.cellId] || null;
-              // cell.value = sqltest[cell.cellId] || null;
+            const nextVal = sqltest[c.cellId] ?? sqltest[c.aliasId] ?? null;
+
+            if (c.fieldType === "File" || c.fieldType === "Image") {
+              if (c.fileContent !== nextVal) {
+                c.fileContent = nextVal;
+                changedCells.push(c);
+              }
             } else {
-              cell.value = sqltest[cell.cellId] || null;
+              if (c.value !== nextVal) {
+                c.value = nextVal;
+                changedCells.push(c);
+              }
             }
           }
         });
       });
-      console.log("Global Data :", updatedGridDataTest);
-      setGridDataTest(updatedGridDataTest);
 
-      // console.log("before calling the passive value change");
-      updatedGridDataTest.forEach((item) => ({
-        ...item,
-        cellData: item.cellData.forEach(async (cell) => {
-          if (
-            sqltest &&
-            (sqltest.hasOwnProperty(cell.cellId) ||
-              sqltest.hasOwnProperty(cell.aliasId))
-          ) {
-            await onPassiveFieldChange(
-              // await onPassiveFieldChangeDep
-              cell,
-              updatedGridDataTest,
-              setGridDataTest,
-              pollObj,
-              setPollObj
-            );
-          }
-        }),
-      }));
+      // Trigger a state update (consider cloning to ensure React re-renders)
+      setGridDataTest(
+        updatedGridDataTest.map((f) => ({
+          ...f,
+          cellData: f.cellData.map((c) => ({ ...c })),
+        }))
+      );
+
+      // Recurse only for cells that actually changed and are not the same as the current cell
+      for (const c of changedCells) {
+        if (c.cellId === cell.cellId) continue; // prevent immediate self-loop
+        await onPassiveFieldChange(
+          c,
+          updatedGridDataTest,
+          setGridDataTest,
+          pollObj,
+          setPollObj,
+          nextPath
+        );
+      }
     }
-    console.log("I am Here ");
-    if (cell.dependentFields) {
-      console.log("I am Here 1 ");
+
+    // Recurse only for cells that actually changed and are not the same as the current cell
+    // if (cell.dependentFields) {
+    //   console.log("I am Here 1 ");
+    //   for (const itm of cell.dependentFields) {
+    //     await onDepenedentCellUpdate(
+    //       itm,
+    //       updatedGridDataTest,
+    //       setGridDataTest,
+    //       [...path] // Pass the updated path with current cellId
+    //     );
+    //   }
+    // }
+    if (cell.dependentFields?.length) {
       for (const itm of cell.dependentFields) {
+        if (!itm?.cellId || itm.cellId === cell.cellId) continue; // skip self
         await onDepenedentCellUpdate(
           itm,
           updatedGridDataTest,
           setGridDataTest,
-          [...path] // Pass the updated path with current cellId
+          nextPath
         );
       }
     }
@@ -5712,7 +5826,12 @@ function LogbookForm({ logData }) {
       console.log("dependent Persent ");
       await Promise.all(
         elem.dependentFields.map((itm) =>
-          onDepenedentCellUpdate(itm, updatedGridDataTest, setGridDataTest)
+          onDepenedentCellUpdate(
+            itm,
+            updatedGridDataTest,
+            setGridDataTest,
+            [elem.cellId] // seed path
+          )
         )
       );
       setLoading(false);
