@@ -3351,7 +3351,7 @@ function LogbookForm({ logData }) {
     setGridDataTest,
     path = []
   ) => {
-    // setLoading(true);
+    setLoading(true);
     console.log("onDependentCellUpdate call");
 
     // Add current cellId to the path
@@ -3750,6 +3750,7 @@ function LogbookForm({ logData }) {
     setPollObj,
     path = []
   ) => {
+    setLoading(true);
     console.log("Inside the passive value");
     console.log("passive value cell  : ", cell);
 
@@ -3768,6 +3769,7 @@ function LogbookForm({ logData }) {
     if (path.includes(cell.cellId)) {
       const fullPath = [...path, cell.cellId].join(" -> ");
       console.error("Circular dependency detected! Full path:", fullPath);
+      setLoading(false);
       alert(`Circular dependency detected! Full path: ${fullPath}`);
       return;
     }
@@ -3923,6 +3925,7 @@ function LogbookForm({ logData }) {
         );
       }
     }
+    setLoading(false);
   };
 
   const onPassiveFieldChangeDep = async (
@@ -4360,6 +4363,7 @@ function LogbookForm({ logData }) {
     }
 
     if (elem.buttonType === "Rest API") {
+      setLoading(true);
       if (elem.apiUrl) {
         console.log("Element in condition:", elem);
         let sqltest = null;
@@ -4504,6 +4508,7 @@ function LogbookForm({ logData }) {
       //   }),
       // }));
       // console.log("my gridDatates for test : ", updatedData);
+      setLoading(false);
     }
   };
 
