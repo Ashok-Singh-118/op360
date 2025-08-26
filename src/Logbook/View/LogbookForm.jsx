@@ -3544,16 +3544,17 @@ function LogbookForm({ logData }) {
                     element.value = Object.values(sqlRes)[0];
                   }
                 } else {
-                  let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
-                  console.log("New SQL RS : ", sqlRes);
                   if (element.depExpressionType === "Expression") {
-                    let val = await findCellValue(
-                      element.cellId,
-                      element,
-                      updatedGridDataTest
-                    );
-                    element.value = eval(val);
+                    // let val = await findCellValue(
+                    //   element.cellId,
+                    //   element,
+                    //   updatedGridDataTest
+                    // );
+                    console.log(" ==> Result ==> ", eval(sql));
+                    element.value = eval(sql);
                   } else {
+                    let sqlRes = await getQueryResultForGlobalCellUpdate(sql);
+                    console.log("New SQL RS : ", sqlRes);
                     if (sqlRes) {
                       console.log("please debug SQL True : ", sqlRes);
                       element.value = Object.values(sqlRes)[0];
@@ -4968,27 +4969,27 @@ function LogbookForm({ logData }) {
                           //   element.setNumVal(0.0);
                           // }
                         } else {
-                          let sqlRes = await getQueryResultForGlobalCellUpdate(
-                            sql
-                          );
-                          console.log("sqlT", sql);
-                          console.log("sqlResT", sqlRes);
                           if (element.depExpressionType === "Expression") {
                             // console.log("element", element);
                             // change the logic later.
-                            if (
-                              element.depExpressionLogic.startsWith("{{lv_")
-                            ) {
-                              element.value = sql.replaceAll("'", "");
-                            } else {
-                              let val = await findCellValue(
-                                element.cellId,
-                                element,
-                                data // gridDataTest, data
-                              );
-                              element.value = eval(val);
-                            }
+                            // if (
+                            //   element.depExpressionLogic.startsWith("{{lv_")
+                            // ) {
+                            //   element.value = sql.replaceAll("'", "");
+                            // } else {
+                            // let val = await findCellValue(
+                            //   element.cellId,
+                            //   element,
+                            //   data // gridDataTest, data
+                            // );
+                            console.log(sql, " Result Val : ", eval(sql));
+                            element.value = eval(sql);
+                            // }
                           } else {
+                            let sqlRes =
+                              await getQueryResultForGlobalCellUpdate(sql);
+                            console.log("sqlT", sql);
+                            console.log("sqlResT", sqlRes);
                             if (sqlRes) {
                               element.value = Object.values(sqlRes)[0];
                             } else {
