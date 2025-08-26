@@ -1,6 +1,7 @@
 // MUI Icons
 import PersonAddIcon from "@mui/icons-material/PersonAdd"; // Icon used for adding a person
-
+import { LoadingOutlined } from '@ant-design/icons';
+import { Flex, Spin } from 'antd';
 // MUI Components
 import {
   AppBar, // Top navigation bar component
@@ -235,6 +236,7 @@ export default function UserOverview() {
   //*For  Logs of the user i.e transactionData
   const renderTransactionLogButton = (rowData) => {
     return (
+      <div style={{ display: "flex", justifyContent: "center", alignItems: "center", columnGap:".3rem" }}>
       <Button
         // label="Log"
         rounded
@@ -242,6 +244,8 @@ export default function UserOverview() {
         severity="info"
         onClick={() => handleTransactions(rowData)}
       />
+          {transactionsUser && !transactionsDialog && transactionsUser.split("(")[1].replace(")", "").trim() === rowData.userID && <Spin indicator={<LoadingOutlined spin />} size="small" />}  
+        {transactionsDialog && transactionsUser.split("(")[1].replace(")", "").trim() === rowData.userID && <i className="pi pi-check-circle" style={{ color: 'green' }}></i> } </div>
     );
   };
 
@@ -255,8 +259,10 @@ export default function UserOverview() {
    */
   const handleTransactions = async (rowData) => {
     // console.log(rowData); // This will log the entire row data related to the button
-    const userTransactions = await getTransactionsDataByUserId(rowData.userID);
     setTransactionsUser(rowData.userName + " ( " + rowData.userID + " ) ");
+    console.log('Current Username :',rowData.userName + " ( " + rowData.userID + " ) ")
+    const userTransactions = await getTransactionsDataByUserId(rowData.userID);
+    
     // console.log(userTransactions);
 
     if (userTransactions) {
