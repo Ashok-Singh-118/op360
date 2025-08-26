@@ -297,7 +297,7 @@ export default function UserOverview() {
           rounded
          
           size="small"
-          icon={<><KeyIcon /></>}
+          icon="pi pi-key"
           severity="warning"
           onClick={() => changePasswordClickHandler(rowData)} 
           
@@ -878,7 +878,7 @@ export default function UserOverview() {
               <FloatLabel>
                 <Password
                   value={changePasswordData.passwordData}
-                  invalid={changePasswordData.passwordData === ""}
+                  // invalid={changePasswordData.passwordData === ""}
                   onChange={(e) =>
                     setChangePasswordData({
                       ...changePasswordData,
@@ -893,7 +893,7 @@ export default function UserOverview() {
               <FloatLabel>
                 <Password
                   invalid={
-                    changePasswordData.passwordData === "" ||
+                    // changePasswordData.passwordData === "" ||
                     changePasswordData.passwordData !==
                       changePasswordData.confirmPasswordData
                   }
@@ -914,6 +914,10 @@ export default function UserOverview() {
                 severity="success"
                 icon="pi pi-save"
                 onClick={handlePasswordChange}
+                disabled={changePasswordData.passwordData === "" ||
+                  changePasswordData.confirmPasswordData === "" ||
+                  changePasswordData.passwordData !==
+                    changePasswordData.confirmPasswordData}
               />
             </div>
           </Dialog>
