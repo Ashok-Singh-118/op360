@@ -1351,7 +1351,7 @@ export default function AddOrUpdateUser() {
                       value={userDetails.userID}
                       onChange={handleInputChange}
                       invalid={
-                        !validateEmail(userDetails.userID) ||
+                        (!validateEmail(userDetails.userID) && location?.state ) ||
                         (tabValidations && userDetails.userID.length === 0) ||
                         dataAlreadyExists.userID
                       }
