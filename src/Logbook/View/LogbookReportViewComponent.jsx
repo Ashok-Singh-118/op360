@@ -189,14 +189,14 @@ export default function LogbookReportViewComponent({
       // If the field is editable, show the value or aliasId.
       return gridData?.logbookData?.[elem.cellId]?.value
         ? gridData?.logbookData?.[elem.cellId]?.value
-        : elem.aliasId;
+        : "";
     } else if (elem.fieldType === "Text") {
       // If the field type is "Text", show the value or aliasId.
       return gridData?.logbookData?.[elem.cellId]?.value
         ? gridData?.logbookData?.[elem.cellId]?.value
         : elem.dependent
         ? "" // If dependent, show nothing.
-        : elem.aliasId; // Otherwise, show aliasId.
+        : ""; // Otherwise, show aliasId.
     } else if (elem.fieldType === "Button") {
       // If the field type is "Text", show the value or aliasId.
       return (
