@@ -299,68 +299,45 @@ export const sendEmail = async (mailProperties) => {
   
   const dayjs = require('dayjs'); 
 
-  const updatedActivityList = await Promise.all(
-    activityList.map(async (activity) => {
-      const { scheduledActivityStartTime, scheduledActivityEndTime,assetIDList,assetNameList } = activity;
+ const updatedActivityList = await Promise.all(
+  activityList.map(async (activity) => {
+    const { scheduledActivityStartTime, scheduledActivityEndTime, assetIDList, assetNameList } = activity;
 
-      // Fire Promise.all to get the status of each performer
-      const performerArray = await Promise.all(
-        performers.map(async (performer) => {
-          const start = dayjs(scheduledActivityStartTime).format(
-            "YYYY-MM-DD HH:mm:ss.SSS"
-          );
-          const stop = dayjs(scheduledActivityEndTime).format(
-            "YYYY-MM-DD HH:mm:ss.SSS"
-          );
-          const performerStatus = await getPerformerAvailability(
-           
-            start,
-            stop, performer.userID,
-          );
-         
-          return{
-            userName: performer.userName,
-            userID: performer.userID,
-            status: performerStatus.length > 0 ? false : true,
-            performerUnavailablity:performerStatus,
-        };
-        })
-      );
+    const start = dayjs(scheduledActivityStartTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+    const stop = dayjs(scheduledActivityEndTime).format("YYYY-MM-DD HH:mm:ss.SSS");
 
+    // ---- Performers ----
+    // Take first response
+    const firstPerformer = performers[0];
+    const firstPerformerStatus = await getPerformerAvailability(start, stop, firstPerformer.userID);
 
-      const assetArray = await Promise.all(
-        assetIDList.map(async (asset,index) => {
-          const start = dayjs(scheduledActivityStartTime).format(
-            "YYYY-MM-DD HH:mm:ss.SSS"
-          );
-          const stop = dayjs(scheduledActivityEndTime).format(
-            "YYYY-MM-DD HH:mm:ss.SSS"
-          );
-          const assetStatus = await getAssetAvailability(
-            
-            start,
-            stop,asset
-          );
-        
-          return {
-            assetID: asset,
-            status: assetStatus.length > 0 ? false : true,
-            assetName: assetNameList[index],
-            assetUnavailablity:assetStatus
-          }
+    // Now set all performer statuses to true, keep unavailability empty or same as first
+    const performerArray = performers.map((performer) => ({
+      userName: performer.userName,
+      userID: performer.userID,
+      status: true, // override to true
+      performerUnavailablity: [], // or use firstPerformerStatus if you want to reuse
+    }));
 
-        
-        })
-      );
+    // ---- Assets ----
+    const firstAsset = assetIDList[0];
+    const firstAssetStatus = await getAssetAvailability(start, stop, firstAsset);
 
+    const assetArray = assetIDList.map((asset, index) => ({
+      assetID: asset,
+      assetName: assetNameList[index],
+      status: true, // override to true
+      assetUnavailablity: [], // or use firstAssetStatus if you want
+    }));
 
+    // Attach results
+    activity.performerStatusList = performerArray;
+    activity.assetStatusList = assetArray;
 
-      // Update the activity with the new performerStatusList and assetStatusList
-      activity.performerStatusList = performerArray;
-      activity.assetStatusList = assetArray; // Set as required or implement your logic here
-      return activity;
-    })
-  );
+    return activity;
+  })
+);
+
 
   return updatedActivityList;
 };
