@@ -66,6 +66,7 @@ import {
   getAllCellInfoByFormNameAndVersion, // Function to retrieve all active form information
   getAllTransactions,
   getAttachmentsByTransactionId, // Function to retrieve all transactions
+  getQueryResultForGlobalCellUpdate,
 } from "../Logbook/LogbookApi"; // API for logbook-related functions
 // Importing custom components and helper functions
 // import CountDownTimer from "../components/CountdownTimer/CountDownTimer"; // Component for displaying a countdown timer
@@ -102,7 +103,8 @@ export default function ActivityDetailTable({
   renderTrigger, //prop to hold a property which will trigger re-render of useEffect
   setRenderTrigger, //prop to change render trigger
   allJobDetailsForTenant, //prop to Fetch all job details for tenanat,
-  groupDetails,performer
+  groupDetails,
+  performer,
 }) {
   const [fileContent, setFileContent] = useState(null); //State to store file content
   const [fileUrl, setFileUrl] = useState(null); //state to store file url
@@ -122,15 +124,16 @@ export default function ActivityDetailTable({
   const [modalInfo, setModalInfo] = useState(null); //state to hold modal info
   const [openSnackbar, setOpenSnackbar] = useState(false);
   const [snackContent, setSnackContent] = useState(null);
-  const [showUpcomingActivities,setshowUpcomingActivities]=useState(false)
-  const [jobToShowUpcomingActivities,setJobToShowUpcomingActivities]=useState(null)
-  const [currentSequence,setCurrentSequence]=useState(null)
+  const [showUpcomingActivities, setshowUpcomingActivities] = useState(false);
+  const [jobToShowUpcomingActivities, setJobToShowUpcomingActivities] =
+    useState(null);
+  const [currentSequence, setCurrentSequence] = useState(null);
   const currentuser = fetchCurrentUser();
   const op = useRef(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const isTab = useMediaQuery(theme.breakpoints.down("md"));
-  
+
   // const [expectedUpcomingActivities,setExpectedUpcomingActivities]=useState(null)
   const navigate = useNavigate(); //React hook to navigate to a page
   const filteredRows = activityDetails.filter(
@@ -148,47 +151,52 @@ export default function ActivityDetailTable({
     const tenant = decryptTokenId(encryptedTenant);
     return tenant;
   };
-  //Function called when a started activity is clicked
-  async function handleLinkClick(row) {
+  async  function fetchFormIDAndVersion(formname){
     const activeForms = await getAllActiveFormInfo(); //Fetches all active forms
     let version = 0;
     let formId = null;
     activeForms.map((obj) => {
       if (
-        obj.formName.trim().toLowerCase() === row.logbook.trim().toLowerCase()
+        obj.formName.trim().toLowerCase() === formname
       )
-        version = obj.versionNumber;
+      version = obj.versionNumber;
       formId = obj.formID;
     }); //Find the version of the logbook associated with the current activity
+    return {version,formId}
+  }
+  //Function called when a started activity is clicked
+  async function handleLinkClick(row) {
+    const formDetails=await fetchFormIDAndVersion(row.logbook.trim().toLowerCase())
+    const formId=formDetails.formId;
+    const version=formDetails.version
     const logbooktransaction = await getAllTransactions(
       row.jobid,
       row.activityId,
       row.logbook,
       version
     );
+    
+    const lv_info=await fetch_lv_info(row)
+    navigate("/workflow/LogbookForm", { state: lv_info }); //navigate to the logbook page
+  }
+  const fetch_lv_info=async(job)=>{
     const tenantId = getTenantID();
-
-    // //LOCALSTORAGE NEEDED ONLY WHILE LOGBOOK IS ACCESSED FROM PERFORMER PAGE
-    // localStorage.setItem(process.env.REACT_APP_ACTIVITYID, row.activityId);
-    // localStorage.setItem(process.env.REACT_APP_FORMNAME, row.logbook);
-    // localStorage.setItem(process.env.REACT_APP_VERSIONNUMBER, version);
-
-    // localStorage.setItem("location", location.pathname);
-    // localStorage.setItem("groupType", row.performerType);
-    // localStorage.setItem("approver", row.approver);
-    const jobdetails = await getJobDetailsBasedOnJobId(row.jobid, tenantId); //Function to fetch  job details based on job id
-
-    let jobInfo = addLocalVariablesForJob(jobdetails, row, version); //Function to add all neccessary details into the local storage
+    console.log("Job:",job)
+    const jobdetails = await getJobDetailsBasedOnJobId(job.jobid, tenantId); //Function to fetch  job details based on job id
+    const formDetails=await fetchFormIDAndVersion(job.logbook.trim().toLowerCase())
+    const formId=formDetails.formId;
+    const version=formDetails.version
+    let lvInfo = addLocalVariablesForJob(jobdetails, job, version); //Function to add all neccessary details into the local storage
     const currentPerformerKey = process.env.REACT_APP_CURRENTPERFORMER;
-    jobInfo = {
-      ...jobInfo,
+    lvInfo = {
+      ...lvInfo,
       [currentPerformerKey]: currentuser,
       location: location.pathname,
-      groupType: row.performerType,
-      approver: row.approver,
+      groupType: job.performerType,
+      approver: job.approver,
       formId: formId,
     };
-    navigate("/workflow/LogbookForm", { state: jobInfo }); //navigate to the logbook page
+    return lvInfo;
   }
   const handleFilterChange = (event) => {
     setFilter(event.target.value);
@@ -340,7 +348,9 @@ export default function ActivityDetailTable({
         }
       }
     });
-    //block to check whether required is present or not
+    /*
+     * Block to check whether required is present or not, and to execute the save query on stop button click
+     */
     if (
       (foundJob?.task?.activityList[0]?.actvityStatus === "Completed" ||
         foundJob?.task?.activityList[0]?.actvityStatus ===
@@ -349,13 +359,15 @@ export default function ActivityDetailTable({
     ) {
       const activeForms = await getAllActiveFormInfo(); //Fetches all active forms
       let version = 0;
-
+      let currentLogbookDetails = null;
       activeForms.map((obj) => {
         if (
           obj.formName.trim().toLowerCase() ===
           data.logbook.trim().toLowerCase()
         ) {
           version = obj.versionNumber;
+          currentLogbookDetails = obj;
+          console.log("Current logbook:", currentLogbookDetails);
         }
       });
       const celldetails = await getAllCellInfoByFormNameAndVersion(
@@ -401,7 +413,7 @@ export default function ActivityDetailTable({
               )
             );
           }));
-
+      console.log("logbook transaction==>", logbooktransaction[0]);
       if (requiredUnfilled) {
         setOpenSnackbar(true);
         setSnackContent({
@@ -411,6 +423,12 @@ export default function ActivityDetailTable({
         setDisabled([]);
         return;
       }
+      //Call function to execute save query
+      executeSaveQuery(
+        currentLogbookDetails,
+        transactionAttachment,
+        logbooktransaction,data
+      );
     }
     setFileContent(null); //reset the filecontent
 
@@ -438,14 +456,113 @@ export default function ActivityDetailTable({
     }
     setRenderTrigger((renderTrigger) => renderTrigger + 1);
   };
-  const handleShowUpcomingActivitiesDialog=(jobid,sequence)=>{
-    console.log("All jobs==>"+allJobDetailsForTenant)
-    console.log("Sequence:",sequence)
-    const job=allJobDetailsForTenant?.find((job)=>job.jobID===jobid)
-    setJobToShowUpcomingActivities(job)
-    setCurrentSequence(sequence)
-    setshowUpcomingActivities(true)
+
+  const handleShowUpcomingActivitiesDialog = (jobid, sequence) => {
+    console.log("All jobs==>" + allJobDetailsForTenant);
+    console.log("Sequence:", sequence);
+    const job = allJobDetailsForTenant?.find((job) => job.jobID === jobid);
+    setJobToShowUpcomingActivities(job);
+    setCurrentSequence(sequence);
+    setshowUpcomingActivities(true);
+  };
+  const executeSaveQuery = async(
+    currentLogbookDetails,
+    transactionAttachment,
+    logbooktransaction,job
+  ) => {
+    /**
+     * Block to execute the save query
+     */
+    let saveSql = currentLogbookDetails?.saveSQL;
+    const transactionData = logbooktransaction[0]?.logbookData;
+    if (saveSql?.length > 0) {
+      const lv_details=await fetch_lv_info(job)
+      const generatedquery = saveSql.replace(
+        /\{\{([^}]+)\}\}/g,
+        (match, key) => {
+          console.log("Key:", key);
+          key = key?.trim(); // remove spaces if any
+          const keyTransaction = key.match(/^_(\d+)_(\d+)$/);//check whether there is any number in the key, example,{{_2_3}}
+          let transactionAttachmentFile=keyTransaction && transactionData[key].value === "Blob_File" 
+            && transactionAttachment?.find(
+                (transactionObj) =>
+                  transactionObj.cellId === key &&
+                  transactionObj.fileContent?.length > 0
+              )?.fileContent//fetch the transaction attachment
+            transactionAttachmentFile=transactionAttachmentFile?.length>0?toHexForSQLServer(transactionAttachmentFile):null
+          return transactionData.hasOwnProperty(key) &&//check whether the property is present or not
+          (transactionData[key].value===null||transactionData[key].value===undefined||transactionData[key].value==='')?null://check whether there is null value present or not
+            keyTransaction && //check whether the key is in in {{_1_2}} format
+            transactionData[key].value !== "Blob_File" //check whether blob file is present or not
+            ? typeof transactionData[key].value === "string"
+              ? `'${transactionData[key].value.replace(/'/g, "''")}'` // escape single quotes
+              : transactionData[key].value
+            : keyTransaction && transactionData[key].value === "Blob_File"
+            ? transactionAttachmentFile // already in 0x format, no quotes needed
+            : key.startsWith("lv_")
+            ? typeof lv_details[key] === "string"
+              ? `'${lv_details[key].replace(/'/g, "''")}'`
+              : lv_details[key]
+            : match;
+
+        }
+      );
+      const sqlRes = await getQueryResultForGlobalCellUpdate(generatedquery);
+    }
+  };
+    /**
+   * This function takes a byte array or a Base64 string and converts it to
+   * a hexadecimal string that can be used in SQL Server.
+   *
+   * @param {Array|String} input The byte array or Base64 string to convert.
+   * @returns {String} The hexadecimal string.
+   */
+  function toHexForSQLServer(input) {
+    // If input is an array (byte array)
+    if (Array.isArray(input)) {
+      return (
+        "0x" +
+        input
+          .map((byte) => {
+            let hex = byte.toString(16);
+            return hex.length === 1 ? "0" + hex : hex;
+          })
+          .join("")
+          .toUpperCase()
+      );
+    }
+
+    // If input is a string, assume it's Base64
+    if (typeof input === "string") {
+      // Convert URL-safe Base64 to standard
+      let base64 = input.replace(/-/g, "+").replace(/_/g, "/");
+      // Add padding if necessary
+      while (base64.length % 4 !== 0) {
+        /*******  47f9701c-e914-4e16-b080-a69964ac28b0  *******/
+        base64 += "=";
+      }
+
+      try {
+        const raw = atob(base64); // base64 → binary string
+        let result = "0x";
+
+        for (let i = 0; i < raw.length; i++) {
+          let hex = raw.charCodeAt(i).toString(16);
+          if (hex.length === 1) hex = "0" + hex;
+          result += hex;
+        }
+
+        return result.toUpperCase();
+      } catch (e) {
+        console.error("Invalid Base64 string:", e);
+        return null;
+      }
+    }
+
+    console.error("Unsupported input type:", typeof input, input);
+    return null;
   }
+
   /**
    * Function to send email notifications to activity reviewers
    * @param {array} jobsToMail - Array of objects containing job details
@@ -740,7 +857,6 @@ export default function ActivityDetailTable({
           component={Paper}
         >
           <Table stickyHeader>
-            
             <TableHead>
               <TableRow>
                 <TableCell
@@ -904,28 +1020,33 @@ export default function ActivityDetailTable({
                         className="MuiDatatableBodyPadding"
                         width="10px"
                       >
-                        <Tooltip title='View upcoming activities of this particular job'>
-                        <IconButton
-                          aria-label="expand row"
-                          size="small"
-                          onClick={() =>handleShowUpcomingActivitiesDialog(row.jobid,row.sequence)} //Function called to expand the row
-                        >
-                          <PrimeReactButton
-                            icon="pi pi-eye"
-                            rounded
-                            text
-                            raised
-                            //size="small"
-                            style={{
-                              height: "2.2rem",
-                              width: "2.2rem",
-                              cursor: "pointer",
-                              boxShadow: "none",
-                              background: "#e3f2fd",
-                            }}
-                            aria-label="Filter"
-                          />
-                        </IconButton>
+                        <Tooltip title="View upcoming activities of this particular job">
+                          <IconButton
+                            aria-label="expand row"
+                            size="small"
+                            onClick={() =>
+                              handleShowUpcomingActivitiesDialog(
+                                row.jobid,
+                                row.sequence
+                              )
+                            } //Function called to expand the row
+                          >
+                            <PrimeReactButton
+                              icon="pi pi-eye"
+                              rounded
+                              text
+                              raised
+                              //size="small"
+                              style={{
+                                height: "2.2rem",
+                                width: "2.2rem",
+                                cursor: "pointer",
+                                boxShadow: "none",
+                                background: "#e3f2fd",
+                              }}
+                              aria-label="Filter"
+                            />
+                          </IconButton>
                         </Tooltip>
                       </TableCell>
                       <TableCell
@@ -1256,7 +1377,6 @@ export default function ActivityDetailTable({
                     </TableRow>
                   )
               )}
-              
             </TableBody>
           </Table>
         </TableContainer>
@@ -1318,9 +1438,17 @@ export default function ActivityDetailTable({
         dialogMessage={snackContent?.dialog}
         snackbarSeverity={snackContent?.severity}
       />
-      {showUpcomingActivities&&
-        <ActivityFlowForUpcomingActivities job={jobToShowUpcomingActivities} setJob={setJobToShowUpcomingActivities} showDialog={showUpcomingActivities} setShowDialog={setshowUpcomingActivities} groupDetails={groupDetails} currentSequence={currentSequence} performer={performer}/>
-      }
+      {showUpcomingActivities && (
+        <ActivityFlowForUpcomingActivities
+          job={jobToShowUpcomingActivities}
+          setJob={setJobToShowUpcomingActivities}
+          showDialog={showUpcomingActivities}
+          setShowDialog={setshowUpcomingActivities}
+          groupDetails={groupDetails}
+          currentSequence={currentSequence}
+          performer={performer}
+        />
+      )}
     </Box>
   );
 }
