@@ -5516,7 +5516,7 @@ function LogbookForm({ logData }) {
     console.log("in cell Fill : ", logData);
     if (logData) {
       const allCells = logData.flatMap((item) =>
-        Array.isArray(item.cellInfo) ? item.cellInfo : []
+        Array.isArray(item.cellData) ? item.cellData : []
       );
 
       // Compute max col considering colSpan
