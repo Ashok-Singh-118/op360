@@ -64,12 +64,18 @@ export const getAllGroupId = async () => {
  * @param {string} userId - The ID of the performer
  * @returns {Object} The data containing the performer availability
  */
-export const getPerformerAvailability = async (start, stop, userId) => {
+export const getPerformerAvailability = async (start, stop,activityId,taskId) => {
   try {
     const tenantId = getTenantID();
+
+    console.log('Start : ',start
+    )
+    console.log('Stop : ',stop
+    )
     // console.log('getPerformerAvailability()')
+    console.log('Current Performer URL : ',`${JOB_API}/jobassign/performer/availability/${tenantId}?start=${start}&stop=${stop}&activityId=${activityId}&taskId=${taskId}`)
     const response = await fetch(
-      `${JOB_API}/jobassign/performer/availability/${tenantId}?start=${start}&stop=${stop}&userId=${userId}`,
+      `${JOB_API}/jobassign/performer/availability/${tenantId}?start=${start}&stop=${stop}&activityId=${activityId}&taskId=${taskId}`,
       {
         method: "GET",
         headers: {
@@ -102,12 +108,14 @@ export const getPerformerAvailability = async (start, stop, userId) => {
  * If there is an HTTP error during the request, an error is thrown.
  * If there is an error fetching the asset availability, it is logged and null is returned.
  */
-export const getAssetAvailability = async (start, stop, assetId) => {
+export const getAssetAvailability = async (start, stop, activityId,taskId) => {
   try {
     // console.log('getPerformerAvailability()')
+
+    console.log('Current Asset URL : ',`${JOB_API}/jobassign/asset/availability/${tenantId}?start=${start}&stop=${stop}&activityId=${activityId} & taskId=${taskId}`)
     const tenantId = getTenantID();
     const response = await fetch(
-      `${JOB_API}/jobassign/performer/availability/${tenantId}?start=${start}&stop=${stop}&userId=${assetId}`,
+      `${JOB_API}/jobassign/asset/availability/${tenantId}?start=${start}&stop=${stop}&activityId=${activityId} & taskId=${taskId}`,
       {
         method: "GET",
         headers: {
@@ -294,50 +302,6 @@ export const sendEmail = async (mailProperties) => {
 
 
 
- export const getPerformerAndAssetStatus = async (activityList,performers) => {
-  console.log('performers: ', performers);
-  
-  const dayjs = require('dayjs'); 
-
- const updatedActivityList = await Promise.all(
-  activityList.map(async (activity) => {
-    const { scheduledActivityStartTime, scheduledActivityEndTime, assetIDList, assetNameList } = activity;
-
-    const start = dayjs(scheduledActivityStartTime).format("YYYY-MM-DD HH:mm:ss.SSS");
-    const stop = dayjs(scheduledActivityEndTime).format("YYYY-MM-DD HH:mm:ss.SSS");
-
-    // ---- Performers ----
-    // Take first response
-    const firstPerformer = performers[0];
-    const firstPerformerStatus = await getPerformerAvailability(start, stop, firstPerformer.userID);
-
-    // Now set all performer statuses to true, keep unavailability empty or same as first
-    const performerArray = performers.map((performer) => ({
-      userName: performer.userName,
-      userID: performer.userID,
-      status: true, // override to true
-      performerUnavailablity: [], // or use firstPerformerStatus if you want to reuse
-    }));
-
-    // ---- Assets ----
-    const firstAsset = assetIDList[0];
-    const firstAssetStatus = await getAssetAvailability(start, stop, firstAsset);
-
-    const assetArray = assetIDList.map((asset, index) => ({
-      assetID: asset,
-      assetName: assetNameList[index],
-      status: true, // override to true
-      assetUnavailablity: [], // or use firstAssetStatus if you want
-    }));
-
-    // Attach results
-    activity.performerStatusList = performerArray;
-    activity.assetStatusList = assetArray;
-
-    return activity;
-  })
-);
 
 
-  return updatedActivityList;
-};
+

@@ -1411,7 +1411,7 @@ console.log('eventSource.readyState',eventSource.readyState)
       const finalRepeatableJobsArray = [];
       finalRepeatableJobsArray.push(finalJob);
       const toMailList = generateToMailUsers(finalRepeatableJobsArray);
-      const emailSuccess = await sendEmailNotificationsForAssignedJobs(
+      const emailSuccess =  sendEmailNotificationsForAssignedJobs(
         finalRepeatableJobsArray,
         [...toMailList]
       );

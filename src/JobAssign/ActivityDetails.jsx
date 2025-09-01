@@ -29,7 +29,7 @@ import dayjs from "dayjs";
 // Import React and useState, useEffect hooks
 import React, { useEffect } from "react";
 // Import API functions for availability checks
-import { getPerformerAndAssetStatus, getPerformerAvailability } from "./JobAssignAPI";
+import {  getAssetAvailability, getPerformerAvailability } from "./JobAssignAPI";
 
 // Import ContentCopyIcon component from Material-UI icons
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
@@ -190,6 +190,80 @@ setApproverList(fetched_approverList)//this is for activity reviewer
   
     return isTimestampMatching;
   };
+
+
+   const includesAnyGroup = (performerGroup, activityGroups) =>
+  performerGroup.some(g => activityGroups.includes(g));
+
+const getPerformerAndAssetStatus = async (activityList, performers) => {
+  const updatedActivityList = await Promise.all(
+    activityList.map(async (activity) => {
+      const { activityId, taskId, scheduledActivityStartTime, scheduledActivityEndTime } = activity;
+      const dayjs = require("dayjs");
+
+      // ✅ format times
+      const start = dayjs(scheduledActivityStartTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+      const stop = dayjs(scheduledActivityEndTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+
+      // ✅ fetch performer availability once for the given window
+      const allPerformerStatus = await getPerformerAvailability(start, stop, activityId, taskId);
+      const flattenedPerfromersStatus = allPerformerStatus ?? [].flat();
+
+      console.log("Flattened Performer Status: ", flattenedPerfromersStatus);
+      console.log("Performers List: ", performers);
+
+      
+
+
+      const groupNamesForActivity = activity.activityUserGroupList ?? [];
+
+      // 🔹 map results back to individual performers
+      const performerArray = performers
+        .filter((performer) => includesAnyGroup(performer.group.map((group) => group.groupName), groupNamesForActivity)) // only keep allowed groups
+        .map((performer) => {
+          const performerStatus = flattenedPerfromersStatus.filter(
+            (status) => status.performer === performer.userID
+          );
+
+          return {
+            userName: performer.userName,
+            userID: performer.userID,
+            status: performerStatus.length === 0, // true if available
+            performerUnavailability: performerStatus,
+          };
+        });
+
+      // ✅ fetch asset availability by activityId
+      const assetArray = await getAssetAvailability(start, stop, activityId, taskId);
+      const flattendedAssetsWithStatus = assetArray ?? [].flat();
+
+      console.log("Flattened Asset Status: ", flattendedAssetsWithStatus);
+
+      const formattedAssets = flattendedAssetsWithStatus.map((asset) => {
+        const performerAssetStatus = flattendedAssetsWithStatus.filter(
+          (status) => status.assetID === asset.assetID
+        );
+
+        return {
+          assetID: asset.assetID,
+          assetName: asset.assetName,
+          status: performerAssetStatus.length === 0, // true if available
+          assetUnavailability: performerAssetStatus,
+        };
+      });
+
+      // ✅ update activity object with new lists
+      return {
+        ...activity,
+        performerStatusList: performerArray,
+        assetStatusList: formattedAssets,
+      };
+    })
+  );
+
+  return updatedActivityList;
+};
+
 
 
   const fetchStatus = async (updatedActivityList,performerList) => {
@@ -388,33 +462,38 @@ const handleCopyFirstRowPerformer=async()=>
 // console.log("Copy Current Activity Details: ", copyCurrentActivityDetails);
         let modifiedList=null;
         try{
-         modifiedList = await Promise.all(copyCurrentActivityDetails.map(async(data) => {
-          let start = dayjs(data.scheduledActivityStartTime).format("YYYY-MM-DD HH:mm:ss.SSS");
-          let stop = dayjs(data.scheduledActivityEndTime).format("YYYY-MM-DD HH:mm:ss.SSS");
-// console.log("Formatted Start: ", start, " Formatted Stop : ", stop);
-          let currentPerformeruserId = currentActivityDetailsObject[0].performer; 
-          let performerAvailabilityList = await getPerformerAvailability(start, stop, currentPerformeruserId); //The performer availability for the given time is getting checked
-// console.log("Fetched Performer List : ", performerAvailabilityList);
-          if (performerAvailabilityList) {
-            data.performerAvlReasons = performerAvailabilityList;
-            if (performerAvailabilityList.length > 0) {
-              data.available = false;
-            } else {
-              data.available = true;
-            }
-          }
-          else
-          {
-            data.available = false;
-          }
-          data.performer = currentperformer;
-          data.filterSelection='individuals'
-          // data.approver = currentapprover;
-          data.groupOrDeptName=''
-          data.performerType= "Performer"
-          data.groupOrDept= false
-          return data;
-      }));
+         modifiedList = await Promise.all(
+  copyCurrentActivityDetails.map(async (data) => {
+    let start = dayjs(data.scheduledActivityStartTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+    let stop = dayjs(data.scheduledActivityEndTime).format("YYYY-MM-DD HH:mm:ss.SSS");
+    // let currentPerformeruserId = currentActivityDetailsObject[0].performer;
+
+    let performerAvailabilityList = await getPerformerAvailability(
+      start, stop
+    );
+
+    if (performerAvailabilityList) {
+      data.performerAvlReasons = performerAvailabilityList;
+      if (performerAvailabilityList.length > 0) {
+        data.available = false;
+      } else {
+        data.available = true;
+      }
+    } else {
+      data.available = false;
+    }
+
+    data.performer = currentperformer;
+    data.filterSelection = "individuals";
+    // data.approver = currentapprover;
+    data.groupOrDeptName = "";
+    data.performerType = "Performer";
+    data.groupOrDept = false;
+
+    return data;
+  })
+);
+
     }
     catch(err)
     {
