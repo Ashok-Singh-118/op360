@@ -247,7 +247,6 @@ function formatLocalDate(input) {
     try {
       const allJobDetailsTenant = await geAllJobsByTenant(); //Function to fetch all jobs based on tenant
       
-      console.log("All job details for tenant:",allJobDetailsTenant)
       setAllJobsForTenant(allJobDetailsTenant); //Set all jobs for the given tenant
       const loggedInUser = getCurrentUser(); //Find current user
       const responsedata = await getUserDetailsByUserID(loggedInUser); //Find  user details based on user ID

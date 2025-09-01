@@ -60,6 +60,11 @@ export default function LogbookReportViewComponent({
   const [snackbarSeverity, setsnackbarSeverity] = useState(""); // Severity level of snackbar messages
   const [attachmentData, setAttachmentData] = useState(null);
 
+  const [gridProperties, setGridPropertes] = useState({
+    maxColNum: 0,
+    occupiedGrid: [],
+  });
+
   // console.log("tenentUserData : ", tenentUserData);
 
   useEffect(() => {
@@ -82,14 +87,78 @@ export default function LogbookReportViewComponent({
       } else {
         setCellData(data); // Save the data we got into state.
         // Calculate the total number of columns from the data.
-        setColTot(() =>
+        const maxCol = Math.max(
+          ...data?.flatMap((item) => item.cellData.map((cell) => cell.colNum))
+        );
+        console.log("maxCol ----- ", maxCol);
+        console.log(
+          "maxcol2 --------- ",
           data[0].cellData.reduce((sum, elem) => sum + elem.colSpan, 0)
         );
+        // setColTot(() =>
+        //   data[0].cellData.reduce((sum, elem) => sum + elem.colSpan, 0)
+        // );
+        setColTot(() => maxCol);
         setShowDataGrid(false); // Hide loading indicator.
+        fillCell(data);
       }
     }
     fetchData(); // Call the function to fetch data.
   }, [gridData.formName, gridData.formversion, gridData]); // Run when form name or version changes.
+
+  const fillCell = (logData) => {
+    console.log("in cell Fill : ", logData);
+    if (logData) {
+      const allCells = logData.flatMap((item) =>
+        Array.isArray(item.cellData) ? item.cellData : []
+      );
+
+      // Compute max col considering colSpan
+      const maxColNum = Math.max(
+        ...allCells.map((cell) => {
+          const colNum = parseInt(cell.colNum, 10) || 0;
+          const colSpan = parseInt(cell.colSpan, 10) || 1;
+          return colNum + colSpan - 1;
+        })
+      );
+
+      console.log("maxColNum", maxColNum);
+      const maxRowNum = Math.max(
+        ...allCells.map((cell) => {
+          const rowNum = parseInt(cell.rowNum, 10) || 0;
+          const rowSpan = parseInt(cell.rowSpan, 10) || 1;
+          return rowNum + rowSpan - 1;
+        })
+      );
+
+      const occupiedGrid = Array.from({ length: maxRowNum }, () =>
+        Array(maxColNum).fill(false)
+      );
+
+      logData.forEach((form) => {
+        form.cellData.forEach((cell) => {
+          // Mark cells as occupied based on their rowNum and colNum
+          for (let i = 0; i < cell.rowSpan; i++) {
+            for (let j = 0; j < cell.colSpan; j++) {
+              const rowIndex = cell.rowNum - 1 + i;
+              const colIndex = cell.colNum - 1 + j;
+
+              // Check if the indices are within bounds
+              if (rowIndex < maxRowNum && colIndex < maxColNum) {
+                occupiedGrid[rowIndex][colIndex] = true;
+              }
+            }
+          }
+        });
+      });
+
+      setGridPropertes({
+        ...gridProperties,
+        occupiedGrid: occupiedGrid,
+        maxColNum: maxColNum,
+      });
+    }
+  };
 
   const handleClose = (event, reason) => {
     // This function hides the (Snackbar) error message when we click on it.
@@ -101,11 +170,30 @@ export default function LogbookReportViewComponent({
   };
 
   // This sets the style for our grid container based on the total columns.
+  // const containerStyle = {
+  //   display: "grid",
+  //   gridTemplateColumns: `repeat(${colTot}, 1fr)`, // Create a grid with 'colTot' columns.
+  //   gap: "2px", // Space between grid items.
+
+  // };
+
   const containerStyle = {
     display: "grid",
     gridTemplateColumns: `repeat(${colTot}, 1fr)`, // Create a grid with 'colTot' columns.
     gap: "2px", // Space between grid items.
+    overflowX: "auto", // Enable horizontal scrolling
+    overflowY: "hidden", // Prevent vertical scroll (optional)
+    width: "100%", // Make sure container takes full width
   };
+
+  // const containerStyle = {
+  //   display: "grid",
+  //   gridTemplateColumns: `repeat(${colTot}, 1fr)`,
+  //   gap: "2px",
+  //   position: "relative",
+  //   height: "100px", // Set an appropriate height
+  //   marginTop: "3rem",
+  // };
 
   // This function converts CSS strings to MUI styles.
   const convertCssStringToMuiStyles = (cssString) => {
@@ -271,29 +359,156 @@ export default function LogbookReportViewComponent({
                 ) : (
                   <div>
                     <Grid style={containerStyle}>
-                      {" "}
-                      {/* Show the grid of cell data */}
+                      {/* //Show the grid of cell data */}
                       {cellData.map((item) =>
                         item.cellData.map((elem) => (
                           <Paper
                             key={elem.cellId} // Unique key for each cell
-                            style={{
-                              padding: "1rem", // Space inside the cell
-                              fontSize: "0.8rem", // Font size
-                              gridColumn: `span ${elem.colSpan}`, // Span across columns
-                              gridRow: `span ${elem.rowSpan}`, // Span across rows
-                              ...convertCssStringToMuiStyles(elem.cellCSS), // Apply styles from cellCSS
-                              display: "flex", // Use flexbox to center content
-                              justifyContent: "center", // Center horizontally
-                              alignItems: "center", // Center vertically
+                            // style={{
+                            //   padding: "1rem", // Space inside the cell
+                            //   fontSize: "0.8rem", // Font size
+                            //   gridColumn: `span ${elem.colSpan}`, // Span across columns
+                            //   gridRow: `span ${elem.rowSpan}`, // Span across rows
+                            //   ...convertCssStringToMuiStyles(elem.cellCSS), // Apply styles from cellCSS
+                            //   display: "flex", // Use flexbox to center content
+                            //   justifyContent: "center", // Center horizontally
+                            //   alignItems: "center", // Center vertically
+                            // }}
+                            sx={{
+                              padding: "0.8rem",
+                              fontSize: "0.8rem",
+                              gridColumn: `span ${elem.colSpan}`,
+                              gridRow: `span ${elem.rowSpan}`,
+                              alignContent: "center",
+                              ...convertCssStringToMuiStyles(elem.cellCSS),
                             }}
                           >
-                            {renderContent(elem)}{" "}
-                            {/* Render the content of the cell */}
+                            {renderContent(elem)}
                           </Paper>
                         ))
                       )}
+                      {/* // Render the content of the cell */}
+                      {gridProperties?.occupiedGrid.map((row, rowIndex) =>
+                        row.map((isOccupied, colIndex) => {
+                          if (!isOccupied) {
+                            return (
+                              <Paper
+                                key={`empty-${rowIndex}-${colIndex}`}
+                                elevation={0} // No shadow for empty cells
+                                sx={{
+                                  gridColumn: `span ${colIndex + 1}`,
+                                  gridRow: `span ${rowIndex + 1}`,
+                                  gridColumnStart: colIndex + 1,
+                                  gridRowStart: rowIndex + 1,
+                                  padding: "35px",
+                                  textAlign: "center",
+                                  display: "flex",
+                                  justifyContent: "center",
+                                  alignItems: "center",
+                                  position: "relative",
+                                  border: "2px",
+                                  // backgroundColor: "red", // Light background for empty cells
+                                  boxShadow: 2,
+                                }}
+                              />
+                            );
+                          }
+                          return null; // Return null for occupied spaces
+                        })
+                      )}
                     </Grid>
+
+                    {/* <Grid style={containerStyle}>
+                      {cellData.map((item) =>
+                        item.cellData.map((elem) => (
+                          <Paper
+                            key={elem.cellId}
+                            style={{
+                              padding: "1rem",
+                              fontSize: "0.8rem",
+                              gridColumn: `span ${elem.colSpan}`,
+                              gridRow: `span ${elem.rowSpan}`,
+                              ...convertCssStringToMuiStyles(elem.cellCSS),
+                              display: "flex",
+                              justifyContent: "center",
+                              alignItems: "center",
+                            }}
+                          >
+                            {elem.fieldType === "Image" ? (
+                              <img
+                                src={
+                                  "data:image/png;base64," + elem.fileContent
+                                }
+                                height={elem.imgHeight}
+                                width={elem.imgWidth}
+                                alt="logo"
+                              />
+                            ) : elem.fieldType === "Boolean" ? (
+                              String(
+                                gridData?.logbookData?.[elem.cellId]?.value
+                              ).toLowerCase() === "true" ? (
+                                <CheckCircleIcon />
+                              ) : (
+                                <CancelIcon />
+                              )
+                            ) : elem.fieldType === "File" ? (
+                              (() => {
+                                const file = attachmentData.find(
+                                  (file) => file.cellId === elem.cellId
+                                );
+                                return file?.fileContent ? (
+                                  <FileDownloadComponent
+                                    byteArray={file?.fileContent}
+                                    fileNamePath={file?.fileName}
+                                  />
+                                ) : null;
+                              })()
+                            ) : elem.fieldType === "Button" ? (
+                              <Button variant="contained" disabled>
+                                {elem.aliasId}
+                              </Button>
+                            ) : elem.editable ? (
+                              gridData?.logbookData?.[elem.cellId]?.value ?? ""
+                            ) : !elem.editable && elem.fieldType === "Text" ? (
+                              gridData?.logbookData?.[elem.cellId]?.value ??
+                              elem.aliasId
+                            ) : elem.fieldType === "Text" ? (
+                              gridData?.logbookData?.[elem.cellId]?.value ??
+                              (elem.dependent ? "" : elem.aliasId)
+                            ) : null}
+                            {gridProperties?.occupiedGrid.map((row, rowIndex) =>
+                              row.map((isOccupied, colIndex) => {
+                                if (!isOccupied) {
+                                  console.log(`empty-${rowIndex}-${colIndex}`);
+                                  return (
+                                    <Paper
+                                      key={`empty-${rowIndex}-${colIndex}`}
+                                      elevation={0}
+                                      sx={{
+                                        gridColumn: `span ${colIndex + 1}`,
+                                        gridRow: `span ${rowIndex + 1}`,
+                                        gridColumnStart: colIndex + 1,
+                                        gridRowStart: rowIndex + 1,
+                                        padding: "35px",
+                                        textAlign: "center",
+                                        display: "flex",
+                                        justifyContent: "center",
+                                        alignItems: "center",
+                                        position: "relative",
+                                        border: "2px",
+                                        boxShadow: 2,
+                                      }}
+                                    />
+                                  );
+                                }
+                                return null;
+                              })
+                            )}
+                          </Paper>
+                        ))
+                      )}
+                    </Grid> */}
+
                     <div
                       className="footer" // Footer section of the report
                       style={{
