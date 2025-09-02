@@ -20,6 +20,7 @@ import {
   Button,
   Card,
   Chip,
+  CircularProgress,
   Container,
   Divider,
   Fab,
@@ -35,6 +36,7 @@ import ArrowCircleLeftIcon from "@mui/icons-material/ArrowCircleLeft"; // Import
 import ArrowCircleRightIcon from "@mui/icons-material/ArrowCircleRight"; // Import right arrow icon
 import { extendTokenExpiration } from "../../helper/AuthService"; // Function to keep the user logged in
 import GetAppIcon from "@mui/icons-material/GetApp"; // Import download icon
+import HourglassBottomIcon from "@mui/icons-material/HourglassBottom";
 import { Sidebar } from "primereact/sidebar"; // Import a sidebar component for filters
 import SearchIcon from "@mui/icons-material/Search"; // Import search icon
 import { getAllGroupDetails } from "../../UserModuleUpdated/UsermoduleApi";
@@ -72,6 +74,7 @@ const LogbookReportView = () => {
   const [snackbarSeverity, setsnackbarSeverity] = useState(""); // Severity level of snackbar messages
   const theme = useTheme(); // Access the current theme
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const [isDownloadButtonLoading, setDownloadButtonLoading] = useState(false);
 
   useEffect(() => {
     // This runs once when the component loads
@@ -325,6 +328,8 @@ const LogbookReportView = () => {
     const formattedFromDate = fromDate ? formatDateForMSSQL(fromDate) : "";
     const formattedToDate = toDate ? formatDateForMSSQL(toDate) : "";
 
+    setDownloadButtonLoading(true);
+
     try {
       // Call the function to download the PDF
       const response = await pdfDownloadApi(
@@ -338,6 +343,7 @@ const LogbookReportView = () => {
         setsnackbarSeverity("error");
         setSnackbarText("Error downloading PDF");
         setErrorOpen(true); // Show Snackbar
+        setDownloadButtonLoading(false);
         return;
       } else {
         // // console.log("response : ", response); // Log the response from the PDF download API
@@ -351,6 +357,7 @@ const LogbookReportView = () => {
         // link.click(); // Simulate a click on the link to trigger the download
         // window.URL.revokeObjectURL(url); // Clean up the Blob URL
         // document.body.removeChild(link); // Remove the link from the document
+        setDownloadButtonLoading(false);
         return;
       }
     } catch (error) {
@@ -359,6 +366,7 @@ const LogbookReportView = () => {
       setsnackbarSeverity("error");
       setSnackbarText("An error occurred while downloading the PDF");
       setErrorOpen(true);
+      setDownloadButtonLoading(false);
     }
   };
 
@@ -408,19 +416,48 @@ const LogbookReportView = () => {
                   columnGap: "1rem",
                 }}
               >
-                <Button
+                {/* <Button
                   size="small"
                   color="success" // Set the button color to success (green)
                   variant="contained" // Make the button look solid
                   onClick={handleExportPDF} // Call function to export PDF when clicked
-                  startIcon={<GetAppIcon />} // Add an icon to the button
+                  startIcon={
+                    isDownloadButtonLoading ? (
+                      <HourglassBottomIcon />
+                    ) : (
+                      <GetAppIcon />
+                    )
+                  } // Add an icon to the button
+                  disabled={isDownloadButtonLoading}
                   sx={{
                     marginLeft: "1rem",
                     borderRadius: 4,
                     boxShadow: "none",
                   }} // Add some space to the left of the button
                 >
-                  Export PDF
+                  {isDownloadButtonLoading ? `Please Wait` : `Export PDF`}
+                </Button> */}
+
+                <Button
+                  size="small"
+                  color="success"
+                  variant="contained"
+                  onClick={handleExportPDF}
+                  startIcon={
+                    isDownloadButtonLoading ? (
+                      <CircularProgress size={20} color="inherit" />
+                    ) : (
+                      <GetAppIcon />
+                    )
+                  }
+                  disabled={isDownloadButtonLoading}
+                  sx={{
+                    marginLeft: "1rem",
+                    borderRadius: 4,
+                    boxShadow: "none",
+                  }}
+                >
+                  {isDownloadButtonLoading ? "Please Wait" : "Export PDF"}
                 </Button>
 
                 {/* Check again if there is data in gridData for navigation buttons */}
