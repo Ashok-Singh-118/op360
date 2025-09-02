@@ -136,12 +136,15 @@ export default function ActivityDetailTable({
 
   // const [expectedUpcomingActivities,setExpectedUpcomingActivities]=useState(null)
   const navigate = useNavigate(); //React hook to navigate to a page
-  const filteredRows = activityDetails.filter(
-    (row) =>
-      row.jobname?.toLowerCase().includes(filter?.toLowerCase()) ||
-      row.activityName?.toLowerCase().includes(filter?.toLowerCase())
-  ); //filter table based on the value entered in the filter textfield
+  const filteredRows =
+    activityDetails
+      .filter(
+        (row) =>
+          row.jobname?.toLowerCase().includes(filter?.toLowerCase()) ||
+          row.activityName?.toLowerCase().includes(filter?.toLowerCase())
+      ).sort((row1, row2) => (row2.enableActivityPerformance - row1.enableActivityPerformance));
 
+      
   /**
    * Function to fetch tenant from session storage
    */
@@ -151,41 +154,43 @@ export default function ActivityDetailTable({
     const tenant = decryptTokenId(encryptedTenant);
     return tenant;
   };
-  async  function fetchFormIDAndVersion(formname){
+  async function fetchFormIDAndVersion(formname) {
     const activeForms = await getAllActiveFormInfo(); //Fetches all active forms
     let version = 0;
     let formId = null;
     activeForms.map((obj) => {
-      if (
-        obj.formName.trim().toLowerCase() === formname
-      )
-      version = obj.versionNumber;
+      if (obj.formName.trim().toLowerCase() === formname)
+        version = obj.versionNumber;
       formId = obj.formID;
     }); //Find the version of the logbook associated with the current activity
-    return {version,formId}
+    return { version, formId };
   }
   //Function called when a started activity is clicked
   async function handleLinkClick(row) {
-    const formDetails=await fetchFormIDAndVersion(row.logbook.trim().toLowerCase())
-    const formId=formDetails.formId;
-    const version=formDetails.version
+    const formDetails = await fetchFormIDAndVersion(
+      row.logbook.trim().toLowerCase()
+    );
+    const formId = formDetails.formId;
+    const version = formDetails.version;
     const logbooktransaction = await getAllTransactions(
       row.jobid,
       row.activityId,
       row.logbook,
       version
     );
-    
-    const lv_info=await fetch_lv_info(row)
+
+    const lv_info = await fetch_lv_info(row);
     navigate("/workflow/LogbookForm", { state: lv_info }); //navigate to the logbook page
   }
-  const fetch_lv_info=async(job)=>{
+  const fetch_lv_info = async (job) => {
     const tenantId = getTenantID();
-    console.log("Job:",job)
+    console.log("Job:", job);
     const jobdetails = await getJobDetailsBasedOnJobId(job.jobid, tenantId); //Function to fetch  job details based on job id
-    const formDetails=await fetchFormIDAndVersion(job.logbook.trim().toLowerCase())
-    const formId=formDetails.formId;
-    const version=formDetails.version
+    const formDetails = await fetchFormIDAndVersion(
+      job.logbook.trim().toLowerCase()
+    );
+    const formId = formDetails.formId;
+    const version = formDetails.version;
     let lvInfo = addLocalVariablesForJob(jobdetails, job, version); //Function to add all neccessary details into the local storage
     const currentPerformerKey = process.env.REACT_APP_CURRENTPERFORMER;
     lvInfo = {
@@ -197,7 +202,7 @@ export default function ActivityDetailTable({
       formId: formId,
     };
     return lvInfo;
-  }
+  };
   const handleFilterChange = (event) => {
     setFilter(event.target.value);
   }; //Function to update the filter
@@ -427,7 +432,8 @@ export default function ActivityDetailTable({
       executeSaveQuery(
         currentLogbookDetails,
         transactionAttachment,
-        logbooktransaction,data
+        logbooktransaction,
+        data
       );
     }
     setFileContent(null); //reset the filecontent
@@ -465,10 +471,11 @@ export default function ActivityDetailTable({
     setCurrentSequence(sequence);
     setshowUpcomingActivities(true);
   };
-  const executeSaveQuery = async(
+  const executeSaveQuery = async (
     currentLogbookDetails,
     transactionAttachment,
-    logbooktransaction,job
+    logbooktransaction,
+    job
   ) => {
     /**
      * Block to execute the save query
@@ -476,24 +483,32 @@ export default function ActivityDetailTable({
     let saveSql = currentLogbookDetails?.saveSQL;
     const transactionData = logbooktransaction[0]?.logbookData;
     if (saveSql?.length > 0) {
-      const lv_details=await fetch_lv_info(job)
+      const lv_details = await fetch_lv_info(job);
       const generatedquery = saveSql.replace(
         /\{\{([^}]+)\}\}/g,
         (match, key) => {
           console.log("Key:", key);
           key = key?.trim(); // remove spaces if any
-          const keyTransaction = key.match(/^_(\d+)_(\d+)$/);//check whether there is any number in the key, example,{{_2_3}}
-          let transactionAttachmentFile=keyTransaction && transactionData[key].value === "Blob_File" 
-            && transactionAttachment?.find(
-                (transactionObj) =>
-                  transactionObj.cellId === key &&
-                  transactionObj.fileContent?.length > 0
-              )?.fileContent//fetch the transaction attachment
-            transactionAttachmentFile=transactionAttachmentFile?.length>0?toHexForSQLServer(transactionAttachmentFile):null
-          return transactionData.hasOwnProperty(key) &&//check whether the property is present or not
-          (transactionData[key].value===null||transactionData[key].value===undefined||transactionData[key].value==='')?null://check whether there is null value present or not
-            keyTransaction && //check whether the key is in in {{_1_2}} format
-            transactionData[key].value !== "Blob_File" //check whether blob file is present or not
+          const keyTransaction = key.match(/^_(\d+)_(\d+)$/); //check whether there is any number in the key, example,{{_2_3}}
+          let transactionAttachmentFile =
+            keyTransaction &&
+            transactionData[key].value === "Blob_File" &&
+            transactionAttachment?.find(
+              (transactionObj) =>
+                transactionObj.cellId === key &&
+                transactionObj.fileContent?.length > 0
+            )?.fileContent; //fetch the transaction attachment
+          transactionAttachmentFile =
+            transactionAttachmentFile?.length > 0
+              ? toHexForSQLServer(transactionAttachmentFile)
+              : null;
+          return transactionData.hasOwnProperty(key) && //check whether the property is present or not
+            (transactionData[key].value === null ||
+              transactionData[key].value === undefined ||
+              transactionData[key].value === "")
+            ? null //check whether there is null value present or not
+            : keyTransaction && //check whether the key is in in {{_1_2}} format
+              transactionData[key].value !== "Blob_File" //check whether blob file is present or not
             ? typeof transactionData[key].value === "string"
               ? `'${transactionData[key].value.replace(/'/g, "''")}'` // escape single quotes
               : transactionData[key].value
@@ -504,13 +519,12 @@ export default function ActivityDetailTable({
               ? `'${lv_details[key].replace(/'/g, "''")}'`
               : lv_details[key]
             : match;
-
         }
       );
       const sqlRes = await getQueryResultForGlobalCellUpdate(generatedquery);
     }
   };
-    /**
+  /**
    * This function takes a byte array or a Base64 string and converts it to
    * a hexadecimal string that can be used in SQL Server.
    *
@@ -853,16 +867,13 @@ export default function ActivityDetailTable({
       <Box>
         <TableContainer
           className="dataTableStyle"
-          sx={{ maxHeight: 425, scrollbarWidth: "none" }}
+          sx={{ maxHeight: 600, scrollbarWidth: "none" }}
           component={Paper}
         >
           <Table stickyHeader>
             <TableHead>
               <TableRow>
-                <TableCell
-                  align="center"
-                  className="MuiDatatableTableHeader"
-                ></TableCell>
+                
                 <BoldTableCell
                   sx={{ padding: 1 }}
                   align="center"
@@ -911,9 +922,10 @@ export default function ActivityDetailTable({
                 </BoldTableCell>{" "}
                 {/* Custom component to display table header in bold */}
                 <BoldTableCell
-                  sx={{ padding: 1 }}
+                  sx={{ padding: 1 ,maxWidth:'250px'}}
                   align="center"
                   className="MuiDatatableTableHeader"
+                  
                 >
                   <Tooltip
                     title={isMobile || isTab ? "Schedule Start vs Stop" : ""}
@@ -951,7 +963,7 @@ export default function ActivityDetailTable({
                 </BoldTableCell>{" "}
                 {/* Custom component to display table header in bold */}
                 <BoldTableCell
-                  sx={{ padding: 1 }}
+                  sx={{ padding: 1 ,maxWidth:'250px'}}
                   align="center"
                   className="MuiDatatableTableHeader"
                 >
@@ -1015,40 +1027,7 @@ export default function ActivityDetailTable({
                       tableType === "Individual") ||
                     tableType === null) && (
                     <TableRow key={index}>
-                      <TableCell
-                        align="center"
-                        className="MuiDatatableBodyPadding"
-                        width="10px"
-                      >
-                        <Tooltip title="View upcoming activities of this particular job">
-                          <IconButton
-                            aria-label="expand row"
-                            size="small"
-                            onClick={() =>
-                              handleShowUpcomingActivitiesDialog(
-                                row.jobid,
-                                row.sequence
-                              )
-                            } //Function called to expand the row
-                          >
-                            <PrimeReactButton
-                              icon="pi pi-eye"
-                              rounded
-                              text
-                              raised
-                              //size="small"
-                              style={{
-                                height: "2.2rem",
-                                width: "2.2rem",
-                                cursor: "pointer",
-                                boxShadow: "none",
-                                background: "#e3f2fd",
-                              }}
-                              aria-label="Filter"
-                            />
-                          </IconButton>
-                        </Tooltip>
-                      </TableCell>
+                     
                       <TableCell
                         align="center"
                         className="MuiDatatableBodyPadding"
@@ -1105,13 +1084,26 @@ export default function ActivityDetailTable({
                               <Chip
                                 size="small"
                                 color="info"
-                                label={row.activityName}
+                                label={
+                                  <span className="chip-multiline">
+                                    {row.activityName}
+                                  </span>
+                                }
+                                className="chip-wrapper"
                                 onClick={() => {
                                   handleLinkClick(row); //function to show logbook
                                 }}
                               />
                             ) : (
-                              <Chip size="small" label={row.activityName} />
+                              <Chip
+                                size="small"
+                                label={
+                                  <span className="chip-multiline">
+                                    {row.activityName}
+                                  </span>
+                                }
+                                className="chip-wrapper"
+                              />
                             )}
                           </Tooltip>
                           {row.enforce === true && (
@@ -1346,6 +1338,7 @@ export default function ActivityDetailTable({
                                   row.activityId === isDisabledRow.activityId &&
                                   row.jobid === isDisabledRow.jobid
                               ) ||
+                              row.enableActivityPerformance === false ||
                               row.activityStatus === "Sent For Approval" || //disable button if activity is sent for approval
                               row.activityStatus === "Review Started" || //disable button if activity is getting reviewed
                               row.activityStatus === "Completed" || //disable button if activity is approved

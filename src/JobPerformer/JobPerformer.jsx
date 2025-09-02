@@ -390,7 +390,8 @@ function formatLocalDate(input) {
                     (expectedStartTime?.getTime() - new Date().getTime()) / 1000
                   )
                 : 0, //countdown time to start an activity
-            sequence:activity.sequence
+            sequence:activity.sequence,
+            enableActivityPerformance:activity.enableActivityPerformance
           };
           //Add the current activity to allactivities
           allActivities = [...allActivities, jobDetail];
