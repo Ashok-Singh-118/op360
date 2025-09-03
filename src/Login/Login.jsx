@@ -87,6 +87,9 @@ import MaximizeWindow from "./MaximizeWindow";
 
 import GreenwaveLogoPNG from "../Image/gw-logo.png"
 
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+
 // This component handles user login for the application
 function Login() {
   const [username, setUsername] = useState(""); // This username state variable holds username of the user
@@ -424,8 +427,11 @@ function Login() {
   //   [] // Dependency array, ensures stable reference for the function
   // );
 
+
   const handleTenantCheck = useCallback(
+    
     debounce(async (username) => {
+
       const savedTenant = localStorage.getItem("savedTenant");
       const userWiseTenants = await userWiseTenant(username);
 
@@ -475,7 +481,8 @@ function Login() {
   const handleUsernameChange = (e) => {
     const value = e.target.value;
     setUsername(value);
-    handleTenantCheck(value); // Call debounced function with the new value
+    if(emailRegex.test(value))
+        handleTenantCheck(value); // Call debounced function with the new value
   };
 
   // The main component that returns a login form layout
