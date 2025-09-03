@@ -32,17 +32,23 @@ export  function addLocalVariablesForJob(details,activity,version) {
   const fileNameKey = process.env.REACT_APP_FILENAME;
   const performerListsKey = process.env.REACT_APP_PERFORMERLISTS;
   const activityListsKey = process.env.REACT_APP_ACTIVITYLISTS;
+  const scheduledActivityStart=process.env.REACT_APP_SCHEDULEDACTIVITYSTARTTIME
+  const scheduledActivityEnd=process.env.REACT_APP_SCHEDULEDACTIVITYENDTIME
+  const actualActivityStart=process.env.REACT_APP_ACTUALACTIVITYSTARTTIME
+  const actualActivityEnd=process.env.REACT_APP_ACTUALACTIVITYENDTIME
+
+  console.log("Activity details:",activity)
 
   return {
     [jobNameKey]: details.jobName || '',
     [jobIdKey]: details.jobID || '',
     [assignerKey]: details.assigner || '',
     [approverKey]: details.approver || '',
-    [scheduledJobStartTimeKey]: dayjs(details.scheduledJobStartTime).format('DD-MM-YYYY HH:mm:ss') || '',
-    [scheduledJobEndTimeKey]: dayjs(details.scheduledJobEndTime).format('DD-MM-YYYY HH:mm:ss') || '',
-    [actualJobStartTimeKey]: dayjs(details.actualJobStartTime).format('DD-MM-YYYY HH:mm:ss') || '',
-    [actualJobEndTimeKey]: dayjs(details.actualJobEndTime).format('DD-MM-YYYY HH:mm:ss') || '',
-    [reviewerIntimationTimeKey]: dayjs(details.reviewerIntimationTime).format('DD-MM-YYYY HH:mm:ss') || '',
+    [scheduledJobStartTimeKey]: formatDatetime(details.scheduledJobStartTime) ,
+    [scheduledJobEndTimeKey]: formatDatetime(details.scheduledJobEndTime),
+    [actualJobStartTimeKey]: formatDatetime(details.actualJobStartTime),
+    [actualJobEndTimeKey]: formatDatetime(details.actualJobEndTime) ,
+    [reviewerIntimationTimeKey]: formatDatetime(details.reviewerIntimationTime),
     [priorityKey]: details.priority || '',
     [instrumentKey]: details.instrument || '',
     [groupIdKey]: details.groupId || '',
@@ -59,11 +65,16 @@ export  function addLocalVariablesForJob(details,activity,version) {
     [activityListsKey]: details.activitylists || '',
     [process.env.REACT_APP_ACTIVITYID]: activity.activityId, //Store the activity id into the local storage
     [process.env.REACT_APP_FORMNAME]: activity.logbook, //store the logbook into the local storage
-    [process.env.REACT_APP_VERSIONNUMBER]: version //store the version of the logbook into the session storage
-
+    [process.env.REACT_APP_VERSIONNUMBER]: version ,//store the version of the logbook into the session storage
+    [scheduledActivityStart]:formatDatetime(activity.scheduledStartTime),
+    [scheduledActivityEnd]:formatDatetime(activity.scheduledEndTime) ,
+    [actualActivityStart]:formatDatetime(activity.activityActualstart) ,
+    [actualActivityEnd]:formatDatetime(activity.activityActualend) 
   };
 }
-
+export function formatDatetime(datetime){
+  return dayjs(datetime).format('DD-MM-YYYY HH:mm:ss') ==='Invalid Date'? null:dayjs(datetime).format('DD-MM-YYYY HH:mm:ss')
+}
 
 /**
  * Derive initials from a given userid or group name
