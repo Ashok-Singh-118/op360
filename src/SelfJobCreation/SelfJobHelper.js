@@ -51,8 +51,8 @@ export function getLocalVariablesForSelfJob(
   const env_formName_key = process.env.REACT_APP_FORMNAME;
   const env_formVersion_key = process.env.REACT_APP_VERSIONNUMBER;
   const env_performer_key = process.env.REACT_APP_CURRENTPERFORMER;
-  const env_jobstart_time = process.env.REACT_APP_ACTUALJOBSTARTTIME;
-  const env_jobstop_time = process.env.REACT_APP_ACTUALJOBENDTIME;
+  const env_jobstart_time = process.env.REACT_APP_ACTUALACTIVITYSTARTTIME;
+  const env_jobstop_time = process.env.REACT_APP_ACTUALACTIVITYENDTIME;
   const env_reviewer_starttime = process.env.REACT_APP_REVIEWERINTIMATIONTIME;
   const env_currentuser = process.env.REACT_APP_CURRENTPERFORMER;
   const env_tenantId = process.env.REACT_APP_TENANTID;
