@@ -219,7 +219,10 @@ const getPerformerAndAssetStatus = async (activityList, performers) => {
 
       // 🔹 map results back to individual performers
       const performerArray = performers
-        .filter((performer) => includesAnyGroup(performer.group.map((group) => group.groupName), groupNamesForActivity)) // only keep allowed groups
+        .filter((performer) => {
+          if(groupNamesForActivity.length === 0) return true; // skip if no groups
+          return includesAnyGroup(performer.group.map((group) => group.groupName), groupNamesForActivity);
+        }) // only keep allowed groups
         .map((performer) => {
           const performerStatus = flattenedPerfromersStatus.filter(
             (status) => status.performer === performer.userID
