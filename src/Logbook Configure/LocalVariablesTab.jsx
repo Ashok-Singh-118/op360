@@ -79,6 +79,158 @@ export default function LocalVariablesTab({ handleLabelClick }) {
           // },
         ],
       },
+      // {
+      //   key: "lv_job",
+      //   label: "Job",
+      //   children: [
+      //     {
+      //       key: "lv_job.jobName",
+      //       label: "Job Name",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.jobID",
+      //       label: "Job ID",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.assigner",
+      //       label: "Assigner",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.approver",
+      //       label: "Approver",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.scheduledJobStartTime",
+      //       label: "Scheduled Job Start Time",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.scheduledJobEndTime",
+      //       label: "Scheduled Job End Time",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.actualJobStartTime",
+      //       label: "Actual Job Start Time",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.actualJobEndTime",
+      //       label: "Actual Job End Time",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.reviewerIntimationTime",
+      //       label: "Reviewer Intimation Time",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.priority",
+      //       label: "Priority",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.instrument",
+      //       label: "Instrument",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.groupid",
+      //       label: "Group ID",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.remarks",
+      //       label: "Remarks",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.jobStatus",
+      //       label: "Job Status",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.priorityColor",
+      //       label: "Priority Color",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.awatingTime",
+      //       label: "Awaiting Time",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.progress",
+      //       label: "Progress",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.weekdays",
+      //       label: "Weekdays",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.currentActivityName",
+      //       label: "Current Activity Name",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.currentPerformer",
+      //       label: "Current Performer",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.fileName",
+      //       label: "File Name",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.performerLists",
+      //       label: "Performer Lists",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.activitylists",
+      //       label: "Activity Lists",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.activityId",
+      //       label: "Activity ID",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.versionNumber",
+      //       label: "Version Number",
+      //       children: [],
+      //     },
+
+      //     {
+      //       key: "lv_job.scheduledActivityStartTime",
+      //       label: "Scheduled Activity Start Time",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.scheduledActivityEndTime",
+      //       label: "scheduled Activity End Time",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.actualActivityStartTime",
+      //       label: "Actual Activity Start Time",
+      //       children: [],
+      //     },
+      //     {
+      //       key: "lv_job.actualActivityEndTime",
+      //       label: "Actual Activity End Time",
+      //       children: [],
+      //     },
+      //   ],
+      // },
       {
         key: "lv_job",
         label: "Job",
@@ -193,20 +345,48 @@ export default function LocalVariablesTab({ handleLabelClick }) {
             label: "Performer Lists",
             children: [],
           },
+          // {
+          //   key: "lv_job.versionNumber",
+          //   label: "Version Number",
+          //   children: [],
+          // },
+
+          // Group all activity-related fields under a visual "Activity" section
           {
-            key: "lv_job.activitylists",
-            label: "Activity Lists",
-            children: [],
-          },
-          {
-            key: "lv_job.activityId",
-            label: "Activity ID",
-            children: [],
-          },
-          {
-            key: "lv_job.versionNumber",
-            label: "Version Number",
-            children: [],
+            key: "lv_job_activity", // Logical group label (NOT affecting the keys)
+            label: "Activity",
+            children: [
+              {
+                key: "lv_job.activitylists", // original key preserved
+                label: "Activity Lists",
+                children: [],
+              },
+              {
+                key: "lv_job.activityId",
+                label: "Activity ID",
+                children: [],
+              },
+              {
+                key: "lv_job.scheduledActivityStartTime",
+                label: "Scheduled Activity Start Time",
+                children: [],
+              },
+              {
+                key: "lv_job.scheduledActivityEndTime",
+                label: "Scheduled Activity End Time",
+                children: [],
+              },
+              {
+                key: "lv_job.actualActivityStartTime",
+                label: "Actual Activity Start Time",
+                children: [],
+              },
+              {
+                key: "lv_job.actualActivityEndTime",
+                label: "Actual Activity End Time",
+                children: [],
+              },
+            ],
           },
         ],
       },
@@ -262,6 +442,11 @@ export default function LocalVariablesTab({ handleLabelClick }) {
           {
             key: "lv_form.isActiveForm",
             label: "Is Active Form",
+            children: [],
+          },
+          {
+            key: "lv_form.versionNumber",
+            label: "Version Number",
             children: [],
           },
         ],
