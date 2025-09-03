@@ -269,7 +269,7 @@ if(!taskFromExistingTask?.taskId )//a new Task is getting created and the user h
       assetGroup: selectedAssetGroup, // Set the selected asset group
       description: description, // Set the task description
       activityList: activityList??[], // Set the list of activities
-      status:"Published",
+      status:"Not Ready",
       tenantId:getTenantID(),
       adhocTask:true
     };
@@ -2597,9 +2597,24 @@ setProcessDbRequest(false);
     {
       console.warn("New JobDetails entry is being created");
       const generatedTaskId = generateTaskId();
-      const activitiesWithGeneratedTaskId= activityList.map((activity) => {
-        return {...activity,taskId:generatedTaskId,taskName:taskName,performer:activity.performer??'',approver: activity.approver??''};
-      });
+      const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const activitiesWithGeneratedTaskId = [];
+for (const activity of activityList) {
+  await delay(10); // wait 10ms before generating next ID
+  console.log(`Generating activityId at: ${Date.now()} ms`);
+
+  activitiesWithGeneratedTaskId.push({
+    ...activity,
+    taskId: generatedTaskId,
+    taskName: taskName,
+    performer: activity.performer ?? '',
+    approver: activity.approver ?? '',
+    activityId: generateActivityId(),
+  });
+}
+
+
       const jobScheduledJobEndTime=activitiesWithGeneratedTaskId[activitiesWithGeneratedTaskId?.length-1]?.scheduledActivityEndTime || null;
       finalJob=createJobDetails(
         //** creating the final Job Details object */
@@ -2953,6 +2968,8 @@ setProcessDbRequest(false);
         actvityStatus: "Not Started", // Resetting the activity status to "Not Started"
       };
     });
+
+    console.log("Reset Activity Status Called : ", updatedActivityList);
 
     return {
       ...task,
@@ -3736,7 +3753,7 @@ setProcessDbRequest(false);
                                         </IconButton>
                                       </Tooltip>
                                   
-                                      {row.activityUserGroupList.length > 0 && (
+                                      {row.activityUserGroupList?.filter(g=>g.length>0).length > 0 && (
                                         <Tooltip title="Group">
                                           <IconButton
                                           disabled={row?.actvityStatus?.toLowerCase()?.trim() !== "not started" || processDbRequest}
