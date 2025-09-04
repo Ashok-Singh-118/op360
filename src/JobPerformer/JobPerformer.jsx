@@ -65,6 +65,7 @@ import dayjs from "dayjs";
 import  "./Performer.css"
 import JobPerformSekeleton from "./JobPerformSkeleton";
 import ActivityHistory from "./ActivityHistory";
+import DateSelection from "./DateSelection";
 
 const PaddedPaper = styled(Paper)(({ theme }) => ({
   padding: theme.spacing(2),
@@ -83,7 +84,6 @@ const JobPerformer = () => {
   const [showCalendar, setshowCalendar] = useState(true); //State to toggle between calendar and tabular view
   const [tabvalue, setTabvalue] = useState("2"); //State  to hold tab value
   const [currentActivityDetails, setCurrentActivityDetails] = useState([]); //state to hold activity details of current date
-  const [pendingActivityDetails, setPendingActivityDetails] = useState([]); //state to hold activity details of previous dates
   const [upcomingActivityDetails, setUpcomingActivityDetails] = useState([]); //state to hold  activity details of upcoming dates
   const [enforcedActivityDetails, setEnforcedActivityDetails] = useState([]); //state to hold enforced  activities, that is the activities which should be completed within  a certain time frame
   const [reviewedActivityDetails, setReviewedActivityDetails] = useState([]);
@@ -97,7 +97,7 @@ const JobPerformer = () => {
   const [isDisabledButton, setDisabledButton] = useState([]); //state to hold the row  of the start/stop button which is disabled
   const [uploadFileDisabled, setUploadFileDisabled] = useState([]); //state to hold the row  of the file upload button which is disabled
   const [tableType, setTableType] = useState("Individual"); //state to hold the table type of tabular view
-  const [activityHistoryModal, setActivityHistoryModal] = useState(false); //state to hold whether to display stats modal or not
+  // const [activityHistoryModal, setActivityHistoryModal] = useState(false); //state to hold whether to display stats modal or not
   const [customDialogVisibility, setCustomDialogVisibility] = useState(false); //state to hold whether to display custom dialog or not,currently not used
   const [customDialogContent, setCustomDialogContent] = useState(""); //state to  hold the content of custom dialog
   const [customDialogHeader, setCustomDialogHeader] = useState(""); //state to hold custom dialog header,currently not used
@@ -109,7 +109,7 @@ const JobPerformer = () => {
     departmentbadgeValue: 0,
   }); //State to set badge values for performer,group and department type
   const [jobDetails, setJobDetails] = useState(null); //State to set last 10 job details
-  const op = useRef(null); //Overlay panel to give info about current, upcoming, pending and enforced activities
+  const op = useRef(null); //Overlay panel to give info about current, upcoming and enforced activities
   //const performer='ashok.singh@greenwave.co.in'
   const user = localStorage.getItem(REACT_APP_USERID); //Encrypted User taken from session storage
   const performer = decryptTokenId(user); //Decrypted user
@@ -117,6 +117,7 @@ const JobPerformer = () => {
   const [groupDetails,setGroupDetails]=useState(null)
   // const tenantid=localStorage.getItem("tenantId")
   const [valueBottomNavigation, setBottomNavigation] = useState(0);
+  
   const theme = useTheme();
   // Checking if the screen size is mobile based on theme breakpoints
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
@@ -139,7 +140,7 @@ const JobPerformer = () => {
     if (!match) {
       setDateBasedRows([]);
       // setshowCalendar(true);
-      setTabvalue(enforcedActivityDetails?.length>0?"1":currentActivityDetails?.length>0?"2":pendingActivityDetails?.length>0?"3":upcomingActivityDetails?.length>0?"4":reviewedActivityDetails?.length>0?"5":"2");
+      setTabvalue(enforcedActivityDetails?.length>0?"1":currentActivityDetails?.length>0?"2":upcomingActivityDetails?.length>0?"3":reviewedActivityDetails?.length>0?"4":"2");
       setSelectedDate(null);
     } //If match is not found then everything is reset to default state and calendar view
 
@@ -241,8 +242,7 @@ function formatLocalDate(input) {
       ? new Date(date1.setHours(0, 0, 0, 0)).getTime() ===
         new Date(date2.setHours(0, 0, 0, 0)).getTime()
       : "Invalid input";
-  }; //function to compare two dates, used in current activities,pending activities and upcoming activities
-
+  }; 
   const fetchData = async () => {
     try {
       const allJobDetailsTenant = await geAllJobsByTenant(); //Function to fetch all jobs based on tenant
@@ -314,7 +314,6 @@ function formatLocalDate(input) {
 
       //reset the details
       let upcomingActivity = [];
-      let pendingActivity = [];
       let currentActivity = [];
       let allActivities = [];
       let enforcedActivity = [];
@@ -408,18 +407,14 @@ function formatLocalDate(input) {
             //If an activity is getting reviewed then keep it in a separate tab
             reviewedActivities = [...reviewedActivities, jobDetail];
           } else {
-            if (
-              compareDates(scheduledStart, currentDate, "<") //activities that are scheduled to start before the current date
-            ) {
-              pendingActivity = [...pendingActivity, jobDetail];
-            }
-            if (compareDates(scheduledStart, currentDate, "===")) {
+            
+            if (activity.enableActivityPerformance===true) {
               currentActivity = [...currentActivity, jobDetail]; //activities that are scheduled to start in the current date
             }
             if (activity.enforce === true)
               //add the enforced activities
               enforcedActivity = [...enforcedActivity, jobDetail];
-            if (compareDates(scheduledStart, currentDate, ">")) {
+            if (activity.enableActivityPerformance===false) {
               //activities that are scheduled to start in upcoming dates
               //add the upcoming activities
               upcomingActivity = [...upcomingActivity, jobDetail];
@@ -467,13 +462,12 @@ function formatLocalDate(input) {
 
         setDateBasedRows([]);
         // setshowCalendar(true);
-        setTabvalue(enforcedActivityDetails?.length>0?"1":currentActivityDetails?.length>0?"2":pendingActivityDetails?.length>0?"3":upcomingActivityDetails?.length>0?"4":reviewedActivityDetails?.length>0?"5":"2");
+        setTabvalue(enforcedActivityDetails?.length>0?"1":currentActivityDetails?.length>0?"2":upcomingActivityDetails?.length>0?"3":reviewedActivityDetails?.length>0?"4":"2");
         setSelectedDate(null);
       }
       //Update the states
       setUpcomingActivityDetails(upcomingActivity);
       setCurrentActivityDetails(currentActivity);
-      setPendingActivityDetails(pendingActivity);
       setCalenderData(calenderDetails);
       setEnforcedActivityDetails(enforcedActivity);
       setReviewedActivityDetails(reviewedActivities);
@@ -578,7 +572,7 @@ function formatLocalDate(input) {
                                 setSelectedDate(null);
                                }
                                if(newValue===false){
-                                setTabvalue(enforcedActivityDetails?.length>0?"1":currentActivityDetails?.length>0?"2":pendingActivityDetails?.length>0?"3":upcomingActivityDetails?.length>0?"4":reviewedActivityDetails?.length>0?"5":"2");
+                                setTabvalue(enforcedActivityDetails?.length>0?"1":currentActivityDetails?.length>0?"2":upcomingActivityDetails?.length>0?"3":reviewedActivityDetails?.length>0?"4":"2");
                               
                                }
                             }}
@@ -595,7 +589,7 @@ function formatLocalDate(input) {
                     </Box>
                   </PaddedPaper>
                 )}
-                {!isMobile && (
+                {/* {!isMobile && (
                   <Fab
                     size="small"
                     color="primary"
@@ -612,7 +606,7 @@ function formatLocalDate(input) {
                     <HistoryIcon sx={{ mr: 1, fontSize: "1.2rem" }} />
                     View History
                   </Fab>
-                )}
+                )} */}
                 {isMobile && ( // Check if on mobile device
                   <AppBar
                     position="fixed" // Fix position at the bottom
@@ -645,13 +639,13 @@ function formatLocalDate(input) {
                         }}
                       />
 
-                      <BottomNavigationAction
+                      {/* <BottomNavigationAction
                         label="View History" // Label for the button
                         icon={<HistoryIcon size="small" />} // Icon for the button
                         onClick={() => {
                           setActivityHistoryModal(true);
                         }}
-                      />
+                      /> */}
                     </BottomNavigation>
                   </AppBar>
                 )}
@@ -805,10 +799,10 @@ function formatLocalDate(input) {
                                               op.current.toggle(e);
 
                                               setCustomDialogHeader(
-                                                "Today's Activities"
+                                                "Executable Activities"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled for current date"
+                                                "The activities currently enabled for execution."
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -818,10 +812,10 @@ function formatLocalDate(input) {
                                               op.current.toggle(e);
 
                                               setCustomDialogHeader(
-                                                "Today's Activity"
+                                                "Executable Activities"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled for current date"
+                                                "The activities currently enabled for execution."
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -833,69 +827,13 @@ function formatLocalDate(input) {
                                               className="tab-info"
                                             />
                                           </IconButton>
-                                          Today's Activities
+                                          Executable Activities
                                         </Typography>
                                       </Badge>
                                     }
                                     value="2"
                                   />
-                                  {/* tab to show pending activities */}
-                                  <Tab
-                                    label={
-                                      <Badge
-                                        badgeContent={
-                                          pendingActivityDetails.length
-                                        } //add the length of the pending activity details in the badge
-                                        color="info"
-                                      >
-                                        <Typography
-                                          className="tab-label"
-                                        
-                                        >
-                                          <IconButton
-                                            onClick={(e) => {
-                                              //add the definition of pending activity on click
-                                              e.stopPropagation();
-                                              op.current.toggle(e);
-
-                                              setCustomDialogHeader(
-                                                "Past Activities"
-                                              );
-                                              setCustomDialogContent(
-                                                "The activities scheduled for previous dates"
-                                              );
-                                              setCustomDialogVisibility(true);
-                                            }}
-                                            onMouseEnter={(e) => {
-                                              /*display the definition of current activity on click
-                                              add the definition of pending activity on click
-                                              */
-                                              e.stopPropagation();
-                                              op.current.toggle(e);
-
-                                              setCustomDialogHeader(
-                                                "Past Activity"
-                                              );
-                                              setCustomDialogContent(
-                                                "The activities scheduled for previous dates"
-                                              );
-                                              setCustomDialogVisibility(true);
-                                            }}
-                                            onMouseLeave={(e) =>
-                                              op.current.toggle(e)
-                                            }
-                                          >
-                                            <InfoIcon
-                                              className="tab-info"
-                                            />
-                                          </IconButton>
-                                          Past Activities
-                                        </Typography>
-                                      </Badge>
-                                    }
-                                    value="3"
-                                  />
-                                  {/* tab to show upcoming activities */}
+                                  {/* tab to show upcoming' activities */}
 
                                   <Tab
                                     label={
@@ -916,10 +854,10 @@ function formatLocalDate(input) {
                                               op.current.toggle(e);
 
                                               setCustomDialogHeader(
-                                                "Future Activities"
+                                                "Queued Activities"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled for the upcoming dates "
+                                                "The activities that will be activated later."
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -928,10 +866,10 @@ function formatLocalDate(input) {
                                               op.current.toggle(e);
 
                                               setCustomDialogHeader(
-                                                "Future Activities"
+                                                "Queued Activities"
                                               );
                                               setCustomDialogContent(
-                                                "The activities scheduled for the upcoming dates "
+                                                "The activities that will be activated later."
                                               );
                                               setCustomDialogVisibility(true);
                                             }}
@@ -943,11 +881,11 @@ function formatLocalDate(input) {
                                               className="tab-info"
                                             />
                                           </IconButton>
-                                          Future Activities
+                                          Queued Activities
                                         </Typography>
                                       </Badge>
                                     }
-                                    value="4"
+                                    value="3"
                                   />
                                   {/* tab to show enforced activities */}
                                   {reviewedActivityDetails.length > 0 && (
@@ -1002,14 +940,67 @@ function formatLocalDate(input) {
                                           </Typography>
                                         </Badge>
                                       }
-                                      value="5"
+                                      value="4"
                                     />
                                   )}
+                                  <Tab
+                                      label={
+                                        <Badge
+                                          badgeContent={
+                                            reviewedActivityDetails.length
+                                          }
+                                          color="info"
+                                        >
+                                          <Typography
+                                            className="tab-label"
+                                        
+                                          >
+                                            <IconButton
+                                              onClick={(e) => {
+                                                //display the definition of upcoming activity on click
+                                                e.stopPropagation();
+                                                op.current.toggle(e);
+
+                                                setCustomDialogHeader(
+                                                  "Historical Activities"
+                                                );
+                                                setCustomDialogContent(
+                                                  "The activities that were completed or aborted in the past. Data shown based on date selection."
+                                                );
+                                                setCustomDialogVisibility(true);
+                                              }}
+                                              onMouseEnter={(e) => {
+                                                //display the definition of current activity on click
+                                                e.stopPropagation();
+                                                op.current.toggle(e);
+
+                                                setCustomDialogHeader(
+                                                  "Historical Activities"
+                                                );
+                                                setCustomDialogContent(
+                                                  "The activities that were completed or aborted in the past. Data shown based on date selection."
+                                                );
+                                                setCustomDialogVisibility(true);
+                                              }}
+                                              onMouseLeave={(e) =>
+                                                op.current.toggle(e)
+                                              }
+                                            >
+                                              <InfoIcon
+                                                className="tab-info"
+                                              />
+                                            </IconButton>
+                                            Historical Activities
+                                          </Typography>
+                                        </Badge>
+                                      }
+                                      value="5"
+                                    />
                                 </TabList>
                               </Box>
                               {/* tab panel of enforced activities */}
                               <TabPanel value="1" sx={{ padding: 0 }}>
-                                <AcitivityDetailTable
+                                 <AcitivityDetailTable
                                   tableType={tableType}
                                   setBadgeValue={setBadgeValue}
                                   setTableType={setTableType}
@@ -1033,6 +1024,7 @@ function formatLocalDate(input) {
                               </TabPanel>
                               {/* tab panel of current activities */}
                               <TabPanel value="2" sx={{ padding: 0 }}>
+                                
                                 <AcitivityDetailTable
                                   tableType={tableType}
                                   setTableType={setTableType}
@@ -1053,30 +1045,9 @@ function formatLocalDate(input) {
                                   performer={performer}
                                 />
                               </TabPanel>
-                              {/* tab panel of pending activities */}
-                              <TabPanel value="3" sx={{ padding: 0 }}>
-                                <AcitivityDetailTable
-                                  filter={filter}
-                                  tableType={tableType}
-                                  setBadgeValue={setBadgeValue}
-                                  setTableType={setTableType}
-                                  setRenderTrigger={setRenderTrigger}
-                                  renderTrigger={renderTrigger}
-                                  setFilter={setFilter}
-                                  activityDetails={pendingActivityDetails}
-                                  setActivityDetails={setPendingActivityDetails}
-                                  jobDetails={jobData}
-                                  isDisabled={isDisabledButton}
-                                  setDisabled={setDisabledButton}
-                                  uploadFileDisabled={uploadFileDisabled}
-                                  setUploadFileDisabled={setUploadFileDisabled}
-                                  allJobDetailsForTenant={allJobsForTenant}
-                                  groupDetails={groupDetails}
-                                  performer={performer}
-                                />
-                              </TabPanel>
+                              
                               {/* tab panel of upcoming activities */}
-                              <TabPanel value="4" sx={{ padding: 0 }}>
+                              <TabPanel value="3" sx={{ padding: 0 }}>
                                 <AcitivityDetailTable
                                   tableType={tableType}
                                   setBadgeValue={setBadgeValue}
@@ -1101,7 +1072,7 @@ function formatLocalDate(input) {
                               </TabPanel>
                               {/* tab panel of activities getting reviewed */}
                               {reviewedActivityDetails.length > 0 && (
-                                <TabPanel value="5" sx={{ padding: 0 }}>
+                                <TabPanel value="4" sx={{ padding: 0 }}>
                                   <AcitivityDetailTable
                                     tableType={tableType}
                                     setBadgeValue={setBadgeValue}
@@ -1127,6 +1098,9 @@ function formatLocalDate(input) {
                                   />
                                 </TabPanel>
                               )}
+                              <TabPanel value="5" sx={{ padding: 0 }}>
+                                  <ActivityHistory/>
+                                </TabPanel>
                             </TabContext>
                           </Box>
                         ) : (
@@ -1179,7 +1153,6 @@ function formatLocalDate(input) {
       <OverlayPanel ref={op}>
         <div>{customDialogContent}</div>
       </OverlayPanel>
-      <ActivityHistory performer={performer} setActivityHistoryModal={setActivityHistoryModal} activityHistoryModal={activityHistoryModal}/>
       </div>
   }
     </div>
