@@ -22,12 +22,20 @@ import {
 import { Visibility, VisibilityOff } from "@mui/icons-material"; // Icons for showing/hiding passwords
 import {
   fetchPlantDataApi,
-  userSignUpApi,
+  tenantSignUpApi,
   loginCheckBeforeTenant,
 } from "./TenantApi"; // Functions for API calls
 import { Card } from "primereact/card"; // Card component from PrimeReact
 import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi";
 import { useNavigate } from "react-router-dom";
+
+import { LocalizationProvider, DatePicker } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
+import "dayjs/locale/en"; // optional, default locale
+import "primereact/resources/themes/saga-blue/theme.css"; // theme
+import "primereact/resources/primereact.min.css"; // core css
+import "primeicons/primeicons.css"; // icons
 
 // This page will allow an admin to create tenant which will assigned with a tenantID and and plant details
 
@@ -50,6 +58,11 @@ const Tenant = () => {
     division: "", // Division of the plant
     packageName: "", // Package name for the account
     customerName: "", // Name of the customer
+    noOfUsers: 0,
+    poNo: "",
+    startDate: "",
+    expiryDate: "",
+    gracePeriod: 0,
   });
 
   // State to hold form error messages
@@ -133,18 +146,16 @@ const Tenant = () => {
   const packageNameList = ["Silver", "Bronze", "Gold"];
 
   const navigate = useNavigate();
-  const [loginCheckBeforeTenantCheck, setLoginCheckBeforeTenantCheck] =
-    useState(true);
 
   // Function to fetch plant data from the API
   const fetchPlantData = async () => {
+    checkLogin();
     try {
       const data = await fetchPlantDataApi(); // Call API to get plant data
       console.log("plantDetails : ", data); // Log the fetched plant data
 
       if (!data) {
         // Null or undefined check
-        setLoginCheckBeforeTenantCheck(false);
         return;
       }
 
@@ -158,25 +169,38 @@ const Tenant = () => {
       setPlantList(filteredPlantList);
     } catch (error) {
       console.log(error); // Log any errors that occur
-      setLoginCheckBeforeTenantCheck(false);
     }
   };
 
   // Function to fetch all users data from the API
   const fetchAllUsersData = async () => {
+    checkLogin();
     try {
       const allusers = await fetchAllUsers();
       console.log("allusers ==== >> ", allusers);
 
       if (!allusers) {
-        setLoginCheckBeforeTenantCheck(false);
         return;
       }
 
       allusers.forEach(printAdminUserId);
     } catch (error) {
       console.error("Error fetching users:", error);
-      setLoginCheckBeforeTenantCheck(false);
+    }
+  };
+
+  const checkLogin = async () => {
+    const loginCheckBeforeTenantCheck = await loginCheckBeforeTenant();
+    console.log("checkLogin called :: ", loginCheckBeforeTenantCheck);
+    if (!loginCheckBeforeTenantCheck) {
+      handleClick();
+      setSnackbarText("Your Session has expired please login again");
+      setsnackbarSeverity("error");
+
+      // wait 3 seconds (3000 ms) before navigating
+      setTimeout(() => {
+        navigate("/"); // redirect to login page
+      }, 3000);
     }
   };
 
@@ -185,12 +209,6 @@ const Tenant = () => {
     fetchPlantData(); // Call function to fetch plant data
     fetchAllUsersData();
   }, []); // Empty dependency array means it runs only once
-
-  useEffect(() => {
-    if (!loginCheckBeforeTenantCheck) {
-      navigate("/"); // redirect to login page
-    }
-  }, [loginCheckBeforeTenantCheck, navigate]);
 
   // Function to handle changes in the autocomplete input for plants
   const handleAutocompleteChange = (e, newValue) => {
@@ -229,7 +247,10 @@ const Tenant = () => {
 
   // Function to handle form submission
   const handleSubmit = async (e) => {
+    checkLogin();
     e.preventDefault(); // Prevent the default form submission behavior
+
+    console.log("formData :_:_:_:_", formData);
 
     // Check if required fields are filled
     if (
@@ -246,28 +267,9 @@ const Tenant = () => {
       return; // Stop further execution
     }
 
-    // const response = await userSignUpApi(formData);
-    // const responseMessage = await response.text();
-    // try {
-    //   if (!response.status === 201) {
-    //     throw new Error("Failed to submit the form"); // Throw an error if the response is not OK
-    //   }
-    //   console.log("Form submitted successfully:"); // Log success message
-    //   handleClick(); // Show error message.
-    //   setSnackbarText(`${responseMessage}`); // Set the error message text.
-    //   setsnackbarSeverity("success"); // Set severity to error.
-    //   return; // Stop the function here.
-    // } catch (error) {
-    //   console.error("Error submitting the form:", error); // Log any errors that occur
-    //   handleClick(); // Show error message.
-    //   setSnackbarText(`${responseMessage}`); // Set the error message text.
-    //   setsnackbarSeverity("error"); // Set severity to error.
-    //   return; // Stop the function here.
-    // }
-
     try {
       // Call the API to submit the form data
-      const response = await userSignUpApi(formData);
+      const response = await tenantSignUpApi(formData);
       if (response.status === 201) {
         const responseMessage = await response.text(); // or .json() if your backend sends JSON
         console.log("Form submitted successfully:");
@@ -286,23 +288,28 @@ const Tenant = () => {
     }
   };
 
+  const formatDateToDDMMYYYY = (dateStr) => {
+    if (!dateStr) return "";
+    const [year, month, day] = dateStr.split("-");
+    return `${day}/${month}/${year}`;
+  };
+
+  const formatDateToYYYYMMDD = (dateStr) => {
+    if (!dateStr) return "";
+    const [day, month, year] = dateStr.split("/");
+    return `${year}-${month}-${day}`;
+  };
+
+  const formatDateForMSSQL = (date) => {
+    const year = date.getFullYear(); // Get the full year (e.g., 2024)
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // Get the month (0-11) and add 1, then pad with zero if needed (e.g., "01" for January)
+    const day = String(date.getDate()).padStart(2, "0"); // Get the day of the month and pad with zero if needed (e.g., "05" for the 5th)
+    const formattedDate = `${year}-${month}-${day}`; // Combine year, month, and day into a string like "2024-10-12"
+    return formattedDate; // Return the formatted date
+  };
+
   // Render the component
   return (
-    // !loginCheckBeforeTenantCheck ? (
-    //   <Container
-    //     maxWidth="lg"
-    //     sx={{ padding: "0 !important", marginTop: "1rem" }}
-    //   >
-    //     <Card
-    //       className="primeCardStyle"
-    //       title={
-    //         <Typography sx={{ fontWeight: 600, marginBottom: "1rem" }}>
-    //           Login First
-    //         </Typography>
-    //       }
-    //     ></Card>
-    //   </Container>
-    // ) : (
     <Container
       maxWidth="lg"
       sx={{ padding: "0 !important", marginTop: "1rem" }}
@@ -911,7 +918,6 @@ const Tenant = () => {
                   />
                 </FormControl>
               </Grid>
-
               <Grid item xs={6}>
                 {/* This is a box for the Database Name input */}
                 <TextField
@@ -1084,6 +1090,183 @@ const Tenant = () => {
                     formErrors.databaseDriver &&
                     "Database Driver must be filled" // Message if Database Driver is not filled
                   }
+                />
+              </Grid>
+              <Grid item xs={6}>
+                {/* This is a box for the Database Password input */}
+                <TextField
+                  required // This input must be filled out
+                  fullWidth // Make the input take up the full width of the box
+                  type="number"
+                  name="noOfUsers" // Name of the input
+                  label="Number of Users" // Label that shows what the input is for
+                  id="noOfUsers" // Unique ID for this input
+                  // type="password" // Make the input type password (hidden characters)
+                  value={formData.noOfUsers} // Current value of the Number of Users input
+                  onBlur={(e) => {
+                    // When the user clicks away from the input
+                    setFormData({
+                      ...formData,
+                      noOfUsers: e.target.value, // Update the form data with the trimmed value
+                    });
+                  }}
+                  onChange={(e) => {
+                    // When the user types in the input
+                    setFormData({
+                      ...formData,
+                      noOfUsers: e.target.value, // Update the form data with the trimmed value
+                    });
+                    // Check if the input is empty
+                    setFormErrors({
+                      ...formErrors,
+                      noOfUsers: e.target.value === 0, // Set error if the input is empty
+                    });
+                  }}
+                  error={formErrors.noOfUsers} // Check if there's an error for the Number of Users input
+                  helperText={
+                    formErrors.noOfUsers && "Number of Users must be filled" // Message if Number of Users is not filled
+                  }
+                />
+              </Grid>
+              <Grid item xs={6}>
+                {/* This is a box for the Database Password input */}
+                <TextField
+                  required // This input must be filled out
+                  fullWidth // Make the input take up the full width of the box
+                  name="poNo" // Name of the input
+                  label="PO Number" // Label that shows what the input is for
+                  id="poNo" // Unique ID for this input
+                  // type="password" // Make the input type password (hidden characters)
+                  value={formData.poNo} // Current value of the PO Number input
+                  onBlur={(e) => {
+                    // When the user clicks away from the input
+                    setFormData({
+                      ...formData,
+                      poNo: e.target.value.trim(), // Update the form data with the trimmed value
+                    });
+                  }}
+                  onChange={(e) => {
+                    // When the user types in the input
+                    setFormData({
+                      ...formData,
+                      poNo: e.target.value.trim(), // Update the form data with the trimmed value
+                    });
+                    // Check if the input is empty
+                    setFormErrors({
+                      ...formErrors,
+                      poNo: e.target.value.trim() === "", // Set error if the input is empty
+                    });
+                  }}
+                  error={formErrors.poNo} // Check if there's an error for the PO Number input
+                  helperText={
+                    formErrors.poNo && "PO Number must be filled" // Message if PO Number is not filled
+                  }
+                />
+              </Grid>
+              <Grid item xs={6}>
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DatePicker
+                    label="Start Date"
+                    value={
+                      formData.startDate
+                        ? dayjs(formData.startDate, "DD/MM/YYYY")
+                        : null
+                    }
+                    inputFormat="DD/MM/YYYY" // display format
+                    onChange={(newValue) => {
+                      const formattedForBackend = newValue
+                        ? newValue.format("YYYY-MM-DD") // SQL Server format
+                        : "";
+                      const formattedForDisplay = newValue
+                        ? newValue.format("DD/MM/YYYY")
+                        : "";
+                      setFormData({
+                        ...formData,
+                        startDate: formattedForDisplay, // keep display format for user
+                        // startDateBackend: formattedForBackend, // send this to backend
+                      });
+                      setFormErrors({
+                        ...formErrors,
+                        startDate: !newValue,
+                      });
+                    }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        required
+                        fullWidth
+                        error={formErrors.startDate}
+                        helperText={
+                          formErrors.startDate && "Start Date is required"
+                        }
+                      />
+                    )}
+                  />
+                </LocalizationProvider>
+              </Grid>
+              <Grid item xs={6}>
+                <LocalizationProvider dateAdapter={AdapterDayjs}>
+                  <DatePicker
+                    label="Expiry Date"
+                    value={
+                      formData.expiryDate
+                        ? dayjs(formData.expiryDate, "DD/MM/YYYY")
+                        : null
+                    }
+                    inputFormat="DD/MM/YYYY"
+                    onChange={(newValue) => {
+                      const formattedForBackend = newValue
+                        ? newValue.format("YYYY-MM-DD")
+                        : "";
+                      const formattedForDisplay = newValue
+                        ? newValue.format("DD/MM/YYYY")
+                        : "";
+                      setFormData({
+                        ...formData,
+                        expiryDate: formattedForDisplay,
+                        // expiryDateBackend: formattedForBackend,
+                      });
+                      setFormErrors({
+                        ...formErrors,
+                        expiryDate: !newValue,
+                      });
+                    }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        required
+                        fullWidth
+                        error={formErrors.expiryDate}
+                        helperText={
+                          formErrors.expiryDate && "Expiry Date is required"
+                        }
+                      />
+                    )}
+                  />
+                </LocalizationProvider>
+              </Grid>
+              <Grid item xs={6}>
+                <TextField
+                  required
+                  fullWidth
+                  type="number"
+                  id="gracePeriod"
+                  name="gracePeriod"
+                  label="Grace Period"
+                  InputLabelProps={{ shrink: true }}
+                  value={formData.gracePeriod ? formData.gracePeriod : 0}
+                  onChange={(e) => {
+                    // When the user types in the input
+                    setFormData({
+                      ...formData,
+                      gracePeriod: e.target.value, // Update the form data with the trimmed value
+                    });
+                    // Check if the input is empty
+                    setFormErrors({
+                      ...formErrors,
+                      gracePeriod: e.target.value === 0, // Set error if the input is empty
+                    });
+                  }}
                 />
               </Grid>
             </Grid>

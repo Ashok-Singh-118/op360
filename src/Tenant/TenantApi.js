@@ -33,7 +33,7 @@ export const fetchPlantDataApi = async () => {
 };
 
 // Function to sign up a new user
-export const userSignUpApi = async (formData) => {
+export const tenantSignUpApi = async (formData) => {
   try {
     console.log("Signing up user at:", `${UserGroup}/users/user/signup`); // Show where we're signing up
     console.log("User data being submitted:", formData); // Show the data we're sending
@@ -48,6 +48,33 @@ export const userSignUpApi = async (formData) => {
     return response; // Return the response from the server
   } catch (error) {
     console.error("Error during signup:", error); // Log any errors
+  }
+};
+
+export const loginCheckBeforeTenant = async () => {
+  try {
+    console.log(
+      "Signing up user at:",
+      `${UserGroup}/users/user/${localStorage.getItem("savedTenant")}`
+    ); // Show where we're signing up
+    const response = await fetch(
+      `${UserGroup}/users/user/${localStorage.getItem("savedTenant")}`,
+      {
+        method: "POST", // We're sending data
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Include our token for access
+          "Content-Type": "application/json", // We're sending JSON data
+        },
+      }
+    );
+    if (response.ok) {
+      console.log("response --> ", response);
+      //response from the server
+      return true;
+    }
+    return false;
+  } catch (error) {
+    console.error("Error during loginCheckBeforeTenant page:", error); // Log any errors
   }
 };
 

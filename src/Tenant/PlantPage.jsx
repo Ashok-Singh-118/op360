@@ -36,9 +36,11 @@ import ArrowDropUpOutlinedIcon from "@mui/icons-material/ArrowDropUpOutlined"; /
 import {
   deletePlantByPlantIdApi, // Function to delete a plant by its ID
   fetchPlantDataApi, // Function to fetch plant data
-  postPlantDataApi, // Function to post new plant data
+  postPlantDataApi,
+  loginCheckBeforeTenant, // Function to post new plant data
 } from "./TenantApi"; // Import API functions from another file
 import { Card } from "primereact/card"; // Card component from PrimeReact
+import { useNavigate } from "react-router-dom";
 
 // Style definitions for the components
 const styles = {
@@ -108,37 +110,28 @@ export default function PlantPage() {
   // State to show or hide the form
   const [showForm, setShowForm] = useState(true);
 
-  // useEffect is a special function that runs code when the component mounts
-  useEffect(() => {
-    fetchPlantData(); // Fetch plant data when the component loads
-    fetchUser(); // Fetch user data when the component loads
-  }, []);
+  const navigate = useNavigate();
 
-  // Function to fetch user data from the server
-  const fetchUser = async () => {
-    try {
-      // Make a GET request to fetch user data
-      const response = await fetch(`http://${UserGroup}/users/user`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`, // Get the user's token
-        },
-      });
-      if (response.status === 403) {
-        // If the user is not authorized
-        return; // Exit the function
-      }
-      const data = await response.json(); // Parse the response data
-      console.log("fetchUser data : ", data);
-      console.log("fetchUser email : ", data.email);
+  const checkLogin = async () => {
+    const loginCheckBeforeTenantCheck = await loginCheckBeforeTenant();
+    if (!loginCheckBeforeTenantCheck) {
+      handleClickSnackbar();
+      setSnackbarText("Your Session has expired please login again");
+      setsnackbarSeverity("error");
 
-      let role = data.role; // Get user role from the data
-      console.log("Role Test : ", role); // Log the user role
-    } catch (error) {
-      console.error("Error fetching user list:", error); // Log any errors
+      // wait 3 seconds (3000 ms) before navigating
+      setTimeout(() => {
+        navigate("/"); // redirect to login page
+      }, 3000);
     }
   };
+
+  // useEffect is a special function that runs code when the component mounts
+  useEffect(() => {
+    checkLogin();
+    fetchPlantData(); // Fetch plant data when the component loads
+    // fetchUser(); // Fetch user data when the component loads
+  }, []);
 
   // Function to close the snackbar
   const handleCloseSnackbar = (e, reason) => {
@@ -202,9 +195,14 @@ export default function PlantPage() {
 
   // Function to fetch plant data from the server
   const fetchPlantData = async () => {
+    checkLogin();
     console.log("filteredPlantList : ", `http://${UserGroup}/plants/`);
     try {
       const data = await fetchPlantDataApi(); // Fetch plant data using the API
+      if (!data) {
+        // Null or undefined check
+        return;
+      }
       console.log("plantDetails : ", data);
       const filteredPlantList = data.filter((plant) => plant.plantID !== "NA"); // Filter out plants with 'NA' ID
       console.log("filteredPlantList : ", filteredPlantList);
@@ -218,6 +216,7 @@ export default function PlantPage() {
 
   // Function to delete a plant by its ID
   async function deletePlantByplantId(e) {
+    checkLogin();
     console.log("plantId : ", e); // Log the plant ID to be deleted
     try {
       const data = await deletePlantByPlantIdApi(e); // Call the API to delete the plant
@@ -246,6 +245,7 @@ export default function PlantPage() {
 
   // Function to add a new plant to the list
   const postPlantData = async () => {
+    checkLogin();
     // Create an object to store errors for the new plant's details
     const newFormErrors = {};
 
