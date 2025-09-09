@@ -49,7 +49,7 @@ import {
 } from "@mui/material";
 
 // Importing React along with useEffect and useState hooks
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 // Importing additional Material UI icons for UI elements
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded"; // Checkmark icon
 // import EngineeringIcon from "@mui/icons-material/Engineering"; // Engineering icon
@@ -265,6 +265,12 @@ const JobAssign = () => {
 
    const [confirmationDialog, setConfirmationDialog] = useState(false);
 
+   const [currentCalendarDate,setCurrentCalendarDate]=useState({eventListDate:{month:dayjs().month()+1,year:dayjs().year()},selectedCalendarDate:{month:dayjs().month()+1,year:dayjs().year()}});
+
+   console.log('Current Calendar Date State Changed',currentCalendarDate);
+
+   const eventSourceRef = useRef(null); // Ref to hold the EventSource instance
+
   /**
    * Resets all the state variables to their initial values
    * and resets all the input fields in the job details and
@@ -441,7 +447,9 @@ const JobAssign = () => {
   const createEventSource = () => {
     const tenantId = getTenantID();
     const JOB_API = process.env.REACT_APP_JOBAPI;
-    const eventSource = new EventSourcePolyfill(`${JOB_API}/jobs/sse/${tenantId}`, {
+    console.log('Current Calendar Date in SSE',currentCalendarDate);
+    const encodedDateRange = encodeURIComponent(JSON.stringify(currentCalendarDate));
+    const eventSource = new EventSourcePolyfill(`${JOB_API}/jobs/sse/user/${tenantId}?user=${getCurrentUser()}&dateRangeJson=${encodedDateRange}`, {
         headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`
         },
@@ -493,20 +501,25 @@ console.log('eventSource.readyState',eventSource.readyState)
     return eventSource;
 };
 
-  useEffect(() => {
-   
- 
-    // Function to create a new EventSource
-   
- 
-    const eventSource = createEventSource();
- 
-    // Cleanup function to close the EventSource connection when the component unmounts
+useEffect(() => {
+    // Close old SSE if already running
+    if (eventSourceRef?.current?.close) {
+      console.log("Closing old SSE...");
+      eventSourceRef.current.close();
+    }
+
+    // Open new SSE with latest date
+    console.log("Opening SSE with:", currentCalendarDate);
+    eventSourceRef.current = createEventSource();
+
+    // Cleanup on unmount
     return () => {
-// console.log("Closing SSE connection");
-        eventSource.close();
+      if (eventSourceRef.current) {
+        console.log("Cleaning up SSE...");
+        eventSourceRef.current.close();
+      }
     };
-}, []); // Add dependencies as necessary
+  }, [currentCalendarDate]); // run whenever currentCalendarDate changes
 
  
 
@@ -579,6 +592,23 @@ console.log('eventSource.readyState',eventSource.readyState)
     // }
     // handleClick();
   };
+
+
+
+
+  const handleDatesSet=(arg)=>{
+    console.log("handleDatesSet() called",arg);
+
+    const month = arg.end.getMonth(); // 1 = January, 12 = December
+        const year = arg.end.getFullYear();
+        console.log("Month changed to:", month, year);
+
+        setCurrentCalendarDate({...currentCalendarDate,eventListDate:{month:month,year:year}});
+
+        console.log('handleDatesSet ',{...currentCalendarDate,eventListDate:{month:month,year:year}});
+
+
+  }
 
   /**
    * *Handles an event click event from the calendar. If the selected event is in the
@@ -1454,8 +1484,8 @@ console.log('eventSource.readyState',eventSource.readyState)
     //console.log("Current New Value: ", newValue);
     let filteredEvents = [];
     let selectedTime = dayjs(newValue);
-    //console.log("Month: ", selectedTime.month());
-    //console.log("Year: ", selectedTime.year());
+    console.log("Month: ", selectedTime.month());
+    console.log("Year: ", selectedTime.year());
     //console.log("Date: ", selectedTime.date());
 
     //* iterating the currentEvents and fetching the events based on the data selected
@@ -1472,7 +1502,11 @@ console.log('eventSource.readyState',eventSource.readyState)
       }
     });
 
-    //console.log("Current Filtered Events: ", filteredEvents);
+
+    setCurrentCalendarDate({...currentCalendarDate,selectedCalendarDate:{month:selectedTime.month()+1,year:selectedTime.year()}});
+    console.log('current Calendar Date : ',currentCalendarDate)
+
+    console.log("Current Filtered Events: ", filteredEvents);
 
     setfilteredEventsList(filteredEvents);
     return filteredEvents;
@@ -2331,12 +2365,14 @@ console.log('eventSource.readyState',eventSource.readyState)
                   interactionPlugin,
                   listPlugin,
                 ]}
+                ref={eventSourceRef}
                 headerToolbar={{
                   left: "prev,next today",
                   center: "title",
                   right: "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
                 }}
                 initialView="dayGridMonth"
+                datesSet={(arg)=>{handleDatesSet(arg)}}
                 // editable={true}
                 selectable={true}
                 selectMirror={true}
