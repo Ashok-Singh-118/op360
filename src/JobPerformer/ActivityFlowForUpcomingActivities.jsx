@@ -214,7 +214,7 @@ export default function ActivityFlowForUpcomingActivities({
   return (
     <Dialog
       visible={showDialog}
-      header={<div>Upcoming activities of <span style={{ color: "red" }}>{job.jobName} </span>.The sandbar indicates the upcoming activities for this particular job
+      header={<div>The activity flow for <span style={{ color: "red" }}>{job.jobName} </span>
           </div>}
       onHide={() => {
         setShowDialog(false);

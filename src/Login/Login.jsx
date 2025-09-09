@@ -85,10 +85,10 @@ import { Dropdown } from "primereact/dropdown";
 import GreenwaveComponent from "./GreenwaveComponent";
 import MaximizeWindow from "./MaximizeWindow";
 
-import GreenwaveLogoPNG from "../Image/gw-logo.png"
+import GreenwaveLogoPNG from "../Image/gw-logo.png";
+import { checkTenantExpiration } from "../Tenant/TenantApi";
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 
 // This component handles user login for the application
 function Login() {
@@ -135,6 +135,17 @@ function Login() {
   // const [savedTenant, setSavedTenant] = useState(
   //   localStorage.getItem("savedTenant")
   // );
+
+  // const handleTenantExpiration = async () => {
+  //   try {
+  //     await checkTenantExpiration();
+  //   } catch (error) {
+  //     console.error("Error handling tenant expiration:", error);
+  //   }
+  // };
+
+  // console.log("useEffect triggered → calling handleTenantExpiration");
+  // handleTenantExpiration();
 
   // useEffect runs when the component mounts, checking for tenant ID and session data
   useEffect(() => {
@@ -201,6 +212,14 @@ function Login() {
 
   // Method to navigate to the user-specific page or default profile
   const navigateToHomePage = async (loggedIn) => {
+    // if (checkTenantExpirationCheck === 3) {
+    //   handleClick();
+    //   setSnackbarText(
+    //     "Your license has expired. Please renew it to continue using the service"
+    //   );
+    //   setsnackbarSeverity("error");
+    //   return;
+    // }
     const allPages = await fetchAllPageDetails();
     const requiredPage = allPages?.find(
       (data) =>
@@ -222,6 +241,13 @@ function Login() {
     setsnackbarSeverity("error");
   };
 
+  const formatDate = (date) =>
+    date.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+
   // Main handleLogin function, now broken down into smaller methods
   const handleLogin = async (username, password, tenantId) => {
     if (!validateLoginInput(username, password)) return;
@@ -231,6 +257,22 @@ function Login() {
     if (tenant && tenant !== null) {
       const loggedInObject = await performLogin(username, password, tenant);
 
+      console.log("useEffect triggered → calling handleTenantExpiration");
+      const { status, expiryDate, graceExpiry } = await checkTenantExpiration();
+      if (status === 3) {
+        console.log("expired + grace over");
+        handleClick();
+        setSnackbarText(
+          `Your subscription has expired on ${formatDate(
+            expiryDate
+          )}. Please Subscribe again.`
+        );
+        setsnackbarSeverity("error");
+        setTimeout(() => {
+          navigate("/"); // redirect to login page
+        }, 3000);
+        return;
+      }
       if (loggedInObject && loggedInObject !== null) {
         localStorage.setItem("savedTenant", tenant);
 
@@ -243,6 +285,25 @@ function Login() {
         }
       } else {
         handleLoginError();
+      }
+      if (status === 2) {
+        console.log("expired but within grace");
+        handleClick();
+        setSnackbarText(
+          `Your subscription expired on ${formatDate(
+            expiryDate
+          )}. You are currently within the grace period and will lose access after ${formatDate(
+            graceExpiry
+          )}.`
+        );
+        setsnackbarSeverity("error");
+      } else if (status === 0) {
+        console.log("error occured while checking tenant expiry");
+        handleClick();
+        setSnackbarText(
+          `An unexpected error occurred while checking your subscription.`
+        );
+        setsnackbarSeverity("error");
       }
     } else {
       handleLoginError();
@@ -427,11 +488,8 @@ function Login() {
   //   [] // Dependency array, ensures stable reference for the function
   // );
 
-
   const handleTenantCheck = useCallback(
-    
     debounce(async (username) => {
-
       const savedTenant = localStorage.getItem("savedTenant");
       const userWiseTenants = await userWiseTenant(username);
 
@@ -481,19 +539,27 @@ function Login() {
   const handleUsernameChange = (e) => {
     const value = e.target.value;
     setUsername(value);
-    if(emailRegex.test(value))
-        handleTenantCheck(value); // Call debounced function with the new value
+    if (emailRegex.test(value)) handleTenantCheck(value); // Call debounced function with the new value
   };
 
   // The main component that returns a login form layout
   return (
     // A container with a maximum width of "lg" and no padding
-    <div className="background-image" style={{
-      //display:isMobile?"none":"block"
-    }}>
-    <div>
-      <img src={GreenwaveLogoPNG} alt="Greenwave Logo" className="gwLogoStyle"/>
-    </div>
+    <div
+      className="background-image"
+      style={
+        {
+          //display:isMobile?"none":"block"
+        }
+      }
+    >
+      <div>
+        <img
+          src={GreenwaveLogoPNG}
+          alt="Greenwave Logo"
+          className="gwLogoStyle"
+        />
+      </div>
       <Container maxWidth="lg" sx={{ padding: "0" }}>
         <MaximizeWindow />
         <Box>
@@ -506,7 +572,7 @@ function Login() {
               transform: "translate(-50%, -50%)", // Centers the box perfectly
               width: isMobile ? "90%" : "70%", // Sets the width based on whether it's on mobile or not
               borderRadius: 3,
-              boxShadow: isMobile ? 2 : ""
+              boxShadow: isMobile ? 2 : "",
             }}
           >
             {/* A grid layout to arrange items horizontally */}

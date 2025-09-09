@@ -38,7 +38,6 @@ export  function addLocalVariablesForJob(details,activity,version) {
   const actualActivityEnd=process.env.REACT_APP_ACTUALACTIVITYENDTIME
 
   console.log("Activity details:",activity)
-
   return {
     [jobNameKey]: details.jobName || '',
     [jobIdKey]: details.jobID || '',
@@ -73,7 +72,7 @@ export  function addLocalVariablesForJob(details,activity,version) {
   };
 }
 export function formatDatetime(datetime){
-  return dayjs(datetime).format('DD-MM-YYYY HH:mm:ss') ==='Invalid Date'? null:dayjs(datetime).format('DD-MM-YYYY HH:mm:ss')
+  return dayjs(datetime).format('YYYY-MM-DD HH:mm:ss') ==='Invalid Date'? null:dayjs(datetime).format('YYYY-MM-DD HH:mm:ss')
 }
 
 /**
@@ -103,3 +102,89 @@ export const fetchCurrentUser = () => {
   const current_User = decryptTokenId(user);
   return current_User;
 };
+export const handleDownloadFileClick = (file, filename) => {
+  
+    if (file === undefined) return;
+    // Decode the Base64 string
+    const byteCharacters = atob(file);
+
+    // Convert to byte array
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+      byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+
+    // Check for PNG signature bytes
+    if (
+      checkSignature(
+        byteArray,
+        [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
+      )
+    ) {
+      downloadFile(byteArray, filename, "image/png");
+    }
+    // Check for JPEG signature bytes
+    else if (checkSignature(byteArray, [0xff, 0xd8, 0xff])) {
+      downloadFile(byteArray, filename, "image/jpeg");
+    }
+    // Check for PDF signature bytes
+    else if (checkSignature(byteArray, [0x25, 0x50, 0x44, 0x46])) {
+      downloadFile(byteArray, filename, "application/pdf");
+    } else if (checkSignature(byteArray, [0x50, 0x4b, 0x03, 0x04])) {
+      downloadFile(
+        byteArray,
+        filename,
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      );
+    }
+    // Check for Word (DOC, DOCX) signature bytes
+    else if (checkSignature(byteArray, [0x50, 0x4b, 0x03, 0x04])) {
+      downloadFile(
+        byteArray,
+        filename,
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      );
+    }
+    // Check for Excel (XLS, XLSX) signature bytes
+    else {
+      downloadFile(byteArray, filename, "application/octet-stream");
+    }
+  };
+  //Function to check  the signature of a file
+  const checkSignature = (byteArray, signature) => {
+    for (let i = 0; i < signature.length; i++) {
+      //Itereate through the bytearray
+      if (byteArray[i] !== signature[i]) {
+        //check whether the  byte matches the signature
+
+        return false;
+      }
+    }
+    return true;
+    //return true or false based on  whether the signature matches or not
+  };
+  /**
+   * Function to download file
+   */
+  const downloadFile = (byteArray, fileName, mimeType) => {
+    const blob = new Blob([byteArray], { type: mimeType });
+
+    // Create URL for the Blob
+    const url = URL.createObjectURL(blob);
+
+    // Create a link element
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", fileName); // Set the download attribute with the desired file name
+
+    // Append the link to the body
+    document.body.appendChild(link);
+
+    // Programmatically click the link to trigger the download
+    link.click();
+
+    // Clean up
+    URL.revokeObjectURL(url);
+    document.body.removeChild(link);
+  };

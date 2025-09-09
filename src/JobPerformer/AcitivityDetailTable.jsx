@@ -90,6 +90,7 @@ import {
 import { OverlayPanel } from "primereact/overlaypanel";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import ActivityFlowForUpcomingActivities from "./ActivityFlowForUpcomingActivities";
+import DateSelection from "./DateSelection";
 export default function ActivityDetailTable({
   activityDetails, //prop to hold activity details
   filter, //prop to filter activity details
@@ -128,6 +129,8 @@ export default function ActivityDetailTable({
   const [jobToShowUpcomingActivities, setJobToShowUpcomingActivities] =
     useState(null);
   const [currentSequence, setCurrentSequence] = useState(null);
+  const [fromDate, setFromDate] = useState(null);
+  const [toDate, setToDate] = useState(null);
   const currentuser = fetchCurrentUser();
   const op = useRef(null);
   const theme = useTheme();
@@ -136,15 +139,29 @@ export default function ActivityDetailTable({
 
   // const [expectedUpcomingActivities,setExpectedUpcomingActivities]=useState(null)
   const navigate = useNavigate(); //React hook to navigate to a page
-  const filteredRows =
-    activityDetails
-      .filter(
-        (row) =>
-          row.jobname?.toLowerCase().includes(filter?.toLowerCase()) ||
-          row.activityName?.toLowerCase().includes(filter?.toLowerCase())
-      ).sort((row1, row2) => (row2.enableActivityPerformance - row1.enableActivityPerformance));
+  const filteredRows = activityDetails
+    .filter(
+      (row) =>
+        row.jobname?.toLowerCase().includes(filter?.toLowerCase()) ||
+        row.activityName?.toLowerCase().includes(filter?.toLowerCase())
+    )
+    .filter((activity) => {
+      const activityTime = new Date(activity.scheduledStartTime);
 
-      
+      const from = fromDate
+        ? new Date(new Date(fromDate).setHours(0, 0, 0, 0))
+        : null;
+      const to = toDate
+        ? new Date(new Date(toDate).setHours(23, 59, 59, 999))
+        : null;
+
+      return (!from || activityTime >= from) && (!to || activityTime <= to);
+    })
+    .sort(
+      (row1, row2) =>
+        row2.enableActivityPerformance - row1.enableActivityPerformance
+    );
+
   /**
    * Function to fetch tenant from session storage
    */
@@ -464,7 +481,7 @@ export default function ActivityDetailTable({
   };
 
   const handleShowUpcomingActivitiesDialog = (jobid, sequence) => {
-    console.log("All jobs==>" + allJobDetailsForTenant);
+    console.log("All jobs==>", allJobDetailsForTenant);
     console.log("Sequence:", sequence);
     const job = allJobDetailsForTenant?.find((job) => job.jobID === jobid);
     setJobToShowUpcomingActivities(job);
@@ -799,9 +816,16 @@ export default function ActivityDetailTable({
           flexDirection: "row", //direction row
           justifyContent: "space-between", //the items are positioned evenly
           paddingBottom: "0.7rem",
-          paddingTop: "0.7rem",
+          paddingTop: "2rem",
         }}
       >
+        <DateSelection
+          fromDate={fromDate}
+          setFromDate={setFromDate}
+          toDate={toDate}
+          setToDate={setToDate}
+        />
+
         <TextField
           id="search1"
           size="small"
@@ -821,34 +845,6 @@ export default function ActivityDetailTable({
             ),
           }} //Textfield to filter the activities
         />
-        <ButtonGroup variant="outlined" aria-label="Basic button group">
-          <Tooltip title="Individual" placement="top">
-            {/* Icon button to filter individuals  */}
-            <IconButton
-              onClick={() => {
-                tableType === "Individual"
-                  ? setTableType(null)
-                  : setTableType("Individual");
-              }}
-              color={iconColor()}
-            >
-              <PersonIcon />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Group" placement="top">
-            {/* Icon button to filter groups  */}
-            <IconButton
-              onClick={() => {
-                tableType === "Group"
-                  ? setTableType(null)
-                  : setTableType("Group");
-              }}
-              color={tableType === "Group" ? "primary" : "default"}
-            >
-              <GroupIcon />
-            </IconButton>
-          </Tooltip>
-        </ButtonGroup>
       </Box>
 
       {/*         
@@ -871,9 +867,15 @@ export default function ActivityDetailTable({
           component={Paper}
         >
           <Table stickyHeader>
+            {!(filteredRows?.length > 0) && (
+              <caption>No data available</caption>
+            )}
             <TableHead>
               <TableRow>
-                
+                <TableCell
+                  align="center"
+                  className="MuiDatatableTableHeader"
+                ></TableCell>
                 <BoldTableCell
                   sx={{ padding: 1 }}
                   align="center"
@@ -922,10 +924,9 @@ export default function ActivityDetailTable({
                 </BoldTableCell>{" "}
                 {/* Custom component to display table header in bold */}
                 <BoldTableCell
-                  sx={{ padding: 1 ,maxWidth:'250px'}}
+                  sx={{ padding: 1, maxWidth: "250px" }}
                   align="center"
                   className="MuiDatatableTableHeader"
-                  
                 >
                   <Tooltip
                     title={isMobile || isTab ? "Schedule Start vs Stop" : ""}
@@ -963,7 +964,7 @@ export default function ActivityDetailTable({
                 </BoldTableCell>{" "}
                 {/* Custom component to display table header in bold */}
                 <BoldTableCell
-                  sx={{ padding: 1 ,maxWidth:'250px'}}
+                  sx={{ padding: 1, maxWidth: "250px" }}
                   align="center"
                   className="MuiDatatableTableHeader"
                 >
@@ -1027,7 +1028,40 @@ export default function ActivityDetailTable({
                       tableType === "Individual") ||
                     tableType === null) && (
                     <TableRow key={index}>
-                     
+                      <TableCell
+                        align="center"
+                        className="MuiDatatableBodyPadding"
+                        width="10px"
+                      >
+                        <Tooltip title="View activity flow for this particular job">
+                          <IconButton
+                            aria-label="expand row"
+                            size="small"
+                            onClick={() =>
+                              handleShowUpcomingActivitiesDialog(
+                                row.jobid,
+                                row.sequence
+                              )
+                            } //Function called to expand the row
+                          >
+                            <PrimeReactButton
+                              icon="pi pi-eye"
+                              rounded
+                              text
+                              raised
+                              //size="small"
+                              style={{
+                                height: "2.2rem",
+                                width: "2.2rem",
+                                cursor: "pointer",
+                                boxShadow: "none",
+                                background: "#e3f2fd",
+                              }}
+                              aria-label="Filter"
+                            />
+                          </IconButton>
+                        </Tooltip>
+                      </TableCell>
                       <TableCell
                         align="center"
                         className="MuiDatatableBodyPadding"
