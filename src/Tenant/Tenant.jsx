@@ -58,11 +58,11 @@ const Tenant = () => {
     division: "", // Division of the plant
     packageName: "", // Package name for the account
     customerName: "", // Name of the customer
-    noOfUsers: 0,
+    noOfUsers: "",
     poNo: "",
     startDate: "",
     expiryDate: "",
-    gracePeriod: 0,
+    gracePeriod: "",
   });
 
   // State to hold form error messages
@@ -112,19 +112,12 @@ const Tenant = () => {
   // Function to remove everything except numbers from a string
   const removeAllExceptNumber = (str) => str.replace(/[^0-9]/g, "");
 
-  // Function to remove everything except numbers and letters from a string
-  const removeAllExceptNumberAndString = (str) =>
-    str.replace(/[^0-9a-zA-Z]/g, "");
-
   // Function to check if the provided email is valid
   const isValidEmail = (email) => /\S+@\S+\.\S+/.test(email);
 
   // Function to validate the password based on certain rules
   const validatePassword = (password) =>
     /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*\W).{6,}$/.test(password);
-
-  // Predefined homepage names for the application
-  const homePageNames = ["/workflow/admin"];
 
   // Sample email lists for customer and GW accounts
   const [allCustomerList, setAllCustomerList] = useState([]);
@@ -286,26 +279,6 @@ const Tenant = () => {
       setSnackbarText(error.message || "Something went wrong");
       setsnackbarSeverity("error");
     }
-  };
-
-  const formatDateToDDMMYYYY = (dateStr) => {
-    if (!dateStr) return "";
-    const [year, month, day] = dateStr.split("-");
-    return `${day}/${month}/${year}`;
-  };
-
-  const formatDateToYYYYMMDD = (dateStr) => {
-    if (!dateStr) return "";
-    const [day, month, year] = dateStr.split("/");
-    return `${year}-${month}-${day}`;
-  };
-
-  const formatDateForMSSQL = (date) => {
-    const year = date.getFullYear(); // Get the full year (e.g., 2024)
-    const month = String(date.getMonth() + 1).padStart(2, "0"); // Get the month (0-11) and add 1, then pad with zero if needed (e.g., "01" for January)
-    const day = String(date.getDate()).padStart(2, "0"); // Get the day of the month and pad with zero if needed (e.g., "05" for the 5th)
-    const formattedDate = `${year}-${month}-${day}`; // Combine year, month, and day into a string like "2024-10-12"
-    return formattedDate; // Return the formatted date
   };
 
   // Render the component
@@ -1093,11 +1066,10 @@ const Tenant = () => {
                 />
               </Grid>
               <Grid item xs={6}>
-                {/* This is a box for the Database Password input */}
+                {/* This function runs every time the user types something in the noOfUsers field*/}
                 <TextField
                   required // This input must be filled out
                   fullWidth // Make the input take up the full width of the box
-                  type="number"
                   name="noOfUsers" // Name of the input
                   label="Number of Users" // Label that shows what the input is for
                   id="noOfUsers" // Unique ID for this input
@@ -1107,19 +1079,23 @@ const Tenant = () => {
                     // When the user clicks away from the input
                     setFormData({
                       ...formData,
-                      noOfUsers: e.target.value, // Update the form data with the trimmed value
+                      noOfUsers: e.target.value.trim(), // Update the form data with the trimmed value
                     });
                   }}
                   onChange={(e) => {
+                    const isValidNoOfUsers = !isNaN(e.target.value); // Check if the phone number is valid
+                    const isNoOfUsersFilled = e.target.value.trim() === ""; // Check if the field is empty
                     // When the user types in the input
                     setFormData({
                       ...formData,
-                      noOfUsers: e.target.value, // Update the form data with the trimmed value
+                      noOfUsers: isValidNoOfUsers
+                        ? removeAllExceptNumber(e.target.value) // Keep only numbers in phone number
+                        : formData.noOfUsers, // Update the form data with the trimmed value
                     });
                     // Check if the input is empty
                     setFormErrors({
                       ...formErrors,
-                      noOfUsers: e.target.value === 0, // Set error if the input is empty
+                      noOfUsers: isNoOfUsersFilled, // Set error if the input is empty
                     });
                   }}
                   error={formErrors.noOfUsers} // Check if there's an error for the Number of Users input
@@ -1174,9 +1150,6 @@ const Tenant = () => {
                     }
                     inputFormat="DD/MM/YYYY" // display format
                     onChange={(newValue) => {
-                      const formattedForBackend = newValue
-                        ? newValue.format("YYYY-MM-DD") // SQL Server format
-                        : "";
                       const formattedForDisplay = newValue
                         ? newValue.format("DD/MM/YYYY")
                         : "";
@@ -1190,17 +1163,26 @@ const Tenant = () => {
                         startDate: !newValue,
                       });
                     }}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        required
-                        fullWidth
-                        error={formErrors.startDate}
-                        helperText={
-                          formErrors.startDate && "Start Date is required"
-                        }
-                      />
-                    )}
+                    // renderInput={(params) => (
+                    //   <TextField
+                    //     {...params}
+                    //     required
+                    //     fullWidth
+                    //     error={formErrors.startDate}
+                    //     helperText={
+                    //       formErrors.startDate && "Start Date is required"
+                    //     }
+                    //   />
+                    // )}
+                    slotProps={{
+                      textField: {
+                        fullWidth: true,
+                        required: true,
+                        error: formErrors.expiryDate,
+                        helperText:
+                          formErrors.expiryDate && "Expiry Date is required",
+                      },
+                    }}
                   />
                 </LocalizationProvider>
               </Grid>
@@ -1215,9 +1197,6 @@ const Tenant = () => {
                     }
                     inputFormat="DD/MM/YYYY"
                     onChange={(newValue) => {
-                      const formattedForBackend = newValue
-                        ? newValue.format("YYYY-MM-DD")
-                        : "";
                       const formattedForDisplay = newValue
                         ? newValue.format("DD/MM/YYYY")
                         : "";
@@ -1231,42 +1210,65 @@ const Tenant = () => {
                         expiryDate: !newValue,
                       });
                     }}
-                    renderInput={(params) => (
-                      <TextField
-                        {...params}
-                        required
-                        fullWidth
-                        error={formErrors.expiryDate}
-                        helperText={
-                          formErrors.expiryDate && "Expiry Date is required"
-                        }
-                      />
-                    )}
+                    // renderInput={(params) => (
+                    //   <TextField
+                    //     {...params}
+                    //     required
+                    //     fullWidth
+                    //     error={formErrors.expiryDate}
+                    //     helperText={
+                    //       formErrors.expiryDate && "Expiry Date is required"
+                    //     }
+                    //   />
+                    // )}
+                    slotProps={{
+                      textField: {
+                        fullWidth: true,
+                        required: true,
+                        error: formErrors.expiryDate,
+                        helperText:
+                          formErrors.expiryDate && "Expiry Date is required",
+                      },
+                    }}
                   />
                 </LocalizationProvider>
               </Grid>
-              <Grid item xs={6}>
+              <Grid item xs={12}>
                 <TextField
                   required
                   fullWidth
-                  type="number"
                   id="gracePeriod"
                   name="gracePeriod"
                   label="Grace Period"
                   InputLabelProps={{ shrink: true }}
-                  value={formData.gracePeriod ? formData.gracePeriod : 0}
+                  value={formData.gracePeriod}
+                  onBlur={(e) => {
+                    // When the user clicks away from the input
+                    setFormData({
+                      ...formData,
+                      gracePeriod: e.target.value.trim(), // Update the form data with the trimmed value
+                    });
+                  }}
                   onChange={(e) => {
+                    const isValidGracePeriod = !isNaN(e.target.value); // Check if the phone number is valid
+                    const isGracePeriodFilled = e.target.value.trim() === ""; // Check if the field is empty
                     // When the user types in the input
                     setFormData({
                       ...formData,
-                      gracePeriod: e.target.value, // Update the form data with the trimmed value
+                      gracePeriod: isValidGracePeriod
+                        ? removeAllExceptNumber(e.target.value) // Keep only numbers in phone number
+                        : formData.gracePeriod, // Update the form data with the trimmed value
                     });
                     // Check if the input is empty
                     setFormErrors({
                       ...formErrors,
-                      gracePeriod: e.target.value === 0, // Set error if the input is empty
+                      gracePeriod: isGracePeriodFilled, // Set error if the input is empty
                     });
                   }}
+                  error={formErrors.gracePeriod} // Check if there's an error for the Grace Period input
+                  helperText={
+                    formErrors.gracePeriod && "Grace Period must be filled" // Message if Grace Period is not filled
+                  }
                 />
               </Grid>
             </Grid>

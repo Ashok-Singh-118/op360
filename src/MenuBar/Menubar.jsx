@@ -9,9 +9,10 @@ import LogoutIcon from "@mui/icons-material/Logout"; // Logout icon
 import MenuIcon from "@mui/icons-material/Menu"; // Menu icon
 import { motion } from "framer-motion";
 import PersonIcon from "@mui/icons-material/Person";
-import KeyIcon from '@mui/icons-material/Key';
+import KeyIcon from "@mui/icons-material/Key";
 // Importing Material-UI components
 import {
+  Alert,
   Avatar, // Component for displaying user avatars
   Button, // Button component
   Chip, // Chip component for displaying tags
@@ -20,6 +21,8 @@ import {
   MenuItem, // Component for collapsible content
   Badge as MuiBadge,
   Popover,
+  Slide,
+  Snackbar,
   TextField, // Badge component, renamed to avoid conflict
   Tooltip, // Tooltip component for displaying additional info
   useMediaQuery, // Hook for handling responsive design
@@ -70,8 +73,9 @@ import SockJS from "sockjs-client";
 import { Client } from "@stomp/stompjs";
 import { EventSourcePolyfill } from "event-source-polyfill";
 import { Spin } from "antd";
-import { LoadingOutlined } from '@ant-design/icons';
-import AccountBoxIcon from '@mui/icons-material/AccountBox';
+import { LoadingOutlined } from "@ant-design/icons";
+import AccountBoxIcon from "@mui/icons-material/AccountBox";
+import { checkTenantExpiration } from "../Tenant/TenantApi";
 
 // Environment variables to fetch tenant ID and user ID from session storage
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Tenant ID from environment variables
@@ -184,7 +188,7 @@ const Drawer = styled(MuiDrawer, {
 export default function MiniDrawer({ children }) {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  const isTab=useMediaQuery(theme.breakpoints.down("md"));
+  const isTab = useMediaQuery(theme.breakpoints.down("md"));
   const navigate = useNavigate(); //React hook to navigate to a path
   const [open, setOpen] = React.useState(false); //State to open the sidebar
   const [menuJson, SetMenuJson] = React.useState([]); //state to hold the information of the menubar
@@ -193,19 +197,42 @@ export default function MiniDrawer({ children }) {
   const tenant = localStorage.getItem(REACT_APP_TENANTID); //constant to hold encrypted tenant from session storage
   const tenantId = decryptTokenId(tenant); //decrypt tenant
   const userid = decryptTokenId(user); //decrypt user
-  const token=localStorage.getItem("token")
-    
+  const token = localStorage.getItem("token");
+
   const [menuShow, setMenuShow] = React.useState(true); //state to show menu in expanded mode
   const [newCurrentUser, setnewCurrentUser] = React.useState(""); //state to show current user
   const [logbookReports, setLogbookReports] = React.useState(null); //state to hold all logbook reports of the current user
   const [allReportsLength, setAllReportsLength] = React.useState(0); //state to hold  the number of logbook reports of the current user
   const [filter, setFilter] = React.useState(""); //state to filter logbook reports of the current user
   const [openMenu, setOpenMenu] = React.useState(false); //state to open menu when user clicks on user name
-  const menusWithModification={performer:'/workflow/performer',reports:'/workflow/reports',
-      taskReviewer:'/workflow/taskreview',activityReviewer:'/workflow/activityReviewer',jobReviewer:'/workflow/jobreviewer',
-      userProfile:'/workflow/userprofile',admin:'/workflow/admin',reportview:'/workflow/reportview?selectedReport='}
-  const [badgeDetails,setBadgeDetails]=React.useState(null)
-  
+  const menusWithModification = {
+    performer: "/workflow/performer",
+    reports: "/workflow/reports",
+    taskReviewer: "/workflow/taskreview",
+    activityReviewer: "/workflow/activityReviewer",
+    jobReviewer: "/workflow/jobreviewer",
+    userProfile: "/workflow/userprofile",
+    admin: "/workflow/admin",
+    reportview: "/workflow/reportview?selectedReport=",
+  };
+  const [badgeDetails, setBadgeDetails] = React.useState(null);
+
+  const [snackBarOpen, setSnackBarOpen] = React.useState(false); // Manages whether the snackbar is visible
+  const [snackbarText, setSnackbarText] = React.useState(""); // this state variable shows the text of snackbar
+  const [snackbarSeverity, setsnackbarSeverity] = React.useState(""); // snackbarSeverity state variable holds the Severity of a snackbar (success, error, info etc.)
+  const [subscriptionStatus, setSubscriptionStatus] = React.useState(0);
+
+  const handleClick = () => {
+    setSnackBarOpen(true);
+  };
+
+  const handleClose = (event, reason) => {
+    if (reason === "clickaway") {
+      return; // Prevents snackbar from closing on a click outside
+    }
+    setSnackBarOpen(false);
+  };
+
   const handleMenuClick = (event) => {
     setOpenMenu(event.currentTarget); // Opens the menu
     //renderUserAndAdmin();
@@ -215,51 +242,107 @@ export default function MiniDrawer({ children }) {
     setOpenMenu(false); // Closes the menu
   };
 
-  
-  
   //Function to check whether page access ids given
   const userHasPageAccess = async (path) => {
     console.log("userHasPageAccess() called ");
-      try {
-        // Fetch the user's allowed pages
-        const allotedPages = await fetchAllotedPagesByUserId();
-        console.log("Alloted Pages:", allotedPages);
-   
-        if (!allotedPages || !Array.isArray(allotedPages)) {
-          console.warn("Invalid or empty allotedPages array.");
-          navigate("/restricted");
-          return;
-        }
-   
-        // Get the current path
-        const currentPath = path;
-        console.log("Current Path:", currentPath);
-   
-        // Check if the current path exists in the alloted pages
-        const hasAccess = allotedPages.some(
-          (page) => page.toLowerCase().trim() === currentPath.toLowerCase().trim()
-        );
-   
-        if (!hasAccess) {
-          console.log("Access denied. Navigating to restricted.");
-          navigate("/restricted");
-        }
-      } catch (error) {
-        console.error("Error checking user access:", error);
+    try {
+      // Fetch the user's allowed pages
+      const allotedPages = await fetchAllotedPagesByUserId();
+      console.log("Alloted Pages:", allotedPages);
+
+      if (!allotedPages || !Array.isArray(allotedPages)) {
+        console.warn("Invalid or empty allotedPages array.");
         navigate("/restricted");
-    };
-   
+        return;
+      }
+
+      // Get the current path
+      const currentPath = path;
+      console.log("Current Path:", currentPath);
+
+      // Check if the current path exists in the alloted pages
+      const hasAccess = allotedPages.some(
+        (page) => page.toLowerCase().trim() === currentPath.toLowerCase().trim()
+      );
+
+      if (!hasAccess) {
+        console.log("Access denied. Navigating to restricted.");
+        navigate("/restricted");
+      }
+    } catch (error) {
+      console.error("Error checking user access:", error);
+      navigate("/restricted");
+    }
   };
   //Logbook reports filtered based on search keywords
-  const filteredLogbookreports = logbookReports?.filter((row) => row?.label?.toLowerCase().includes(filter?.toLowerCase())
-    ); //filter the rows based on the input value
+  const filteredLogbookreports = logbookReports?.filter((row) =>
+    row?.label?.toLowerCase().includes(filter?.toLowerCase())
+  ); //filter the rows based on the input value
 
-  
+  const formatDate = (date) =>
+    date.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+
+  const fetchStatus = async () => {
+    try {
+      const { status, expiryDate, graceExpiry } = await checkTenantExpiration();
+
+      console.log("status:", status);
+      console.log("expiryDate:", expiryDate);
+      console.log("graceExpiry:", graceExpiry);
+
+      if (status === 3) {
+        setSubscriptionStatus(3);
+        handleClick();
+        setSnackbarText(
+          `Your subscription has expired on ${formatDate(
+            expiryDate
+          )}. Please Subscribe again.`
+        );
+        setsnackbarSeverity("error");
+        navigate("/");
+        return;
+      } else if (status === 2) {
+        setSubscriptionStatus(2);
+        handleClick();
+        setSnackbarText(
+          `Your subscription expired on ${formatDate(
+            expiryDate
+          )}. You are currently within the grace period and will lose access after ${formatDate(
+            graceExpiry
+          )}.`
+        );
+        setsnackbarSeverity("warning");
+      } else if (status === 1) {
+        console.log("Valid subscription, expires on:", expiryDate);
+      } else {
+        handleClick();
+        setSnackbarText(
+          "Unable to verify your subscription. Please try again."
+        );
+        setsnackbarSeverity("error");
+      }
+    } catch (error) {
+      console.error("Failed to check tenant expiration:", error);
+      handleClick();
+      setSnackbarText(
+        "An unexpected error occurred while checking your subscription."
+      );
+      setsnackbarSeverity("error");
+    }
+  };
+
   //UseEffects
 
   React.useEffect(() => {
     fetchAllMenuInformation();
-    
+  }, []);
+
+  React.useEffect(() => {
+    fetchStatus();
   }, []);
 
   //Functions
@@ -269,7 +352,7 @@ export default function MiniDrawer({ children }) {
    */
 
   const fetchAllMenuInformation = () => {
-    fetchDataFromSSE()
+    fetchDataFromSSE();
     fetchData();
     fetchUserDetailsByUserId();
   };
@@ -311,7 +394,7 @@ export default function MiniDrawer({ children }) {
     });
     return groups;
   };
-  
+
   /**
    *
    * Function to set data for the menubar
@@ -323,16 +406,16 @@ export default function MiniDrawer({ children }) {
   //     webSocketFactory: () => socket,
   //     // connectHeaders: connectHeaders,
   //     onConnect: (frame) => {
-        
+
   //   stompClientRef.current = stompClient;
- 
+
   //       console.log('Connected: ' + frame);
   //       stompClient.subscribe('/notifications/receiveBadgeDetails', (message) => {
   //         setBadgeDetails(JSON.parse(message.body));
   //         console.log("Badge details:")
   //         console.log(JSON.parse(message.body))
   //       });
-        
+
   //       handleSendRequest();
   //     },
   //     onWebSocketError: (error) => {
@@ -342,7 +425,7 @@ export default function MiniDrawer({ children }) {
   //       console.error('STOMP error: ' + frame.body);
   //     },
   //   });
-  //   stompClient.activate(); 
+  //   stompClient.activate();
   // }
   // const handleSendRequest = () => {
   //   console.log("handleSendRequest")
@@ -359,55 +442,57 @@ export default function MiniDrawer({ children }) {
   //     console.error('WebSocket connection is not established or message is empty.');
   //   }
   // };
-  
-  const fetchDataFromSSE = async() => {
+
+  const fetchDataFromSSE = async () => {
     console.log("fetchDataFromSSE");
-    const groups=await fetchGroups()
-    const eventSource = new EventSourcePolyfill(`${process.env.REACT_APP_USERGROUPS}/menu/stream/${userid}/${groups}/${tenantId}`, {
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
-      },
-    });
-  
+    const groups = await fetchGroups();
+    const eventSource = new EventSourcePolyfill(
+      `${process.env.REACT_APP_USERGROUPS}/menu/stream/${userid}/${groups}/${tenantId}`,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      }
+    );
+
     eventSource.onmessage = (event) => {
       try {
         const receivedData = JSON.parse(event.data);
-        setBadgeDetails(receivedData)
+        setBadgeDetails(receivedData);
         // console.log("Received data from SSE: ", receivedData);
       } catch (err) {
         console.error("Failed to parse SSE data:", err);
       }
     };
-  
+
     eventSource.onerror = (err) => {
       console.error("SSE connection error:", err);
     };
-  
+
     // Clean up on component unmount
     return () => {
       console.log("Closing SSE connection.");
       eventSource.close();
     };
   };
-  
+
   const fetchData = async () => {
     try {
       const menuData = await getMenuDetails(); //Function which fetch data for the menubar using api call
-      console.log('Menu Details : ',menuData)
+      console.log("Menu Details : ", menuData);
       SetMenuJson(menuData?.items); //sets the data into the state
     } catch (error) {
       console.error("Error fetching data:", error);
     }
   };
   // Function to handle link click
-  const handleLinkClick = async (path, label,item) => {
+  const handleLinkClick = async (path, label, item) => {
     if (label !== "Reports") {
       //If the  label is not reports then it will navigate to the respective page
-      console.log("path:",path)
-      console.log("Item:",item)
-      if(item?.trim().toLowerCase()!=='report')
-      userHasPageAccess(path); //check user has access to that page
+      console.log("path:", path);
+      console.log("Item:", item);
+      if (item?.trim().toLowerCase() !== "report") userHasPageAccess(path); //check user has access to that page
       if (path === window.location.pathname)
         navigate(0); //Navigates to the respective page
       else navigate(path); //Navigates to the respective pge
@@ -424,8 +509,8 @@ export default function MiniDrawer({ children }) {
       setLogbookReports(
         allreports?.map((report) => ({
           label: report,
-          path: menusWithModification.reportview+report,
-          item:"Report"
+          path: menusWithModification.reportview + report,
+          item: "Report",
         }))
       );
     }
@@ -452,7 +537,7 @@ export default function MiniDrawer({ children }) {
       const isSelected = location.pathname === item.path;
       // Return a React Fragment with a unique key
       return (
-        item.path !==  menusWithModification.admin &&
+        item.path !== menusWithModification.admin &&
         item.path !== menusWithModification.userProfile && (
           <motion.div
             key={index}
@@ -483,6 +568,7 @@ export default function MiniDrawer({ children }) {
                     // If the item is already opened, render a button to close it
                     <ListItemButton
                       onClick={() => {
+                        fetchStatus();
                         setOpenedChild([]);
                       }}
                     >
@@ -492,6 +578,7 @@ export default function MiniDrawer({ children }) {
                     // If the item is not opened, render a button to open it
                     <ListItemButton
                       onClick={() => {
+                        fetchStatus();
                         setOpenedChild([...openedChild, item]);
                       }}
                     >
@@ -511,7 +598,10 @@ export default function MiniDrawer({ children }) {
                       marginLeft: isSelected ? "-5px" : "",
                     }}
                     // Handle click event to navigate to the item's path
-                    onClick={() => handleLinkClick(item.path, item.label,item.item)}
+                    onClick={() => {
+                      fetchStatus();
+                      handleLinkClick(item.path, item.label, item.item);
+                    }}
                   >
                     <Link
                       href={item.path}
@@ -534,9 +624,11 @@ export default function MiniDrawer({ children }) {
                           }}
                         >
                           {/* // Render a FontAwesomeIcon with a badge based on the item label */}
-                          {item.path ===menusWithModification.performer? (
+                          {item.path === menusWithModification.performer ? (
                             <MuiBadge
-                              badgeContent={badgeDetails?.activitiesToPerformCount}
+                              badgeContent={
+                                badgeDetails?.activitiesToPerformCount
+                              }
                               color="info"
                             >
                               <FontAwesomeIcon color="white" icon={item.logo} />
@@ -548,21 +640,26 @@ export default function MiniDrawer({ children }) {
                             >
                               <FontAwesomeIcon color="white" icon={item.logo} />
                             </MuiBadge>
-                          ) : item.path === menusWithModification.taskReviewer? (
+                          ) : item.path ===
+                            menusWithModification.taskReviewer ? (
                             <MuiBadge
                               badgeContent={badgeDetails?.tasksToReviewCount}
                               color="info"
                             >
                               <FontAwesomeIcon color="white" icon={item.logo} />
                             </MuiBadge>
-                          ) : item.path === menusWithModification.activityReviewer ? (
+                          ) : item.path ===
+                            menusWithModification.activityReviewer ? (
                             <MuiBadge
-                              badgeContent={badgeDetails?.activitiesToReviewCount}
+                              badgeContent={
+                                badgeDetails?.activitiesToReviewCount
+                              }
                               color="info"
                             >
                               <FontAwesomeIcon color="white" icon={item.logo} />
                             </MuiBadge>
-                          ) : item.path === menusWithModification.jobReviewer ? (
+                          ) : item.path ===
+                            menusWithModification.jobReviewer ? (
                             <MuiBadge
                               badgeContent={badgeDetails?.jobsToReviewCount}
                               color="info"
@@ -647,7 +744,7 @@ export default function MiniDrawer({ children }) {
         }}
       >
         {menuItems?.map((menuItem, index) =>
-          menuItem.path ===  menusWithModification.userProfile ? (
+          menuItem.path === menusWithModification.userProfile ? (
             <Box key={index}>
               <Link
                 href={menuItem.path}
@@ -656,17 +753,21 @@ export default function MiniDrawer({ children }) {
                   event.preventDefault();
 
                   menuItem?.path &&
-                    handleLinkClick(menuItem.path, menuItem.label,menuItem.item);
+                    handleLinkClick(
+                      menuItem.path,
+                      menuItem.label,
+                      menuItem.item
+                    );
                 }}
               >
                 <MenuItem
                   sx={{
                     borderLeft:
-                      location.pathname ===  menusWithModification.userProfile
+                      location.pathname === menusWithModification.userProfile
                         ? " 5px solid #4097FF"
                         : "none",
                     background:
-                      location.pathname ===  menusWithModification.userProfile
+                      location.pathname === menusWithModification.userProfile
                         ? "#4a5b64"
                         : "",
                   }}
@@ -694,7 +795,11 @@ export default function MiniDrawer({ children }) {
                 onClick={(event) => {
                   event.preventDefault();
                   menuItem?.path &&
-                    handleLinkClick(menuItem.path, menuItem.label,menuItem.item);
+                    handleLinkClick(
+                      menuItem.path,
+                      menuItem.label,
+                      menuItem.item
+                    );
                 }}
               >
                 <MenuItem
@@ -704,7 +809,9 @@ export default function MiniDrawer({ children }) {
                         ? " 5px solid #4097FF"
                         : "none",
                     background:
-                      location.pathname === menusWithModification.admin ? "#4a5b64" : "",
+                      location.pathname === menusWithModification.admin
+                        ? "#4a5b64"
+                        : "",
                   }}
                 >
                   <ListItemIcon>
@@ -772,6 +879,7 @@ export default function MiniDrawer({ children }) {
           position="fixed"
           open={open}
           sx={{ zIndex: 500, background: "#263238", boxShadow: "none" }}
+          // sx={{ zIndex: 500, background: "#522424ff", boxShadow: "none" }}
         >
           {/* Mobile toolbar */}
           {isMobile && (
@@ -799,7 +907,7 @@ export default function MiniDrawer({ children }) {
         </AppBar>
 
         {/* Drawer component */}
-        {isMobile || isTab|| (
+        {isMobile || isTab || (
           <Drawer
             variant="permanent"
             open={open}
@@ -892,172 +1000,177 @@ export default function MiniDrawer({ children }) {
               {/* Divider */}
               <Divider sx={{ borderColor: "#ffffff30" }} />
             </div>
-            {
-            menuJson?.length>0 ?
-            <>
-            {/* Navigation menu list */}
-            <List>
-              {menuJson && logbookReports === null && renderTree(menuJson)}
-            </List>
-
-            {/* Logbook reports list */}
-            <List>
+            {menuJson?.length > 0 ? (
               <>
-                {/* Back button */}
-                {logbookReports && (
-                  <Tooltip placement="right" title="Back To Main Menu">
-                    <Button
-                      onClick={() => {
-                        setLogbookReports(null);
-                      }}
-                      // variant="contained"
-                      // size="small"
-                      // sx={{background:"red"}}
-                    >
-                      <i
-                        class="fa fa-arrow-left"
-                        style={{ color: "#fffffff2" }}
-                        aria-hidden="true"
-                      ></i>
-                    </Button>
-                  </Tooltip>
-                )}
-                <br />
-              </>
-              {/* Logbook report items */}
-              {logbookReports && open && logbookReports?.length > 0 && (
-                <>
-                  <CssTextField
-                    size="small"
-                    sx={{ margin: "0.5rem"}}InputProps={{style:{color:'white'}}}
-                    label="Search Reports"
-                    onChange={(event) => setFilter(event.target.value)}
-                    id="custom-css-outlined-input"
-                  />
-                </>
-              )}
-              {logbookReports && !logbookReports?.length > 0 && open && (
-                <>
-                  <Chip
-                    label="No Reports Found"
-                    size="small"
-                    sx={{
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      backgroundColor: "white",
-                      // padding: "0px 10px",
-                      margin: "0.5rem",
-                    }}
-                    // fullWidth
-                  />
-                </>
-              )}
-              {filteredLogbookreports &&
-                filteredLogbookreports.map((itemLogbook, itemindex) => {
-                  const params = new URLSearchParams(location.search); // Parse the query string
-                  const selectedReport = params.get("selectedReport");
-                  const isSelected = selectedReport === itemLogbook.label;
-                  return (
-                    <>
-                      <ListItem
-                        sx={{
-                          borderLeft: isSelected
-                            ? " 5px solid #4097FF"
-                            : "none",
-                          background: isSelected ? "#4a5b64" : "inherit",
-                        }}
-                      >
-                        {/* Tooltip with report label */}
-                        <Tooltip
-                          placement="right"
-                          title={open ? "" : itemLogbook.label}
-                        >
-                          {/* Report item button */}
-                          <ListItemButton
-                            key={itemindex}
-                            sx={{
-                              minHeight: 48,
-                              justifyContent: open ? "initial" : "center",
-                              color: isSelected ? "#4097FF" : "",
-                              marginLeft: isSelected ? "-5px" : "",
-                            }}
-                            onClick={() =>
-                              handleLinkClick(
-                                itemLogbook.path,
-                                itemLogbook.label,
-                                itemLogbook.item
-                              )
-                            }
-                          >
-                            {/* Report icon */}
-                            <Link
-                              href={itemLogbook.path}
-                              style={{ textDecoration: "none", color: "black" }}
-                              onClick={(event) => {
-                                event.preventDefault();
-                              }}
-                            >
-                              <ListItemIcon
-                                sx={{
-                                  minWidth: 0,
-                                  mr: open ? 3 : "auto",
-                                  justifyContent: "center",
-                                  alignItems: "center",
-                                  color: isSelected ? "#4097FF" : "",
-                                }}
-                              >
-                                <FontAwesomeIcon
-                                  color="white"
-                                  icon="fa-solid fa-file-lines"
-                                />
-                              </ListItemIcon>
-                            </Link>
-                            {/* Report label */}
-                            {open ? (
-                              <Link
-                                href={itemLogbook.path}
-                                style={{
-                                  textDecoration: "none",
-                                  color: "black",
-                                }}
-                                onClick={(event) => {
-                                  event.preventDefault();
-                                }}
-                              >
-                                <ListItemText
-                                  primary={itemLogbook.label}
-                                  sx={{
-                                    opacity: open ? 1 : 0,
-                                    whiteSpace: open ? "pre-wrap" : "none",
-                                    color: "#ffffffe8",
-                                  }}
-                                />
-                              </Link>
-                            ) : (
-                              <ListItemText
-                                primary={itemLogbook.label}
-                                sx={{
-                                  opacity: open ? 1 : 0,
-                                  whiteSpace: open ? "pre-wrap" : "none",
-                                }}
-                              />
-                            )}
-                          </ListItemButton>
-                          {/* </a> */}
-                        </Tooltip>
-                      </ListItem>
-                    </>
-                  );
-                })}
-            </List>
-            </>
-            :
-            <>
-           <Spin indicator={<LoadingOutlined spin />} style={{ padding: '1rem 1rem 1rem 1rem' }} />
+                {/* Navigation menu list */}
+                <List>
+                  {menuJson && logbookReports === null && renderTree(menuJson)}
+                </List>
 
-            </>
-            }
+                {/* Logbook reports list */}
+                <List>
+                  <>
+                    {/* Back button */}
+                    {logbookReports && (
+                      <Tooltip placement="right" title="Back To Main Menu">
+                        <Button
+                          onClick={() => {
+                            setLogbookReports(null);
+                          }}
+                          // variant="contained"
+                          // size="small"
+                          // sx={{background:"red"}}
+                        >
+                          <i
+                            class="fa fa-arrow-left"
+                            style={{ color: "#fffffff2" }}
+                            aria-hidden="true"
+                          ></i>
+                        </Button>
+                      </Tooltip>
+                    )}
+                    <br />
+                  </>
+                  {/* Logbook report items */}
+                  {logbookReports && open && logbookReports?.length > 0 && (
+                    <>
+                      <CssTextField
+                        size="small"
+                        sx={{ margin: "0.5rem" }}
+                        InputProps={{ style: { color: "white" } }}
+                        label="Search Reports"
+                        onChange={(event) => setFilter(event.target.value)}
+                        id="custom-css-outlined-input"
+                      />
+                    </>
+                  )}
+                  {logbookReports && !logbookReports?.length > 0 && open && (
+                    <>
+                      <Chip
+                        label="No Reports Found"
+                        size="small"
+                        sx={{
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          backgroundColor: "white",
+                          // padding: "0px 10px",
+                          margin: "0.5rem",
+                        }}
+                        // fullWidth
+                      />
+                    </>
+                  )}
+                  {filteredLogbookreports &&
+                    filteredLogbookreports.map((itemLogbook, itemindex) => {
+                      const params = new URLSearchParams(location.search); // Parse the query string
+                      const selectedReport = params.get("selectedReport");
+                      const isSelected = selectedReport === itemLogbook.label;
+                      return (
+                        <>
+                          <ListItem
+                            sx={{
+                              borderLeft: isSelected
+                                ? " 5px solid #4097FF"
+                                : "none",
+                              background: isSelected ? "#4a5b64" : "inherit",
+                            }}
+                          >
+                            {/* Tooltip with report label */}
+                            <Tooltip
+                              placement="right"
+                              title={open ? "" : itemLogbook.label}
+                            >
+                              {/* Report item button */}
+                              <ListItemButton
+                                key={itemindex}
+                                sx={{
+                                  minHeight: 48,
+                                  justifyContent: open ? "initial" : "center",
+                                  color: isSelected ? "#4097FF" : "",
+                                  marginLeft: isSelected ? "-5px" : "",
+                                }}
+                                onClick={() =>
+                                  handleLinkClick(
+                                    itemLogbook.path,
+                                    itemLogbook.label,
+                                    itemLogbook.item
+                                  )
+                                }
+                              >
+                                {/* Report icon */}
+                                <Link
+                                  href={itemLogbook.path}
+                                  style={{
+                                    textDecoration: "none",
+                                    color: "black",
+                                  }}
+                                  onClick={(event) => {
+                                    event.preventDefault();
+                                  }}
+                                >
+                                  <ListItemIcon
+                                    sx={{
+                                      minWidth: 0,
+                                      mr: open ? 3 : "auto",
+                                      justifyContent: "center",
+                                      alignItems: "center",
+                                      color: isSelected ? "#4097FF" : "",
+                                    }}
+                                  >
+                                    <FontAwesomeIcon
+                                      color="white"
+                                      icon="fa-solid fa-file-lines"
+                                    />
+                                  </ListItemIcon>
+                                </Link>
+                                {/* Report label */}
+                                {open ? (
+                                  <Link
+                                    href={itemLogbook.path}
+                                    style={{
+                                      textDecoration: "none",
+                                      color: "black",
+                                    }}
+                                    onClick={(event) => {
+                                      event.preventDefault();
+                                    }}
+                                  >
+                                    <ListItemText
+                                      primary={itemLogbook.label}
+                                      sx={{
+                                        opacity: open ? 1 : 0,
+                                        whiteSpace: open ? "pre-wrap" : "none",
+                                        color: "#ffffffe8",
+                                      }}
+                                    />
+                                  </Link>
+                                ) : (
+                                  <ListItemText
+                                    primary={itemLogbook.label}
+                                    sx={{
+                                      opacity: open ? 1 : 0,
+                                      whiteSpace: open ? "pre-wrap" : "none",
+                                    }}
+                                  />
+                                )}
+                              </ListItemButton>
+                              {/* </a> */}
+                            </Tooltip>
+                          </ListItem>
+                        </>
+                      );
+                    })}
+                </List>
+              </>
+            ) : (
+              <>
+                <Spin
+                  indicator={<LoadingOutlined spin />}
+                  style={{ padding: "1rem 1rem 1rem 1rem" }}
+                />
+              </>
+            )}
             {/* Divider */}
             <Divider />
 
@@ -1093,19 +1206,25 @@ export default function MiniDrawer({ children }) {
                       alignItems: "center",
                     }}
                   >
-                    <Tooltip title={
-                      <div style={{ display: "grid", gap: "8px" }}>
-                      <Box display="flex" alignItems="center" gap={1} >
-                        <PersonIcon  sx={{fontSize:"1.2rem"}}/>
-                        <Typography sx={{fontSize:"0.9rem"}}>{newCurrentUser}</Typography>
-                      </Box>
-                      <Box display="flex" alignItems="center" gap={1}>
-                        <AccountBoxIcon sx={{fontSize:"1.2rem"}}/>
-                        <Typography sx={{fontSize:"0.9rem"}}>{tenantId}</Typography>
-                      </Box>
-                    </div>
-                      } 
-                      placement="right">
+                    <Tooltip
+                      title={
+                        <div style={{ display: "grid", gap: "8px" }}>
+                          <Box display="flex" alignItems="center" gap={1}>
+                            <PersonIcon sx={{ fontSize: "1.2rem" }} />
+                            <Typography sx={{ fontSize: "0.9rem" }}>
+                              {newCurrentUser}
+                            </Typography>
+                          </Box>
+                          <Box display="flex" alignItems="center" gap={1}>
+                            <AccountBoxIcon sx={{ fontSize: "1.2rem" }} />
+                            <Typography sx={{ fontSize: "0.9rem" }}>
+                              {tenantId}
+                            </Typography>
+                          </Box>
+                        </div>
+                      }
+                      placement="right"
+                    >
                       <Avatar
                         sx={{
                           width: 35,
@@ -1126,24 +1245,23 @@ export default function MiniDrawer({ children }) {
                     }}
                     primary={
                       <>
-                      <Tooltip title={tenantId} placement="right">
-                        <Button
-                          disabled={!open}
-                          size="small"
-                          //startIcon={<LogoutIcon sx={{ color: "##FF4181" }} />}
-                          variant="outlined"
-                          sx={{
-                            border: "1px solid white",
-                            color: "white",
-                            borderRadius: "1rem",
-                            whiteSpace: "pre-line",
-                            fontSize: "0.75rem",
-                          }}
-                        >
-                          {newCurrentUser}
-                        </Button>
+                        <Tooltip title={tenantId} placement="right">
+                          <Button
+                            disabled={!open}
+                            size="small"
+                            //startIcon={<LogoutIcon sx={{ color: "##FF4181" }} />}
+                            variant="outlined"
+                            sx={{
+                              border: "1px solid white",
+                              color: "white",
+                              borderRadius: "1rem",
+                              whiteSpace: "pre-line",
+                              fontSize: "0.75rem",
+                            }}
+                          >
+                            {newCurrentUser}
+                          </Button>
                         </Tooltip>
-                        
                       </>
                     }
                   />
@@ -1161,7 +1279,6 @@ export default function MiniDrawer({ children }) {
                     horizontal: "left",
                   }}
                   sx={{ marginTop: "1rem", boxShadow: 0 }}
-
                 >
                   {renderUserAndAdmin()}
                 </Popover>
@@ -1170,7 +1287,7 @@ export default function MiniDrawer({ children }) {
           </Drawer>
         )}
         {/* Mobile menubar */}
-        {(isMobile || isTab)  && <MobileMenubar />}
+        {(isMobile || isTab) && <MobileMenubar />}
 
         {/* Main content area */}
         <Box
@@ -1186,6 +1303,22 @@ export default function MiniDrawer({ children }) {
           {children}
         </Box>
       </Box>
+      <Snackbar
+        open={snackBarOpen} // Opens the Snackbar when 'open' is true
+        // autoHideDuration={3000} // Automatically hides after 3 seconds
+        onClose={handleClose} // Function to close the Snackbar
+        TransitionComponent={Slide} // Animation when it shows up
+        anchorOrigin={{ vertical: "top", horizontal: "center" }} // Position of the Snackbar
+      >
+        <Alert
+          onClose={handleClose} // Function to close the alert
+          severity={snackbarSeverity} // The type of alert (success, error, etc.)
+          variant="filled" // Makes the alert a filled color
+          sx={{ width: "100%" }} // Takes full width of the Snackbar
+        >
+          {snackbarText} {/* The message inside the alert */}
+        </Alert>
+      </Snackbar>
     </>
   );
 }

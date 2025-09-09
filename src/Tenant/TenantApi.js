@@ -60,7 +60,7 @@ export const loginCheckBeforeTenant = async () => {
     const response = await fetch(
       `${UserGroup}/users/user/${localStorage.getItem("savedTenant")}`,
       {
-        method: "POST", // We're sending data
+        method: "GET", // We're sending data
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`, // Include our token for access
           "Content-Type": "application/json", // We're sending JSON data
@@ -150,5 +150,78 @@ export const postPlantDataApi = async (newPlant) => {
     return response; // Return the response from the server
   } catch (error) {
     console.log("Error while posting plant data:", error); // Log any errors
+  }
+};
+
+export const checkTenantExpiration = async () => {
+  try {
+    console.log(
+      "Signing up user at:",
+      `${UserGroup}/users/checkTenantExpiration/${localStorage.getItem(
+        "savedTenant"
+      )}`
+    ); // Show where we're signing up
+    const response = await fetch(
+      `${UserGroup}/users/checkTenantExpiration/${localStorage.getItem(
+        "savedTenant"
+      )}`,
+      {
+        method: "GET", // We're getting data
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Include our token for access
+          "Content-Type": "application/json", // We're getting JSON data
+        },
+      }
+    );
+    if (response.ok) {
+      const data = await response.json();
+      console.log("Tenant expiration response --> ", data);
+      //response from the server
+      // Parse expiryDate (backend sends dd/MM/yyyy format)
+      const [day, month, year] = data.expiryDate.split("/");
+      const expiryDate = new Date(`${year}-${month}-${day}`); // yyyy-MM-dd
+      const gracePeriod = parseInt(data.gracePeriod, 10);
+
+      // Today without time
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      // expiryDate + gracePeriod
+      const graceExpiry = new Date(expiryDate);
+      graceExpiry.setDate(graceExpiry.getDate() + gracePeriod);
+
+      console.log("expiryDate :: ", expiryDate);
+      console.log("gracePeriod :: ", gracePeriod);
+      console.log("graceExpiry :: ", graceExpiry);
+
+      // Determine status
+      let status = 1; // default valid
+      if (expiryDate < today) {
+        if (graceExpiry < today) {
+          console.log("return 3 :::: expired + grace over");
+          status = 3; // expired + grace over
+        } else {
+          console.log("return 2 :::: expired but within grace");
+          status = 2; // expired but within grace
+        }
+      }
+      return {
+        status,
+        expiryDate,
+        graceExpiry,
+      };
+    }
+    return {
+      status: 0,
+      expiryDate: null,
+      graceExpiry: null,
+    };
+  } catch (error) {
+    console.error("Error during loginCheckBeforeTenant page:", error); // Log any errors
+    return {
+      status: 0,
+      expiryDate: null,
+      graceExpiry: null,
+    };
   }
 };
