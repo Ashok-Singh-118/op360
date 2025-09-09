@@ -8,8 +8,11 @@ import LogoutIcon from "@mui/icons-material/Logout"; // Import the logout icon f
 import MenuIcon from "@mui/icons-material/Menu"; // Import the menu icon from Material-UI
 import {
   Avatar, // Import Avatar component for displaying user images
-  Button, Chip, // Import Button component for clickable buttons
-  Collapse, Link, MenuItem, // Import Collapse component for expandable content
+  Button,
+  Chip, // Import Button component for clickable buttons
+  Collapse,
+  Link,
+  MenuItem, // Import Collapse component for expandable content
   Badge as MuiBadge,
   Popover,
   TextField, // Import Badge component and alias it as MuiBadge to avoid naming conflicts
@@ -49,9 +52,13 @@ import { getCurrentUser } from "../UserModuleUpdated/helper"; // Import function
 import { getActivitiesToReview } from "../ActivityReviewer/ActivityReviewerAPI"; // Import function for fetching activities to review
 import { fetchJobs } from "../JobPerformer/JobPerformerAPI"; // Import function for fetching jobs for performers
 import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI"; // Import function for fetching jobs to review
-import { getTenantID,getUserDetailsByUserID } from "../UserModuleUpdated/UsermoduleApi"; // Import function for fetching user details by user ID
-import MoreVertIcon from '@mui/icons-material/MoreVert';
+import {
+  getTenantID,
+  getUserDetailsByUserID,
+} from "../UserModuleUpdated/UsermoduleApi"; // Import function for fetching user details by user ID
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { EventSourcePolyfill } from "event-source-polyfill";
+import { checkTenantExpiration } from "../Tenant/TenantApi";
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Get tenant ID from environment variables
 const REACT_APP_USERID = process.env.REACT_APP_USERID; // Get user ID from environment variables
 
@@ -138,20 +145,27 @@ export default function PersistentDrawerLeft() {
   const [logbookReports, setLogbookReports] = React.useState(null); //state to hold all logbook reports of the current user
   const [filterValue, setFilterValue] = React.useState(""); //state to filter logbook reports of the current user
   const [anchorEl, setAnchorEl] = React.useState(null);
-  const menusWithModification={performer:'/workflow/performer',reports:'/workflow/reports',
-        taskReviewer:'/workflow/taskreview',activityReviewer:'/workflow/activityReviewer',jobReviewer:'/workflow/jobreviewer',
-        userProfile:'/workflow/userprofile',admin:'/workflow/admin',reportview:'/workflow/reportview?selectedReport='}
-  const [badgeDetails,setBadgeDetails]=React.useState(null)
-    
-        //constant to hold the menu items with different behaviour
+  const menusWithModification = {
+    performer: "/workflow/performer",
+    reports: "/workflow/reports",
+    taskReviewer: "/workflow/taskreview",
+    activityReviewer: "/workflow/activityReviewer",
+    jobReviewer: "/workflow/jobreviewer",
+    userProfile: "/workflow/userprofile",
+    admin: "/workflow/admin",
+    reportview: "/workflow/reportview?selectedReport=",
+  };
+  const [badgeDetails, setBadgeDetails] = React.useState(null);
+
+  const [subscriptionStatus, setSubscriptionStatus] = React.useState(0);
+
+  //constant to hold the menu items with different behaviour
   /*
    * function to set the length of all  reports of the current user
    */
- 
 
   const handleAvatarClick = (event) => {
     setAnchorEl(event.currentTarget);
-    
   };
 
   const handleMenuClose = () => {
@@ -182,7 +196,6 @@ export default function PersistentDrawerLeft() {
       },
     },
   });
-  
 
   const renderUserAndAdmin = () => {
     const menuItems = menuJson;
@@ -190,7 +203,10 @@ export default function PersistentDrawerLeft() {
     return (
       <Box
         sx={{
-          background: "#263238",
+          background:
+            subscriptionStatus === 2 || subscriptionStatus === 3
+              ? "rgb(117, 9, 9)"
+              : "#263238",
         }}
       >
         {menuItems?.map((menuItem, index) =>
@@ -233,7 +249,7 @@ export default function PersistentDrawerLeft() {
                 />
               </Link>
             </Box>
-          ) : menuItem.path === menusWithModification.admin? (
+          ) : menuItem.path === menusWithModification.admin ? (
             <Box key={index}>
               <Link
                 href={menuItem.path}
@@ -251,7 +267,9 @@ export default function PersistentDrawerLeft() {
                         ? " 5px solid #4097FF"
                         : "none",
                     background:
-                      location.pathname === menusWithModification.admin? "#4a5b64" : "",
+                      location.pathname === menusWithModification.admin
+                        ? "#4a5b64"
+                        : "",
                   }}
                 >
                   <ListItemIcon>
@@ -287,11 +305,34 @@ export default function PersistentDrawerLeft() {
       </Box>
     );
   };
+
+  const formatDate = (date) =>
+    date.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+
+  const fetchStatus = async () => {
+    try {
+      const { status } = await checkTenantExpiration();
+
+      if (status === 3) {
+        setSubscriptionStatus(3);
+      } else if (status === 2) {
+        setSubscriptionStatus(2);
+      } else {
+        setSubscriptionStatus(1);
+      }
+    } catch (error) {}
+  };
+
   //UseEffects
   React.useEffect(() => {
+    fetchStatus();
     //Functions called in useeffects
     fetchData();
-    fetchDataFromSSE()
+    fetchDataFromSSE();
     fetchUserDetailsByUserId();
   }, []);
   // React.useEffect(() => {
@@ -305,7 +346,6 @@ export default function PersistentDrawerLeft() {
   //   return () => clearInterval(interval);
   // }, []);
 
-  
   const fetchGroups = async () => {
     //Find encrypted current user from session storage and then decrypt it
     const user = localStorage.getItem(process.env.REACT_APP_USERID);
@@ -323,38 +363,41 @@ export default function PersistentDrawerLeft() {
     });
     return groups;
   };
-  
-    const fetchDataFromSSE = async() => {
-      console.log("fetchDataFromSSE");
-      const groups=await fetchGroups()
-      const eventSource = new EventSourcePolyfill(`${process.env.REACT_APP_USERGROUPS}/menu/stream/${userid}/${groups}/${tenantId}`, {
+
+  const fetchDataFromSSE = async () => {
+    console.log("fetchDataFromSSE");
+    const groups = await fetchGroups();
+    const eventSource = new EventSourcePolyfill(
+      `${process.env.REACT_APP_USERGROUPS}/menu/stream/${userid}/${groups}/${tenantId}`,
+      {
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
-      });
-    
-      eventSource.onmessage = (event) => {
-        try {
-          const receivedData = JSON.parse(event.data);
-          setBadgeDetails(receivedData)
-          console.log("Received data from SSE: ", receivedData);
-        } catch (err) {
-          console.error("Failed to parse SSE data:", err);
-        }
-      };
-    
-      eventSource.onerror = (err) => {
-        console.error("SSE connection error:", err);
-      };
-    
-      // Clean up on component unmount
-      return () => {
-        console.log("Closing SSE connection.");
-        eventSource.close();
-      };
+      }
+    );
+
+    eventSource.onmessage = (event) => {
+      try {
+        const receivedData = JSON.parse(event.data);
+        setBadgeDetails(receivedData);
+        console.log("Received data from SSE: ", receivedData);
+      } catch (err) {
+        console.error("Failed to parse SSE data:", err);
+      }
     };
-    
+
+    eventSource.onerror = (err) => {
+      console.error("SSE connection error:", err);
+    };
+
+    // Clean up on component unmount
+    return () => {
+      console.log("Closing SSE connection.");
+      eventSource.close();
+    };
+  };
+
   /**
    *
    * Function to fetch user details of current user
@@ -399,7 +442,7 @@ export default function PersistentDrawerLeft() {
     );
     return userGroupList;
   };
-  
+
   /**
    *
    * Function to set data for the menubar
@@ -418,22 +461,20 @@ export default function PersistentDrawerLeft() {
     setAnchorEl(null);
     if (label !== "Reports") {
       //If the  label is not reports then it will navigate to the respective page
-      if(path===window.location.pathname) 
-        navigate(0)//Navigates to the respective page
-      else
-        navigate(path);
+      if (path === window.location.pathname)
+        navigate(0); //Navigates to the respective page
+      else navigate(path);
       setMenuShow(true);
       setOpen(false);
     } else {
       //Else it will render the reports of the current user
       const allreports = await allLogbookReportsApi(userid); //Function to fetch all logbook reports
-      if(!(allreports?.length>0))
-        setLogbookReports([])
+      if (!(allreports?.length > 0)) setLogbookReports([]);
       const allreportsize = allreports;
       setLogbookReports(
         allreports.map((report) => ({
           label: report,
-          path: menusWithModification.reportview+report,
+          path: menusWithModification.reportview + report,
         }))
       );
     }
@@ -528,18 +569,28 @@ export default function PersistentDrawerLeft() {
                     >
                       {/* // Render a FontAwesomeIcon with a badge based on the item label */}
                       {item.path === menusWithModification.performer ? (
-                        <MuiBadge badgeContent={badgeDetails?.activitiesToPerformCount} color="info">
+                        <MuiBadge
+                          badgeContent={badgeDetails?.activitiesToPerformCount}
+                          color="info"
+                        >
                           <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
                       ) : item.path === menusWithModification.reports ? (
-                        <MuiBadge badgeContent={badgeDetails?.reportsCount} color="info">
+                        <MuiBadge
+                          badgeContent={badgeDetails?.reportsCount}
+                          color="info"
+                        >
                           <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
-                      ) : item.path === menusWithModification.taskReviewer? (
-                        <MuiBadge badgeContent={badgeDetails?.tasksToReviewCount} color="info">
+                      ) : item.path === menusWithModification.taskReviewer ? (
+                        <MuiBadge
+                          badgeContent={badgeDetails?.tasksToReviewCount}
+                          color="info"
+                        >
                           <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
-                      ) : item.path === menusWithModification.activityReviewer ? (
+                      ) : item.path ===
+                        menusWithModification.activityReviewer ? (
                         <MuiBadge
                           badgeContent={badgeDetails?.activitiesToReviewCount}
                           color="info"
@@ -547,7 +598,10 @@ export default function PersistentDrawerLeft() {
                           <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
                       ) : item.path === menusWithModification.jobReviewer ? (
-                        <MuiBadge badgeContent={badgeDetails?.jobsToReviewCount} color="info">
+                        <MuiBadge
+                          badgeContent={badgeDetails?.jobsToReviewCount}
+                          color="info"
+                        >
                           <FontAwesomeIcon color="white" icon={item.logo} />
                         </MuiBadge>
                       ) : (
@@ -555,19 +609,18 @@ export default function PersistentDrawerLeft() {
                       )}
                     </ListItemIcon>
                   )}
-                   {/* // Render a ListItemText with a custom style */}
-                   <ListItemText
+                  {/* // Render a ListItemText with a custom style */}
+                  <ListItemText
                     primary={
                       // Check if the item label is one of the special cases
-                      
-                        <Typography sx={{ color: "#ffffffe8" }}>
-                          {item.label}
-                        </Typography>
-                      
+
+                      <Typography sx={{ color: "#ffffffe8" }}>
+                        {item.label}
+                      </Typography>
                     }
                     sx={{ opacity: open ? 1 : 0 }}
                   />
-                  </ListItemButton>
+                </ListItemButton>
               </Tooltip>
               {/* // Check if the item has child items */}
               {Array.isArray(item.items) ? (
@@ -600,7 +653,9 @@ export default function PersistentDrawerLeft() {
     setMenuShow(false);
   };
 
-  const filteredLogbookreports = logbookReports?.filter((row) => row?.label?.toLowerCase().includes(filterValue?.toLowerCase())); //filter the rows based on the input value
+  const filteredLogbookreports = logbookReports?.filter((row) =>
+    row?.label?.toLowerCase().includes(filterValue?.toLowerCase())
+  ); //filter the rows based on the input value
   //Function to contract the sidebar
   const handleDrawerClose = () => {
     setMenuShow(true);
@@ -623,7 +678,10 @@ export default function PersistentDrawerLeft() {
         position="fixed"
         open={open}
         sx={{
-          background: "#263238",
+          background:
+            subscriptionStatus === 2 || subscriptionStatus === 3
+              ? "rgb(117, 9, 9)"
+              : "#263238",
           boxShadow:
             "box-shadow: rgba(50, 50, 93, 0.25) 0px 2px 5px -1px, rgba(0, 0, 0, 0.3) 0px 1px 3px -1px;",
         }}
@@ -677,7 +735,7 @@ export default function PersistentDrawerLeft() {
           </Avatar>
 
           <IconButton onClick={handleAvatarClick}>
-             <MoreVertIcon sx={{ color: "white" }} /> 
+            <MoreVertIcon sx={{ color: "white" }} />
           </IconButton>
 
           <Popover
@@ -686,7 +744,7 @@ export default function PersistentDrawerLeft() {
             onClose={handleMenuClose}
             anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
             transformOrigin={{ vertical: "top", horizontal: "right" }}
-            sx={{ marginTop: "0rem",marginLeft:"1rem", boxShadow: 0 }}
+            sx={{ marginTop: "0rem", marginLeft: "1rem", boxShadow: 0 }}
           >
             {renderUserAndAdmin()}
           </Popover>
@@ -714,7 +772,10 @@ export default function PersistentDrawerLeft() {
           "& .MuiDrawer-paper": {
             width: drawerWidth,
             boxSizing: "border-box",
-            background: "#263238",
+            background:
+              subscriptionStatus === 2 || subscriptionStatus === 3
+                ? "rgb(117, 9, 9)"
+                : "#263238",
           },
         }}
         variant="persistent"
@@ -723,7 +784,13 @@ export default function PersistentDrawerLeft() {
         //className="muiMeunuBarZIndex"
       >
         <DrawerHeader
-          sx={{ background: "#263238", borderRight: "1px solid #646464" }}
+          sx={{
+            background:
+              subscriptionStatus === 2 || subscriptionStatus === 3
+                ? "rgb(117, 9, 9)"
+                : "#263238",
+            borderRight: "1px solid #646464",
+          }}
         >
           {/* // Drawer close button with conditional icon based on direction */}
           <IconButton onClick={handleDrawerClose}>
@@ -736,10 +803,24 @@ export default function PersistentDrawerLeft() {
         </DrawerHeader>
         <Divider sx={{ borderColor: "#646464" }} />
         {/* // List of menu items with conditional rendering based on 'menuJson' and 'logbookReports' states */}
-        <List sx={{ background: "#263238 !important" }}>
+        <List
+          sx={{
+            background:
+              subscriptionStatus === 2 || subscriptionStatus === 3
+                ? "rgb(117, 9, 9)"
+                : "#263238 !important",
+          }}
+        >
           {menuJson && logbookReports === null && renderTree(menuJson)}
         </List>
-        <List sx={{ background: "#263238 !important" }}>
+        <List
+          sx={{
+            background:
+              subscriptionStatus === 2 || subscriptionStatus === 3
+                ? "rgb(117, 9, 9)"
+                : "#263238 !important",
+          }}
+        >
           {logbookReports && (
             <Button
               onClick={() => {
@@ -751,36 +832,33 @@ export default function PersistentDrawerLeft() {
           )}
           {/* Logbook report items */}
           {logbookReports && open && logbookReports?.length > 0 && (
-            
             <TextField
-            size="small"
-            sx={{ margin: "0.5rem"}}
-            InputProps={{style:{color:'white'}}}
-            label="Search Reports"
-            value={filterValue}
-             onChange={(event) => setFilterValue(event.target.value)}
-            id="custom-css-outlined-input"
-        />
+              size="small"
+              sx={{ margin: "0.5rem" }}
+              InputProps={{ style: { color: "white" } }}
+              label="Search Reports"
+              value={filterValue}
+              onChange={(event) => setFilterValue(event.target.value)}
+              id="custom-css-outlined-input"
+            />
           )}
-          {logbookReports &&
-                !logbookReports?.length > 0 &&
-                open &&(
-                  <>
-                 
-                  <Chip
-                    label="No Reports Found"
-                    size="small"
-                    sx={{
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      backgroundColor: "white",
-                      // padding: "0px 10px",
-                      margin: "0.5rem",
-                    }}
-                    // fullWidth
-                  /></>
-                )}
+          {logbookReports && !logbookReports?.length > 0 && open && (
+            <>
+              <Chip
+                label="No Reports Found"
+                size="small"
+                sx={{
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  backgroundColor: "white",
+                  // padding: "0px 10px",
+                  margin: "0.5rem",
+                }}
+                // fullWidth
+              />
+            </>
+          )}
 
           {filteredLogbookreports &&
             filteredLogbookreports.map((itemLogbook, itemindex) => {
@@ -816,11 +894,14 @@ export default function PersistentDrawerLeft() {
                           color: isSelected ? "#4097FF" : "",
                         }}
                       >
-                        <FontAwesomeIcon color="white" icon="fa-solid fa-file-lines" />
+                        <FontAwesomeIcon
+                          color="white"
+                          icon="fa-solid fa-file-lines"
+                        />
                       </ListItemIcon>
                       <ListItemText
                         primary={itemLogbook.label}
-                        sx={{ opacity: open ? 1 : 0,color:"white" }}
+                        sx={{ opacity: open ? 1 : 0, color: "white" }}
                       />
                     </ListItemButton>
                   </Tooltip>
@@ -828,7 +909,6 @@ export default function PersistentDrawerLeft() {
               );
             })}
         </List>
-        
       </Drawer>
       {/* // Main content area with conditional padding based on mobile device */}
       <Main open={open} sx={{ flexGrow: 1, p: isMobile ? 2 : 3 }}>
