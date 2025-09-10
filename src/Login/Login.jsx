@@ -283,27 +283,27 @@ function Login() {
         } else {
           await navigateToHomePage(loggedInObject);
         }
+        if (status === 2) {
+          console.log("expired but within grace");
+          handleClick();
+          setSnackbarText(
+            `Your subscription expired on ${formatDate(
+              expiryDate
+            )}. You are currently within the grace period and will lose access after ${formatDate(
+              graceExpiry
+            )}.`
+          );
+          setsnackbarSeverity("error");
+        } else if (status === 0) {
+          console.log("error occured while checking tenant expiry");
+          handleClick();
+          setSnackbarText(
+            `An unexpected error occurred while checking your subscription.`
+          );
+          setsnackbarSeverity("error");
+        }
       } else {
         handleLoginError();
-      }
-      if (status === 2) {
-        console.log("expired but within grace");
-        handleClick();
-        setSnackbarText(
-          `Your subscription expired on ${formatDate(
-            expiryDate
-          )}. You are currently within the grace period and will lose access after ${formatDate(
-            graceExpiry
-          )}.`
-        );
-        setsnackbarSeverity("error");
-      } else if (status === 0) {
-        console.log("error occured while checking tenant expiry");
-        handleClick();
-        setSnackbarText(
-          `An unexpected error occurred while checking your subscription.`
-        );
-        setsnackbarSeverity("error");
       }
     } else {
       handleLoginError();
