@@ -740,7 +740,10 @@ export default function MiniDrawer({ children }) {
     return (
       <Box
         sx={{
-          background: "#263238",
+          background:
+            subscriptionStatus === 2 || subscriptionStatus === 3
+              ? "rgb(90, 7, 7)"
+              : "#263238",
         }}
       >
         {menuItems?.map((menuItem, index) =>
@@ -878,7 +881,14 @@ export default function MiniDrawer({ children }) {
         <AppBar
           position="fixed"
           open={open}
-          sx={{ zIndex: 500, background: "#263238", boxShadow: "none" }}
+          sx={{
+            zIndex: 500,
+            background:
+              subscriptionStatus === 2 || subscriptionStatus === 3
+                ? "rgb(90, 7, 7)"
+                : "#263238",
+            boxShadow: "none",
+          }}
           // sx={{ zIndex: 500, background: "#522424ff", boxShadow: "none" }}
         >
           {/* Mobile toolbar */}
@@ -911,8 +921,17 @@ export default function MiniDrawer({ children }) {
           <Drawer
             variant="permanent"
             open={open}
-            className="muiMeunuBarZIndex"
-            sx={{ background: "#263238" }}
+            className={
+              subscriptionStatus === 2 || subscriptionStatus === 3
+                ? "muiMeunuBarZIndexRedBG"
+                : "muiMeunuBarZIndex"
+            }
+            sx={{
+              background:
+                subscriptionStatus === 2 || subscriptionStatus === 3
+                  ? "rgb(90, 7, 7)"
+                  : "#263238",
+            }}
           >
             {/* Fixed section at the top of the drawer */}
             <div
@@ -921,7 +940,10 @@ export default function MiniDrawer({ children }) {
                 position: "sticky",
                 top: "0",
                 left: "0",
-                background: "#263238",
+                background:
+                  subscriptionStatus === 2 || subscriptionStatus === 3
+                    ? "rgb(90, 7, 7)"
+                    : "#263238",
                 zIndex: "+1",
               }}
             >
@@ -1181,7 +1203,10 @@ export default function MiniDrawer({ children }) {
                 position: "sticky",
                 bottom: "0",
                 left: "0",
-                background: "#263238",
+                background:
+                  subscriptionStatus === 2 || subscriptionStatus === 3
+                    ? "rgb(90, 7, 7)"
+                    : "#263238",
                 zIndex: "+1",
               }}
             >

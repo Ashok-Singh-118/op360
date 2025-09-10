@@ -28,6 +28,10 @@ body{
     z-index: +300 !important;
     background: #263238;
   }
+  .muiMeunuBarZIndexRedBG.MuiDrawer-docked .MuiDrawer-paper {
+    z-index: +300 !important;
+    background: rgb(90, 7, 7);
+  }
   .CurrentUserStatus{
     position: relative;
     background-color: rgb(72, 60, 46);
