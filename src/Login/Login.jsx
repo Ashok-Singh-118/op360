@@ -268,9 +268,10 @@ function Login() {
           )}. Please Subscribe again.`
         );
         setsnackbarSeverity("error");
-        setTimeout(() => {
-          navigate("/"); // redirect to login page
-        }, 3000);
+        // setTimeout(() => {
+        //   navigate("/"); // redirect to login page
+        // }, 3000);
+        setLoading(false);
         return;
       }
       if (loggedInObject && loggedInObject !== null) {
