@@ -27,6 +27,8 @@ import { useNavigate } from "react-router-dom"; // Importing useNavigate for pro
 
 import { formatDatetime } from "../JobAssign/helper"; // Importing formatDatetime function from JobAssign helper to format date and time
 
+import { formatDatetime as dateFormatForSelfJob } from "../JobPerformer/JobHelper"; // Importing formatDatetime function from JobAssign helper to format date and time
+
 import {
   getAllCellInfoByFormNameAndVersion,
   getAllTransactions,
@@ -256,7 +258,9 @@ export default function PendingJobsModal({
           pendingJobDetailsForSelectedAsset.formname,
           pendingJobDetailsForSelectedAsset.logbookversion,
           // ,new Date()
-          dayjs().format("DD-MM-YYYY HH:mm:ss"),
+          dateFormatForSelfJob(new Date()),
+          null,
+          null,
           getTenantID(),
           currentUser?.userName ?? '',
           currentUser?.phone ?? '',
@@ -360,19 +364,13 @@ export default function PendingJobsModal({
         pendingJobDetailsForSelectedAsset.formname,
         pendingJobDetailsForSelectedAsset.logbookversion,
         pendingJobDetailsForSelectedAsset.activitystarttime
-          ? dayjs(pendingJobDetailsForSelectedAsset.activitystarttime).format(
-              "DD-MM-YYYY HH:mm:ss"
-            )
+          ? dateFormatForSelfJob(dayjs(pendingJobDetailsForSelectedAsset.activitystarttime))
           : null,
         pendingJobDetailsForSelectedAsset.activityendtime
-          ? dayjs(pendingJobDetailsForSelectedAsset.activityendtime).format(
-              "DD-MM-YYYY HH:mm:ss"
-            )
+          ?  dateFormatForSelfJob(pendingJobDetailsForSelectedAsset.activityendtime)
           : null,
         pendingJobDetailsForSelectedAsset.reviewstarttime
-          ? dayjs(pendingJobDetailsForSelectedAsset.reviewstarttime).format(
-              "DD-MM-YYYY HH:mm:ss"
-            )
+          ?  dateFormatForSelfJob(pendingJobDetailsForSelectedAsset.reviewstarttime)
           : null,
           getTenantID(),
           currentUser?.userName ?? '',

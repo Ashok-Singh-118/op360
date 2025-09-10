@@ -73,6 +73,7 @@ import { getCurrentUser } from "../UserModuleUpdated/helper"; // Importing helpe
 //   color: theme.palette.text.secondary,
 // }));
 import { getActiveLogbooksByAssetId } from '../Logbook Asset/LogbookAssetApi';
+import { formatDatetime } from "../JobPerformer/JobHelper";
 const automatedJobName=defaultJobNamePrefix;
 
 export default function SelfJobCreation() {
@@ -638,7 +639,9 @@ export default function SelfJobCreation() {
         "",
         currentLogbookInfo.formName,
         currentLogbookInfo.versionNumber,
-        dayjs().format("DD-MM-YYYY HH:mm:ss"),
+        formatDatetime(new Date()),
+        null,
+        null,
         getTenantID(),
         currentUser?.userName ?? '',
         currentUser?.phone ?? '',
