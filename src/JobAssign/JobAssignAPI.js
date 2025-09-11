@@ -1,5 +1,6 @@
 import axios from "axios";
 import { decryptTokenId } from "../helper/AuthService";
+import { getCurrentUser } from "../UserModuleUpdated/helper";
 
 // const username = "user123";
 // const password = "pass123";
@@ -297,6 +298,39 @@ export const sendEmail = async (mailProperties) => {
   } catch (error) {
     // console.error("Error occurred while sending mail : ", error);
     return false;
+  }
+};
+
+
+
+export const getJobsByDateAndUser = async (user,date) => {
+  try {
+    const tenantId = getTenantID();
+
+    
+    const response = await fetch(
+      `${JOB_API}/jobs/user/${tenantId}?user=${getCurrentUser()}&date=${date}`,
+      {
+        method: "GET",
+        headers: {
+          ////Authorization: "Basic " + encoded,
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          "Content-Type": "application/json",
+        },
+      }
+    );
+    // console.log('Response : ',response)
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const data = await response.json();
+    if (response.ok) {
+      // console.log("Current response for Performer Availability : ", data);
+      return data;
+    }
+  } catch (error) {
+    // console.error("Error fetching Performer Availability List", error);
+    // return null;
   }
 };
 

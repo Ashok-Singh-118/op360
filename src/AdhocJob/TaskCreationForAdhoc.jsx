@@ -269,7 +269,7 @@ if(!taskFromExistingTask?.taskId )//a new Task is getting created and the user h
       assetGroup: selectedAssetGroup, // Set the selected asset group
       description: description, // Set the task description
       activityList: activityList??[], // Set the list of activities
-      status:"Not Ready",
+      status:"Published",// A seperate Tab for Adhoc will be in view in Task Master 
       tenantId:getTenantID(),
       adhocTask:true
     };
@@ -1815,6 +1815,7 @@ setProcessDbRequest(false);
             : activityGroups,
         tenantId: getTenantID(),
         creationTime: new Date(),
+        actvityStatus: "Not Started",
       };
 
       // Update the task details and activity list with the new activity
@@ -2962,7 +2963,7 @@ for (const activity of activityList) {
 
 
   const resetActivityStatus = (task) => {
-    const updatedActivityList = task.activityList.map((activity) => {
+    const updatedActivityList = task?.activityList?.map((activity) => {
       return {
         ...activity,
         actvityStatus: "Not Started", // Resetting the activity status to "Not Started"
@@ -3173,6 +3174,7 @@ for (const activity of activityList) {
                                 className="w-full md:w-14rem"
                                 value={taskFromExistingTask}
                                 onChange={(e) => {
+                                  console.log('taskFromExistingTask : ',filteredTasksByAssetGroup);
                                   console.log('Current e.value : ',e.value);
                                   // setTaskFromExistingTask(e.value);
                                   const updatedTask=resetActivityStatus(e.value);
@@ -3185,15 +3187,20 @@ for (const activity of activityList) {
                                   setSelectedAssetGroup(foundAssetGroup);
                                 }}
                                 optionLabel="taskName"
+                                // optionValue=
                                 placeholder="Import..."
                                 filter
                                 options={
                                   // !selectedAssetGroup
                                   //   ? filteredTasksByAssetGroup
                                   //   : filteredTasksByAssetGroup.filter(task => task.assetGroup === selectedAssetGroup)
-                                  filteredTasksByAssetGroup
+                                  filteredTasksByAssetGroup?.map(task=>{
+                                    if(task?.taskId===taskFromExistingTask?.taskId) 
+                                      return {...taskFromExistingTask}
+                                    return {...task}
+                                  })
                                 }
-                                showClear
+                                showClear={taskFromExistingTask}
                                 disabled={dbTaskDetails}
                               />
                             </div>}
@@ -4020,7 +4027,7 @@ for (const activity of activityList) {
                                             rounded // Rounded button style
                                             size="small" // Small button size
                                             severity="help" // Help color for the button
-                                           disabled= {activityList?.find(activity => activity?.activityId === selectedNodeId)?.actvityStatus?.toLowerCase() !== "not started"}// Disable button based on conditions
+                                           disabled= {activityList?.find(activity => activity?.activityId === selectedNodeId)?.actvityStatus?.toLowerCase() !== "not started" && activityList?.length>0}// Disable button based on conditions
                                             onClick={handleAddAssetClick} // Click handler for adding logbook and asset
                                           />
                                           <br />

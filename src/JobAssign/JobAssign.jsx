@@ -90,7 +90,7 @@ import EventModal from "./EventModal";
 
 //** Importing API functions for handling job assignments and fetching calendar events
 import {
-  geAllJobsByTenant, //** API to get calendar events assigned to jobs
+  geAllJobsByTenant, getJobsByDateAndUser, //** API to get calendar events assigned to jobs
   getOnEventClickJob, //** API to get job details when clicking on an event
   sendEmail
 } from "./JobAssignAPI";
@@ -265,7 +265,7 @@ const JobAssign = () => {
 
    const [confirmationDialog, setConfirmationDialog] = useState(false);
 
-   const [currentCalendarDate,setCurrentCalendarDate]=useState({eventListDate:{month:dayjs().month()+1,year:dayjs().year()},selectedCalendarDate:{month:dayjs().month()+1,year:dayjs().year()}});
+   const [currentCalendarDate,setCurrentCalendarDate]=useState({selectedCalendarDate:{month:dayjs().month()+1,year:dayjs().year()}});
 
    console.log('Current Calendar Date State Changed',currentCalendarDate);
 
@@ -334,7 +334,7 @@ const JobAssign = () => {
     //Currently all jobs are showing
     if (eventsList) {
       const calendarEvents = eventsList
-        .filter(event => event.assigner === getCurrentUser()) // Filter first
+        // .filter(event => event.assigner === getCurrentUser()) // Filter first
         .map(event => ({
           id: event.jobID, 
           title: event.jobName, 
@@ -441,6 +441,7 @@ const JobAssign = () => {
     // fetchAllCalendarEvents();
     //  fetchAllJobs();
     getAllApprover();
+    handleFilterEvents(new Date());
   }, []);
 
   
@@ -460,7 +461,7 @@ const JobAssign = () => {
         try {
           
             const newJobs = JSON.parse(event.data); // Assuming the server sends JSON data
-          //   console.log("New job data received:"); // Logs the message and object
+            console.log("New job data received:",newJobs); // Logs the message and object
           //   console.dir(newJobs, { depth: null }); // Expands object fully
           //  console.log("New job data received:", JSON.stringify(newJobs, null, 2));
            
@@ -485,7 +486,7 @@ const JobAssign = () => {
     eventSource.onerror = (error) => {
       console.error("Error in SSE connection:", error);
       // if(eventSource)
-      //   eventSource.close();  // Close the current connection
+        eventSource.close();  // Close the current connection
 console.log('eventSource.readyState',eventSource.readyState)
       if (eventSource.readyState === EventSource.CONNECTING) {
         console.warn("SSE connection is trying to connect.");
@@ -498,28 +499,24 @@ console.log('eventSource.readyState',eventSource.readyState)
       // setTimeout(createEventSource, 5000); // Reconnect after 5 seconds
   };
 
+  console.log('Returned Emitter : ',eventSource);
     return eventSource;
 };
 
 useEffect(() => {
-    // Close old SSE if already running
-    if (eventSourceRef?.current?.close) {
-      console.log("Closing old SSE...");
-      eventSourceRef.current.close();
-    }
-
-    // Open new SSE with latest date
-    console.log("Opening SSE with:", currentCalendarDate);
-    eventSourceRef.current = createEventSource();
-
-    // Cleanup on unmount
+   
+ 
+    // Function to create a new EventSource
+   
+ 
+    const eventSource = createEventSource();
+ 
+    // Cleanup function to close the EventSource connection when the component unmounts
     return () => {
-      if (eventSourceRef.current) {
-        console.log("Cleaning up SSE...");
-        eventSourceRef.current.close();
-      }
+// console.log("Closing SSE connection");
+        eventSource.close();
     };
-  }, [currentCalendarDate]); // run whenever currentCalendarDate changes
+}, [currentCalendarDate]);
 
  
 
@@ -603,9 +600,9 @@ useEffect(() => {
         const year = arg.end.getFullYear();
         console.log("Month changed to:", month, year);
 
-        setCurrentCalendarDate({...currentCalendarDate,eventListDate:{month:month,year:year}});
+        setCurrentCalendarDate({...currentCalendarDate,selectedCalendarDate:{month:month,year:year}});
 
-        console.log('handleDatesSet ',{...currentCalendarDate,eventListDate:{month:month,year:year}});
+        console.log('handleDatesSet ',{...currentCalendarDate,selectedCalendarDate:{month:month,year:year}});
 
 
   }
@@ -1479,37 +1476,53 @@ useEffect(() => {
    * @param {Date} newValue - The new selected date from the date picker
    * @returns {array} - The filtered events array
    */
-  const handleFilterEvents = (newValue) => {
-    //console.log("handleFilterEvents() called");
+  const handleFilterEvents = async(newValue) => {
+    console.log("handleFilterEvents() called");
     //console.log("Current New Value: ", newValue);
-    let filteredEvents = [];
+    // let filteredEvents = [];
     let selectedTime = dayjs(newValue);
     console.log("Month: ", selectedTime.month());
     console.log("Year: ", selectedTime.year());
+    console.log('Selected Date : ',selectedTime.format('YYYY-MM-DD'))
     //console.log("Date: ", selectedTime.date());
 
     //* iterating the currentEvents and fetching the events based on the data selected
-    currentEvents.forEach((data) => {
-      //console.log("Data: ", data);
-      let currentDate = dayjs(data.start);
-      if (
-        currentDate.date() === selectedTime.date() &&
-        currentDate.month() === selectedTime.month() &&
-        currentDate.year() === selectedTime.year()
-      ) {
-        //console.log("Data found: ", data);
-        filteredEvents.push(data);
-      }
-    });
+
+    const filteredJobs=await getJobsByDateAndUser(getCurrentUser(),selectedTime.format('YYYY-MM-DD'));
+
+    const updatedJobs=filteredJobs?.map(event => ({
+          id: event.jobID, 
+          title: event.jobName, 
+          start: event.scheduledJobStartTime, 
+          end: event.scheduledJobEndTime, 
+          jobId: event.jobID, 
+          eventStatus: event.jobStatus, 
+          eventEndTime: event.scheduledJobEndTime, 
+          priority: event.priority, 
+          description: `Priority: ${event.priority} Job ID: ${event.jobID} JobName: ${event.jobName}`
+        }));
+
+    // currentEvents.forEach((data) => {
+    //   //console.log("Data: ", data);
+    //   let currentDate = dayjs(data.start);
+    //   if (  
+    //     currentDate.date() === selectedTime.date() &&
+    //     currentDate.month() === selectedTime.month() &&
+    //     currentDate.year() === selectedTime.year()
+    //   ) {
+    //     //console.log("Data found: ", data);
+    //     filteredEvents.push(data);
+    //   }
+    // });
 
 
-    setCurrentCalendarDate({...currentCalendarDate,selectedCalendarDate:{month:selectedTime.month()+1,year:selectedTime.year()}});
-    console.log('current Calendar Date : ',currentCalendarDate)
+    // setCurrentCalendarDate({...currentCalendarDate,selectedCalendarDate:{month:selectedTime.month()+1,year:selectedTime.year()}});
+    // console.log('current Calendar Date : ',currentCalendarDate)
 
-    console.log("Current Filtered Events: ", filteredEvents);
+    // console.log("Current Filtered Events: ", filteredEvents);
 
-    setfilteredEventsList(filteredEvents);
-    return filteredEvents;
+    setfilteredEventsList(updatedJobs);
+    // return filteredJobs;
   };
 
   /**
@@ -2046,15 +2059,15 @@ useEffect(() => {
                       List of Events :
                     </ListSubheader>
                     {currentEvents
-                      .filter(
-                        (data) =>
-                          dayjs(data.start).date() ===
-                            dayjs(listEventDate).date() &&
-                          dayjs(data.start).month() ===
-                            dayjs(listEventDate).month() &&
-                          dayjs(data.start).year() ===
-                            dayjs(listEventDate).year()
-                      )
+                      // .filter(
+                      //   (data) =>
+                      //     dayjs(data.start).date() ===
+                      //       dayjs(listEventDate).date() &&
+                      //     dayjs(data.start).month() ===
+                      //       dayjs(listEventDate).month() &&
+                      //     dayjs(data.start).year() ===
+                      //       dayjs(listEventDate).year()
+                      // )
                       .map((data) => (
                         <ListItem
                           key={data.id}
@@ -2251,17 +2264,7 @@ useEffect(() => {
                     >
                       List of Events :
                     </ListSubheader>
-                    {currentEvents
-                      .filter(
-                        (data) =>
-                          dayjs(data.start).date() ===
-                            dayjs(listEventDate).date() &&
-                          dayjs(data.start).month() ===
-                            dayjs(listEventDate).month() &&
-                          dayjs(data.start).year() ===
-                            dayjs(listEventDate).year()
-                      )
-                      .map((data) => (
+                    {filteredEventsList?.map((data) => (
                         <ListItem
                           key={data.id}
                           sx={{

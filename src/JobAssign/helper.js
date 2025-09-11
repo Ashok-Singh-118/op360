@@ -67,132 +67,141 @@ export function adjustForWeekdays(startDate, duration, weekdays) {
      *
      * @return {Array} - A new array with the activities' start and end times adjusted
      */
- export function fetchCurrentActivityList(activityList,fromdate,weekdays)
-    {
+ export function fetchCurrentActivityList(activityList, fromdate, weekdays) {
+   //let current_duration =0;
+   // console.log('fetchCurrentActivityList() called')
+   let current_starttime = dayjs(fromdate);
 
-      //let current_duration =0;
-// console.log('fetchCurrentActivityList() called')
-      let current_starttime=dayjs(fromdate);
+   console.log(
+     "Current Start Time:",
+     current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ")
+   );
 
- console.log('Current Start Time:', current_starttime.format('YYYY-MM-DDTHH:mm:ss.SSSZ'));
-  
-     
-    // Initialize objects to store start and end times for each sequence
-    const sequenceStartTimes = {};
-    const sequenceMaxEndTimes = {};
-    
-    const newList = activityList.map((obj,index) => {
-        let startTime;
-        let endTime;
-        // let bufferDuration = obj.duration + obj.buffer;
+   // Initialize objects to store start and end times for each sequence
+   const sequenceStartTimes = {};
+   const sequenceMaxEndTimes = {};
 
-        const activityDuration=obj.duration;
-        const bufferDuration=obj.sequence===1? 0 : obj.buffer; //if the sequence is 1 then no buffer is added to the first activity of the sequence
-    
-        // If the sequence has already been processed, use its start and end times
-        if (sequenceStartTimes[obj.sequence]) {
-            startTime = sequenceStartTimes[obj.sequence];
-        } else {
-            // For the first activity of a sequence, set the start time
-            startTime = current_starttime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-            sequenceStartTimes[obj.sequence] = startTime;
-        }
-    
-        // Calculate the end time for the current activity
-        const calculatedStartTime=dayjs(startTime).add(bufferDuration,'minute').format('YYYY-MM-DDTHH:mm:ss.SSSZ')
-        let calculatedEndTime = dayjs(calculatedStartTime).add(activityDuration, 'minute');
-    
-        // Apply skipping logic based on weekdays
-        if (weekdays === "5") {
-            // Skip weekends (Saturday and Sunday)
-            calculatedEndTime = skipWeekends(calculatedStartTime, activityDuration);
-        } else if (weekdays === "6") {
-            // Skip only Sundays
-            calculatedEndTime = skipSundays(calculatedStartTime, activityDuration);
-        }
-    
-        endTime = calculatedEndTime.format('YYYY-MM-DDTHH:mm:ss.SSSZ');
-    
-        // Update the maximum end time for the sequence
-        if (!sequenceMaxEndTimes[obj.sequence] || dayjs(endTime).isAfter(sequenceMaxEndTimes[obj.sequence])) {
-            sequenceMaxEndTimes[obj.sequence] = dayjs(endTime);
-        }
-    
-        // Update current_starttime to the highest end time of this sequence
-        current_starttime = dayjs(sequenceMaxEndTimes[obj.sequence]);
-    
-        // return {
-        //     ...obj,
-        //     actvityStatus: obj.actvityStatus || "Not Started",
-        //     scheduledActivityStartTime: calculatedStartTime,
-        //     scheduledActivityEndTime: endTime,
+   const newList = activityList.map((obj, index) => {
+     let startTime;
+     let endTime;
+     // let bufferDuration = obj.duration + obj.buffer;
 
-        // }
+     const activityDuration = obj.duration;
+     const bufferDuration = obj.sequence === 1 ? 0 : obj.buffer; //if the sequence is 1 then no buffer is added to the first activity of the sequence
 
-        console.log("Activity ID:", obj.activityId);
-       
-        console.log("obj.actvityStatus", index,obj.actvityStatus );
+     // If the sequence has already been processed, use its start and end times
+     if (sequenceStartTimes[obj.sequence]) {
+       startTime = sequenceStartTimes[obj.sequence];
+     } else {
+       // For the first activity of a sequence, set the start time
+       startTime = current_starttime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+       sequenceStartTimes[obj.sequence] = startTime;
+     }
 
-        return createActivity(
-            obj.taskId || null,
-            null,
-            obj.jobId || null,
-            obj.activityId || null,
-            obj.activityName || null,
-            obj.sequence || null,
-            obj.logbook || null,
-            obj.duration || null,
-            obj.xPos || null,
-            obj.yPos || null,
-            obj.performer || "",
-            obj.approver || "",
-            calculatedStartTime,
-            endTime,
-            obj.actualActivityStartTime || null,
-            obj.actualActivityEndTime || null,
-            obj.notBelongToPerformer || false,
-            obj.notBelongToApprover || false,
-            obj.actvityStatus || "Not Started",
-            obj.isActvityBtnDisableOnCompletion || false,
-            obj.isActvityBtnDisbleForActvtOrder || false,
-            obj.actAbrv || null,
-            obj.available || true,
-            obj.performerAvlReasons || [],
-            obj.assetAvailable || true,
-            obj.assetAvlReasons || [],
-            obj.actualActvtyStrt || null,
-            obj.actualActvtEnd || null,
-            obj.reviewerActivityStartTime || null,
-            obj.reviewerActivityStopTime || null,
-            obj.remarks || null,
-            obj?.assetIDList?.length===1 ? obj.assetIDList[0]: obj.assetId || "",
-            obj?.assetNameList?.length===1 ? obj.assetNameList[0]: obj.assetName || "",
-            obj.assetIDList || [],
-            obj.assetNameList || [],
-            obj.groupOrDept || false,
-            obj.groupOrDeptName || '',
-            obj.performerType || null,
-            obj.getGroupOrDeptWisePerformer || null,
-            obj.completedActivity || 0,
-            obj.pendingActivity || 0,
-            obj.rejectedActivity || 0,
-            obj.date || null,
-            obj.actvtCount || 0,
-            obj.actFile || null,
-            obj.buffer || 0,
-            obj.enforceStart || false,
-            obj.delayDueToBuffer || null,
-            obj.enforce || false,
-            obj.selectedAssetList || null,
-            obj.selectedAssetIdsList || null,
-            obj.activityUserGroupList || [],
-            obj.activityDepartment || '',
-            obj.filterSelection || 'individuals'
-        );
+     // Calculate the end time for the current activity
+     const calculatedStartTime = dayjs(startTime)
+       .add(bufferDuration, "minute")
+       .format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+     let calculatedEndTime = dayjs(calculatedStartTime).add(
+       activityDuration,
+       "minute"
+     );
 
-    });
-    return newList;
-    }
+     // Apply skipping logic based on weekdays
+     if (weekdays === "5") {
+       // Skip weekends (Saturday and Sunday)
+       calculatedEndTime = skipWeekends(calculatedStartTime, activityDuration);
+     } else if (weekdays === "6") {
+       // Skip only Sundays
+       calculatedEndTime = skipSundays(calculatedStartTime, activityDuration);
+     }
+
+     endTime = calculatedEndTime.format("YYYY-MM-DDTHH:mm:ss.SSSZ");
+
+     // Update the maximum end time for the sequence
+     if (
+       !sequenceMaxEndTimes[obj.sequence] ||
+       dayjs(endTime).isAfter(sequenceMaxEndTimes[obj.sequence])
+     ) {
+       sequenceMaxEndTimes[obj.sequence] = dayjs(endTime);
+     }
+
+     // Update current_starttime to the highest end time of this sequence
+     current_starttime = dayjs(sequenceMaxEndTimes[obj.sequence]);
+
+     // return {
+     //     ...obj,
+     //     actvityStatus: obj.actvityStatus || "Not Started",
+     //     scheduledActivityStartTime: calculatedStartTime,
+     //     scheduledActivityEndTime: endTime,
+
+     // }
+
+     console.log("Activity ID:", obj.activityId);
+
+     console.log("obj.actvityStatus", index, obj.actvityStatus);
+
+     return createActivity(
+       obj.taskId || null,
+       null,
+       obj.jobId || null,
+       obj.activityId || null,
+       obj.activityName || null,
+       obj.sequence || null,
+       obj.logbook || null,
+       obj.duration || null,
+       obj.xPos || null,
+       obj.yPos || null,
+       obj.performer || "",
+       obj.approver || "",
+       calculatedStartTime,
+       endTime,
+       obj.actualActivityStartTime || null,
+       obj.actualActivityEndTime || null,
+       obj.notBelongToPerformer || false,
+       obj.notBelongToApprover || false,
+       obj.actvityStatus || "Not Started",
+       obj.isActvityBtnDisableOnCompletion || false,
+       obj.isActvityBtnDisbleForActvtOrder || false,
+       obj.actAbrv || null,
+       obj.available || true,
+       obj.performerAvlReasons || [],
+       obj.assetAvailable || true,
+       obj.assetAvlReasons || [],
+       obj.actualActvtyStrt || null,
+       obj.actualActvtEnd || null,
+       obj.reviewerActivityStartTime || null,
+       obj.reviewerActivityStopTime || null,
+       obj.remarks || null,
+       obj?.assetIDList?.length === 1 ? obj.assetIDList[0] : obj.assetId || "",
+       obj?.assetNameList?.length === 1
+         ? obj.assetNameList[0]
+         : obj.assetName || "",
+       obj.assetIDList || [],
+       obj.assetNameList || [],
+       obj.groupOrDept || false,
+       obj.groupOrDeptName || "",
+       obj.performerType || null,
+       obj.getGroupOrDeptWisePerformer || null,
+       obj.completedActivity || 0,
+       obj.pendingActivity || 0,
+       obj.rejectedActivity || 0,
+       obj.date || null,
+       obj.actvtCount || 0,
+       obj.actFile || null,
+       obj.buffer || 0,
+       obj.enforceStart || false,
+       obj.delayDueToBuffer || null,
+       obj.enforce || false,
+       obj.selectedAssetList || null,
+       obj.selectedAssetIdsList || null,
+       obj.activityUserGroupList || [],
+       obj.activityDepartment || "",
+       obj.filterSelection || "individuals"
+     );
+   });
+   return newList;
+ }
 
 
 /**
