@@ -1108,6 +1108,7 @@ const FormDesign = ({
                               depData={depDataList}
                               textAreaValue={buttonLogic}
                               setTextAreaValue={setButtonLogic}
+                              expressionType={buttonType}
                             ></PickListDemo>
                             {/* )
                             } */}
@@ -1224,6 +1225,7 @@ const FormDesign = ({
                             depData={depDataList}
                             textAreaValue={valueExpression}
                             setTextAreaValue={setValueExpression}
+                            expressionType={depExpressionType}
                           ></PickListDemo>
                           {/* )
                           } */}
@@ -1300,6 +1302,7 @@ const FormDesign = ({
                               depData={depDataList}
                               textAreaValue={cellUpdateSQL}
                               setTextAreaValue={setCellUpdateSQL}
+                              expressionType={globalCellExpType}
                             ></PickListDemo>
                             {/* )
                             } */}
@@ -1390,6 +1393,7 @@ const FormDesign = ({
                         textAreaValue={desableExp}
                         setTextAreaValue={setDesableExp}
                         disabledArea={true}
+                        expressionType={disabledExpType}
                       ></PickListDemo>
                       {/* )
                       } */}
@@ -1542,6 +1546,7 @@ const FormDesign = ({
                           depData={depDataList}
                           textAreaValue={pollStartExpressionLogic}
                           setTextAreaValue={setPollStartExpressionLogic}
+                          expressionType={pollStartExpType}
                         ></PickListDemo>
                         {/* )
                         } */}
@@ -1613,6 +1618,7 @@ const FormDesign = ({
                           depData={depDataList}
                           textAreaValue={pollStopExpressionLogic}
                           setTextAreaValue={setPollStopExpressionLogic}
+                          expressionType={pollStopExpType}
                         ></PickListDemo>
                         {/* )
                         } */}

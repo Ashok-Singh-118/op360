@@ -2876,7 +2876,7 @@ export default function TaskCreation({ dbTaskDetails }) {
                         <Badge
                           badgeContent={
                             <>
-                              <Tooltip title="Enforce" placement="top">
+                              <Tooltip title="Auto Rejected" placement="top">
                                 <InfoIcon
                                   sx={{ color: "#607d8b" }}
                                   fontSize="small"
@@ -2893,7 +2893,9 @@ export default function TaskCreation({ dbTaskDetails }) {
                               justifyContent: "center", // Center alignment for container
                             }}
                           >
-                            <label className="font-bold block">Enforce</label>
+                            <label className="font-bold block">
+                              Auto Rejected
+                            </label>
                             <ToggleButton
                               onLabel="Yes" // Label for the toggle when on
                               offLabel="No" // Label for the toggle when off
