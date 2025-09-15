@@ -255,7 +255,7 @@ const JobDetailForModal = ({
 
     const selected_asset = event.target.value;
     // let allAssetGroup_data = await getSelectedOptionTask(event.target.value); //*This particular API is returning all assets so need to filter,The API need to be refactored
-    const allAssetGroup_data=taskList;
+    const allAssetGroup_data=taskList??[];
 // console.log("Asset Data from DB :  ", allAssetGroup_data);
 
     if (event?.target?.value?.toLowerCase() === "all") {//* if all is selected then all the assets will be shown
@@ -392,6 +392,7 @@ const JobDetailForModal = ({
             onChange={(e) => handleAssetChange(e)}
             placeholder="Asset Group"
             filter
+            disabled={!taskList}
             options={assetGroupList}
             invalid={validationForJobDetailsForModal && assetGroup === ""}
           />
@@ -409,7 +410,7 @@ const JobDetailForModal = ({
             placeholder="Select Task"
             filter
             options={assetDataFromDb}
-            disabled={assetGroup === ""}
+            disabled={assetGroup === "" || !taskList}
             invalid={validationForJobDetailsForModal && Object.keys(task).length===0}
           />
         </Grid>

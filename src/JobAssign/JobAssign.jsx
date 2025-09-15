@@ -159,7 +159,7 @@ const JobAssign = () => {
   const [assetGroupList, setAssetGroupList] = useState([]); // State for storing a list of asset groups
   // const [selectedOption, setSelectedOption] = useState("");  // State for the selected option from a dropdown
   const [task, setTask] = useState({}); // State for the current task
-  const [taskList, setTaskList] = useState([]); // State for storing a list of tasks
+  const [taskList, setTaskList] = useState(null); // State for storing a list of tasks
   // const [name, setName] = useState("");  // State for storing the name
   const [approver, setApprover] = useState(""); // State for storing the selected approver
   const [approverList, setApproverList] = useState([]); // State for storing the list of approvers
@@ -2421,7 +2421,7 @@ useEffect(() => {
                       <div style={{ fontSize: ".7rem", fontWeight: "bold" }}>
                         Job Information
                       </div>
-                      {isLoading && (
+                      {(isLoading || !taskList) && (
                         <RotatingLines
                           visible={true}
                           height="20"
