@@ -1096,7 +1096,7 @@ setProcessDbRequest(false);
   async function fetchAllUsersForReview() {
     let data = await fetchAllUsers();
     console.log("data of all users : ", data);
-    setAllUsers(data??[]);
+    setAllUsers(data??[].filter((user) => user.active)??[]);
     const currUser = getloggedInUser();
 
     const options = data
@@ -1104,7 +1104,7 @@ setProcessDbRequest(false);
         (user) =>
           user.userID !== currUser &&
           user.allotedPages?.some((pageObj) => {
-            return pageObj.page === "Activity Reviewer";
+            return pageObj.page === "Job Reviewer";
           })
       )
       ?.map((user) => ({
