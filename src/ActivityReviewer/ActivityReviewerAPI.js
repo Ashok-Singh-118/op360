@@ -35,11 +35,12 @@ export async function getActivitiesToReview(reviewer) {
 //function to update job status when all activities in the the job are approved
 export async function updateJobStatus(jobid) {
   try {
+    const requestBody = { jobID: jobid, actualJobEndTime: new Date() };
     const tenant = localStorage.getItem(REACT_APP_TENANTID);
     const tenantId = decryptTokenId(tenant); //Fetch tenant from session storage and then decrypt it
     const response = await axios.put(
       `${REACT_APP_JOBAPI}/jobperform/updatejobstatus/${jobid}/${tenantId}`,
-      {}, // Empty body if not needed
+      requestBody, // Empty body if not needed
       {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`, // Correct header setup

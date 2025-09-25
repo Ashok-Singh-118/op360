@@ -170,12 +170,12 @@ export async function updateJobAndActivity(job) {
 }
 
 // Export an async function to update the activity status
-export async function updateActivityStatus(job) {
+export async function updateActivityStatus(activity,tenantId) {
   try {
     // Make a PUT request to the job API to update the activity status
     const response = await axios.put(
-      `${REACT_APP_JOBAPI}/jobperform/updateactivitystatus`,
-      job,
+      `${REACT_APP_JOBAPI}/jobperform/updateactivitystatus/${tenantId}`,
+      activity,
       {
         // Set the headers for the request
         headers: {
