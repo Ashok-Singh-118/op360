@@ -241,8 +241,12 @@ const getPerformerAndAssetStatus = async (activityList, performers) => {
       const flattendedAssetsWithStatus = assetArray ?? [].flat();
 
       console.log("Flattened Asset Status: ", flattendedAssetsWithStatus);
+    const assets = activity?.assetIDList?.map((id, index) => ({
+  assetID: id,
+  assetName: activity.assetNameList[index]
+}));
 
-      const formattedAssets = flattendedAssetsWithStatus.map((asset) => {
+      const formattedAssets = assets?.map((asset) => {
         const performerAssetStatus = flattendedAssetsWithStatus.filter(
           (status) => status.assetID === asset.assetID
         );
@@ -255,6 +259,8 @@ const getPerformerAndAssetStatus = async (activityList, performers) => {
         };
       });
 
+      console.log('Formatted Assets: ', formattedAssets);
+
       // ✅ update activity object with new lists
       return {
         ...activity,
@@ -263,6 +269,8 @@ const getPerformerAndAssetStatus = async (activityList, performers) => {
       };
     })
   );
+
+  console.log('Updated Activity List with Status:', updatedActivityList);
 
   return updatedActivityList;
 };
@@ -1294,7 +1302,8 @@ const handleFilterChange=(row,index,radioValue)=>
                           <span>Select Asset</span> // Display when no option is selected
                         )
                       }
-                      disabled={row.assetIDList.length === 0 || row.assetIDList.length===1}
+                      disabled={row.assetIDList.length === 0 || row.assetIDList.length===1} 
+                      // if there is one asset it will be auto selected and disabled
                     />
                   </StyledTableCell>
                 </StyledTableRow>

@@ -112,11 +112,11 @@ export const getPerformerAvailability = async (start, stop,activityId,taskId) =>
 export const getAssetAvailability = async (start, stop, activityId,taskId) => {
   try {
     // console.log('getPerformerAvailability()')
-
-    console.log('Current Asset URL : ',`${JOB_API}/jobassign/asset/availability/${tenantId}?start=${start}&stop=${stop}&activityId=${activityId} & taskId=${taskId}`)
-    const tenantId = getTenantID();
+const tenantId = getTenantID();
+    console.log('Current Asset URL : ',`${JOB_API}/jobassign/asset/availability/${tenantId}?start=${start}&stop=${stop}&activityId=${activityId}&taskId=${taskId}`)
+    
     const response = await fetch(
-      `${JOB_API}/jobassign/asset/availability/${tenantId}?start=${start}&stop=${stop}&activityId=${activityId} & taskId=${taskId}`,
+      `${JOB_API}/jobassign/asset/availability/${tenantId}?start=${start}&stop=${stop}&activityId=${activityId}&taskId=${taskId}`,
       {
         method: "GET",
         headers: {

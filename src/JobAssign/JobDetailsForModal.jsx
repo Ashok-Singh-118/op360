@@ -459,7 +459,7 @@ const JobDetailForModal = ({
           (data) =>
             data?.jobName?.trim()?.toLowerCase() ===
             currentJobName?.toLowerCase()?.trim()
-        ) || (validationForJobDetailsForModal && currentJobName === "")} disabled={assetGroup === ""} className="w-full"/>
+        ) || (validationForJobDetailsForModal && currentJobName === "")} disabled={assetGroup === "" && !copyMode} className="w-full"/>
     {/* <label htmlFor="JobName">JobName</label> */}
 {/* </FloatLabel> */}
 {/* {allJobs?.length+'hi'} */}
