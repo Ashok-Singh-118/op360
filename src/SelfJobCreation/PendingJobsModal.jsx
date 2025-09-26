@@ -165,7 +165,10 @@ export default function PendingJobsModal({
    */
   const finishLastJob = async () => {
     // console.log('finishLastJob() called')
-    const success = await updateJobTime(pendingJobDetailsForSelectedAsset);
+    const updatedPayload = {...pendingJobDetailsForSelectedAsset};
+    updatedPayload.activityendtime=new Date().toISOString();
+    console.log("Updated Payload : ", updatedPayload);
+    const success = await updateJobTime(updatedPayload);
     if (success) {
       setSnackbarMessage("Data updated successfully !");
       setSnackbarSeverity("success");
@@ -187,7 +190,10 @@ export default function PendingJobsModal({
    */
   const updateJobDetails = async () => {
     // console.log('updateJobDetails() called')
-    const success = await updateJobTime(pendingJobDetailsForSelectedAsset);
+        const updatedPayload = {...pendingJobDetailsForSelectedAsset};
+    updatedPayload.activityendtime=new Date().toISOString();
+    console.log('Current Payload for updateJobDetails : ',updatedPayload)
+    const success = await updateJobTime(updatedPayload);
     if (success) {
       setSnackbarMessage("Data updated successfully !");
       setSnackbarSeverity("success");
@@ -218,7 +224,9 @@ export default function PendingJobsModal({
       );
 
       // console.log("New Auto Job Object : ", newAutoJob);
+      newAutoJob.activitystarttime=new Date().toISOString(); //Updating the time with the client machine
       const success = await createNewAutoJob(newAutoJob);
+     
       // const currentTransactionData = await getAllTransactions(
       //   generateJobId,
       //   generateActivityId,

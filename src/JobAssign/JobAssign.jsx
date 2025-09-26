@@ -34,7 +34,7 @@ import {
   Chip, // Chip component for labels or status tags
   Container, // Dialog title component
   Divider, // Divider for separating content
-  Grid, // Button component with an icon
+  Grid, IconButton, // Button component with an icon
   List, // List component to display items
   ListItem, // List item component for individual items in the list
   ListItemText, // Modal component for popups
@@ -139,6 +139,7 @@ import JobOverview from "./JobOverview";
 import JobOverviewForMobile from "./JobOverviewForMobile";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
 import { useNetwork } from "react-haiku";
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 
 //** */ PLEASE ADD 'BETTER COMMENTS' EXTENSION FOR BETTER READABILITY
 
@@ -267,9 +268,11 @@ const JobAssign = () => {
 
    const [currentCalendarDate,setCurrentCalendarDate]=useState({selectedCalendarDate:{month:dayjs().month()+1,year:dayjs().year()}});
 
-   console.log('Current Calendar Date State Changed',currentCalendarDate);
+  //  console.log('Current Calendar Date State Changed',currentCalendarDate);
 
    const eventSourceRef = useRef(null); // Ref to hold the EventSource instance
+
+  const [copyMode,setCopyMode]=useState(false); // State for managing copy mode
 
   /**
    * Resets all the state variables to their initial values
@@ -321,6 +324,8 @@ const JobAssign = () => {
     setValidationForActivityDetails(false);
     // setValidationsForRepeatJob(false);
     setIsSaveDisabled(false);
+    setEventModalClick(false);
+    setCopyMode(false);
   };
 
 /**
@@ -624,6 +629,7 @@ useEffect(() => {
    *                                       modal open state
    */
   const handleEventClick = async (info) => {
+    // if(copyMode) return; //to prevent opening of event modal in copy mode
     // console.log("handleEventClick() called");
     // console.log("Event Selected => ", info);
     // console.log("Event Id : ",info.event.extendedProps.jobId)
@@ -661,6 +667,39 @@ useEffect(() => {
       return;
     }
   };
+
+  const handleCopyEvent = async () => {
+    setCopyMode(true);
+    const copyJobData=structuredClone(eventJobDetails);
+    copyJobData.jobID='J'+dayjs().format("YYYYMMDDTHHmmssSSS")+'C' // C for Copy Joby 
+    setFinalJob(copyJobData);
+
+    
+    // setTimeout(()=>setOpenDialog(true),2000);
+   
+          // setAssetDataFromDb(publishedTasks ?? []);
+          // console.log('Current Event Job Details in Copy Mode : ',eventJobDetails)
+          // const foundTask=publishedTasks.find((task)=>task.taskId===eventJobDetails?.task.taskId);
+    setAssetGroup(copyJobData?.task?.assetGroup ?? "");
+    setCurrentJobName(copyJobData?.jobName ?? "");
+    setPriority(copyJobData?.priority ?? "");
+    setTag(copyJobData?.groupId ?? "");
+    setApprover(copyJobData?.approver ?? "");
+    setWeekdays(copyJobData?.weekdays ?? "7");
+    setCurrentAssetForSelectedTask(copyJobData?.task ?? {});
+   setCurrentTotalActivityDuration(
+  (new Date(copyJobData.scheduledJobEndTime) - new Date(copyJobData.scheduledJobStartTime)) / (1000 * 60) // in minutes
+);
+
+setFromdate(new Date(copyJobData.scheduledJobStartTime));
+setTodate(new Date(copyJobData.scheduledJobEndTime));
+
+
+    console.log('Current Start : ',new Date(eventJobDetails.scheduledJobStartTime));
+    console.log('Current End : ',new Date(eventJobDetails.scheduledJobEndTime));
+    // setFromdate(new Date(dayjs().add(2, "minute"))); //setting the from date 2 minutes ahead of current time
+    setOpenDialog(true);
+  }
 
   /**
    * *Handles the snackbar close event.
@@ -760,6 +799,7 @@ useEffect(() => {
  //** Otherwise, it returns true indicating the validation is successful.
  */
   const checkForValidationsJobDetailsModal = () => {
+    if(copyMode) return true; //in copy mode the validations are not required because the data is already present
     if (
       assetGroup === "" ||
       !(task?.taskId ?? "") ||
@@ -1668,6 +1708,8 @@ useEffect(() => {
   //Passing the props 
   const eventContent=(arg) => {
     return (
+      <>
+      
       <Box
         sx={{
           display: isMobile ? "grid" : "flex",
@@ -1815,6 +1857,7 @@ useEffect(() => {
           )}
         </Box>
       </Box>
+      </>
     );
   }
 
@@ -1895,6 +1938,11 @@ useEffect(() => {
     allAssetGroupData,
     setAllAssetGroupData,
     setIsLoading,
+    copyMode,
+    setCopyMode,
+    eventJobDetails,
+    setEventJobDetails,
+    allJobs
   };
 
   const activityDetailsProps = {
@@ -1951,7 +1999,9 @@ useEffect(() => {
     setIsSaveDisabled,
     confirmationDialog,
     setConfirmationDialog,
-    handleEventUpdateClick
+    handleEventUpdateClick,
+    copyMode,
+    setCopyMode
   };
 
   
@@ -2832,6 +2882,9 @@ useEffect(() => {
                     <div style={{ fontSize: ".7rem", fontWeight: "bold" }}>
                       Job Details
                     </div>
+                      <IconButton onClick={handleCopyEvent} size="small" sx={{padding:0}}>
+                                      <ContentCopyIcon fontSize="small"/>
+                                      </IconButton>
                   </div>
 
                   <div>

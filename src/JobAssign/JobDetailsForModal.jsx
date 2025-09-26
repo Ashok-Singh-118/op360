@@ -97,6 +97,11 @@ const JobDetailForModal = ({
   validationForJobDetailsForModal,
   setValidationForJobDetailsForModal,
   setIsLoading,
+  copyMode,
+  setCopMode,
+  eventJobDetails,
+  setEventJobDetails,
+  allJobs
 }) => {
   
   // Getting the theme object for styling from Material-UI
@@ -145,7 +150,7 @@ const JobDetailForModal = ({
     if (taskList) {
       const publishedTasks = taskList
         .filter(
-          (task) => task.status.toLowerCase() === "published" && !task.adhocJob
+          (task) => task.status.toLowerCase() === "published" && !task.adhocJob //The task cannot be a task from AdhocJob
         )
         .map((task) => ({
           ...task,
@@ -158,6 +163,17 @@ const JobDetailForModal = ({
         })); // Filter tasks with status "PUBLISHED"
       console.log(" Tasks from API : ", taskList);
       setTaskList(publishedTasks ?? []);
+      // if(copyMode) 
+      //   {
+      //     setAssetDataFromDb(publishedTasks ?? []);
+      //     console.log('Current Event Job Details in Copy Mode : ',eventJobDetails)
+      // if(eventJobDetails?.task.taskId)
+      // {
+          // const foundTask=publishedTasks.find((task)=>task.taskId===eventJobDetails?.task.taskId);
+          // setAssetDataFromDb(publishedTasks ?? []);
+          // setTask(foundTask??{});
+         
+      // }
     }
   }
 
@@ -386,13 +402,14 @@ const JobDetailForModal = ({
 
 
 {/* Selection of Asset Group */}
+{/* {copyMode+'hello'} */}
           <PrimeReactDropdown
             className="w-full"
             value={assetGroup}
             onChange={(e) => handleAssetChange(e)}
             placeholder="Asset Group"
             filter
-            disabled={!taskList}
+            disabled={!taskList || copyMode}
             options={assetGroupList}
             invalid={validationForJobDetailsForModal && assetGroup === ""}
           />
@@ -402,17 +419,19 @@ const JobDetailForModal = ({
         <Grid item xs={12}>
           
         {/* Selection of Task */}
+        {/* {task?.taskId+'hello'}{assetDataFromDb?.length+'hello'}{taskList?.length+'hello'}{'hi'+eventJobDetails?.jobID} */}
           <PrimeReactDropdown
             className="w-full"
-            value={task}
+            value={copyMode ?  taskList?.find((task)=>task?.taskId === eventJobDetails?.task?.taskId):task}
             onChange={(e) => handleTaskChange(e)}
             optionLabel="taskName"
             placeholder="Select Task"
             filter
-            options={assetDataFromDb}
-            disabled={assetGroup === "" || !taskList}
-            invalid={validationForJobDetailsForModal && Object.keys(task).length===0}
+            options={copyMode?taskList:assetDataFromDb}
+            disabled={assetGroup === "" || !taskList || copyMode}
+            invalid={!copyMode && validationForJobDetailsForModal && Object.keys(task).length===0}
           />
+          {/* {Object.keys(task).length+'hello'} */}
         </Grid>
 
        
@@ -435,9 +454,15 @@ const JobDetailForModal = ({
           {/* <FloatLabel> */}
     <InputText id="JobName" value={currentJobName} placeholder="Enter Job Name" onChange={(e) => {
               setCurrentJobName(e.target.value);
-            }} invalid ={validationForJobDetailsForModal && currentJobName === ""} disabled={assetGroup === ""} className="w-full"/>
+            }} invalid ={  allJobs?.some(
+          //* finding any jobname that was previously used
+          (data) =>
+            data?.jobName?.trim()?.toLowerCase() ===
+            currentJobName?.toLowerCase()?.trim()
+        ) || (validationForJobDetailsForModal && currentJobName === "")} disabled={assetGroup === ""} className="w-full"/>
     {/* <label htmlFor="JobName">JobName</label> */}
 {/* </FloatLabel> */}
+{/* {allJobs?.length+'hi'} */}
         </Grid>
       
 

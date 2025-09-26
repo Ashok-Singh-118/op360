@@ -60,6 +60,7 @@ import { adjustForWeekdays, calculateTotalDuration, fetchCurrentActivityList, fo
 import { Dropdown } from "primereact/dropdown";// PrimeReact dropdown component for selecting options
 import { EventSourcePolyfill } from "event-source-polyfill"; // EventSource polyfill for real-time updates
 import UserValueTemplate from "./UserValueTemplate"; //Custom template for user dropdown
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 
 
 // Styled components for custom table cell and row
@@ -101,7 +102,9 @@ export default function EventModal({
   setIsSaveDisabled,
   confirmationDialog,
   setConfirmationDialog,
-  handleEventUpdateClick,allUsersData
+  handleEventUpdateClick,allUsersData,
+  copyMode,
+  setCopyMode,
   // weekdays,
   // setWeekdays
 }) {
@@ -358,7 +361,7 @@ export default function EventModal({
   return (
     <>
     {/* Parent div for the modal */}
-      <div
+      {/* <div
         style={{
           position: "fixed",
           top: 10,
@@ -374,142 +377,7 @@ export default function EventModal({
           width: "98%", // Adjust width based on your needs or parent container
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center", // Ensures both elements are vertically aligned
-            flex: 1,
-            // justifyContent: "space-between", // Makes sure Job Details is on the left, and the status chip is on the right
-            marginRight: "1rem", // Space between Job Details and the buttons
-          }}
-        >
-          {/* <div>
-    Job Details
-  </div> */}
-          <div style={{ display: "flex" }}>
-            <EngineeringIcon fontSize="small" />
-            <div style={{ fontSize: ".7rem", fontWeight: "bold" }}>
-              Job Details
-            </div>
-          </div>
-
-          <div>
-            {eventJobDetails.jobStatus &&
-            eventJobDetails.jobStatus.toLowerCase() === "started" ? (
-              <div style={{ marginLeft: "1rem" }}>
-                {" "}
-                {/* Add margin for spacing */}
-                <Chip
-                  variant="contained"
-                  color="success"
-                  label="Job Started"
-                  size="small"
-                  icon={<PlayCircleOutlineIcon />}
-                />
-              </div>
-            ) : (
-              <div style={{ marginLeft: "1rem" }}>
-                {" "}
-                {/* Add margin for spacing */}
-                <Chip
-                  variant="contained"
-                  color={
-                    eventJobDetails.jobStatus.toLowerCase() === "rejected"
-                      ? "error"
-                      : eventJobDetails.jobStatus.toLowerCase() === "completed"
-                      ? "success"
-                      : "info"
-                  }
-                  label={eventJobDetails.jobStatus}
-                  icon={
-                    eventJobDetails.jobStatus.toLowerCase() === "rejected" ? (
-                      <DangerousIcon />
-                    ) : eventJobDetails.jobStatus.toLowerCase() ===
-                      "completed" ? (
-                      <CheckCircleIcon />
-                    ) : (
-                      <InfoIcon />
-                    )
-                  }
-                />
-              </div>
-            )}
-          </div>
-        </div>
-
-        {isMobile || (
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              columnGap: "1rem",
-              marginLeft: "20px",
-            }}
-          >
-            {isLoading && (
-              <RotatingLines
-                visible={true}
-                height="20"
-                width="20"
-                strokeWidth="5"
-              />
-            )}
-{/* Update button */}
-            <Button
-              variant="contained"
-              onClick={handleEventUpdateClick}
-              disabled={
-                isLoading || // The component is disabled if the data is still loading.
-                eventJobDetails.jobStatus === null || // Disabled if the job status is not set (null).
-                (eventJobDetails.jobStatus &&
-                  eventJobDetails.jobStatus.toLowerCase() !== "not started") ||
-                // Disabled if job status is present and not "not started".
-
-                (eventJobDetails.weekdays === "5" &&
-                  (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 ||
-                    dayjs(eventJobDetails.scheduledJobStartTime).day() ===
-                      0)) ||
-                // Disabled if the job is supposed to run on weekdays ("5") but the scheduled start time falls on a Saturday (6) or Sunday (0).
-
-                (eventJobDetails.weekdays === "6" &&
-                  dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
-                // Disabled if the job is set to run on "weekdays + Saturday" ("6") but the scheduled start time falls on a Sunday (0).
-              }
-              startIcon={<PublishedWithChangesIcon />}
-            >
-              Update
-            </Button>
-{/* Delete button */}
-            <Button
-              onClick={() => {
-                setConfirmationDialog(true);
-              }}
-              variant="contained"
-              sx={{
-                background: "red",
-                "&:hover": {
-                  background: "darkred", // Change to the desired hover color
-                },
-              }}
-              disabled={
-                isLoading ||
-                eventJobDetails.jobStatus === null ||
-                (eventJobDetails.jobStatus &&
-                  eventJobDetails.jobStatus.toLowerCase() !== "not started") ||
-                (eventJobDetails.weekdays === "5" &&
-                  (dayjs(eventJobDetails.scheduledJobStartTime).day() === 6 ||
-                    dayjs(eventJobDetails.scheduledJobStartTime).day() ===
-                      0)) ||
-                (eventJobDetails.weekdays === "6" &&
-                  dayjs(eventJobDetails.scheduledJobStartTime).day() === 0)
-              }
-              startIcon={<DeleteIcon />}
-            >
-              Delete
-            </Button>
-            {/* </motion.div> */}
-          </div>
-        )}
+        
         <div>
           <Tooltip title="Close">
             <IconButton
@@ -524,7 +392,7 @@ export default function EventModal({
             </IconButton>
           </Tooltip>
         </div>
-      </div>
+      </div> */}
 
       <motion.div
         key="modal"

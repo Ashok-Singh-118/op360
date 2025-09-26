@@ -605,7 +605,10 @@ export default function SelfJobCreation() {
       
       }
     }
-    const success = await createNewAutoJob(newAutoJob);
+    const updatedJob={...newAutoJob};
+    updatedJob.activitystarttime=new Date().toISOString();
+    console.log('Updated Job : ',updatedJob)
+    const success = await createNewAutoJob(updatedJob);
     // const currentTransactionData = await getAllTransactions(
     //   generateJobId,
     //   generateActivityId,
