@@ -2848,7 +2848,7 @@ function LogbookForm({ logData }) {
   ) => {
     setLoading(true);
     let newErrors = {};
-
+ 
     // Check for required fields (including file uploads)
     gridDataTest.forEach((row) => {
       row.cellData.forEach((cell) => {
@@ -2862,7 +2862,7 @@ function LogbookForm({ logData }) {
           ) {
             newErrors[cell.cellId] = "This field cannot be empty"; // Set error message
           }
-
+ 
           // Check for file upload fields
           if (
             cell.fieldType === "File" &&
@@ -2873,7 +2873,7 @@ function LogbookForm({ logData }) {
         }
       });
     });
-
+ 
     // If errors exist, set the error state to highlight the fields
     if (Object.keys(newErrors).length > 0) {
       setLoading(false);
@@ -2892,22 +2892,22 @@ function LogbookForm({ logData }) {
       //     }
       //   });
       // });
-
+ 
       // console.log(cellChanges);
       const tId = `T${new Date()
         .toISOString()
         .replace(/[-:T.Z]/g, "")
         .slice(0, 19)}`;
       // console.log(tId);
-
+ 
       // console.log(cellChanges);
       // console.log(newTransacData);
-
+ 
       cellChanges.forEach((key) => {
         newTransacData[key.cellId].remarks = key.remarks;
       });
       // console.log(newTransacData);
-
+ 
       const userRemarks = cellChanges.reduce(
         (acc, { cellId, oldValue, newValue }) => {
           if (!oldValue && newValue !== null)
@@ -2922,7 +2922,7 @@ function LogbookForm({ logData }) {
               id: cellId, // Auto-increment ID
               value: `${cellId} : @error in expression or logic`, // Example value
             };
-
+ 
             // Update the state with the new object appended
             setsqlErrorList((prevArr) =>
               Array.isArray(prevArr) ? [...prevArr, errorObj] : [errorObj]
@@ -2933,7 +2933,7 @@ function LogbookForm({ logData }) {
         ""
       );
       console.log(userRemarks);
-
+ 
       const obj = {
         logbookId: state.formId,
         transactionId: tId,
@@ -2951,7 +2951,7 @@ function LogbookForm({ logData }) {
         userRemarks: userRemarks,
       };
       const blobFileList = [];
-
+ 
       // Iterate through the data object to get the Blob_File values
       for (const key in newTransacData) {
         if (newTransacData[key].value === "Blob_File") {
@@ -2965,33 +2965,33 @@ function LogbookForm({ logData }) {
             formName: formName,
             formversion: versionNumber,
           };
-
+ 
           // Find the aliasId from the sheetDetails array
           for (const sheet of gridDataTest) {
             for (const cell of sheet.cellData) {
               if (cell.cellId === key) {
                 console.log("My Cell for file");
                 cellInfo.aliasId = cell.aliasId;
-
+ 
                 const { byteArray, fileExtension } = normalizeToByteArray(
                   cell.fileContent,
                   cell.imagePath
                 );
-
+ 
                 cellInfo.fileContent = byteArray;
                 cellInfo.fileExtension = fileExtension;
                 cellInfo.fileName = cell.imagePath || `file.${fileExtension}`;
-
+ 
                 break;
               }
             }
           }
-
+ 
           // Push the object with the aliasId into the blobFileList
           blobFileList.push(cellInfo);
         }
       }
-
+ 
       console.log("My Blob List for close : ", blobFileList);
       console.log("My Obj of transaction : ", obj);
       const status = await SaveTransaction(obj); //api calling to save the transaction history
@@ -3023,38 +3023,37 @@ function LogbookForm({ logData }) {
             jobid: jobId,
             activityid: activityId,
           };
-
+ autoJob.activityendtime=new Date().toISOString();
           console.log("autoJob", autoJob);
           const success = await updateJobTime(autoJob); //update the status for the auto job and activity as 'success' and change the update time
           console.log("Success ? ", success);
         }
-
+ 
         const approver = state["approver"];
         const location = state["location"];
         const groupType = state["groupType"];
-
+ 
         if (jobId[0] === "J" && location === "/workflow/performer") {
           //if block for the Regular Job
           const tenantid = getTenantID().tenant;
           const activity = {
-            actualstop: new Date(),
-            status:
+            actualActivityEndTime: new Date(),
+            actvityStatus:
               approver === userId && groupType !== "Group"
                 ? "Completed"
                 : "Sent For Approval",
-            jobid: jobId,
-            tenantid: tenantid,
-            activityid: activityId,
+            jobId: jobId,
+            activityId: activityId,
           };
-          const res = await updateActivityStatus(activity); //update the status for the activity by the api calling
+          const res = await updateActivityStatus(activity,tenantid); //update the status for the activity by the api calling
           const jobStatus = await updateJobStatus(jobId); //update the status for the job by the api calling
           console.log("res => ", res);
         }
-
+ 
         // localStorage.removeItem("approver");
         // localStorage.removeItem("location");
         // localStorage.removeItem("groupType");
-
+ 
         // localStorage.removeItem(process.env.REACT_APP_JOBID);
         // localStorage.removeItem(process.env.REACT_APP_ACTIVITYID);
         // localStorage.removeItem(process.env.REACT_APP_FORMNAME);
@@ -3072,6 +3071,7 @@ function LogbookForm({ logData }) {
       setLoading(false);
     }
   };
+ 
 
   /**
    * Handles dependent cell updates for a specific cell in the grid data test.
