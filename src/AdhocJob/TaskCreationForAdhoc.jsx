@@ -428,6 +428,7 @@ setProcessDbRequest(false);
     console.log('Current Selected Asset Group : ',selectedAssetGroup)
     const isValidAssetSelected=selectedAssetGroup ===taskFromExistingTask?.assetGroup;
     console.warn('Returning isValidAssetSelected',isValidAssetSelected)
+    if(jobDetails) return true;
     return selectedAssetGroup ? isValidAssetSelected : false;  
   };
   
@@ -447,6 +448,7 @@ setProcessDbRequest(false);
     try {
       let activityconnections = [];
       if (taskDetails && taskDetails.taskId) {
+        console.log('Current Task ID : ',taskDetails.taskId )
         activityconnections = await getActivityConnectionsFromAPI(taskDetails.taskId);
       }
   
@@ -469,8 +471,9 @@ setProcessDbRequest(false);
           }
           if (existingActivitiesMap.has(activity.activityId)) {
             
-            const modifiedActivity={ ...activity, ...existingActivitiesMap.get(activity.activityId) };
             // Preserve existing (user-modified) activity
+            const modifiedActivity={ ...activity, ...existingActivitiesMap.get(activity.activityId) };
+            
             return !selectedAssetGroup ? resetAssetInformation(modifiedActivity):modifiedActivity;
           }
           return !selectedAssetGroup ? resetAssetInformation(activity):activity; // New activity from API
@@ -2555,7 +2558,7 @@ setProcessDbRequest(false);
       return;
     }
 
-    // select performer and approver both if selected anyone of them for any activity
+    // select performer and approver both if selected ,anyone of them for any activity
     const invalidActivity = activityList.find(activity => {
       const hasOnlyOneRole =
         !activity.groupOrDept &&
@@ -2611,7 +2614,8 @@ for (const activity of activityList) {
     taskName: taskName,
     performer: activity.performer ?? '',
     approver: activity.approver ?? '',
-    activityId: generateActivityId(),
+   
+    // activityId: generateActivityId(),
   });
 }
 
@@ -2640,7 +2644,7 @@ for (const activity of activityList) {
   
       finalTaskDetails.taskId = generatedTaskId;
       finalTaskDetails.activityList = activitiesWithGeneratedTaskId;
-      finalTaskDetails.adhoc = activitiesWithGeneratedTaskId;// will change to adhoc
+      finalTaskDetails.adhocTask = true;// will change to adhoc
 
       
     }
