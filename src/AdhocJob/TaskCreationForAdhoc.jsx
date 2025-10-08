@@ -4031,7 +4031,12 @@ for (const activity of activityList) {
                                             rounded // Rounded button style
                                             size="small" // Small button size
                                             severity="help" // Help color for the button
-                                           disabled= {activityList?.find(activity => activity?.activityId === selectedNodeId)?.actvityStatus?.toLowerCase() !== "not started" && activityList?.length>0}// Disable button based on conditions
+                                           disabled={
+  selectedNodeId &&
+  activityList?.find(activity => activity?.activityId === selectedNodeId)?.actvityStatus?.toLowerCase() !== "not started" &&
+  activityList?.length > 0
+}
+
                                             onClick={handleAddAssetClick} // Click handler for adding logbook and asset
                                           />
                                           <br />
