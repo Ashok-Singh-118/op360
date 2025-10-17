@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Dropdown } from "primereact/dropdown";
 import { InputNumber } from "primereact/inputnumber";
 import { InputText } from "primereact/inputtext";
@@ -10,7 +10,6 @@ function parseCssString(cssString) {
   cssString?.split(";").forEach((rule) => {
     const [prop, val] = rule.split(":").map((s) => s && s.trim());
     if (prop && val) {
-      // Convert CSS property to camelCase for React
       const camelProp = prop.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
       style[camelProp] = val;
     }
@@ -46,10 +45,12 @@ const defaultCss = {
   borderStyle: "solid",
   borderColor: "#cccccc",
   padding: "4px",
+  width: "120px",   // new
+  height: "40px",   // new
 };
 
 export default function CellCssBuilder({ value, onChange }) {
-  // Only initialize from value prop on mount
+  // --- CSS object state ----------------------------------------------------
   const [css, setCss] = useState(() => {
     if (value) {
       const parsed = parseCssString(value);
@@ -58,7 +59,7 @@ export default function CellCssBuilder({ value, onChange }) {
     return defaultCss;
   });
 
-  // Build CSS string for saving
+  // --- string representation ----------------------------------------------
   const cssString = `
     text-align: ${css.textAlign};
     font-size: ${css.fontSize};
@@ -67,15 +68,36 @@ export default function CellCssBuilder({ value, onChange }) {
     background-color: ${css.backgroundColor};
     border: ${css.borderWidth} ${css.borderStyle} ${css.borderColor};
     padding: ${css.padding};
+    width: ${css.width};
+    height: ${css.height};
   `.replace(/\s+/g, " ").trim();
 
-  // Notify parent on every change
-  React.useEffect(() => {
-    onChange(cssString);
-    // eslint-disable-next-line
-  }, [css]);
+  // fire upwards
+  useEffect(() => onChange(cssString), [css]);
 
-  // Build style object for preview
+  // --- text area state (two-way binding) ----------------------------------
+  const [cssText, setCssText] = useState(cssString);
+
+  useEffect(() => setCssText(cssString), [cssString]);
+
+  // parse user edits
+  const handleCssTextChange = (e) => {
+    const txt = e.target.value;
+    setCssText(txt);
+    const parsed = parseCssString(txt);
+
+    // border shorthand split
+    if (parsed.border) {
+      const [w, s, c] = parsed.border.split(" ");
+      parsed.borderWidth = w;
+      parsed.borderStyle = s;
+      parsed.borderColor = c;
+      delete parsed.border;
+    }
+    setCss((prev) => ({ ...prev, ...parsed }));
+  };
+
+  // --- preview box style ---------------------------------------------------
   const previewStyle = {
     textAlign: css.textAlign,
     fontSize: css.fontSize,
@@ -84,14 +106,20 @@ export default function CellCssBuilder({ value, onChange }) {
     backgroundColor: css.backgroundColor,
     border: `${css.borderWidth} ${css.borderStyle} ${css.borderColor}`,
     padding: css.padding,
-    minHeight: 40,
-    minWidth: 120,
+    width: css.width,
+    height: css.height,
     marginTop: 8,
+    boxSizing: "border-box",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
   };
 
+  // ------------------------------------------------------------------------
   return (
     <div>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+        {/* existing controls ... */}
         <div>
           <label>Text Align</label>
           <Dropdown
@@ -119,6 +147,30 @@ export default function CellCssBuilder({ value, onChange }) {
             onChange={(e) => setCss((c) => ({ ...c, fontWeight: e.value }))}
           />
         </div>
+        {/* width / height controls */}
+        <div>
+          <label>Width</label>
+          <InputNumber
+            value={parseInt(css.width)}
+            min={20}
+            // max={1000}
+            onValueChange={(e) =>
+              setCss((c) => ({ ...c, width: (e.value || 120) + "px" }))
+            }
+          />
+        </div>
+        <div>
+          <label>Height</label>
+          <InputNumber
+            value={parseInt(css.height)}
+            min={20}
+            // max={1000}
+            onValueChange={(e) =>
+              setCss((c) => ({ ...c, height: (e.value || 40) + "px" }))
+            }
+          />
+        </div>
+        {/* …rest of controls (colors, border, padding)… */}
         <div>
           <label>Text Color</label>
           <SketchPicker
@@ -142,7 +194,7 @@ export default function CellCssBuilder({ value, onChange }) {
           <InputNumber
             value={parseInt(css.borderWidth)}
             min={0}
-            max={10}
+           
             onValueChange={(e) =>
               setCss((c) => ({ ...c, borderWidth: (e.value || 1) + "px" }))
             }
@@ -165,22 +217,26 @@ export default function CellCssBuilder({ value, onChange }) {
           <InputNumber
             value={parseInt(css.padding)}
             min={0}
-            max={32}
+            
             onValueChange={(e) =>
               setCss((c) => ({ ...c, padding: (e.value || 4) + "px" }))
             }
           />
         </div>
       </div>
+
       <div style={{ marginTop: 16 }}>
         <strong>Live Preview:</strong>
-        <div style={previewStyle}>
-          Sample Cell
-        </div>
+        <div style={previewStyle}>Sample Cell</div>
       </div>
+
       <div style={{ marginTop: 8 }}>
         <strong>CSS String:</strong>
-        <InputText value={cssString} readOnly style={{ width: "100%" }} />
+        <InputText
+          value={cssText}
+          onChange={handleCssTextChange}
+          style={{ width: "100%" }}
+        />
       </div>
     </div>
   );

@@ -15,11 +15,20 @@ const PickListDemo = ({
   // const [textAreaValue, setTextAreaValue] = useState("");
   const editorRef = useRef(null); // Ref to access insertAtCursor
 
-  const listBoxData = (data || depData || []).flatMap((item) => ({
-    label: `${item.aliasId} (${item.cellId})`,
-    value: item.cellId,
-  }));
-
+  let listBoxData = null;
+  if (data) {
+    listBoxData = data
+      .flatMap((item) => item.cellInfo)
+      .map((cell) => ({
+        label: `${cell.aliasId} (${cell.cellId})`,
+        value: cell.cellId,
+      }));
+  } else {
+    listBoxData = depData?.map((item) => ({
+      label: `${item.aliasId} (${item.cellId})`,
+      value: item.cellId,
+    }));
+  }
   const handleLabelClick = (value) => {
     editorRef.current?.insertAtCursor?.(` {{${value}}} `);
   };
@@ -35,7 +44,7 @@ const PickListDemo = ({
 
         {listBoxData.length > 0 && (
           <ListBox
-            listStyle={{ height: "398px", width: "300px" }}
+            listStyle={{ height: "718px", width: "300px" }}
             style={{ marginTop: "1rem" }}
             options={listBoxData}
             filter

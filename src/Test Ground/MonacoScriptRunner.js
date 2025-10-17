@@ -158,7 +158,7 @@ const [theme, setTheme] = useState(() => {
 
       {/* Monaco Editor */}
       <Editor
-        height="350px"
+        height={'100vh'}
         defaultLanguage="javascript"
         value={value}
         onChange={(v) => onChange(v || '')}
