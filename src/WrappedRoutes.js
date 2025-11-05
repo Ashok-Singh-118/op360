@@ -134,13 +134,13 @@ document.addEventListener("visibilitychange", handleVisibilityChange);
 const handleStorageChange = (event) => {
   console.log("Storage event detected:", event);
 
-  if (
-    event.key === "token" &&
-    event.newValue !== event.oldValue &&
-    document.hidden
-  ) {
-    window.location.reload();
-  }
+  // if (
+  //   event.key === "token" &&
+  //   event.newValue !== event.oldValue &&
+  //   document.hidden
+  // ) {
+  //   window.location.reload();
+  // }
 };
 
 
