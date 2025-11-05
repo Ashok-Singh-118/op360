@@ -56,6 +56,7 @@ import { getTokenExpirationTime, hastokenExpired } from "./helper";
 import { extendTokenExpiration } from "./helper/AuthService";
 import ChatUI from "./Logbook/ChatNotNew/ChatUI";
 import { useLocalStorage } from "react-haiku";
+import { getCurrentUser } from "./UserModuleUpdated/helper";
 
 
 export default function WrappedRoutes() {
@@ -134,13 +135,15 @@ document.addEventListener("visibilitychange", handleVisibilityChange);
 const handleStorageChange = (event) => {
   console.log("Storage event detected:", event);
 
-  // if (
-  //   event.key === "token" &&
-  //   event.newValue !== event.oldValue &&
-  //   document.hidden
-  // ) {
-  //   window.location.reload();
-  // }
+  if (
+    event.key === "token" &&
+    // event.newValue !== event.oldValue &&
+    document.hidden
+  ) {
+    console.log('Current Token :',token)
+    const payload = JSON.parse(atob(token.split(".")[1])); // Decode JWT payload
+    if(payload.username!==getCurrentUser()) window.location.reload();
+  }
 };
 
 
