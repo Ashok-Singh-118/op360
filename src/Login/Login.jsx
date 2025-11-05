@@ -302,6 +302,8 @@ function Login() {
             `An unexpected error occurred while checking your subscription.`
           );
           setsnackbarSeverity("error");
+          setLoading(false);
+          return;
         }
       } else {
         handleLoginError();
