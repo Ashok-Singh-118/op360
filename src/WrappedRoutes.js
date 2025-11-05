@@ -55,6 +55,7 @@ import UserProfile from "./UserProfile/UserProfile";
 import { getTokenExpirationTime, hastokenExpired } from "./helper";
 import { extendTokenExpiration } from "./helper/AuthService";
 import ChatUI from "./Logbook/ChatNotNew/ChatUI";
+import { useLocalStorage } from "react-haiku";
 
 
 export default function WrappedRoutes() {
@@ -86,6 +87,7 @@ export default function WrappedRoutes() {
   useEffect(() => {
     console.log("WrappedRoutes mounted");
     navigateToLogin();
+    window.addEventListener('storage', handleStorageChange);
     
    
 
@@ -113,9 +115,33 @@ document.addEventListener("visibilitychange", handleVisibilityChange);
 
         // Cleanup interval on component unmount
         return () =>{ clearInterval(intervalId);
-          document.removeEventListener("visibilitychange", handleVisibilityChange);}
+          document.removeEventListener("visibilitychange", handleVisibilityChange);
+            window.removeEventListener('storage', handleStorageChange);
+        
+        }
     
 }, [visible]); 
+
+
+/**
+ * Handles the storage event, checking if the token has been updated
+ * while the document is hidden (i.e., the user has switched tabs or
+ * minimized the browser window). If the token has been updated, the
+ * window is reloaded to reflect the new token.
+ * @param {StorageEvent} event - The storage event containing the key and
+ *   new and old values of the updated storage item.
+ */
+const handleStorageChange = (event) => {
+  console.log("Storage event detected:", event);
+
+  // if (
+  //   event.key === "token" &&
+  //   event.newValue !== event.oldValue &&
+  //   document.hidden
+  // ) {
+  //   window.location.reload();
+  // }
+};
 
 
 

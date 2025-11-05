@@ -2248,6 +2248,7 @@ setProcessDbRequest(false);
     setTaskDetails({
       ...taskDetails,
       activityList: updatedActivityList,
+      reviewer: selectedReviwer
     });
     console.log("Modified Task ", {
       ...taskDetails,
@@ -2324,6 +2325,7 @@ setProcessDbRequest(false);
     const calculatedActivityList=fetchCurrentActivityList(updatedActivityList,scheduledStart,7);
     console.log('Calculated Activity List : ',calculatedActivityList);
     setActivityList(calculatedActivityList);
+
 
     // const now = new Date();
 
