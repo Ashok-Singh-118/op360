@@ -273,6 +273,15 @@ function Login() {
         // }, 3000);
         setLoading(false);
         return;
+      } else if (status === 0) {
+        console.log("error occured while checking tenant expiry");
+        handleClick();
+        setSnackbarText(
+          `An unexpected error occurred while checking your subscription.`
+        );
+        setsnackbarSeverity("error");
+        setLoading(false);
+        return;
       }
       if (loggedInObject && loggedInObject !== null) {
         localStorage.setItem("savedTenant", tenant);
@@ -295,16 +304,17 @@ function Login() {
             )}.`
           );
           setsnackbarSeverity("error");
-        } else if (status === 0) {
-          console.log("error occured while checking tenant expiry");
-          handleClick();
-          setSnackbarText(
-            `An unexpected error occurred while checking your subscription.`
-          );
-          setsnackbarSeverity("error");
-          setLoading(false);
-          return;
         }
+        // else if (status === 0) {
+        //   console.log("error occured while checking tenant expiry");
+        //   handleClick();
+        //   setSnackbarText(
+        //     `An unexpected error occurred while checking your subscription.`
+        //   );
+        //   setsnackbarSeverity("error");
+        //   setLoading(false);
+        //   return;
+        // }
       } else {
         handleLoginError();
       }
