@@ -136,7 +136,7 @@ const handleStorageChange = (event) => {
   console.log("Storage event detected:", event);
   console.log('Current Token :',token)
     const payload = JSON.parse(atob(token.split(".")[1])); // Decode JWT payload
-  const isDifferentUser = payload.sub!==getCurrentUser();
+  const isDifferentUser = payload.sub!==getCurrentUser(); //Checking if the user is same or not
 
   console.log('Payload UserName : ',payload.sub)
   console.log('Current User ',getCurrentUser())
