@@ -88,7 +88,7 @@ export default function WrappedRoutes() {
   useEffect(() => {
     console.log("WrappedRoutes mounted");
     navigateToLogin();
-    window.addEventListener('storage', handleStorageChange);
+   
     
    
 
@@ -134,15 +134,23 @@ document.addEventListener("visibilitychange", handleVisibilityChange);
  */
 const handleStorageChange = (event) => {
   console.log("Storage event detected:", event);
+  console.log('Current Token :',token)
+    const payload = JSON.parse(atob(token.split(".")[1])); // Decode JWT payload
+  const isDifferentUser = payload.sub!==getCurrentUser();
+
+  console.log('Payload UserName : ',payload.sub)
+  console.log('Current User ',getCurrentUser())
+
+
+  console.log('Same User ? ',isDifferentUser)
 
   if (
     event.key === "token" &&
-    // event.newValue !== event.oldValue &&
+    isDifferentUser &&
     document.hidden
   ) {
-    console.log('Current Token :',token)
-    const payload = JSON.parse(atob(token.split(".")[1])); // Decode JWT payload
-    if(payload.username!==getCurrentUser()) window.location.reload();
+    debugger;
+     window.location.reload();
   }
 };
 
@@ -151,6 +159,11 @@ const handleStorageChange = (event) => {
 useEffect(() => {
   extendTokenExpiration();
   userHasPageAccess();
+   window.addEventListener('storage', handleStorageChange);
+    return () =>{
+            window.removeEventListener('storage', handleStorageChange);
+        
+        }
 },[])
 
 
