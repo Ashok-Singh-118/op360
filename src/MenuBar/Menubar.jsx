@@ -288,7 +288,9 @@ export default function MiniDrawer({ children }) {
 
   const fetchStatus = async () => {
     try {
-      const { status, expiryDate, graceExpiry } = await checkTenantExpiration();
+      const { status, expiryDate, graceExpiry } = await checkTenantExpiration(
+        decryptTokenId(localStorage.getItem(process.env.REACT_APP_TENANTID))
+      );
 
       console.log("status:", status);
       console.log("expiryDate:", expiryDate);

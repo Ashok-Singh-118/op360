@@ -153,18 +153,14 @@ export const postPlantDataApi = async (newPlant) => {
   }
 };
 
-export const checkTenantExpiration = async () => {
+export const checkTenantExpiration = async (tenant) => {
   try {
     console.log(
       "Signing up user at:",
-      `${UserGroup}/users/checkTenantExpiration/${localStorage.getItem(
-        "savedTenant"
-      )}`
+      `${UserGroup}/users/checkTenantExpiration/${tenant}`
     ); // Show where we're signing up
     const response = await fetch(
-      `${UserGroup}/users/checkTenantExpiration/${localStorage.getItem(
-        "savedTenant"
-      )}`,
+      `${UserGroup}/users/checkTenantExpiration/${tenant}`,
       {
         method: "GET", // We're getting data
         headers: {
