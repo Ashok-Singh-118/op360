@@ -371,11 +371,11 @@ setProcessDbRequest(false);
       console.log('Current Reviewer :',dbTaskDetails.reviewer);
       console.log('Current Description :',dbTaskDetails.description);
 
-
+      console.log('Activity List',dbTaskDetails.activityList)
       const nodesData = dbTaskDetails.activityList?.map((activity) => ({
         id: activity.activityId,
         type:"customNode",
-        data: { label: activity.activityName, sequence: activity.sequence },
+        data: { label: activity.activityName, sequence: activity.sequence ,duration:activity.duration },
         position: { x: activity.xPos, y: activity.yPos },
       }));
 
@@ -490,7 +490,7 @@ setProcessDbRequest(false);
       const nodesData = updatedActivityList?.map((activity) => ({
         id: activity.activityId,
         type: "customNode",
-        data: { label: activity.activityName, sequence: activity.sequence },
+        data: { label: activity.activityName, sequence: activity.sequence,duration:activity.duration },
         position: { x: activity.xPos, y: activity.yPos },
       }));
 
@@ -1733,7 +1733,7 @@ setProcessDbRequest(false);
       const newNode = {
         id: activityId,
         type: "customNode",
-        data: { label: activityName, sequence: 1 },
+        data: { label: activityName, sequence: 1 ,duration: duration},
         position: { x: x, y: y },
       };
 
@@ -2005,7 +2005,7 @@ setProcessDbRequest(false);
         nds.map((node) => {
           if (node.id === selectedNodeId) {
             tempNode = node;
-            return { ...node, data: { ...node.data, label: activityName } };
+            return { ...node, data: { ...node.data, label: activityName,duration: hours * 60 + minutes } };
           } else {
             return node;
           }

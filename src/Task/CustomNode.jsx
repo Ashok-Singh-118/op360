@@ -1,6 +1,7 @@
 import { Handle, Position } from "reactflow";
 
 const CustomNode = ({ data }) => {
+  console.log('Custom node : ',data)
   return (
     <div
       style={{
@@ -21,6 +22,7 @@ const CustomNode = ({ data }) => {
         style={{ background: "red" }}
       />
       <div>{data.label}</div>
+     <>{data.duration && <i className="pi pi-stopwatch" style={{ color: 'green' ,fontSize: '.6rem' }}>{data.duration}m</i>}</>
       <Handle
         type="source"
         position={Position.Right}
