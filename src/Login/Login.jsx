@@ -258,7 +258,9 @@ function Login() {
       const loggedInObject = await performLogin(username, password, tenant);
 
       console.log("useEffect triggered → calling handleTenantExpiration");
-      const { status, expiryDate, graceExpiry } = await checkTenantExpiration();
+      const { status, expiryDate, graceExpiry } = await checkTenantExpiration(
+        tenant
+      );
       if (status === 3) {
         console.log("expired + grace over");
         handleClick();
