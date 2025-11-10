@@ -10,7 +10,7 @@ import "react-toastify/dist/ReactToastify.css";
 import "reactflow/dist/style.css";
 
 // import WrappedRoutes from "./WrappedRoutes";
-import { LoadingOutlined } from '@ant-design/icons';
+import { LoadingOutlined } from "@ant-design/icons";
 import { Spin } from "antd";
 import AdminRoutes from "./AdminRoutes";
 import AssetCreation from "./Asset/AssetCreation";
@@ -20,30 +20,72 @@ import PlantPage from "./Tenant/PlantPage";
 import Tenant from "./Tenant/Tenant";
 // import UserProfile from "./UserProfile/UserProfile";
 
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import ChatUI from "./Logbook/ChatNotNew/ChatUI.jsx";
+import { Button, message, Space } from "antd";
 
-
-const WrappedRoutesLazy = lazy(() => import('./WrappedRoutes.js'));
- const Loader= () => {
-    return (
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          height: "100vh",
-        }}
-      >
-      <Spin indicator={<LoadingOutlined spin />}  style={{paddingLeft:'1rem'}}/>
-      </div>
-    );
-  }
+const WrappedRoutesLazy = lazy(() => import("./WrappedRoutes.js"));
+const Loader = () => {
+  return (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        height: "100vh",
+      }}
+    >
+      <Spin
+        indicator={<LoadingOutlined spin />}
+        style={{ paddingLeft: "1rem" }}
+      />
+    </div>
+  );
+};
 
 function App() {
+  const [messageApi, contextHolder] = message.useMessage();
+
+  const warning = () => {
+    messageApi.open({
+      type: "warning",
+      content: "This feature is unavailable due to security reasons.",
+    });
+  };
+
+  useEffect(() => {
+    const handleContextMenu = (e) => {
+      e.preventDefault();
+      warning();
+    };
+
+    const handleKeyDown = (e) => {
+      // Prevent F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U (view source)
+      if (
+        e.keyCode === 123 || // F12
+        (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74)) || // Ctrl+Shift+I, Ctrl+Shift+J
+        (e.ctrlKey && e.keyCode === 85) // Ctrl+U
+      ) {
+        e.preventDefault();
+        warning();
+      }
+    };
+    const logsVisible = process.env.REACT_APP_LOGS_ENV;
+    if (logsVisible === "production") {
+      document.addEventListener("contextmenu", handleContextMenu);
+      document.addEventListener("keydown", handleKeyDown);
+    }
+
+    return () => {
+      if (logsVisible === "production") {
+        document.removeEventListener("contextmenu", handleContextMenu);
+        document.removeEventListener("keydown", handleKeyDown);
+      }
+    };
+  }, []);
   return (
-   
-      <Suspense fallback={<Loader/>}>
+    <Suspense fallback={<Loader />}>
+      <>
         <Routes>
           <Route path="/workflow/*" element={<WrappedRoutesLazy />} />
           <Route path="/admin/*" element={<AdminRoutes />} />
@@ -53,14 +95,15 @@ function App() {
           <Route path="restricted" element={<Restricted />} />
           <Route path="/tenant" element={<Tenant />} />
           <Route path="/plant" element={<PlantPage />} />
-          <Route path="/emailTemp" element={<EmailJobAssign />} />
+          {/* <Route path="/emailTemp" element={<EmailJobAssign />} /> */}
           {/* <Route path="/adhocJob" element={<AdhocJob />} /> */}
           {/* <Route path="/userProfile" element={<UserProfile />} /> */}
           {/* <Route path="usersoverview" element={<UserOverview />} /> */}
           <Route path="/chatpro" element={<ChatUI />} />
         </Routes>
-      </Suspense>
-   
+        {contextHolder}
+      </>
+    </Suspense>
   );
 }
 
