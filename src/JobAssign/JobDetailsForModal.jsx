@@ -452,6 +452,7 @@ const JobDetailForModal = ({
           /> */}
 
           {/* <FloatLabel> */}
+          {/* All selection is always there in Asset Group filter */}
     <InputText id="JobName" value={currentJobName} placeholder="Enter Job Name" onChange={(e) => {
               setCurrentJobName(e.target.value);
             }} invalid ={  allJobs?.some(
@@ -477,7 +478,7 @@ const JobDetailForModal = ({
                   optionValue='userID'
                   placeholder="Select Approver"
                   // invalid={validationForActivityDetails && row.approver === ""}
-                  disabled={assetGroup === ""}
+                  disabled={assetGroup === "" && !copyMode}
                    className="w-full"
                    invalid={validationForJobDetailsForModal && approver === ""}
                   // style={{
@@ -512,7 +513,7 @@ const JobDetailForModal = ({
         </Grid>
 {/* Weekday Selection */}
         <Grid item xs={12}>
-          <FormControl disabled={assetGroup === ""} error={ 
+          <FormControl disabled={assetGroup === "" && !copyMode} error={ 
               (weekdays === "5" && (dayjs(fromdate).day() === 6 || dayjs(fromdate).day() === 0)) || 
               (weekdays === "6" && dayjs(fromdate).day() === 0)
             }>
