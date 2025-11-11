@@ -69,6 +69,12 @@ function App() {
         e.preventDefault();
         warning();
       }
+
+       if (e.ctrlKey && e.shiftKey && e.keyCode === 67) {
+        console.log('Ctrl+Shift+C detected');
+        e.preventDefault();
+          warning();
+    }
     };
     const logsVisible = process.env.REACT_APP_LOGS_ENV;
     if (logsVisible === "production") {
