@@ -52,6 +52,7 @@ export default function ActivityFlowForUpcomingActivities({
     []
   );
   const fetchActivities = async () => {
+    console.log("jobs in activity flow=>",job)
     const activityconnections = await getActivityConnections(job?.task?.taskId);
     const nodesData = job?.task?.activityList?.map((activity) => ({
       id: activity.activityId, // Assign activityId to node ID.

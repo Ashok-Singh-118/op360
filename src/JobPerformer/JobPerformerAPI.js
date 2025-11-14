@@ -246,3 +246,32 @@ export async function updateEnforcedActivitiesDetails() {
     throw error; // Optionally rethrow the error if you want to handle it further up the call stack
   }
 }
+export async function sendMailForNextActivities(jobid){
+  // Get the tenant ID from session storage
+  const tenant = localStorage.getItem(REACT_APP_TENANTID);
+
+  // Decrypt the tenant ID using the decryptTokenId function
+  const tenantid = decryptTokenId(tenant);
+  const token= localStorage.getItem("token")
+  const requestbody={tenantid,token,jobid}
+  console.log("rEQUEST BODY:"+requestbody)
+  try{
+    const response=axios.post(`${REACT_APP_JOBAPI}/jobperform/sendMailForNextActivities`,
+      requestbody, // Request body is empty if there's no data to send
+      {
+        // Set the headers for the request
+        headers: {
+          "Content-Type": "application/json", // Set the content type to JSON
+          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization token
+        },
+      }
+    );
+
+    // Return the response
+    return true;
+
+  }catch(e){
+    console.error("Error in sendMailForNextActivities")
+    return false
+  }
+}
