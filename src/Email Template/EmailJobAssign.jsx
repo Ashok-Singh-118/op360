@@ -939,10 +939,13 @@ console.log("emailData.data : ",emailData.data)
                                       font-size: 0.75rem;
                                       font-weight: 400;
                                       letter-spacing: 1px;
-                                      line-height: 120%;
                                       text-align: left;
                                       margin-top: 0;
                                       margin-bottom: 0;
+                                      white-space: nowrap;
+                                      overflow: hidden;
+                                      text-overflow: ellipsis;
+                                      max-width: 250px;
                                     "
                                   >
                                    <strong class="main-text" style="background-color: #e4e3f4; color: black; padding: 5px;border-radius: 10px;">
@@ -969,19 +972,10 @@ console.log("emailData.data : ",emailData.data)
                                   style="
                                  padding: 0px;"
                                 >
-                                  <strong ><a href=${emailData.data.forwardLink} target="_blank" style="
-                                    text-decoration: none;
-                                    text-decoration: none;
-                                    padding: 6px 10px;
-                                    border-radius: 10px;
-                                    background-color: #09007ce8;
-                                    color: white;
-                                    font-size: 0.8rem;
-                                    font-weight: 600;
-                                    font-family: serif;
+                                 <a href=${emailData.data.forwardLink} target="_blank" style="
                                     
                                     ">
-                                    Open Activity</a></strong>
+                                    Open Activity</a>
                                 </td>
                               </tr>
                             </table>
