@@ -84,7 +84,7 @@ import {
 
 // Importing API functions related to job management
 import {
-  getJobDetailsBasedOnJobId, // Function to retrieve job details based on a specific job ID
+  getJobDetailsBasedOnJobId, sendMailForNextActivities, // Function to retrieve job details based on a specific job ID
   updateJobAndActivity, // Function to update job and activity information in the backend
 } from "./JobPerformerAPI"; // API for job performer-related functions
 import { OverlayPanel } from "primereact/overlaypanel";
@@ -197,6 +197,7 @@ export default function ActivityDetailTable({
     );
 
     const lv_info = await fetch_lv_info(row);
+    console.log("Lv info:",lv_info)
     navigate("/workflow/LogbookForm", { state: lv_info }); //navigate to the logbook page
   }
   const fetch_lv_info = async (job) => {
@@ -470,6 +471,14 @@ export default function ActivityDetailTable({
         [approver]
       );
     }
+    if(foundJob && foundJob.task.activityList[0].actvityStatus.toLowerCase() ===
+        "Completed".toLowerCase()){
+          const emailSuccessStatus=await sendMailForNextActivities(foundJob.jobID)
+          if(emailSuccessStatus)
+            console.log("Email sent successfully")
+          else
+            console.error("Email unsuccessful")
+        }
     if (response?.status === 200) {
       setOpenSnackbar(true);
       setSnackContent({ dialog: "Update Successful", severity: "success" });
@@ -484,6 +493,7 @@ export default function ActivityDetailTable({
     console.log("All jobs==>", allJobDetailsForTenant);
     console.log("Sequence:", sequence);
     const job = allJobDetailsForTenant?.find((job) => job.jobID === jobid);
+    console.log("Job sent for activity flow:",job)
     setJobToShowUpcomingActivities(job);
     setCurrentSequence(sequence);
     setshowUpcomingActivities(true);
@@ -626,6 +636,7 @@ export default function ActivityDetailTable({
             if (success?.status === 200) {
               return data;
             } else {
+              console.error("Email object",mailObject)
               throw new Error(`Email Error: ${JSON.stringify(data)}`);
             }
           } catch (error) {

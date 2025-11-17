@@ -246,8 +246,9 @@ function formatLocalDate(input) {
   const fetchData = async () => {
     try {
       const allJobDetailsTenant = await geAllJobsByTenant(); //Function to fetch all jobs based on tenant
-      
-      setAllJobsForTenant(allJobDetailsTenant); //Set all jobs for the given tenant
+      // console.log("aLL JOB DETAILS FOR TENANT:",JSON.parse(allJobDetailsTenant))
+      const allJobs=structuredClone(allJobDetailsTenant)
+      setAllJobsForTenant(allJobs); //Set all jobs for the given tenant
       const loggedInUser = getCurrentUser(); //Find current user
       const responsedata = await getUserDetailsByUserID(loggedInUser); //Find  user details based on user ID
       const responseUserGroupName = responsedata.group; //Find the group with which the user is associated with

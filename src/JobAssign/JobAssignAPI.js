@@ -257,8 +257,9 @@ export const geAllJobsByTenant = async () => {
       },
       // params: { start: start, stop: stop,jobname:jobname }
     });
+    
     if (response.data) {
-      // console.log("Current response for All Jobs  : ",response.data)
+      // console.log("Current response for All Jobs  : ",response)
       return response.data;
     }
   } catch (error) {
