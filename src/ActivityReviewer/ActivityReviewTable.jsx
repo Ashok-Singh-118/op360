@@ -8,6 +8,8 @@ import SearchIcon from "@mui/icons-material/Search"; // Icon for search function
 import StopIcon from "@mui/icons-material/Stop";
 // Importing custom components and API functions
 import EmailJobReview from "../Email Template/EmailJobReview"; // Component for reviewing email activity
+import EmailRejectedActivity from "../Email Template/EmailRejectedActivity"; // Component for reviewing email activity
+
 import { sendEmail } from "../JobAssign/JobAssignAPI"; // Function to send emails related to job assignments
 
 // Importing Material-UI components for UI elements
@@ -49,7 +51,8 @@ import { useNavigate } from "react-router-dom"; // Hook for navigation in React 
 import {
   addJobDetailsInLocalStorage,
   addLocalVariablesForJob, // Function to add job details to local storage
-  deriveInitials, // Function to derive initials from a name
+  deriveInitials,
+  emailPerformerForNextActivities, // Function to derive initials from a name
 } from "../JobPerformer/JobHelper";
 
 // Importing API functions for job-related operations
@@ -86,6 +89,7 @@ import ActivityTerminationDialog from "./ActivityTerminationDialog";
 
 import { ProgressBar } from "primereact/progressbar"; // Progress bar for showing loading state
 import './ActivityReviewer.css'
+import { fetchAllUsers } from "../UserModuleUpdated/UsermoduleApi";
 // Defining styles for various components
 const styles = {
   typography: {
@@ -351,7 +355,16 @@ export default function ActivityReviewTable({
     //update the job with the given activity
     const response=await updateJobAndActivity(updatedJob);
     approveOrRejectValue === "Completed" && (await updateJobStatus(job.jobID)); //call the function which updates the job status when all activities are approved
-
+    if(approveOrRejectValue==='Rejected'){
+      const allJobs = await geAllJobsByTenant(); //Function call to fetch all jobs
+      let jobToMailForRejectedActivity = allJobs.find(
+        (currentjob) => currentjob.jobID === job.jobID
+      ); //Filter the job to send mail to the reviewer
+     
+      const mailIdList=await rejectedActivityMailIds(updatedActivity)
+      console.log("mail ids:",mailIdList)
+      sendEmailNotificationsForRejectedActivities([jobToMailForRejectedActivity],[...mailIdList])
+    }
     //Send mail to reviewer if the job status is Sent For Approval
     if (approveOrRejectValue === "Completed") {
       const allJobs = await geAllJobsByTenant(); //Function call to fetch all jobs
@@ -359,6 +372,7 @@ export default function ActivityReviewTable({
         (currentjob) => currentjob.jobID === job.jobID
       ); //Filter the job to send mail to the reviewer
       const approver = jobToMailReviewer.approver; //add the approver
+       await emailPerformerForNextActivities(jobToMailReviewer)
       if (jobToMailReviewer.jobStatus === "Sent For Approval")
         sendEmailNotificationsToReviewActivities(
           [jobToMailReviewer],
@@ -379,6 +393,7 @@ export default function ActivityReviewTable({
     );
     
     }
+    
     if(response?.status===200){
       setOpenSnackbar(true)
       setSnackContent({dialog:approveOrRejectValue==='Aborted'?"Aborted Successfully":"Update Successful",severity:'success'})
@@ -389,6 +404,83 @@ export default function ActivityReviewTable({
     
     }
     setRenderTrigger(renderTrigger + 1); //update the trigger which call a useEffect on change
+  };
+  const rejectedActivityMailIds=async(activity)=>{
+    const toMailList = new Set(); //*unique toMail users
+    
+    const allUsersData=await fetchAllUsers()
+    console.log("aCTIVITY FOR REJECTED MAIL",activity)
+    if (activity.performerType.toLowerCase() === "group") {
+          //* if the activity performers type is group then all the users belonging to that group will be added
+          // console.log("Group ! ");
+          const performers = allUsersData
+            .filter((user) =>
+              user.group.some(
+                (group) => group.groupName === activity.groupOrDeptName
+              )
+            )
+            .map((user) => user.userID);
+
+          performers.forEach((user) => toMailList.add(user));
+        }else {
+          toMailList.add(activity.performer); //by default performer will be added
+        }
+        console.log("To mail list:",toMailList)
+        return toMailList
+  }
+  const sendEmailNotificationsForRejectedActivities = async (
+    jobsToMail,
+    toMailList
+  ) => {
+    try {
+      const homePage = process.env.REACT_APP_HOME;
+
+      const emailNotifications = await Promise.all(
+        jobsToMail.map(async (data) => {
+          try {
+            let finalMailHtml = createHtmlStringForRejectedActivities(data, homePage);
+            // Remove the outer <div> tags from the HTML string
+            finalMailHtml = finalMailHtml
+              .replace(/^<div>/, "")
+              .replace(/<\/div>$/, "");
+            // Create the mail object with the html string and mail list
+            const mailObject = {
+              toMailIds: toMailList,
+              messageSubject: "Job",
+              htmlPage: finalMailHtml,
+            };
+            // Call the sendEmail function to send the mail
+            const success = await sendEmail(mailObject);
+            if (success?.status === 200) {
+              return data;
+            } else {
+              throw new Error(`Email Error: ${JSON.stringify(data)}`);
+            }
+          } catch (error) {
+            console.error("Error sending mail:", error);
+            throw error; // Rethrow the error to be caught in the outer catch block
+          }
+        })
+      );
+      if (emailNotifications.length > 0) return true;
+    } catch (e) {
+      console.error("Error in sending  mails :", e);
+      return false;
+    }
+  };
+  /**
+   * Function to create the HTML string for the email notifications
+   * @param {object} data - Job data
+   * @param {string} forwardLink - The link to be forwarded to the reviewer
+   * @returns {string} - The HTML string for the email notification
+   */
+  const createHtmlStringForRejectedActivities = (data, forwardLink) => {
+    const updatedData = { ...data, forwardLink: forwardLink };
+    // Render the EmailActivityReview component to a string using ReactDomServer
+    const htmlData = ReactDOMServer.renderToString(
+      <EmailRejectedActivity data={updatedData} />
+    );
+    return htmlData;
   };
   /**
    * Function to send email notifications to activity reviewers

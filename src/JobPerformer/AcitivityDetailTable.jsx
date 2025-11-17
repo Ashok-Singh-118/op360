@@ -18,6 +18,7 @@ import { Button as PrimeReactButton } from "primereact/button"; // Button compon
 import LinearProgress from "@mui/material/LinearProgress";
 import {
   deriveInitials,
+  emailPerformerForNextActivities,
   fetchCurrentUser,
   getCurrentUser,
 } from "../JobPerformer/JobHelper"; // Function to derive initials from a name
@@ -471,14 +472,7 @@ export default function ActivityDetailTable({
         [approver]
       );
     }
-    if(foundJob && foundJob.task.activityList[0].actvityStatus.toLowerCase() ===
-        "Completed".toLowerCase()){
-          const emailSuccessStatus=await sendMailForNextActivities(foundJob.jobID)
-          if(emailSuccessStatus)
-            console.log("Email sent successfully")
-          else
-            console.error("Email unsuccessful")
-        }
+   await emailPerformerForNextActivities(foundJob)
     if (response?.status === 200) {
       setOpenSnackbar(true);
       setSnackContent({ dialog: "Update Successful", severity: "success" });

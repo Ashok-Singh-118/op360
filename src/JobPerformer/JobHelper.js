@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
 import { decryptTokenId } from "../helper/AuthService";
+import { sendMailForNextActivities } from "./JobPerformerAPI";
 
 /**
  * Function to add job details in localStorage with hardcoded keys
@@ -188,3 +189,20 @@ export const handleDownloadFileClick = (file, filename) => {
     URL.revokeObjectURL(url);
     document.body.removeChild(link);
   };
+
+  export async function emailPerformerForNextActivities(job){
+    try{
+    if(job && job.task.activityList[0].actvityStatus.toLowerCase() ===
+        "Completed".toLowerCase()){
+          
+          const response=await sendMailForNextActivities(job.jobID)
+          if(response?.status===200)
+            console.log("Email sent successfully")
+          else
+            console.error("Email unsuccessful")
+          
+        }
+      }catch(e){
+        console.error("Error in sending mail")
+      }
+  }

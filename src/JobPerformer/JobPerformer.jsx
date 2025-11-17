@@ -102,7 +102,7 @@ const JobPerformer = () => {
   const [customDialogContent, setCustomDialogContent] = useState(""); //state to  hold the content of custom dialog
   const [customDialogHeader, setCustomDialogHeader] = useState(""); //state to hold custom dialog header,currently not used
   const [renderTrigger, setRenderTrigger] = useState(0); //State to call use effect on change of a given activity row
-  const [stats, setStats] = useState(null); //State to show stats
+  // const [stats, setStats] = useState(null); //State to show stats
   const [badgeValue, setBadgeValue] = useState({
     individualbadgeValue: 0,
     groupbadgeValue: 0,
@@ -307,8 +307,8 @@ function formatLocalDate(input) {
         .slice(0, 10); // Limit to the top 10 most recent jobs
 
       setJobDetails(responsejobs); //Set the jobs
-      const responseStats = await getPerformerStats(userlist); //Fetch the data to be displayed on stats
-      setStats(responseStats);
+      // const responseStats = await getPerformerStats(userlist); //Fetch the data to be displayed on stats
+      // setStats(responseStats);
       /**
        * Function to format date time to use
        */
