@@ -946,12 +946,7 @@ function formatLocalDate(input) {
                                   )}
                                   <Tab
                                       label={
-                                        <Badge
-                                          badgeContent={
-                                            reviewedActivityDetails.length
-                                          }
-                                          color="info"
-                                        >
+                                        
                                           <Typography
                                             className="tab-label"
                                         
@@ -993,7 +988,7 @@ function formatLocalDate(input) {
                                             </IconButton>
                                             Historical Activities
                                           </Typography>
-                                        </Badge>
+                                       
                                       }
                                       value="5"
                                     />
