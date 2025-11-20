@@ -67,16 +67,18 @@ const [theme, setTheme] = useState(() => {
   }));
 
   // 📥 Extract placeholders from {{ }}
-  const extractPlaceholders = (text) => {
-    const regex = /{{(.*?)}}/g;
-    const matches = [...text.matchAll(regex)];
-    const found = {};
-    matches.forEach((match) => {
-      const key = match[1].trim();
-      found[key] = '';
-    });
-    return found;
-  };
+// 📥 Extract placeholders from {{ }} or { { } } (with spaces)
+const extractPlaceholders = (text) => {
+  // ✅ Escape braces: \{ and \}
+  const regex = /\{\s*\{\s*(.*?)\s*\}\s*\}/g;
+  const matches = [...text.matchAll(regex)];
+  const found = {};
+  matches.forEach((match) => {
+    const key = match[1].trim();
+    if (key) found[key] = ''; // Only add non-empty keys
+  });
+  return found;
+};
 
   // ▶️ Run Button
   const handleRun = () => {
@@ -86,31 +88,55 @@ const [theme, setTheme] = useState(() => {
   };
 
   // ✅ Execute code via eval()
-  const handleExecute = () => {
-    let replaced = value;
+// ✅ Execute code via eval()
 
-    Object.entries(placeholders).forEach(([key, val]) => {
-      const regex = new RegExp(`{{\\s*${key}\\s*}}`, 'g');
-      replaced = replaced.replace(regex, parseFloat(val) || 0);
-    });
 
-    try {
-      const result = eval(replaced);
-      setOutput(`✅ Output:\n${result}`);
-    } catch (err) {
-      let message = `❌ ${err.name}: ${err.message}`;
-      const stackLine = err.stack?.match(/<anonymous>:(\d+):(\d+)/);
-      if (stackLine) {
-        const lineNumber = parseInt(stackLine[1]);
-        const codeLine = replaced.split('\n')[lineNumber - 1];
-        message += `\n📍 Line ${lineNumber}: ${codeLine}`;
-      }
-      setOutput(message);
+// ✅ Execute code via eval()
+const handleExecute = () => {
+  let replaced = value;
+
+  Object.entries(placeholders).forEach(([key, val]) => {
+    // ✅ Escape special regex characters in key and allow spaces between braces
+    const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`{\\s*{\\s*${escapedKey}\\s*}\\s*}`, 'g');
+    
+    // Determine if value is number or string
+    const numVal = parseFloat(val);
+    let replacement;
+    
+    if (!isNaN(numVal) && val.trim() !== '') {
+      // ✅ Valid number
+      replacement = numVal;
+    } else if ((val.startsWith("'") && val.endsWith("'")) || 
+               (val.startsWith('"') && val.endsWith('"'))) {
+      // ✅ Already quoted string
+      replacement = val;
+    } else {
+      // ✅ Unquoted string - add quotes
+      replacement = `'${val}'`;
     }
+    
+    replaced = replaced.replace(regex, replacement);
+  });
 
-    setShowInputDialog(false);
-    setShowResultDialog(true);
-  };
+  try {
+    const result = eval(replaced);
+    setOutput(`✅ Output:\n${result}`);
+  } catch (err) {
+    let message = `❌ ${err.name}: ${err.message}`;
+    const stackLine = err.stack?.match(/<anonymous>:(\d+):(\d+)/);
+    if (stackLine) {
+      const lineNumber = parseInt(stackLine[1]);
+      const codeLine = replaced.split('\n')[lineNumber - 1];
+      message += `\n📍 Line ${lineNumber}: ${codeLine}`;
+    }
+    setOutput(message);
+  }
+
+  setShowInputDialog(false);
+  setShowResultDialog(true);
+};
+
 
   // ✨ Auto format code using Monaco
   const handleFormat = () => {

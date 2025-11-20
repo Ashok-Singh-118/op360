@@ -35,6 +35,7 @@ const borderStyleOptions = [
   { label: "Dotted", value: "dotted" },
 ];
 
+// Removed width and height from defaults
 const defaultCss = {
   textAlign: "left",
   fontSize: "14px",
@@ -45,8 +46,6 @@ const defaultCss = {
   borderStyle: "solid",
   borderColor: "#cccccc",
   padding: "4px",
-  width: "120px",   // new
-  height: "40px",   // new
 };
 
 export default function CellCssBuilder({ value, onChange }) {
@@ -60,7 +59,8 @@ export default function CellCssBuilder({ value, onChange }) {
   });
 
   // --- string representation ----------------------------------------------
-  const cssString = `
+  // Construct string conditionally to avoid "width: undefined"
+  let baseString = `
     text-align: ${css.textAlign};
     font-size: ${css.fontSize};
     font-weight: ${css.fontWeight};
@@ -68,12 +68,16 @@ export default function CellCssBuilder({ value, onChange }) {
     background-color: ${css.backgroundColor};
     border: ${css.borderWidth} ${css.borderStyle} ${css.borderColor};
     padding: ${css.padding};
-    width: ${css.width};
-    height: ${css.height};
-  `.replace(/\s+/g, " ").trim();
+  `;
+
+  // Only add width/height if they exist in state (user typed them)
+  if (css.width) baseString += ` width: ${css.width};`;
+  if (css.height) baseString += ` height: ${css.height};`;
+
+  const cssString = baseString.replace(/\s+/g, " ").trim();
 
   // fire upwards
-  useEffect(() => onChange(cssString), [css]);
+  useEffect(() => onChange(cssString), [cssString, onChange]); // Changed dependency to cssString to match generation
 
   // --- text area state (two-way binding) ----------------------------------
   const [cssText, setCssText] = useState(cssString);
@@ -88,13 +92,26 @@ export default function CellCssBuilder({ value, onChange }) {
 
     // border shorthand split
     if (parsed.border) {
-      const [w, s, c] = parsed.border.split(" ");
-      parsed.borderWidth = w;
-      parsed.borderStyle = s;
-      parsed.borderColor = c;
+      const parts = parsed.border.split(" ");
+      // Simple heuristic for shorthand: width style color
+      if (parts.length >= 3) {
+        parsed.borderWidth = parts[0];
+        parsed.borderStyle = parts[1];
+        parsed.borderColor = parts.slice(2).join(" ");
+      }
       delete parsed.border;
     }
-    setCss((prev) => ({ ...prev, ...parsed }));
+
+    setCss((prev) => {
+      const nextState = { ...prev, ...parsed };
+      
+      // IMPORTANT: Since we removed UI controls, the text box is the source of truth.
+      // If 'width' is not in the parsed text, remove it from state (so it doesn't persist).
+      if (!parsed.width) delete nextState.width;
+      if (!parsed.height) delete nextState.height;
+      
+      return nextState;
+    });
   };
 
   // --- preview box style ---------------------------------------------------
@@ -106,6 +123,7 @@ export default function CellCssBuilder({ value, onChange }) {
     backgroundColor: css.backgroundColor,
     border: `${css.borderWidth} ${css.borderStyle} ${css.borderColor}`,
     padding: css.padding,
+    // Use values from state, or let them be undefined (auto size)
     width: css.width,
     height: css.height,
     marginTop: 8,
@@ -119,7 +137,6 @@ export default function CellCssBuilder({ value, onChange }) {
   return (
     <div>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        {/* existing controls ... */}
         <div>
           <label>Text Align</label>
           <Dropdown
@@ -147,30 +164,9 @@ export default function CellCssBuilder({ value, onChange }) {
             onChange={(e) => setCss((c) => ({ ...c, fontWeight: e.value }))}
           />
         </div>
-        {/* width / height controls */}
-        <div>
-          <label>Width</label>
-          <InputNumber
-            value={parseInt(css.width)}
-            min={20}
-            // max={1000}
-            onValueChange={(e) =>
-              setCss((c) => ({ ...c, width: (e.value || 120) + "px" }))
-            }
-          />
-        </div>
-        <div>
-          <label>Height</label>
-          <InputNumber
-            value={parseInt(css.height)}
-            min={20}
-            // max={1000}
-            onValueChange={(e) =>
-              setCss((c) => ({ ...c, height: (e.value || 40) + "px" }))
-            }
-          />
-        </div>
-        {/* …rest of controls (colors, border, padding)… */}
+        
+        {/* Width and Height controls have been removed */}
+
         <div>
           <label>Text Color</label>
           <SketchPicker
@@ -194,7 +190,6 @@ export default function CellCssBuilder({ value, onChange }) {
           <InputNumber
             value={parseInt(css.borderWidth)}
             min={0}
-           
             onValueChange={(e) =>
               setCss((c) => ({ ...c, borderWidth: (e.value || 1) + "px" }))
             }
@@ -217,7 +212,6 @@ export default function CellCssBuilder({ value, onChange }) {
           <InputNumber
             value={parseInt(css.padding)}
             min={0}
-            
             onValueChange={(e) =>
               setCss((c) => ({ ...c, padding: (e.value || 4) + "px" }))
             }
@@ -231,7 +225,7 @@ export default function CellCssBuilder({ value, onChange }) {
       </div>
 
       <div style={{ marginTop: 8 }}>
-        <strong>CSS String:</strong>
+        <strong>CSS String (Type width/height here):</strong>
         <InputText
           value={cssText}
           onChange={handleCssTextChange}

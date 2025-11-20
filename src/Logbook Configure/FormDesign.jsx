@@ -1580,7 +1580,7 @@ const FormDesign = ({
                         className="card flex justify-content-start"
                         style={{ display: "flex", justifyContent: "flex-end" }}
                       >
-                        {/* <SelectButton
+                        <SelectButton
                           style={{
                             width: "15rem", // Reduced width for a smaller area
                             borderRadius: "4px",
@@ -1592,26 +1592,44 @@ const FormDesign = ({
                         />
                       </div>
                       <div className="p-field">
-                        {
-                          //cell?.dependent === true &&
-                          depDataList?.length === 0 && ( */}
                         {/* <InputTextarea
-                              value={pollStopExpressionLogic}
-                              onChange={(e) =>
-                                setPollStopExpressionLogic(e.target.value)
-                              }
-                              placeholder="Write your disabled condition here"
-                              rows={5}
-                              style={{
-                                borderRadius: "8px",
-                                border: "1px solid #ddd",
-                                boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
-                              }}
-                            /> */}
-                        {/* )
-                        } */}
+                          value={pollStartExpressionLogic}
+                          onChange={(e) =>
+                            setPollStartExpressionLogic(e.target.value)
+                          }
+                          placeholder="Write your query here (avoid newlines)"
+                          rows={5}
+                          style={{
+                            borderRadius: "8px",
+                            border: "1px solid #ddd",
+                            boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
+                          }}
+                        /> */}
 
-                        {/* {
+                        {/* {cell.dependentFields && (
+                          <PickListDemo
+                            depData={cell.dependentFields}
+                            textAreaValue={valueExpression}
+                            setTextAreaValue={setValueExpression}
+                          ></PickListDemo>
+                        )} */}
+
+                        {/* {depDataList?.length === 0 && (
+                          <InputTextarea
+                            value={pollStartExpressionLogic}
+                            onChange={(e) =>
+                              setPollStartExpressionLogic(e.target.value)
+                            }
+                            placeholder="Write your query here (avoid newlines)"
+                            rows={5}
+                            style={{
+                              borderRadius: "8px",
+                              border: "1px solid #ddd",
+                              boxShadow: "0px 2px 4px rgba(0,0,0,0.1)",
+                            }}
+                          />
+                        )}
+                        {
                           //cell?.dependent === true &&
                           depDataList?.length !== 0 && ( */}
                         <PickListDemo

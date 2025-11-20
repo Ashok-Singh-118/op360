@@ -673,7 +673,9 @@ export default function TaskCreation({ dbTaskDetails }) {
           user.userID !== currUser && // Exclude the current user from the list
           user.active && // Only include active users
           user.allotedPages?.some((pageObj) => {
-            return pageObj.page === "Activity Reviewer"; // Check if the user is assigned to "Activity Reviewer"
+            return (
+              pageObj.page?.toLowerCase() === "Task Reviewer".toLowerCase()
+            ); // Check if the user is assigned to "Activity Reviewer"
           })
       )
       ?.map((user) => ({
