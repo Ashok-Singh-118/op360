@@ -533,24 +533,7 @@ export default function EmailJobReview({data}) {
                                         <a
                                           href=${process.env.REACT_APP_HOME+"/workflow/jobreviewer"}
                                           target="_blank"
-                                          class="btn" style="text-decoration: none;
-                                          -webkit-text-size-adjust: none;
-                                          -ms-text-size-adjust: none;
-                                          mso-line-height-rule: exactly;
-                                          color: #ffffff;
-                                          font-size: 0.7rem;
-                                          border-style: solid;
-                                          border-color: #000f26;
-                                          border-width: 0.45rem 1.5rem 0.45rem
-                                            1.5rem;
-                                          display: inline-block;
-                                          background: #000f26;
-                                          border-radius: 5px;
-                                          font-weight: bold;
-                                          font-style: normal;
-                                          width: auto;
-                                          text-align: center;
-                                          text-decoration: none !important"
+                                          class="btn" 
                                           >Click Me
                                         </a>
                                         <!-- btn css  -->

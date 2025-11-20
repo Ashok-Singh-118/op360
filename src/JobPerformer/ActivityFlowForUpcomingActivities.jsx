@@ -15,6 +15,7 @@ import { Dialog } from "primereact/dialog";
 import { useMediaQuery } from "react-haiku";
 import { useTheme, Tooltip as MuiTooltip, Badge, Tooltip } from "@mui/material";
 import { Hourglass } from "react-loader-spinner";
+import PersonIcon from '@mui/icons-material/Person';
 
 export default function ActivityFlowForUpcomingActivities({
   job,
@@ -30,6 +31,8 @@ export default function ActivityFlowForUpcomingActivities({
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const isTab = useMediaQuery(theme.breakpoints.down("md"));
+  // Get the user ID from session storage
+  
   const checkActivityPerformer = (activity) => {
     
     if (
@@ -59,6 +62,8 @@ export default function ActivityFlowForUpcomingActivities({
       type: "customNode",
       data: {
         label: (
+          <>
+          {checkActivityPerformer&&<PersonIcon style={{height:'0.5rem'}}/>}
           <div
             style={{
               display: "flex",
@@ -150,8 +155,8 @@ export default function ActivityFlowForUpcomingActivities({
                     }}
                   ></i>
                 </MuiTooltip>
-              ) : activity.actvityStatus === "Not Started" &&
-                activity.sequence === currentSequence ? (
+              ) : activity.actvityStatus === "Not Started" ?
+                 (
                 <MuiTooltip title="Not Started" placement="right">
                   <i
                     className="pi pi-stopwatch"
@@ -183,6 +188,7 @@ export default function ActivityFlowForUpcomingActivities({
               )}
             </div>
           </div>
+              </>
         ),
         sequence: activity.sequence,
       }, // Set node label and sequence from activity data.

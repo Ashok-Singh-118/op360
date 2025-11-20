@@ -65,7 +65,7 @@ export async function getPerformerStats(userlist) {
     return response.data;
   } catch (error) {
     // Log any errors that occur during the request
-    console.error("Error in getuserbyuseridandtenantid", error);
+    console.error("Error in getPerformerStats", error);
   }
 }
 
@@ -268,10 +268,10 @@ export async function sendMailForNextActivities(jobid){
     );
 
     // Return the response
-    return true;
+    return response;
 
   }catch(e){
     console.error("Error in sendMailForNextActivities")
-    return false
+    throw e;
   }
 }

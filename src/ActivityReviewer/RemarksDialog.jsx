@@ -1,8 +1,9 @@
-import { TextField } from '@mui/material';
+import { TextareaAutosize, TextField } from '@mui/material';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogTitle from '@mui/material/DialogTitle';
+import { InputTextarea } from 'primereact/inputtextarea';
 import * as React from 'react';
 export default function RemarksDialog(
 {
@@ -28,11 +29,11 @@ export default function RemarksDialog(
       >
         <DialogTitle id="alert-dialog-title">
         <div style={{display:'flex'}}>
-            <TextField label={"Enter Remarks"} onChange={(event)=>setRemarks(event.target.value)} value={remarks}/>
+            <InputTextarea  placeholder={"Enter Remarks"} rows={4} cols={30} onChange={(event)=>setRemarks(event.target.value)} value={remarks}/>
           </div>
         </DialogTitle>
         <DialogActions>
-          <Button disabled={remarks===null || remarks ===''|| remarks ===undefined} onClick={handleButtonClick} style={{fontWeight:'bold'}} color='info'>{confirmLabel}</Button>
+          <Button disabled={remarks===null || remarks ===''|| remarks ===undefined} onClick={handleButtonClick} style={{fontWeight:'bold'}} color={confirmLabel==='Approve'?'success':confirmLabel==='Reject'?'error':'info'}>{confirmLabel}</Button>
           <Button onClick={handleClose} autoFocus color='error' style={{fontWeight:'bold'}}>
             Cancel
           </Button>
