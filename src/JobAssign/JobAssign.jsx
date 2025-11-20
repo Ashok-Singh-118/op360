@@ -140,6 +140,7 @@ import JobOverviewForMobile from "./JobOverviewForMobile";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
 import { useNetwork } from "react-haiku";
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import {  message } from 'antd';
 
 //** */ PLEASE ADD 'BETTER COMMENTS' EXTENSION FOR BETTER READABILITY
 
@@ -273,6 +274,9 @@ const JobAssign = () => {
    const eventSourceRef = useRef(null); // Ref to hold the EventSource instance
 
   const [copyMode,setCopyMode]=useState(false); // State for managing copy mode
+
+
+   const [messageApi, contextHolder] = message.useMessage();
 
   /**
    * Resets all the state variables to their initial values
@@ -629,17 +633,12 @@ useEffect(() => {
    *                                       modal open state
    */
   const handleEventClick = async (info) => {
-    // if(copyMode) return; //to prevent opening of event modal in copy mode
-    // console.log("handleEventClick() called");
-    // console.log("Event Selected => ", info);
-    // console.log("Event Id : ",info.event.extendedProps.jobId)
-    // console.log(" Event Title : ", info.event.title); //remember this is the taskname which will be used to get data from the database
-    // console.log(" Event Start : ", info.event.start);
-    // console.log(" Event Stop : ", info.event.extendedProps.eventEndTime);
-    let eventStart = dayjs(info.event.start).format("YYYY-MM-DD HH:mm:ss.SSS");
-    let eventStop = dayjs(info.event.extendedProps.eventEndTime).format(
-      "YYYY-MM-DD HH:mm:ss.SSS"
-    );
+   
+    message.loading('Fetching Job Details...');
+    // let eventStart = dayjs(info.event.start).format("YYYY-MM-DD HH:mm:ss.SSS");
+    // let eventStop = dayjs(info.event.extendedProps.eventEndTime).format(
+    //   "YYYY-MM-DD HH:mm:ss.SSS"
+    // );
     // console.log(
     //   "Formatted Start : ",
     //   eventStart,
@@ -653,22 +652,29 @@ useEffect(() => {
       info.event.title,
       eventJobId
     );
+    message.destroy();
+    // fetchedEventJob.jobID=null
     if (fetchedEventJob?.jobID) {
       // console.log("Fetched Event Jobs : ", fetchedEventJob);
       // console.log("Stringified Job", JSON.stringify(fetchedEventJob));
 
       setEventJobDetails(fetchedEventJob);
+      message.success('Success', 1.5);
       setEventModalClick(true);
+
     } else {
       // console.error("Error fetching details of the event !");
-      setSeverityText(`Error! `);
-      setSeverityType("error");
-      setSnackbarOpen(true);
+      // setSeverityText(`Error! `);
+      // setSeverityType("error");
+      message.error('Error', 1);
+      // setSnackbarOpen(true);
       return;
     }
   };
 
   const handleCopyEvent = async () => {
+    message.loading('Copying...');
+
     setCopyMode(true);
     const copyJobData=structuredClone(eventJobDetails);
     copyJobData.jobID='J'+dayjs().format("YYYYMMDDTHHmmssSSS")+'C' // C for Copy Joby 
@@ -698,6 +704,8 @@ setTodate(new Date(copyJobData.scheduledJobEndTime));
     console.log('Current Start : ',new Date(eventJobDetails.scheduledJobStartTime));
     console.log('Current End : ',new Date(eventJobDetails.scheduledJobEndTime));
     // setFromdate(new Date(dayjs().add(2, "minute"))); //setting the from date 2 minutes ahead of current time
+     message.destroy();
+      message.success('Job Copied successfully', 2.5);
     setOpenDialog(true);
   }
 
@@ -1579,6 +1587,7 @@ setTodate(new Date(copyJobData.scheduledJobEndTime));
     //console.log(" Event Title : ", data.title); //remember this is the taskname which will be used to get data from the database
     //console.log(" Event Start : ", data.start);
     //console.log(" Event Stop : ", data.eventEndTime);
+    message.loading('Fetching Job Details...');
     let eventStart = dayjs(data.start).format("YYYY-MM-DD HH:mm:ss.SSS");
     let eventStop = dayjs(data.eventEndTime).format("YYYY-MM-DD HH:mm:ss.SSS");
     //console.log(
@@ -1642,14 +1651,18 @@ setTodate(new Date(copyJobData.scheduledJobEndTime));
       data.id
     );
     // console.log('Fetched Event Job : ',fetchedEventJob)
+     message.destroy();
+    //  fetchedEventJob.jobID=null
     if (fetchedEventJob?.jobID) {
       // console.log("Fetched Event Jobs : ", fetchedEventJob);
       setEventJobDetails(fetchedEventJob);
+        message.success('Success', 1.5);
     } else {
       // console.log("The selected event job has no jobID !");
-      setSeverityText("Error ! ");
-      setSeverityType("error");
-      setSnackbarOpen(true);
+      // setSeverityText("Error ! ");
+      // setSeverityType("error");
+      // setSnackbarOpen(true);
+       message.error('Error', 1);
       return; //** after encountering an error return */
     }
 
