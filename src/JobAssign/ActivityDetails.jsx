@@ -685,8 +685,8 @@ const handleFilterChange=(row,index,radioValue)=>
                     }}
                   >
                     <span>Performer</span>
-                    {(currentActivityDetailsObject[0].performer.length > 0 ||
-                      currentActivityDetailsObject[0].groupOrDeptName.length >
+                    {(currentActivityDetailsObject[0].performer?.length > 0 ||
+                      currentActivityDetailsObject[0].groupOrDeptName?.length >
                         0) && (
                       <div>
                         <Tooltip

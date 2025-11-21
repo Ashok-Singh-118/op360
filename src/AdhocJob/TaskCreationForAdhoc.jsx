@@ -1616,6 +1616,8 @@ setProcessDbRequest(false);
   }
 
   const handleFromDateChange = (date) => {
+    if(!date) return;
+    console.log('Date changed : ',date)
     setProcessDbRequest(true); // start processing
   
     const selectedDate = dayjs(date);

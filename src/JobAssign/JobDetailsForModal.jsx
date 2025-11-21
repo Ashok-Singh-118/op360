@@ -380,6 +380,7 @@ const JobDetailForModal = ({
  * @param {function} setFromDate The function to set the from date state
  */
   const handleFromDateChange = (newValue, setFromDate) => {
+    if(!newValue) return;
 // console.log("handleFromDateChange() called => ", newValue);
     setIsLoading(true);
     
