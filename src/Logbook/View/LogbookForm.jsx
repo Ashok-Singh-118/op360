@@ -5643,7 +5643,7 @@ function LogbookForm({ logData }) {
       console.log("My Obj of transaction : ", obj);
       const status = await SaveTransaction(obj); //api calling to save the transaction history
       const mongoApiStatus = 200;
-      // await SaveTransactionToMongo(obj);
+      await SaveTransactionToMongo(obj);
       const status1 = await handleSaveTransactionAttachment(blobFileList);
       console.log(status);
       if (status === 200 && status1 === 200 && mongoApiStatus === 200) {
@@ -9448,6 +9448,8 @@ function LogbookForm({ logData }) {
                     )} */}
                     {elem.editable && elem.fieldType === "Number" && (
                       <NumberBox
+                        isHandwritingMode={isHandwritingMode}
+                        handleTextFieldClick={() => handleTextFieldClick(elem)}
                         label={elem.aliasId}
                         value={elem.value}
                         disabled={isProcessing || elem.disabled} // ← Add isProcessing check

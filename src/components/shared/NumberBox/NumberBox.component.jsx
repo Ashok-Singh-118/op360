@@ -1,6 +1,7 @@
-import { TextField } from "@mui/material";
+import { Box, TextField } from "@mui/material";
 import React from "react";
-
+import EditIcon from "@mui/icons-material/Edit";
+import KeyboardIcon from "@mui/icons-material/Keyboard";
 function NumberBox({
   label,
   value,
@@ -12,6 +13,8 @@ function NumberBox({
   min,
   error,
   helperText,
+  handleTextFieldClick,
+  isHandwritingMode,
 }) {
   // console.log("Current number value:", value);
   return (
@@ -29,7 +32,21 @@ function NumberBox({
           max: max,
           min: min,
         },
+        readOnly: isHandwritingMode,
+        endAdornment: (
+          <Box className="input-icon-wrapper">
+            {isHandwritingMode ? (
+              <EditIcon className="input-icon handwriting-icon" />
+            ) : (
+              <KeyboardIcon className="input-icon keyboard-icon" />
+            )}
+          </Box>
+        ),
+        style: {
+          cursor: isHandwritingMode ? "pointer" : "text",
+        },
       }}
+      onClick={handleTextFieldClick}
       slotProps={{
         inputLabel: {
           shrink: true,
