@@ -89,7 +89,7 @@ import { InputTextarea } from "primereact/inputtextarea";
 import { Paginator } from "primereact/paginator";
 import FileCellComponent from "../../Logbook Configure/FileCellComponent";
 import { emailPerformerForNextActivities } from "../../JobPerformer/JobHelper";
-// import HandwritingToggle from "../../Test Ground/HandwritingToggle";
+import HandwritingToggle from "../../Logbook Configure/HandwritingToggle";
 
 // import { deepClone } from "@mui/x-data-grid/internals";
 
@@ -8443,7 +8443,7 @@ function LogbookForm({ logData }) {
             const fileContent = Object.values(result)[0] ?? null;
 
             cell.fileContent = fileContent;
-            cell.imagePath = fileContent ? "[From SQL]" : ""; // Optional: replace with custom logic
+            cell.imagePath = fileContent ? Object.keys(result)[0] : ""; // Optional: replace with custom logic
 
             console.log(`✅ [${cell.cellId}] File/Image content set`);
           } else if (cell.fieldType === "Number") {
@@ -8756,10 +8756,13 @@ function LogbookForm({ logData }) {
       console.log("==========================");
 
       // Step 6: Send request
-      const response = await fetch("http://192.168.7.43:5000/handwriting", {
-        method: "POST",
-        body: formData,
-      });
+      const response = await fetch(
+        "https://op360.greenware.app:5000/handwriting",
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
 
       // Step 7: Handle response
       if (!response.ok) {
@@ -8948,7 +8951,7 @@ function LogbookForm({ logData }) {
                 style={{ paddingRight: ".45rem", cursor: "pointer" }}
               />
             )}
-            {/* <Affix>
+            <Affix>
               <div
                 style={{ display: "flex", gap: "12px", alignItems: "center" }}
               >
@@ -8979,7 +8982,7 @@ function LogbookForm({ logData }) {
                   />
                 )}
               </div>
-            </Affix> */}
+            </Affix>
 
             {/* <HandwritingToggle
               isHandwritingMode={isHandwritingMode}

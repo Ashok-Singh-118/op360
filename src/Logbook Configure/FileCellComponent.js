@@ -78,8 +78,14 @@ const getFileFromByteArray = (byteArray, fileNamePath) => {
     fileExtension = "txt";
   }
 
-  const fileName =
-    fileNamePath?.split("/").pop() || `downloaded-file.${fileExtension}`;
+  // Extract the raw file name (no path)
+let rawName = fileNamePath?.split("/").pop() || "downloaded-file";
+
+// Remove an existing extension if present
+rawName = rawName.replace(/\.[^/.]+$/, "");
+
+// Add the desired extension
+const fileName = `${rawName}.${fileExtension}`;
   const blob = new Blob([uint8Array], { type: mimeType });
   const file = new File([blob], fileName, { type: mimeType });
 
