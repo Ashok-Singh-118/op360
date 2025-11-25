@@ -77,7 +77,7 @@ import { Fieldset } from "primereact/fieldset"; // Importing Fieldset component 
 import "primereact/resources/primereact.min.css"; // Importing PrimeReact's base CSS file.
 import "primereact/resources/themes/saga-blue/theme.css"; // Importing Saga Blue theme for PrimeReact components.
 
-import { calculateTotalDuration, createJobDetails, fetchCurrentActivityList, formatDatetime } from "../JobAssign/helper"; // Importing a helper function to calculate the total duration for job assignments.
+import { calculateTotalDuration, createJobDetails, fetchCurrentActivityList, formatDatetime, generateToMailUsers } from "../JobAssign/helper"; // Importing a helper function to calculate the total duration for job assignments.
 
 import {
   // Importing functions to fetch user and group details.
@@ -99,9 +99,13 @@ import { Calendar } from "primereact/calendar";
 import dayjs from "dayjs";
 import { LoadingOutlined } from '@ant-design/icons';
 import { getCurrentUser } from "../UserModuleUpdated/helper";
-import { geAllJobsByTenant } from "../JobAssign/JobAssignAPI";
+import { geAllJobsByTenant, sendEmail } from "../JobAssign/JobAssignAPI";
 import CustomNode from "../Task/CustomNode";
 import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
+import EmailJobAssign from "../Email Template/EmailJobAssign";
+
+//** Importing ReactDOMServer to allow server-side rendering of React components to HTML
+import ReactDOMServer from "react-dom/server";
 
 export default function TaskCreationForAdhoc() {
  const stepperRef = useRef(null); // Declares a ref for the stepper component.
@@ -2547,6 +2551,69 @@ setProcessDbRequest(false);
   }
 
 
+    const createHtmlString = (data, forwardLink) => {
+      // console.log("forwardLink in createHtml", forwardLink);
+      const updatedData = { ...data, forwardLink: forwardLink };
+      const htmlData = ReactDOMServer.renderToString(
+        <EmailJobAssign data={updatedData} />
+      );
+      return htmlData;
+    };
+
+   const sendEmailNotificationsForAssignedJobs = async (
+      finalRepeatableJobsArray,
+      toMailList,
+      approver,
+
+    ) => {
+      // console.log("sendEmailNotificationsForAssignedJobs() called ");
+      console.log(
+        "toMailList in sendEmailNotificationsForAssignedJobs",
+        toMailList
+      );
+      const homePage = process.env.REACT_APP_PERFORMERPAGE;
+  
+      // toMailList.push("Suraj.Shaw@greenwave.co.in")
+  
+      try {
+        const emailNotifications = await Promise.all(
+          finalRepeatableJobsArray.map(async (data) => {
+            try {
+              let finalMailHtml = createHtmlString(data, homePage); //** generating the HTML page for sending the data in email */
+              finalMailHtml = finalMailHtml
+                .replace(/^<div>/, "") //**replacing the surrounding outer divs */
+                .replace(/<\/div>$/, "");
+              // console.log("HTML : ", finalMailHtml);
+              const mailObject = {
+                toMailIds: toMailList,
+                messageSubject: "You have been assigned to a Job",
+                htmlPage: finalMailHtml,
+                emailCc:approver ? [approver] : [],
+              };
+              console.log("Mail Object : ", mailObject);
+              const success = await sendEmail(mailObject);
+              if (success?.status === 200) {
+                // console.log("Email Send Successfully");
+                return data;
+              } else {
+                throw new Error(`Email Error`);
+              }
+            } catch (error) {
+              // console.error("Error sending mail:", error);
+              throw error; // Rethrow the error to be caught in the outer catch block
+            }
+          })
+        );
+        if (emailNotifications.length > 0) return true; //i.e all the emails have been processed successfully because on encountering an error it will go to the catch block
+      } catch (e) {
+        // console.error("Error in sending  mails :", e);
+        // throw new Error("One or more jobs failed to push to the database.");
+        // console.error("One or more jobs failed to push to the database.");
+        return false;
+      }
+    };
+
+
   const handleSaveTaskAndJob =  async() => {
     console.log('Current Task Details : ',taskDetails);
     console.log('Current Job Details : ',jobDetails);
@@ -2722,9 +2789,19 @@ for (const activity of activityList) {
         setShowCreation(false); 
       }, 500);
 
+      const toMailList=generateToMailUsers([finalJob],allUsers);
 
+      const success=sendEmailNotificationsForAssignedJobs(
+        [finalJob],
+       [...toMailList]
+        // finalJob.task.reviewerEmail
+      );
+
+      if(success) console.log("Email(s) sent successfully !");
+      else console.error("Error in sending Email(s) !");
+    }
       
-      }
+      
     }
     else
     {

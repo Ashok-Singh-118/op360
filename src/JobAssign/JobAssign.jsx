@@ -126,7 +126,8 @@ import {
   createJobDetails, //** Helper function to create job details
   createTask, //** Helper function to create user dropdown list
   fetchCurrentActivityList, //** Helper function to fetch current activity list
-  formatDatetime
+  formatDatetime,
+  generateToMailUsers
 } from "./helper";
 
 // Importing DangerousIcon from Material UI to display a warning/error icon
@@ -1205,7 +1206,7 @@ setTodate(new Date(copyJobData.scheduledJobEndTime));
       //* if the length of resolved promises is equal to the length of target repeatable jobs then all the data has been processed successfully
       //Now a mail will be send to inform the performers of the assigned jobs
 
-      const toMailList = generateToMailUsers(finalRepeatableJobsArray); //*generate the toMailList users to whom the mail will be forwarded
+      const toMailList = generateToMailUsers(finalRepeatableJobsArray,allUsersData); //*generate the toMailList users to whom the mail will be forwarded
       const emailSuccess = await sendEmailNotificationsForAssignedJobs(
         finalRepeatableJobsArray,
         [...toMailList]
@@ -1238,41 +1239,41 @@ setTodate(new Date(copyJobData.scheduledJobEndTime));
    * @returns {Set} - The Set of userIds of all the performers of the activities in
    * the jobs
    */
-  const generateToMailUsers = (finalRepeatableJobsArray) => {
-    const toMailList = new Set(); //*unique toMail users
-    finalRepeatableJobsArray.forEach((job) => {
-      job.task.activityList.forEach((activity) => {
-        if (activity.performerType.toLowerCase() === "group") {
-          //* if the activity performers type is group then all the users belonging to that group will be added
-          // console.log("Group ! ");
-          const performers = allUsersData
-            .filter((user) =>
-              user.group.some(
-                (group) => group.groupName === activity.groupOrDeptName
-              )
-            )
-            .map((user) => user.userID);
+  // const generateToMailUsers = (finalRepeatableJobsArray) => {
+  //   const toMailList = new Set(); //*unique toMail users
+  //   finalRepeatableJobsArray.forEach((job) => {
+  //     job.task.activityList.forEach((activity) => {
+  //       if (activity.performerType.toLowerCase() === "group") {
+  //         //* if the activity performers type is group then all the users belonging to that group will be added
+  //         // console.log("Group ! ");
+  //         const performers = allUsersData
+  //           .filter((user) =>
+  //             user.group.some(
+  //               (group) => group.groupName === activity.groupOrDeptName
+  //             )
+  //           )
+  //           .map((user) => user.userID);
 
-          performers.forEach((user) => toMailList.add(user));
-        } else if (activity.performerType.toLowerCase() === "department") {
-          //deprecated
-          // console.log("Department ! ");
-          const performers = allUsersData
-            .find((user) =>
-              user.department.some(
-                (dept) => dept.deptName === activity.groupOrDeptName
-              )
-            )
-            .map((user) => user.userID);
+  //         performers.forEach((user) => toMailList.add(user));
+  //       } else if (activity.performerType.toLowerCase() === "department") {
+  //         //deprecated
+  //         // console.log("Department ! ");
+  //         const performers = allUsersData
+  //           .find((user) =>
+  //             user.department.some(
+  //               (dept) => dept.deptName === activity.groupOrDeptName
+  //             )
+  //           )
+  //           .map((user) => user.userID);
 
-          performers.forEach((user) => toMailList.add(user));
-        } else {
-          toMailList.add(activity.performer); //by default performer will be added
-        }
-      });
-    });
-    return toMailList;
-  };
+  //         performers.forEach((user) => toMailList.add(user));
+  //       } else {
+  //         toMailList.add(activity.performer); //by default performer will be added
+  //       }
+  //     });
+  //   });
+  //   return toMailList;
+  // };
 
   /**
    * Send email notifications for the assigned jobs.
@@ -1485,7 +1486,7 @@ setTodate(new Date(copyJobData.scheduledJobEndTime));
       //process mail
       const finalRepeatableJobsArray = [];
       finalRepeatableJobsArray.push(finalJob);
-      const toMailList = generateToMailUsers(finalRepeatableJobsArray);
+      const toMailList = generateToMailUsers(finalRepeatableJobsArray,allUsersData); //*generate the toMailList users to whom the mail will be forwarded
       const emailSuccess =  sendEmailNotificationsForAssignedJobs(
         finalRepeatableJobsArray,
         [...toMailList]

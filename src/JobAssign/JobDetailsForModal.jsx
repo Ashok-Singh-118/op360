@@ -28,6 +28,7 @@ import UserValueTemplate from "./UserValueTemplate";
 import { getAllTaskByTenantId } from "../Task/TaskAPI";
 import { InputText } from "primereact/inputtext";
 import { FloatLabel } from "primereact/floatlabel";
+import  "./jobassign.css";
 
 
 
@@ -571,10 +572,14 @@ const JobDetailForModal = ({
             hourFormat="12"
             disabled={task === ""}
             minDate={new Date()}
+            // className="small-calendar"
             invalid={ 
               (weekdays === "5" && (dayjs(fromdate).day() === 6 || dayjs(fromdate).day() === 0)) || 
               (weekdays === "6" && dayjs(fromdate).day() === 0)
             }
+  //            pt={{
+  //   panel: { style: { transform: "translateY(-4rem)" } }
+  // }}
             disabledDays={
               weekdays === "5" ? [0, 6] : 
               weekdays === "6" ? [0] : 

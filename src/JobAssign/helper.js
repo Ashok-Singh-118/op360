@@ -543,6 +543,45 @@ console.log("Task Total Duration (with buffers):", total_activity_duration);
 return initials;
 // Return the initials or 'NA' if no valid initials
   };
+
+
+
+  export const generateToMailUsers = (finalRepeatableJobsArray,allUsersData,adhoc=false) => {
+    const toMailList = new Set(); //*unique toMail users
+    finalRepeatableJobsArray.forEach((job) => {
+      job.task.activityList.forEach((activity) => {
+        if(activity?.actvityStatus?.toLowerCase()==="started") return;
+        if (activity?.performerType?.toLowerCase() === "group") {
+          //* if the activity performers type is group then all the users belonging to that group will be added
+          // console.log("Group ! ");
+          const performers = allUsersData
+            .filter((user) =>
+              user.group.some(
+                (group) => group.groupName === activity.groupOrDeptName
+              )
+            )
+            .map((user) => user.userID);
+
+          performers.forEach((user) => toMailList.add(user));
+        } else if (activity?.performerType?.toLowerCase() === "department") {
+          //deprecated
+          // console.log("Department ! ");
+          const performers = allUsersData
+            .find((user) =>
+              user.department.some(
+                (dept) => dept.deptName === activity.groupOrDeptName
+              )
+            )
+            .map((user) => user.userID);
+
+          performers.forEach((user) => toMailList.add(user));
+        } else {
+          toMailList.add(activity.performer); //by default performer will be added
+        }
+      });
+    });
+    return toMailList;
+  };
   
   
       
