@@ -8884,7 +8884,7 @@ function LogbookForm({ logData }) {
     } finally {
       // Close canvas and reset
       setIsCanvasOpen(false);
-      setIsHandwritingMode(false);
+      // setIsHandwritingMode(false);
       setCurrentEditingCell(null);
     }
   };
