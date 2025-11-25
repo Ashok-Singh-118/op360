@@ -67,15 +67,15 @@ function InputTextBox({
         helperText={helperText} // Pass helperText to display error message
         InputProps={{
           readOnly: isHandwritingMode,
-          endAdornment: (
-            <Box className="input-icon-wrapper">
-              {isHandwritingMode ? (
-                <EditIcon className="input-icon handwriting-icon" />
-              ) : (
-                <KeyboardIcon className="input-icon keyboard-icon" />
-              )}
-            </Box>
-          ),
+          // endAdornment: (
+          //   <Box className="input-icon-wrapper">
+          //     {isHandwritingMode ? (
+          //       <EditIcon className="input-icon handwriting-icon" />
+          //     ) : (
+          //       <KeyboardIcon className="input-icon keyboard-icon" />
+          //     )}
+          //   </Box>
+          // ),
           style: {
             cursor: isHandwritingMode ? "pointer" : "text",
           },

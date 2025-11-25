@@ -1,5 +1,6 @@
 import {
   Alert,
+  Badge,
   Box,
   Button,
   Checkbox,
@@ -22,7 +23,8 @@ import {
   styled,
   tableCellClasses,
 } from "@mui/material";
-
+import EditIcon from "@mui/icons-material/Edit";
+import KeyboardIcon from "@mui/icons-material/Keyboard";
 import { Button as PrimeReactButton } from "primereact/button";
 // import {
 //   DatePicker,
@@ -9360,35 +9362,60 @@ function LogbookForm({ logData }) {
                     {elem.editable &&
                       (elem.fieldType === "Text" ||
                         elem.fieldType === "CommentBox") && (
-                        <InputTextBox
-                          isHandwritingMode={isHandwritingMode}
-                          handleTextFieldClick={() =>
-                            handleTextFieldClick(elem)
-                          }
-                          elem={elem}
-                          onTextChange={(e) =>
-                            onTextChange(
-                              e,
-                              elem,
-                              gridDataTest,
-                              setGridDataTest,
-                              pollObj,
-                              setPollObj
-                            )
-                          }
-                          onValueTextChange={(e) =>
-                            onValueTextChange(
-                              e,
-                              elem,
-                              gridDataTest,
-                              setGridDataTest
-                            )
-                          }
-                          gridDataTest={gridDataTest}
-                          setGridDataTest={setGridDataTest}
-                          error={errors[elem.cellId] !== undefined}
-                          helperText={errors[elem.cellId]}
-                        />
+                        <>
+                          <Badge
+                            badgeContent={
+                              <div style={{ transform: "scale(0.7)" }}>
+                                {isHandwritingMode ? (
+                                  <EditIcon fontSize="small" />
+                                ) : (
+                                  <KeyboardIcon fontSize="small" />
+                                )}
+                              </div>
+                            }
+                            overlap="rectangular"
+                            anchorOrigin={{
+                              vertical: "top",
+                              horizontal: "right",
+                            }}
+                            sx={{
+                              "& .MuiBadge-badge": {
+                                top: -5, // move above the text component
+                                right: 9, // move slightly to the right
+                              },
+                            }}
+                          >
+                            <InputTextBox
+                              isHandwritingMode={isHandwritingMode}
+                              handleTextFieldClick={() =>
+                                handleTextFieldClick(elem)
+                              }
+                              elem={elem}
+                              onTextChange={(e) =>
+                                onTextChange(
+                                  e,
+                                  elem,
+                                  gridDataTest,
+                                  setGridDataTest,
+                                  pollObj,
+                                  setPollObj
+                                )
+                              }
+                              onValueTextChange={(e) =>
+                                onValueTextChange(
+                                  e,
+                                  elem,
+                                  gridDataTest,
+                                  setGridDataTest
+                                )
+                              }
+                              gridDataTest={gridDataTest}
+                              setGridDataTest={setGridDataTest}
+                              error={errors[elem.cellId] !== undefined}
+                              helperText={errors[elem.cellId]}
+                            />
+                          </Badge>
+                        </>
                       )}
                     {/* {elem.editable && elem.fieldType === "CommentBox" && (
                       // <TextField
@@ -9447,36 +9474,63 @@ function LogbookForm({ logData }) {
                       />
                     )} */}
                     {elem.editable && elem.fieldType === "Number" && (
-                      <NumberBox
-                        isHandwritingMode={isHandwritingMode}
-                        handleTextFieldClick={() => handleTextFieldClick(elem)}
-                        label={elem.aliasId}
-                        value={elem.value}
-                        disabled={isProcessing || elem.disabled} // ← Add isProcessing check
-                        onNumberChange={(e) =>
-                          onNumberChange(
-                            e,
-                            elem,
-                            gridDataTest,
-                            setGridDataTest,
-                            pollObj, // ← ADD THIS
-                            setPollObj // ← ADD THIS
-                          )
-                        }
-                        required={elem.requiredfield}
-                        max={elem.maxVal}
-                        min={elem.minVal}
-                        onValueNumberChange={(e) =>
-                          onValueNumberChange(
-                            e,
-                            elem,
-                            gridDataTest,
-                            setGridDataTest
-                          )
-                        }
-                        error={errors[elem.cellId] !== undefined}
-                        helperText={errors[elem.cellId]}
-                      />
+                      <>
+                        <Badge
+                          badgeContent={
+                            <div style={{ transform: "scale(0.7)" }}>
+                              {isHandwritingMode ? (
+                                <EditIcon fontSize="small" />
+                              ) : (
+                                <KeyboardIcon fontSize="small" />
+                              )}
+                            </div>
+                          }
+                          overlap="rectangular"
+                          anchorOrigin={{
+                            vertical: "top",
+                            horizontal: "right",
+                          }}
+                          sx={{
+                            "& .MuiBadge-badge": {
+                              top: -5, // move above the text component
+                              right: 9, // move slightly to the right
+                            },
+                          }}
+                        >
+                          <NumberBox
+                            isHandwritingMode={isHandwritingMode}
+                            handleTextFieldClick={() =>
+                              handleTextFieldClick(elem)
+                            }
+                            label={elem.aliasId}
+                            value={elem.value}
+                            disabled={isProcessing || elem.disabled} // ← Add isProcessing check
+                            onNumberChange={(e) =>
+                              onNumberChange(
+                                e,
+                                elem,
+                                gridDataTest,
+                                setGridDataTest,
+                                pollObj, // ← ADD THIS
+                                setPollObj // ← ADD THIS
+                              )
+                            }
+                            required={elem.requiredfield}
+                            max={elem.maxVal}
+                            min={elem.minVal}
+                            onValueNumberChange={(e) =>
+                              onValueNumberChange(
+                                e,
+                                elem,
+                                gridDataTest,
+                                setGridDataTest
+                              )
+                            }
+                            error={errors[elem.cellId] !== undefined}
+                            helperText={errors[elem.cellId]}
+                          />
+                        </Badge>
+                      </>
                     )}
                     {elem.editable && elem.fieldType === "Dropdown" && (
                       <Dropdown
