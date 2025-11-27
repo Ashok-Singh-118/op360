@@ -45,7 +45,7 @@ import { Button as PrimeReactButton } from "primereact/button"; // Button compon
 
 // Importing React and hooks
 import React, { useEffect, useRef, useState } from "react"; // React library and hooks for state and refs
-import { useNavigate } from "react-router-dom"; // Hook for navigation in React Router
+import { useLocation, useNavigate } from "react-router-dom"; // Hook for navigation in React Router
 
 // Importing utility functions for job handling
 import {
@@ -133,7 +133,7 @@ export default function ActivityReviewTable({
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const isTab = useMediaQuery(theme.breakpoints.down("md"));
   const op = useRef(null);
-
+  const location=useLocation()
   const navigate = useNavigate(); //React hook to navigate to a given page
   //function to fetch decrypted tenant from local storage
   const getTenantID = () => {
@@ -245,6 +245,7 @@ export default function ActivityReviewTable({
 
     const jobInfo = addLocalVariablesForJob(jobdetails, activity, version); //Function to store information of the job in local storage
     jobInfo.formId=formId
+    jobInfo.location=location.pathname
     console.log("Formid:",formId)
     navigate("/workflow/LogbookForm", {
       state: jobInfo,
