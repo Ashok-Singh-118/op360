@@ -234,7 +234,11 @@ export default function TaskCreation({ dbTaskDetails }) {
         const nodesData = dbTaskDetails.activityList?.map((activity) => ({
           id: activity.activityId, // Assign activityId to node ID.
           type: "customNode",
-          data: { label: activity.activityName, sequence: activity.sequence }, // Set node label and sequence from activity data.
+          data: {
+            label: activity.activityName,
+            sequence: activity.sequence,
+            duration: activity.duration,
+          }, // Set node label and sequence from activity data.
           position: { x: activity.xPos, y: activity.yPos }, // Set node position based on activity's xPos and yPos.
         }));
 
@@ -1257,7 +1261,7 @@ export default function TaskCreation({ dbTaskDetails }) {
       const newNode = {
         id: activityId,
         type: "customNode",
-        data: { label: activityName, sequence: 1 },
+        data: { label: activityName, sequence: 1, duration: duration },
         position: { x: x, y: y },
       };
 
@@ -1518,7 +1522,14 @@ export default function TaskCreation({ dbTaskDetails }) {
         nds.map((node) => {
           if (node.id === selectedNodeId) {
             tempNode = node;
-            return { ...node, data: { ...node.data, label: activityName } };
+            return {
+              ...node,
+              data: {
+                ...node.data,
+                label: activityName,
+                duration: hours * 60 + minutes,
+              },
+            };
           } else {
             return node;
           }

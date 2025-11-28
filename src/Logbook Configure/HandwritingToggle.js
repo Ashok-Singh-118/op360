@@ -72,7 +72,7 @@ const HandwritingToggle = ({
   const [lineWidth] = useState(3);
   const [strokeColor] = useState('000000');
   const [tool, setTool] = useState('pen');
-  const [showGuideLines, setShowGuideLines] = useState(true);
+  const [showGuideLines, setShowGuideLines] = useState(false);
   const canvasRef = useRef(null);
 
   // Initialize canvas

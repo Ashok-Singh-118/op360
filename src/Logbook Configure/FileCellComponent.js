@@ -86,7 +86,7 @@ const getFileFromByteArray = async (byteArray, fileNamePath) => {
   }
 
   // Remove path & extension
-  let rawName = fileNamePath?.split("/").pop() || "downloaded-file";
+  let rawName = fileNamePath?.split("/").pop() || "Attachment";
   rawName = rawName.replace(/\.[^/.]+$/, "");
 
   const fileName = `${rawName}.${fileExtension}`;
