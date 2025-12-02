@@ -142,6 +142,7 @@ import { getCurrentUser } from "../UserModuleUpdated/helper";
 import { useNetwork } from "react-haiku";
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import {  message } from 'antd';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 //** */ PLEASE ADD 'BETTER COMMENTS' EXTENSION FOR BETTER READABILITY
 
@@ -340,6 +341,7 @@ const JobAssign = () => {
  * @returns {void} - This function does not return any value
  */
   const fetchAllCalendarEvents =  (eventsList) => {
+    // console.log('Event List : ',eventsList)
    
     //Currently all jobs are showing
     if (eventsList) {
@@ -354,8 +356,11 @@ const JobAssign = () => {
           eventStatus: event.jobStatus, 
           eventEndTime: event.scheduledJobEndTime, 
           priority: event.priority, 
-          description: `Priority: ${event.priority} Job ID: ${event.jobID} JobName: ${event.jobName}`
+          description: `Priority: ${event.priority} Job ID: ${event.jobID} JobName: ${event.jobName}`,
+          adhoc: event.adhoc,
         }));
+
+        console.log('Final Calendar Events : ',calendarEvents)
     
       setCurrentEvents(calendarEvents);
     }
@@ -456,6 +461,7 @@ const JobAssign = () => {
 
   
   const createEventSource = () => {
+    console.log('CreateEventSource called')
     const tenantId = getTenantID();
     const JOB_API = process.env.REACT_APP_JOBAPI;
     console.log('Current Calendar Date in SSE',currentCalendarDate);
@@ -479,8 +485,9 @@ const JobAssign = () => {
 
          if (newJobs) {
           // console.warn('Main Jobs are updated')
-          const regularJobs = newJobs.filter(job => !job.adhoc);
-           fetchAllCalendarEvents(regularJobs);
+          // const regularJobs = newJobs.filter(job => !job.adhoc);
+          //  fetchAllCalendarEvents(regularJobs);
+           fetchAllCalendarEvents(newJobs);
           //  console.log('newJobs',newJobs);
             // Filter first
           setAllJobs(newJobs); // Update state with new jobs
@@ -606,11 +613,17 @@ useEffect(() => {
   const handleDatesSet=(arg)=>{
     console.log("handleDatesSet() called",arg);
 
-    const month = arg.end.getMonth(); // 1 = January, 12 = December
-        const year = arg.end.getFullYear();
-        console.log("Month changed to:", month, year);
+    
 
-        setCurrentCalendarDate({...currentCalendarDate,selectedCalendarDate:{month:month,year:year}});
+    // const month = arg.end.getMonth(); // 1 = January, 12 = December
+    //     const year = arg.end.getFullYear();
+
+    const month=arg.startStr.split('-')[1];
+        const year=arg.startStr.split('-')[0];
+        console.log("Month changed to:", month, year);
+        console.log("type of month..",typeof(month))
+
+        setCurrentCalendarDate({...currentCalendarDate,selectedCalendarDate:{month:month ,year:year}});
 
         console.log('handleDatesSet ',{...currentCalendarDate,selectedCalendarDate:{month:month,year:year}});
 
@@ -875,7 +888,7 @@ setTodate(new Date(copyJobData.scheduledJobEndTime));
           setSnackbarOpen(true);
           // setRefreshData(!refreshData);
         }
-    
+        // handleFilterEvents(listEventDate);
         setIsLoading(false)
       };
 
@@ -1527,9 +1540,10 @@ setTodate(new Date(copyJobData.scheduledJobEndTime));
    */
   const handleFilterEvents = async(newValue) => {
     console.log("handleFilterEvents() called");
-    //console.log("Current New Value: ", newValue);
+    console.log("Current New Value: ", newValue);
+    dayjs()
     // let filteredEvents = [];
-    let selectedTime = dayjs(newValue);
+    let selectedTime = dayjs(newValue).startOf('day'); //** resetting the time to 00:00:00 for accurate comparison */
     console.log("Month: ", selectedTime.month());
     console.log("Year: ", selectedTime.year());
     console.log('Selected Date : ',selectedTime.format('YYYY-MM-DD'))
@@ -1538,18 +1552,21 @@ setTodate(new Date(copyJobData.scheduledJobEndTime));
     //* iterating the currentEvents and fetching the events based on the data selected
 
     const filteredJobs=await getJobsByDateAndUser(getCurrentUser(),selectedTime.format('YYYY-MM-DD'));
+    console.log('Filtered Jobs : ',filteredJobs)
 
-    const updatedJobs=filteredJobs?.map(event => ({
-          id: event.jobID, 
-          title: event.jobName, 
-          start: event.scheduledJobStartTime, 
-          end: event.scheduledJobEndTime, 
-          jobId: event.jobID, 
-          eventStatus: event.jobStatus, 
-          eventEndTime: event.scheduledJobEndTime, 
-          priority: event.priority, 
-          description: `Priority: ${event.priority} Job ID: ${event.jobID} JobName: ${event.jobName}`
-        }));
+const updatedJobs = filteredJobs
+  ?.map(event => ({
+    id: event.jobID,
+    title: event.jobName,
+    start: event.scheduledJobStartTime,
+    end: event.scheduledJobEndTime,
+    jobId: event.jobID,
+    eventStatus: event.jobStatus,
+    eventEndTime: event.scheduledJobEndTime,
+    priority: event.priority,
+    description: `Priority: ${event.priority} Job ID: ${event.jobID} JobName: ${event.jobName}`
+  }));
+
 
     // currentEvents.forEach((data) => {
     //   //console.log("Data: ", data);
@@ -1568,7 +1585,7 @@ setTodate(new Date(copyJobData.scheduledJobEndTime));
     // setCurrentCalendarDate({...currentCalendarDate,selectedCalendarDate:{month:selectedTime.month()+1,year:selectedTime.year()}});
     // console.log('current Calendar Date : ',currentCalendarDate)
 
-    // console.log("Current Filtered Events: ", filteredEvents);
+    console.log("Current  Events: ", updatedJobs);
 
     setfilteredEventsList(updatedJobs);
     // return filteredJobs;
@@ -1721,9 +1738,10 @@ setTodate(new Date(copyJobData.scheduledJobEndTime));
 
   //Passing the props 
   const eventContent=(arg) => {
+    console.log('Arg :',arg)
     return (
       <>
-      
+     
       <Box
         sx={{
           display: isMobile ? "grid" : "flex",
@@ -1810,7 +1828,9 @@ setTodate(new Date(copyJobData.scheduledJobEndTime));
             }}
           >
             {arg.event.title}
+             {/* {arg.event.extendedProps?.adhoc &&  <FontAwesomeIcon color="black" icon={"fa-solid fa-clipboard-list"} />} */}
           </strong>
+          
         </Box>
 
         <Box
@@ -2015,7 +2035,10 @@ setTodate(new Date(copyJobData.scheduledJobEndTime));
     setConfirmationDialog,
     handleEventUpdateClick,
     copyMode,
-    setCopyMode
+    setCopyMode,
+    listEventDate,
+    handleFilterEvents,
+
   };
 
   
@@ -2892,10 +2915,12 @@ setTodate(new Date(copyJobData.scheduledJobEndTime));
                   }}
                 >
                   <div style={{ display: "flex" }}>
-                    <EngineeringIcon fontSize="small" />
+                    {eventJobDetails?.adhoc ?  <FontAwesomeIcon   style={{paddingRight : '.5rem'}} color="black" icon={"fa-solid fa-clipboard-list"} />:<EngineeringIcon fontSize="small" />}
+                    
                     <div style={{ fontSize: ".7rem", fontWeight: "bold" }}>
                       Job Details
                     </div>
+                     
                       <IconButton onClick={handleCopyEvent} size="small" sx={{padding:0}}>
                                       <ContentCopyIcon fontSize="small"/>
                                       </IconButton>

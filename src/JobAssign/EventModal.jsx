@@ -103,6 +103,8 @@ export default function EventModal({
   confirmationDialog,
   setConfirmationDialog,
   handleEventUpdateClick,allUsersData,
+  listEventDate,
+  handleFilterEvents,
   copyMode,
   setCopyMode,
   // weekdays,
@@ -276,6 +278,7 @@ export default function EventModal({
       // setRefreshData(!refreshData); //Poll is added so no need to change this state
     }
     setIsLoading(false)
+    handleFilterEvents(listEventDate);
   };
 
  

@@ -196,7 +196,7 @@ export const getOnEventClickJob = async (jobname, jobId) => {
       }
     );
     if (response.data) {
-      // console.log("Current response for Calendar Click Job  : ",response.data)
+      console.log("Current response for Calendar Click Job  : ",response.data)
       return response.data;
     }
   } catch (error) {
@@ -336,6 +336,54 @@ export const getJobsByDateAndUser = async (user,date) => {
 };
 
 
+
+
+export const geAllAdhocJobsByTenant = async () => {
+  //taskname will later be converted to jobname
+  try {
+    // console.log('getOnEventClickJob() called ')
+    const tenantId = getTenantID();
+    const response = await axios.get(`${JOB_API}/adhoc/allJobs/${tenantId}`, {
+      headers: {
+        //Authorization: "Basic " + encoded,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+      // params: { start: start, stop: stop,jobname:jobname }
+    });
+    
+    if (response.data) {
+      // console.log("Current response for All Jobs  : ",response)
+      return response.data;
+    }
+  } catch (error) {
+    // console.error("Error fetching All JobDetails:", error);
+    return null;
+  }
+};
+
+
+export const geAllAdhocJobsByAssignerAndTenant = async (assigner) => {
+  //taskname will later be converted to jobname
+  try {
+    // console.log('getOnEventClickJob() called ')
+    const tenantId = getTenantID();
+    const response = await axios.get(`${JOB_API}/adhoc/allJobs/${assigner}/${tenantId}`, {
+      headers: {
+        //Authorization: "Basic " + encoded,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+      // params: { start: start, stop: stop,jobname:jobname }
+    });
+    
+    if (response.data) {
+      // console.log("Current response for All Jobs  : ",response)
+      return response.data;
+    }
+  } catch (error) {
+    // console.error("Error fetching All JobDetails:", error);
+    return null;
+  }
+};
 
 
 

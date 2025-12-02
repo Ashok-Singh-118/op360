@@ -148,6 +148,9 @@ export async function updateJobAndActivity(job) {
     const tenantid = decryptTokenId(tenant);
     const performer = decryptTokenId(user);
 
+    console.log('Job to be posted : ',job)
+    console.log('Job API URL : ',`${REACT_APP_JOBAPI}/jobs/addUpdateJobDetails/${tenantid}`)
+
     // Make a PUT request to the job API to update the job and activity
     const response = await axios.put(
       `${REACT_APP_JOBAPI}/jobs/addUpdateJobDetails/${tenantid}`,

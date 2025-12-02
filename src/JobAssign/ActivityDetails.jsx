@@ -198,7 +198,15 @@ setApproverList(fetched_approverList)//this is for activity reviewer
 const getPerformerAndAssetStatus = async (activityList, performers) => {
   const updatedActivityList = await Promise.all(
     activityList.map(async (activity) => {
+
+      console.log('Activities : ',activity)
       const { activityId, taskId, scheduledActivityStartTime, scheduledActivityEndTime } = activity;
+
+      // console.log(
+      // 'Current Task and Activity Id : ', activityId ,' ',taskId
+      // )
+
+
       const dayjs = require("dayjs");
 
       // ✅ format times

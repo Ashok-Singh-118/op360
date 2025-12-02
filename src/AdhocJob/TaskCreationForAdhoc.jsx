@@ -99,7 +99,7 @@ import { Calendar } from "primereact/calendar";
 import dayjs from "dayjs";
 import { LoadingOutlined } from '@ant-design/icons';
 import { getCurrentUser } from "../UserModuleUpdated/helper";
-import { geAllJobsByTenant, sendEmail } from "../JobAssign/JobAssignAPI";
+import { geAllAdhocJobsByAssignerAndTenant, geAllAdhocJobsByTenant, geAllJobsByTenant, sendEmail } from "../JobAssign/JobAssignAPI";
 import CustomNode from "../Task/CustomNode";
 import { updateJobAndActivity } from "../JobPerformer/JobPerformerAPI";
 import EmailJobAssign from "../Email Template/EmailJobAssign";
@@ -209,6 +209,8 @@ export default function TaskCreationForAdhoc() {
   const [jobStartDate,setJobStartDate]=useState(new Date());
   const [adhocJobs,setAdhocJobs]=useState(null)
 
+  const ADHOC_TASK_STATUS="Adhoc"
+
 /**********************************************************************************************************/
 
 const handleReset=() => {
@@ -273,7 +275,7 @@ if(!taskFromExistingTask?.taskId )//a new Task is getting created and the user h
       assetGroup: selectedAssetGroup, // Set the selected asset group
       description: description, // Set the task description
       activityList: activityList??[], // Set the list of activities
-      status:"Published",// A seperate Tab for Adhoc will be in view in Task Master 
+      status:ADHOC_TASK_STATUS,// A seperate Tab for Adhoc will be in view in Task Master 
       tenantId:getTenantID(),
       adhocTask:true
     };
@@ -406,13 +408,13 @@ setProcessDbRequest(false);
 
 
   const fetchAllJobs = async () => {
-    let jobs = await geAllJobsByTenant();
+    let jobs = await geAllAdhocJobsByAssignerAndTenant(getCurrentUser());
    
-    if (jobs) {
-      jobs=jobs.filter(job=>job.adhoc)
-      console.log('Filtered Jobs : ',jobs)
-      setAdhocJobs(jobs);
-    }
+    // if (jobs) {
+    //   jobs=jobs.filter(job=>job.adhoc)
+    //   console.log('Filtered Jobs : ',jobs)
+      setAdhocJobs(jobs??[]);
+    // }
   };
 
 
@@ -590,7 +592,7 @@ setProcessDbRequest(false);
     // const allAssetGroup_data = await getSelectedOptionTask('Task'); //This particular API is returning all Task ,The API need to be refactored
     const allAssetGroup_data = await getAllTaskByTenantId();
     
-    setFilteredTasksByAssetGroup((allAssetGroup_data?.filter(task=>task?.status?.toLowerCase() === "published")) ?? []);
+    setFilteredTasksByAssetGroup((allAssetGroup_data?.filter(task=>task?.status?.toLowerCase() === "published" || task?.status?.toLowerCase() === "adhoc")) ?? []);
   }
 
   // Objective: This useEffect is used to handle browser unload confirmation and fetch initial task details, group information, and logbook data from APIs.

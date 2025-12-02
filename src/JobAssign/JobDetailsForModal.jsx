@@ -151,7 +151,7 @@ const JobDetailForModal = ({
     if (taskList) {
       const publishedTasks = taskList
         .filter(
-          (task) => task.status.toLowerCase() === "published" && !task.adhocJob //The task cannot be a task from AdhocJob
+          (task) => task?.status.toLowerCase() === "published" || task?.status.toLowerCase() === "adhoc"
         )
         .map((task) => ({
           ...task,
@@ -429,6 +429,7 @@ const JobDetailForModal = ({
             optionLabel="taskName"
             placeholder="Select Task"
             filter
+            dropdownIcon="pi pi-chevron-down"
             options={copyMode?taskList:assetDataFromDb}
             disabled={assetGroup === "" || !taskList || copyMode}
             invalid={!copyMode && validationForJobDetailsForModal && Object.keys(task).length===0}
