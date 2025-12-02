@@ -5645,7 +5645,7 @@ function LogbookForm({ logData }) {
       console.log("My Obj of transaction : ", obj);
       const status = await SaveTransaction(obj); //api calling to save the transaction history
       const mongoApiStatus = 200;
-      await SaveTransactionToMongo(obj);
+      // await SaveTransactionToMongo(obj);
       const status1 = await handleSaveTransactionAttachment(blobFileList);
       console.log(status);
       if (status === 200 && status1 === 200 && mongoApiStatus === 200) {
@@ -6193,6 +6193,7 @@ function LogbookForm({ logData }) {
             );
             const sqlRes = await getQueryResultForGlobalCellUpdate(sql);
             element.fileContent = sqlRes ? Object.values(sqlRes)[0] : null;
+            element.imagePath = sqlRes ? Object.keys(sqlRes)[0] : "";
             console.log(
               "✅ [STACK DEPTH:",
               path.length,
@@ -6271,6 +6272,10 @@ function LogbookForm({ logData }) {
               "] Processing dependency logic for:",
               element.cellId
             );
+
+            // ==================================
+            // === Dep Expressions Logic ===
+            // ==================================
 
             if (element.depExpressionLogic?.trim()) {
               const sql = await findSQL(
@@ -6353,7 +6358,10 @@ function LogbookForm({ logData }) {
             // ==================================
             // === Global Expressions Logic ===
             // ==================================
-            if (element.globalExpressionLogic) {
+            if (
+              element.fieldType !== "Button" &&
+              element.globalExpressionLogic
+            ) {
               console.log(
                 "🌍 [STACK DEPTH:",
                 path.length,
@@ -7020,7 +7028,7 @@ function LogbookForm({ logData }) {
       // =========================
       // === Evaluate Expression ==
       // =========================
-      if (cell.globalExpressionLogic) {
+      if (cell.fieldType !== "Button" && cell.globalExpressionLogic) {
         console.log(
           "🌐 [Passive] Processing global expression for:",
           cell.cellId
@@ -7606,6 +7614,40 @@ function LogbookForm({ logData }) {
           ),
         }));
         console.log("📦 Step 3: Disable logic applied:", updatedGridDataTest);
+      }
+      if (
+        Array.isArray(elem.dependentFields) &&
+        elem.dependentFields.length > 0
+      ) {
+        console.log(
+          "🔄 Processing",
+          elem.dependentFields.length,
+          "dependent fields"
+        );
+
+        // ✅ SEQUENTIAL processing to avoid race conditions
+        for (const dep of elem.dependentFields) {
+          console.log("🔄 Processing dependent field:", dep.cellId);
+
+          const depResult = await onDependentCellUpdate(
+            dep,
+            updatedGridDataTest, // ← Pass the latest data
+            () => {}, // ← Don't update state yet
+            [elem.cellId],
+            false // ← Mark as NOT top level
+          );
+
+          // Update with the latest result
+          if (Array.isArray(depResult)) {
+            updatedGridDataTest = depResult;
+            console.log("✅ Dependent field updated:", dep.cellId);
+          }
+        }
+
+        console.log(
+          "📦 Step 4: All dependent fields processed:",
+          updatedGridDataTest
+        );
       }
 
       // 4️⃣ POLL CONFIG: check polling conditions
@@ -8575,7 +8617,7 @@ function LogbookForm({ logData }) {
           if (value !== undefined && value !== null) {
             if (["Image", "File"].includes(cell.fieldType)) {
               cell.fileContent = value;
-              cell.imagePath = "[Global]";
+              cell.imagePath = "";
             } else {
               cell.value = value;
             }
@@ -9119,6 +9161,7 @@ function LogbookForm({ logData }) {
                       gridColumn: `span ${elem.colSpan}`,
                       gridRow: `span ${elem.rowSpan}`,
                       alignContent: "center",
+
                       ...convertCssStringToMuiStyles(elem.cellCSS),
                     }}
                   >
@@ -9327,8 +9370,6 @@ function LogbookForm({ logData }) {
                         //   {elem.value ? elem.value : elem.aliasId}
                         // </Typography>
                         <Label
-                          // title={elem.aliasId}
-                          // value={elem.value}
                           elem={elem}
                           pollObj={pollObj}
                           setPollObj={setPollObj}
@@ -9338,6 +9379,8 @@ function LogbookForm({ logData }) {
                           getQueryResultForGlobalCellUpdate={
                             getQueryResultForGlobalCellUpdate
                           }
+                          onDependentCellUpdate={onDependentCellUpdate}
+                          onPassiveFieldChange={onPassiveFieldChange}
                         />
                       )}
                     {elem.fieldType === "API" && (
@@ -9363,7 +9406,15 @@ function LogbookForm({ logData }) {
                       (elem.fieldType === "Text" ||
                         elem.fieldType === "CommentBox") && (
                         <>
-                          <Badge
+                          <div style={{ transform: "scale(0.7)" }}>
+                            {isHandwritingMode ? (
+                              <EditIcon fontSize="small" />
+                            ) : (
+                              // <KeyboardIcon fontSize="small" />
+                              <></>
+                            )}
+                          </div>
+                          {/* <Badge
                             badgeContent={
                               <div style={{ transform: "scale(0.7)" }}>
                                 {isHandwritingMode ? (
@@ -9384,37 +9435,37 @@ function LogbookForm({ logData }) {
                                 right: 9, // move slightly to the right
                               },
                             }}
-                          >
-                            <InputTextBox
-                              isHandwritingMode={isHandwritingMode}
-                              handleTextFieldClick={() =>
-                                handleTextFieldClick(elem)
-                              }
-                              elem={elem}
-                              onTextChange={(e) =>
-                                onTextChange(
-                                  e,
-                                  elem,
-                                  gridDataTest,
-                                  setGridDataTest,
-                                  pollObj,
-                                  setPollObj
-                                )
-                              }
-                              onValueTextChange={(e) =>
-                                onValueTextChange(
-                                  e,
-                                  elem,
-                                  gridDataTest,
-                                  setGridDataTest
-                                )
-                              }
-                              gridDataTest={gridDataTest}
-                              setGridDataTest={setGridDataTest}
-                              error={errors[elem.cellId] !== undefined}
-                              helperText={errors[elem.cellId]}
-                            />
-                          </Badge>
+                          > */}
+                          <InputTextBox
+                            isHandwritingMode={isHandwritingMode}
+                            handleTextFieldClick={() =>
+                              handleTextFieldClick(elem)
+                            }
+                            elem={elem}
+                            onTextChange={(e) =>
+                              onTextChange(
+                                e,
+                                elem,
+                                gridDataTest,
+                                setGridDataTest,
+                                pollObj,
+                                setPollObj
+                              )
+                            }
+                            onValueTextChange={(e) =>
+                              onValueTextChange(
+                                e,
+                                elem,
+                                gridDataTest,
+                                setGridDataTest
+                              )
+                            }
+                            gridDataTest={gridDataTest}
+                            setGridDataTest={setGridDataTest}
+                            error={errors[elem.cellId] !== undefined}
+                            helperText={errors[elem.cellId]}
+                          />
+                          {/* </Badge> */}
                         </>
                       )}
                     {/* {elem.editable && elem.fieldType === "CommentBox" && (
@@ -9475,28 +9526,39 @@ function LogbookForm({ logData }) {
                     )} */}
                     {elem.editable && elem.fieldType === "Number" && (
                       <>
-                        <Badge
-                          badgeContent={
-                            <div style={{ transform: "scale(0.7)" }}>
-                              {isHandwritingMode ? (
-                                <EditIcon fontSize="small" />
-                              ) : (
-                                <KeyboardIcon fontSize="small" />
-                              )}
-                            </div>
-                          }
-                          overlap="rectangular"
-                          anchorOrigin={{
-                            vertical: "top",
-                            horizontal: "right",
-                          }}
-                          sx={{
-                            "& .MuiBadge-badge": {
-                              top: -5, // move above the text component
-                              right: 9, // move slightly to the right
-                            },
-                          }}
+                        <div
+                        // style={{ minWidth: "167px" }}
                         >
+                          <div style={{ transform: "scale(0.7)" }}>
+                            {isHandwritingMode ? (
+                              <EditIcon fontSize="small" />
+                            ) : (
+                              // <KeyboardIcon fontSize="small" />
+                              <></>
+                            )}
+                          </div>
+                          {/* <Badge
+                            badgeContent={
+                              <div style={{ transform: "scale(0.7)" }}>
+                                {isHandwritingMode ? (
+                                  <EditIcon fontSize="small" />
+                                ) : (
+                                  <KeyboardIcon fontSize="small" />
+                                )}
+                              </div>
+                            }
+                            overlap="rectangular"
+                            anchorOrigin={{
+                              vertical: "top",
+                              horizontal: "right",
+                            }}
+                            sx={{
+                              "& .MuiBadge-badge": {
+                                top: -5, // move above the text component
+                                right: 9, // move slightly to the right
+                              },
+                            }}
+                          > */}
                           <NumberBox
                             isHandwritingMode={isHandwritingMode}
                             handleTextFieldClick={() =>
@@ -9529,7 +9591,8 @@ function LogbookForm({ logData }) {
                             error={errors[elem.cellId] !== undefined}
                             helperText={errors[elem.cellId]}
                           />
-                        </Badge>
+                          {/* </Badge> */}
+                        </div>
                       </>
                     )}
                     {elem.editable && elem.fieldType === "Dropdown" && (

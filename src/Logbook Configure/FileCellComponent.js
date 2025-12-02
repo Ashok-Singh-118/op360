@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import * as XLSX from "xlsx";
-import { Dialog } from 'primereact/dialog';
+import JSZip from "jszip";
+import { Dialog } from "primereact/dialog";
 import { Button, IconButton, Typography, Box, Input } from "@mui/material";
 import { CloudUpload, Download, Delete, Visibility } from "@mui/icons-material";
 
-const getFileFromByteArray = (byteArray, fileNamePath) => {
+const getFileFromByteArray = async (byteArray, fileNamePath) => {
   let uint8Array;
 
   if (typeof byteArray === "string") {
@@ -44,48 +45,52 @@ const getFileFromByteArray = (byteArray, fileNamePath) => {
   } else if (uint8Array[0] === 0x47 && uint8Array[1] === 0x49) {
     mimeType = "image/gif";
     fileExtension = "gif";
-  } else if (uint8Array[0] === 0x50 && uint8Array[1] === 0x4b) {
-    const textDecoder = new TextDecoder();
-    const zipContent = textDecoder.decode(uint8Array);
+  }
+  // ZIP or Office OpenXML (docx/xlsx/pptx)
+  else if (uint8Array[0] === 0x50 && uint8Array[1] === 0x4b) {
+    try {
+      const zip = await JSZip.loadAsync(uint8Array);
+      const files = Object.keys(zip.files);
 
-    if (zipContent.includes("word/")) {
-      mimeType =
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-      fileExtension = "docx";
-    } else if (zipContent.includes("xl/")) {
-      mimeType =
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-      fileExtension = "xlsx";
-    } else if (zipContent.includes("ppt/")) {
-      mimeType =
-        "application/vnd.openxmlformats-officedocument.presentationml.presentation";
-      fileExtension = "pptx";
-    } else {
+      if (files.some((f) => f.startsWith("word/"))) {
+        mimeType =
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        fileExtension = "docx";
+      } else if (files.some((f) => f.startsWith("xl/"))) {
+        mimeType =
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        fileExtension = "xlsx";
+      } else if (files.some((f) => f.startsWith("ppt/"))) {
+        mimeType =
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+        fileExtension = "pptx";
+      } else {
+        mimeType = "application/zip";
+        fileExtension = "zip";
+      }
+    } catch (e) {
+      // Fail-safe: treat as zip
       mimeType = "application/zip";
       fileExtension = "zip";
     }
-  } else if (
-    uint8Array[0] === 0x7b || // {
-    uint8Array[0] === 0x5b // [
-  ) {
+  }
+  // JSON
+  else if (uint8Array[0] === 0x7b || uint8Array[0] === 0x5b) {
     mimeType = "application/json";
     fileExtension = "json";
-  } else if (
-    uint8Array[0] === 0x74 || // t
-    uint8Array[0] === 0x54 // T
-  ) {
+  }
+  // text
+  else if (uint8Array[0] === 0x74 || uint8Array[0] === 0x54) {
     mimeType = "text/plain";
     fileExtension = "txt";
   }
 
-  // Extract the raw file name (no path)
-let rawName = fileNamePath?.split("/").pop() || "downloaded-file";
+  // Remove path & extension
+  let rawName = fileNamePath?.split("/").pop() || "Attachment";
+  rawName = rawName.replace(/\.[^/.]+$/, "");
 
-// Remove an existing extension if present
-rawName = rawName.replace(/\.[^/.]+$/, "");
+  const fileName = `${rawName}.${fileExtension}`;
 
-// Add the desired extension
-const fileName = `${rawName}.${fileExtension}`;
   const blob = new Blob([uint8Array], { type: mimeType });
   const file = new File([blob], fileName, { type: mimeType });
 
@@ -107,20 +112,25 @@ const FileCellComponent = ({
   const [fileType, setFileType] = useState("");
   const [textContent, setTextContent] = useState("");
 
-  // Handle byteArray to file conversion
+  // Handle byteArray → File conversion
   useEffect(() => {
     if (byteArray) {
-      const { file, mimeType } = getFileFromByteArray(byteArray, fileNamePath);
-      setFile(file);
-      setFileType(mimeType);
-      setShowUpload(false);
+      (async () => {
+        const { file, mimeType } = await getFileFromByteArray(
+          byteArray,
+          fileNamePath
+        );
+        setFile(file);
+        setFileType(mimeType);
+        setShowUpload(false);
+      })();
     } else {
       setFile(null);
       setShowUpload(editable);
     }
   }, [byteArray, fileNamePath, editable]);
 
-  // Handle text preview for txt/json
+  // Load text preview when needed
   useEffect(() => {
     if (
       showModal &&
@@ -133,76 +143,67 @@ const FileCellComponent = ({
     } else {
       setTextContent("");
     }
+
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, [showModal, previewUrl, fileType]);
 
-  // Upload handler
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
-    if (selectedFile) {
-      setFile(selectedFile);
-      setShowUpload(false);
+    if (!selectedFile) return;
 
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const byteArray = Array.from(new Uint8Array(e.target.result));
-        if (onFileUpload) {
-          onFileUpload(byteArray, selectedFile);
-        }
-      };
-      reader.readAsArrayBuffer(selectedFile);
-    }
+    setFile(selectedFile);
+    setShowUpload(false);
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const byteArray = Array.from(new Uint8Array(e.target.result));
+      if (onFileUpload) onFileUpload(byteArray, selectedFile);
+    };
+    reader.readAsArrayBuffer(selectedFile);
   };
 
-  // Download handler
   const handleDownload = () => {
-    if (file) {
-      const blob = new Blob([file], { type: file.type });
-      let fileName = file.name;
-      if (!fileName.includes(".")) {
-        // Add extension if missing
-        if (file.type === "application/pdf") fileName += ".pdf";
-        else if (file.type === "application/msword") fileName += ".doc";
-        else if (
-          file.type ===
-          "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        )
-          fileName += ".docx";
-        else if (file.type === "application/vnd.ms-excel") fileName += ".xls";
-        else if (
-          file.type ===
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        )
-          fileName += ".xlsx";
-        else if (file.type === "image/jpeg") fileName += ".jpg";
-        else if (file.type === "image/png") fileName += ".png";
-        else if (file.type === "image/gif") fileName += ".gif";
-        else if (file.type === "application/zip") fileName += ".zip";
-        else if (file.type === "application/json") fileName += ".json";
-        else if (file.type === "text/plain") fileName += ".txt";
-        else fileName += ".bin";
-      }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      a.click();
-      URL.revokeObjectURL(url);
+    if (!file) return;
+
+    const blob = new Blob([file], { type: file.type });
+    let fileName = file.name;
+
+    if (!fileName.includes(".")) {
+      const extMap = {
+        "application/pdf": "pdf",
+        "application/msword": "doc",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+          "docx",
+        "application/vnd.ms-excel": "xls",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
+          "xlsx",
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/gif": "gif",
+        "application/zip": "zip",
+        "application/json": "json",
+        "text/plain": "txt",
+      };
+      const ext = extMap[file.type] || "bin";
+      fileName += "." + ext;
     }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
-  // Remove file handler
   const handleRemoveFile = () => {
     setFile(null);
     setShowUpload(true);
-    if (onFileUpload) {
-      onFileUpload(null, "");
-    }
+    if (onFileUpload) onFileUpload(null, "");
   };
 
-  // View/Preview handler
   const handleView = () => {
     if (!file) return;
 
@@ -216,25 +217,14 @@ const FileCellComponent = ({
       reader.onload = (e) => {
         const data = new Uint8Array(e.target.result);
         const workbook = XLSX.read(data, { type: "array" });
-        const firstSheetName = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[firstSheetName];
+        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
         const html = XLSX.utils.sheet_to_html(worksheet);
 
-        // Open in new tab
         const newTab = window.open();
         newTab.document.write(`
           <html>
-            <head>
-              <title>Excel Preview</title>
-              <style>
-                body { font-family: Arial, sans-serif; padding: 20px; }
-                table { border-collapse: collapse; width: 100%; }
-                th, td { border: 1px solid #ccc; padding: 8px; }
-                th { background: #f5f5f5; }
-              </style>
-            </head>
             <body>
-              <h2>Excel Preview: ${file.name}</h2>
+              <h2>${file.name}</h2>
               ${html}
             </body>
           </html>
@@ -245,7 +235,6 @@ const FileCellComponent = ({
       return;
     }
 
-    // For images, pdf, text, json: show modal preview
     const blob = new Blob([file], { type: file.type });
     const url = URL.createObjectURL(blob);
 
@@ -258,139 +247,182 @@ const FileCellComponent = ({
       setPreviewUrl(url);
       setShowModal(true);
     } else {
-      // For other types, open in new tab
       window.open(url, "_blank");
-      setTimeout(() => URL.revokeObjectURL(url), 1000 * 60);
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
   };
 
-  // UI
   return (
     <Box display="flex" flexDirection="column" alignItems="center" p={2}>
-      {showUpload ? (
-        <>
-          {elem?.requiredfield && (
-            <Typography component="span" color="error" sx={{ ml: 0.5 }}>
-              *
-            </Typography>
-          )}
-          <Button
-            sx={{
-              border:
-                error &&
-                (elem.value === null ||
-                  elem.value === undefined ||
-                  elem.value === "")
-                  ? "2px solid red"
-                  : "none",
-            }}
-            component="label"
-            variant="contained"
-            color="primary"
-            startIcon={<CloudUpload />}
-              disabled={elem.disabled}
-          >
-            Upload File
-            <Input
-              type="file"
-              onChange={handleFileChange}
-              sx={{ display: "none" }}
-              disabled={elem.disabled}
-            />
-          </Button>
-        </>
-      ) : file ? (
-        <Box textAlign="center" mt={2}>
-          <Typography variant="body1" fontWeight="bold">
-            {file.name}
-          </Typography>
-          <Box display="flex" justifyContent="center" mt={1}>
-            <Button
-            size="small"
-              onClick={handleDownload}
-              variant="contained"
-              color="success"
-              startIcon={<Download />}
-              sx={{ mx: 1 }}
-            >
-              Download
-            </Button>
-            <Button
-            size="small"
-              onClick={handleView}
-              variant="contained"
-              color="info"
-              startIcon={<Visibility />}
-              sx={{ mx: 1 }}
-            >
-              View
-            </Button>
-            {editable && (
-              <IconButton onClick={handleRemoveFile} color="error">
-                <Delete />
-              </IconButton>
-            )}
-          </Box>
-        </Box>
-      ) : null}
+     {showUpload ? (
+  <>
+    {elem?.requiredfield && (
+      <Typography component="span" color="error">
+        *
+      </Typography>
+    )}
+    <Button
+      component="label"
+      variant="contained"
+      color="primary"
+      startIcon={<CloudUpload />}
+      disabled={elem.disabled}
+      sx={{
+        border:
+          error &&
+          (elem.value === null ||
+            elem.value === undefined ||
+            elem.value === "")
+            ? "2px solid red"
+            : "none",
+      }}
+    >
+      Upload File
+      <Input
+        type="file"
+        onChange={handleFileChange}
+        sx={{ display: "none" }}
+        disabled={elem.disabled}
+      />
+    </Button>
+  </>
+) : file ? (
+  file.type === "application/octet-stream" ? (
+    // 👇 Unknown/bin file handling
+    editable ? (
+      <Box textAlign="center" mt={2}>
+        <Typography variant="body1" fontWeight="bold">
+          {file.name}
+        </Typography>
 
-      {/* Modal for preview */}
+        <Box display="flex" justifyContent="center" mt={1}>
+          <Button
+            size="small"
+            variant="contained"
+            color="success"
+            startIcon={<Download />}
+            disabled
+            sx={{ mx: 1 }}
+          >
+            Download
+          </Button>
+
+          <Button
+            size="small"
+            variant="contained"
+            color="info"
+            startIcon={<Visibility />}
+            disabled
+            sx={{ mx: 1 }}
+          >
+            View
+          </Button>
+
+          <IconButton onClick={handleRemoveFile} color="error">
+            <Delete />
+          </IconButton>
+        </Box>
+      </Box>
+    ) : (
+      // Not editable → show nothing at all
+      <></>
+    )
+  ) : (
+    // Normal known file types
+    <Box textAlign="center" mt={2}>
+      <Typography variant="body1" fontWeight="bold">
+        {file.name}
+      </Typography>
+
+      <Box display="flex" justifyContent="center" mt={1}>
+        <Button
+          size="small"
+          onClick={handleDownload}
+          variant="contained"
+          color="success"
+          startIcon={<Download />}
+          sx={{ mx: 1 }}
+        >
+          Download
+        </Button>
+
+        <Button
+          size="small"
+          onClick={handleView}
+          variant="contained"
+          color="info"
+          startIcon={<Visibility />}
+          sx={{ mx: 1 }}
+        >
+          View
+        </Button>
+
+        {editable && (
+          <IconButton onClick={handleRemoveFile} color="error">
+            <Delete />
+          </IconButton>
+        )}
+      </Box>
+    </Box>
+  )
+) : null}
+
+
+      {/* Modal */}
       {showModal && (
         <Dialog
-  header="File Preview"
-  visible={showModal}
-//   style={{ width: '80vw', maxWidth: 900 }}
-  onHide={() => setShowModal(false)}
-  modal
-  dismissableMask
-  resizable
-  maximizable
-  contentStyle={{ padding: 0, minHeight: 200 }}
->
-  <div style={{ position: "relative", minHeight: 200 }}>
-    {fileType.startsWith("image/") && (
-      <img
-        src={previewUrl}
-        alt="Preview"
-        style={{
-          maxWidth: "100%",
-          maxHeight: "70vh",
-          display: "block",
-          margin: "0 auto",
-        }}
-      />
-    )}
-    {fileType === "application/pdf" && (
-      <iframe
-        src={previewUrl}
-        title="PDF Preview"
-        style={{
-          width: "100vw",
-          height: "100vh",
-          display: "block",
-          border: "none",
-        }}
-      />
-    )}
-    {(fileType === "text/plain" || fileType === "application/json") && (
-      <pre
-        style={{
-          maxWidth: "100%",
-          maxHeight: "70vh",
-          overflow: "auto",
-          background: "#f8f9fa",
-          padding: "10px",
-          borderRadius: "4px",
-          fontFamily: "monospace",
-          fontSize: "14px",
-          whiteSpace: "pre-wrap",
-        }}
-      >
-        {textContent}
-      </pre>
-    )}
-  </div>
-</Dialog>
+          header="File Preview"
+          visible={showModal}
+          onHide={() => setShowModal(false)}
+          modal
+          dismissableMask
+          resizable
+          maximizable
+          contentStyle={{ padding: 0 }}
+        >
+          <div style={{ minHeight: 200 }}>
+            {fileType.startsWith("image/") && (
+              <img
+                src={previewUrl}
+                alt="Preview"
+                style={{
+                  maxWidth: "100%",
+                  maxHeight: "70vh",
+                  display: "block",
+                  margin: "0 auto",
+                }}
+              />
+            )}
+
+            {fileType === "application/pdf" && (
+              <iframe
+                src={previewUrl}
+                title="PDF Preview"
+                style={{
+                  width: "100%",
+                  height: "80vh",
+                  border: "none",
+                }}
+              />
+            )}
+
+            {(fileType === "text/plain" ||
+              fileType === "application/json") && (
+              <pre
+                style={{
+                  maxWidth: "100%",
+                  maxHeight: "70vh",
+                  overflow: "auto",
+                  background: "#f8f9fa",
+                  padding: 10,
+                  borderRadius: 4,
+                }}
+              >
+                {textContent}
+              </pre>
+            )}
+          </div>
+        </Dialog>
       )}
     </Box>
   );

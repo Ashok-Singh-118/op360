@@ -16,7 +16,6 @@ function NumberBox({
   handleTextFieldClick,
   isHandwritingMode,
 }) {
-  // console.log("Current number value:", value);
   return (
     <TextField
       fullWidth
@@ -33,15 +32,7 @@ function NumberBox({
           min: min,
         },
         readOnly: isHandwritingMode,
-        // endAdornment: (
-        //   <Box className="input-icon-wrapper">
-        //     {isHandwritingMode ? (
-        //       <EditIcon className="input-icon handwriting-icon" />
-        //     ) : (
-        //       <KeyboardIcon className="input-icon keyboard-icon" />
-        //     )}
-        //   </Box>
-        // ),
+
         style: {
           cursor: isHandwritingMode ? "pointer" : "text",
         },
