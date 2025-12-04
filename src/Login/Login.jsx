@@ -257,44 +257,35 @@ function Login() {
     if (tenant && tenant !== null) {
       const loggedInObject = await performLogin(username, password, tenant);
 
-      console.log("useEffect triggered → calling handleTenantExpiration");
-      const { status, expiryDate, graceExpiry } = await checkTenantExpiration(
-        tenant
-      );
-      if (status === 3) {
-        console.log("expired + grace over");
-        handleClick();
-        setSnackbarText(
-          `Your subscription has expired on ${formatDate(
-            expiryDate
-          )}. Please Subscribe again.`
-        );
-        setsnackbarSeverity("error");
-        // setTimeout(() => {
-        //   navigate("/"); // redirect to login page
-        // }, 3000);
-        setLoading(false);
-        return;
-      } else if (status === 0) {
-        console.log("error occured while checking tenant expiry");
-        handleClick();
-        setSnackbarText(
-          `An unexpected error occurred while checking your subscription.`
-        );
-        setsnackbarSeverity("error");
-        setLoading(false);
-        return;
-      }
       if (loggedInObject && loggedInObject !== null) {
+        console.log("useEffect triggered → calling handleTenantExpiration");
+        const { status, expiryDate, graceExpiry } = await checkTenantExpiration(
+          tenant
+        );
+        if (status === 3) {
+          console.log("expired + grace over");
+          handleClick();
+          setSnackbarText(
+            `Your subscription has expired on ${formatDate(
+              expiryDate
+            )}. Please Subscribe again.`
+          );
+          setsnackbarSeverity("error");
+          setLoading(false);
+          return;
+        } else if (status === 0) {
+          console.log("error occured while checking tenant expiry");
+          handleClick();
+          setSnackbarText(
+            `An unexpected error occurred while checking your subscription.`
+          );
+          setsnackbarSeverity("error");
+          setLoading(false);
+          return;
+        }
         localStorage.setItem("savedTenant", tenant);
 
         setLoggedInUser(loggedInObject);
-
-        if (checkPasswordExpiry(loggedInObject)) {
-          setChangePasswordDialogOpen(true);
-        } else {
-          await navigateToHomePage(loggedInObject);
-        }
         if (status === 2) {
           console.log("expired but within grace");
           handleClick();
@@ -307,16 +298,11 @@ function Login() {
           );
           setsnackbarSeverity("error");
         }
-        // else if (status === 0) {
-        //   console.log("error occured while checking tenant expiry");
-        //   handleClick();
-        //   setSnackbarText(
-        //     `An unexpected error occurred while checking your subscription.`
-        //   );
-        //   setsnackbarSeverity("error");
-        //   setLoading(false);
-        //   return;
-        // }
+        if (checkPasswordExpiry(loggedInObject)) {
+          setChangePasswordDialogOpen(true);
+        } else {
+          await navigateToHomePage(loggedInObject);
+        }
       } else {
         handleLoginError();
       }
