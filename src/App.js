@@ -44,49 +44,49 @@ const Loader = () => {
 };
 
 function App() {
-  const [messageApi, contextHolder] = message.useMessage();
+  // const [messageApi, contextHolder] = message.useMessage();
 
-  const warning = () => {
-    messageApi.open({
-      type: "warning",
-      content: "This feature is unavailable due to security reasons.",
-    });
-  };
+  // const warning = () => {
+  //   messageApi.open({
+  //     type: "warning",
+  //     content: "This feature is unavailable due to security reasons.",
+  //   });
+  // };
 
   useEffect(() => {
-    const handleContextMenu = (e) => {
-      e.preventDefault();
-      warning();
-    };
+    // const handleContextMenu = (e) => {
+    //   e.preventDefault();
+    //   warning();
+    // };
 
-    const handleKeyDown = (e) => {
-      // Prevent F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U (view source)
-      if (
-        e.keyCode === 123 || // F12
-        (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74)) || // Ctrl+Shift+I, Ctrl+Shift+J
-        (e.ctrlKey && e.keyCode === 85) // Ctrl+U
-      ) {
-        e.preventDefault();
-        warning();
-      }
+    // const handleKeyDown = (e) => {
+    //   // Prevent F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U (view source)
+    //   if (
+    //     e.keyCode === 123 || // F12
+    //     (e.ctrlKey && e.shiftKey && (e.keyCode === 73 || e.keyCode === 74)) || // Ctrl+Shift+I, Ctrl+Shift+J
+    //     (e.ctrlKey && e.keyCode === 85) // Ctrl+U
+    //   ) {
+    //     e.preventDefault();
+    //     warning();
+    //   }
 
-       if (e.ctrlKey && e.shiftKey && e.keyCode === 67) {
-        console.log('Ctrl+Shift+C detected');
-        e.preventDefault();
-          warning();
-    }
-    };
-    const logsVisible = process.env.REACT_APP_LOGS_ENV;
-    if (logsVisible === "production") {
-      document.addEventListener("contextmenu", handleContextMenu);
-      document.addEventListener("keydown", handleKeyDown);
-    }
+    //    if (e.ctrlKey && e.shiftKey && e.keyCode === 67) {
+    //     console.log('Ctrl+Shift+C detected');
+    //     e.preventDefault();
+    //       warning();
+    // }
+    // };
+    // const logsVisible = process.env.REACT_APP_LOGS_ENV;
+    // if (logsVisible === "production") {
+    //   document.addEventListener("contextmenu", handleContextMenu);
+    //   document.addEventListener("keydown", handleKeyDown);
+    // }
 
     return () => {
-      if (logsVisible === "production") {
-        document.removeEventListener("contextmenu", handleContextMenu);
-        document.removeEventListener("keydown", handleKeyDown);
-      }
+      // if (logsVisible === "production") {
+      //   document.removeEventListener("contextmenu", handleContextMenu);
+      //   document.removeEventListener("keydown", handleKeyDown);
+      // }
     };
   }, []);
   return (
@@ -107,7 +107,7 @@ function App() {
           {/* <Route path="usersoverview" element={<UserOverview />} /> */}
           <Route path="/chatpro" element={<ChatUI />} />
         </Routes>
-        {contextHolder}
+        {/* {contextHolder} */}
       </>
     </Suspense>
   );

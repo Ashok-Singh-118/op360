@@ -56,6 +56,7 @@ export default function JobOverview({ activityList: updatedActivityList, setActi
                         <TableRow>
                             <TableCell align='center'><strong>Activity Name</strong></TableCell>
                             <TableCell align='center'><strong>Sequence</strong></TableCell>
+                              <TableCell align='center'><strong>Logbook</strong></TableCell>
                             <TableCell align='center'><strong>Performer</strong></TableCell>
                             <TableCell align='center'><strong>Scheduled Start</strong></TableCell>
                             <TableCell align='center'><strong>Scheduled End</strong></TableCell>
@@ -76,6 +77,7 @@ export default function JobOverview({ activityList: updatedActivityList, setActi
                                 <TableRow key={activity.activityId} sx={{ backgroundColor: index % 2 ? '#fafafa' : 'inherit' }}>
                                     <TableCell align='center'>{activity.activityName || 'N/A'}</TableCell>
                                     <TableCell align='center'>{activity.sequence}</TableCell>
+                                    <TableCell align='center'>{activity?.logbook??'N/A'}</TableCell>
                                     <TableCell align='center'>{activity.groupOrDept?activity.groupOrDeptName : performer ? performer.userName : 'N/A'}</TableCell>
                                     <TableCell align='center'>{formatDatetime(activity.scheduledActivityStartTime)}</TableCell>
                                     <TableCell align='center'>{formatDatetime(activity.scheduledActivityEndTime)}</TableCell>
