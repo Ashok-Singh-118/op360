@@ -348,8 +348,8 @@ export default function ActivityDetailTable({
                   data.activityStatus === "Not Started" ||
                   data.activityStatus === "Rejected"
                     ? "Started"
-                    : data.performer.toLowerCase() ===
-                      data.approver.toLowerCase()
+                    : data.performer.toLowerCase().trim() ===
+                      data.approver.toLowerCase().trim()
                     ? "Completed"
                     : "Sent For Approval",
                 activityFileData:
