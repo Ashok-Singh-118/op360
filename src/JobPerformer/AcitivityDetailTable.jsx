@@ -196,6 +196,8 @@ export default function ActivityDetailTable({
       row.logbook,
       version
     );
+    
+    
 
     const lv_info = await fetch_lv_info(row);
     console.log("Lv info:",lv_info)
@@ -210,12 +212,13 @@ export default function ActivityDetailTable({
     );
     const formId = formDetails.formId;
     const version = formDetails.version;
-    let lvInfo = addLocalVariablesForJob(jobdetails, job, version); //Function to add all neccessary details into the local storage
-    const currentPerformerKey = process.env.REACT_APP_CURRENTPERFORMER;
+    
+        
+    let lvInfo = addLocalVariablesForJob(jobdetails, job, version,currentuser,location.pathname); //Function to add all neccessary details into the local storage
+    
     lvInfo = {
       ...lvInfo,
-      [currentPerformerKey]: currentuser,
-      location: location.pathname,
+      
       groupType: job.performerType,
       approver: job.approver,
       formId: formId,
@@ -345,8 +348,8 @@ export default function ActivityDetailTable({
                   data.activityStatus === "Not Started" ||
                   data.activityStatus === "Rejected"
                     ? "Started"
-                    : data.performer.toLowerCase() ===
-                      data.approver.toLowerCase()
+                    : data.performer.toLowerCase().trim() ===
+                      data.approver.toLowerCase().trim()
                     ? "Completed"
                     : "Sent For Approval",
                 activityFileData:

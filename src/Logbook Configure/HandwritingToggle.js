@@ -276,7 +276,7 @@ const HandwritingToggle = ({
     setTool('pen');
     setContext(null);
     setIsDrawing(false);
-    setShowGuideLines(true);
+    setShowGuideLines(false);
   };
 
   const handleOkClick = () => {
@@ -437,13 +437,13 @@ const HandwritingToggle = ({
                   tooltip="Eraser (E)"
                   tooltipOptions={{ position: 'bottom' }}
                 />
-                <Button
+                {/* <Button
                   icon="pi pi-bars"
                   className={`p-button-text p-button-rounded p-button-sm ${showGuideLines ? 'active-tool' : ''}`}
                   onClick={toggleGuideLines}
                   tooltip="Toggle Lines (G)"
                   tooltipOptions={{ position: 'bottom' }}
-                />
+                /> */}
                 
                 <div className="divider"></div>
 

@@ -32,6 +32,12 @@ export default function LocalVariablesTab({ handleLabelClick }) {
             label: "Phone",
             children: [],
           },
+          {
+            key: "lv_user.location",
+            label: "location",
+            children: [],
+          },
+
           // {
           //   key: "lv_user.workFlowHomePage",
           //   label: "WorkFlow HomePage",

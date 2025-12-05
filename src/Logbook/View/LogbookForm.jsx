@@ -4566,12 +4566,12 @@ function LogbookForm({ logData }) {
     console.log("🔎 [findCellValue] Looking for:", cellId);
 
     // Handle special variables first
-    if (cellId.startsWith("lv_user.")) {
-      const key = cellId.split(".")[1];
-      const value = localStorage.getItem(key);
-      console.log("🔎 [findCellValue] localStorage value for", key, ":", value);
-      return value ? `'${value}'` : "null";
-    }
+    // if (cellId.startsWith("lv_user.")) {
+    //   const key = cellId.split(".")[1];
+    //   const value = localStorage.getItem(key);
+    //   console.log("🔎 [findCellValue] localStorage value for", key, ":", value);
+    //   return value ? `'${value}'` : "null";
+    // }
 
     if (cellId.startsWith("lv_")) {
       console.log("🔎 [findCellValue] State variable:", cellId);
@@ -5679,7 +5679,7 @@ function LogbookForm({ logData }) {
         }
 
         const approver = state["approver"];
-        const location = state["location"];
+        const location = state[process.env.REACT_APP_LOCATION];
         const groupType = state["groupType"];
 
         if (jobId[0] === "J" && location === "/workflow/performer") {
@@ -5688,7 +5688,8 @@ function LogbookForm({ logData }) {
           const activity = {
             actualActivityEndTime: new Date(),
             actvityStatus:
-              approver === userId && groupType !== "Group"
+              approver.toLowerCase().trim() === userId.toLowerCase().trim() &&
+              groupType !== "Group"
                 ? "Completed"
                 : "Sent For Approval",
             jobId: jobId,

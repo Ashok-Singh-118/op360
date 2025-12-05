@@ -8,7 +8,7 @@ import { sendMailForNextActivities } from "./JobPerformerAPI";
  * and stores them in localStorage with the corresponding keys
  * @param {Object} details - Object with job details
  */
-export  function addLocalVariablesForJob(details,activity,version) {
+export  function addLocalVariablesForJob(details,activity,version,currentuser,loc) {
   // Retrieve environment variables for keys
   const jobNameKey = process.env.REACT_APP_JOBNAME;
   const jobIdKey = process.env.REACT_APP_JOBID;
@@ -29,7 +29,6 @@ export  function addLocalVariablesForJob(details,activity,version) {
   const progressKey = process.env.REACT_APP_PROGRESS;
   const weekdaysKey = process.env.REACT_APP_WEEKDAYS;
   const currentActivityNameKey = process.env.REACT_APP_CURRENTACTIVITYNAME;
-  const currentPerformerKey = process.env.REACT_APP_CURRENTPERFORMER;
   const fileNameKey = process.env.REACT_APP_FILENAME;
   const performerListsKey = process.env.REACT_APP_PERFORMERLISTS;
   const activityListsKey = process.env.REACT_APP_ACTIVITYLISTS;
@@ -37,6 +36,8 @@ export  function addLocalVariablesForJob(details,activity,version) {
   const scheduledActivityEnd=process.env.REACT_APP_SCHEDULEDACTIVITYENDTIME
   const actualActivityStart=process.env.REACT_APP_ACTUALACTIVITYSTARTTIME
   const actualActivityEnd=process.env.REACT_APP_ACTUALACTIVITYENDTIME
+  const currentPerformerKey = process.env.REACT_APP_CURRENTPERFORMER;
+  const currentLoc=process.env.REACT_APP_LOCATION;
 
   console.log("Activity details:",activity)
   return {
@@ -69,7 +70,9 @@ export  function addLocalVariablesForJob(details,activity,version) {
     [scheduledActivityStart]:formatDatetime(activity.scheduledStartTime),
     [scheduledActivityEnd]:formatDatetime(activity.scheduledEndTime) ,
     [actualActivityStart]:formatDatetime(activity.activityActualstart) ,
-    [actualActivityEnd]:formatDatetime(activity.activityActualend) 
+    [actualActivityEnd]:formatDatetime(activity.activityActualend) ,
+    [currentLoc]:loc,
+    [process.env.REACT_APP_USERID]:currentuser
   };
 }
 export function formatDatetime(datetime){

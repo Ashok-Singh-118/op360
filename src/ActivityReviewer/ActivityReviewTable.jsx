@@ -52,7 +52,8 @@ import {
   addJobDetailsInLocalStorage,
   addLocalVariablesForJob, // Function to add job details to local storage
   deriveInitials,
-  emailPerformerForNextActivities, // Function to derive initials from a name
+  emailPerformerForNextActivities,
+  fetchCurrentUser, // Function to derive initials from a name
 } from "../JobPerformer/JobHelper";
 
 // Importing API functions for job-related operations
@@ -142,6 +143,7 @@ export default function ActivityReviewTable({
     const tenant = decryptTokenId(encryptedTenant);
     return tenant;
   };
+  const currentuser = fetchCurrentUser();
   //Function to store the filter in the state
   const handleFilterChange = (event) => {
     setFilter(event.target.value);
@@ -243,9 +245,8 @@ export default function ActivityReviewTable({
       getTenantID()
     ); //Function to fetch job information based on  job id
 
-    const jobInfo = addLocalVariablesForJob(jobdetails, activity, version); //Function to store information of the job in local storage
+    const jobInfo = addLocalVariablesForJob(jobdetails, activity, version,currentuser,location.pathname); //Function to store information of the job in local storage
     jobInfo.formId=formId
-    jobInfo.location=location.pathname
     console.log("Formid:",formId)
     navigate("/workflow/LogbookForm", {
       state: jobInfo,
