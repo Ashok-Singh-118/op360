@@ -200,12 +200,12 @@ export default function ActivityDetailTable({
     
 
     const lv_info = await fetch_lv_info(row);
-    console.log("Lv info:",lv_info)
+    // console.log("Lv info:",lv_info)
     navigate("/workflow/LogbookForm", { state: lv_info }); //navigate to the logbook page
   }
   const fetch_lv_info = async (job) => {
     const tenantId = getTenantID();
-    console.log("Job:", job);
+    // console.log("Job:", job);
     const jobdetails = await getJobDetailsBasedOnJobId(job.jobid, tenantId); //Function to fetch  job details based on job id
     const formDetails = await fetchFormIDAndVersion(
       job.logbook.trim().toLowerCase()
@@ -394,7 +394,7 @@ export default function ActivityDetailTable({
         ) {
           version = obj.versionNumber;
           currentLogbookDetails = obj;
-          console.log("Current logbook:", currentLogbookDetails);
+          // console.log("Current logbook:", currentLogbookDetails);
         }
       });
       const celldetails = await getAllCellInfoByFormNameAndVersion(
@@ -423,9 +423,14 @@ export default function ActivityDetailTable({
           logbooktransaction[0]?.logbookData === null ||
           Object.values(logbooktransaction[0]?.logbookData)?.some(
             (obj) =>
-              obj?.requiredfield === true &&
-              !obj?.value?.length > 0 &&
-              obj?.value != "Blob_File"
+              {
+                const isEmpty=obj?.value===null||obj?.value===undefined||obj?.value?.length===0
+                // console.log("Object details",obj)
+                // console.log("Is empty:",isEmpty)
+                // console.log("Is value empty:",!(obj?.value?.length > 0 ))
+                return obj?.requiredfield === true &&
+              isEmpty&&
+              obj?.value != "Blob_File"}
           ) ||
           //If the transaction value is Blob_File then check whether the attachment is present or not
           Object?.keys(logbooktransaction[0]?.logbookData).some((key) => {
@@ -440,7 +445,7 @@ export default function ActivityDetailTable({
               )
             );
           }));
-      console.log("logbook transaction==>", logbooktransaction[0]);
+      // console.log("logbook transaction==>", logbooktransaction[0]);
       if (requiredUnfilled) {
         setOpenSnackbar(true);
         setSnackContent({
@@ -487,10 +492,10 @@ export default function ActivityDetailTable({
   };
 
   const handleShowUpcomingActivitiesDialog = (jobid, sequence) => {
-    console.log("All jobs==>", allJobDetailsForTenant);
-    console.log("Sequence:", sequence);
+    // console.log("All jobs==>", allJobDetailsForTenant);
+    // console.log("Sequence:", sequence);
     const job = allJobDetailsForTenant?.find((job) => job.jobID === jobid);
-    console.log("Job sent for activity flow:",job)
+    // console.log("Job sent for activity flow:",job)
     setJobToShowUpcomingActivities(job);
     setCurrentSequence(sequence);
     setshowUpcomingActivities(true);
@@ -511,12 +516,12 @@ export default function ActivityDetailTable({
       const generatedquery = saveSql.replace(
         /\{\{([^}]+)\}\}/g,
         (match, key) => {
-          console.log("Key:", key);
+          // console.log("Key:", key);
           key = key?.trim(); // remove spaces if any
           const keyTransaction = key.match(/^_(\d+)_(\d+)$/); //check whether there is any number in the key, example,{{_2_3}}
           let transactionAttachmentFile =
             keyTransaction &&
-            transactionData[key].value === "Blob_File" &&
+            transactionData[key]?.value === "Blob_File" &&
             transactionAttachment?.find(
               (transactionObj) =>
                 transactionObj.cellId === key &&
@@ -526,7 +531,7 @@ export default function ActivityDetailTable({
             transactionAttachmentFile?.length > 0
               ? toHexForSQLServer(transactionAttachmentFile)
               : null;
-          return transactionData.hasOwnProperty(key) && //check whether the property is present or not
+          return transactionData!==null&& transactionData!==undefined&&transactionData.hasOwnProperty(key) && //check whether the property is present or not
             (transactionData[key].value === null ||
               transactionData[key].value === undefined ||
               transactionData[key].value === "")
