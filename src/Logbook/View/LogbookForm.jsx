@@ -9172,19 +9172,20 @@ function LogbookForm({ logData }) {
                       elem.fieldType !== "Image" &&
                       elem.fieldType !== "Button" &&
                       elem.fieldType !== "File" && (
-                        <AccessTimeIcon
-                          onClick={(e) =>
-                            handleOpen(
-                              e,
-                              setOpen,
-                              setCellObj,
-                              elem,
-                              setCellHistoryRows,
-                              jobId,
-                              activityId
-                            )
-                          }
-                        />
+                        // <AccessTimeIcon
+                        //   onClick={(e) =>
+                        //     handleOpen(
+                        //       e,
+                        //       setOpen,
+                        //       setCellObj,
+                        //       elem,
+                        //       setCellHistoryRows,
+                        //       jobId,
+                        //       activityId
+                        //     )
+                        //   }
+                        // />
+                        <></>
                       )}
 
                     {elem.editable &&
@@ -10014,7 +10015,7 @@ function LogbookForm({ logData }) {
                 }
               /> */}
 
-              <DataTable
+              {/* <DataTable
                 value={cellChanges.slice(
                   pageRemarksTable * rowsPerPageTable,
                   pageRemarksTable * rowsPerPageTable + rowsPerPageTable
@@ -10042,9 +10043,9 @@ function LogbookForm({ logData }) {
                   )}
                   // style={{ minWidth: "250px", textAlign: "center" }}
                 />
-              </DataTable>
+              </DataTable> */}
 
-              <Paginator
+              {/* <Paginator
                 first={pageRemarksTable * rowsPerPageTable}
                 rows={rowsPerPageTable}
                 totalRecords={cellChanges.length}
@@ -10053,7 +10054,7 @@ function LogbookForm({ logData }) {
                   setPageRemarksTable(e.page);
                   setRowsPerPageTable(e.rows);
                 }}
-              />
+              /> */}
 
               <div
                 sx={{
