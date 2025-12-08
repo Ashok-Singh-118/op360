@@ -29,6 +29,8 @@ import {
   useTheme, // MUI component for displaying informative tooltips
 } from "@mui/material";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined"; // Icon for showing information
+import DriveFileRenameOutlineIcon from '@mui/icons-material/DriveFileRenameOutline';
+import EditIcon from '@mui/icons-material/Edit';
 import { Dialog } from "primereact/dialog"; // Import Dialog component from PrimeReact
 import { Dropdown } from "primereact/dropdown"; // Import Dropdown component from PrimeReact
 import CustomButton from "../components/shared/button/button.component"; // Import custom button component
@@ -1893,26 +1895,6 @@ export default function AssetCreation({
                                   //background:"blue"
                                 }}
                               >
-                                <div
-                                  style={{
-                                    //padding: "0.5rem 0.7rem",
-                                    //position: "absolute",
-                                    //bottom: 0,
-                                    //background:"red",
-                                    display: "flex",
-                                    justifyContent: "flex-end",
-                                  }}
-                                >
-                                  {!isAssetAssociated && (
-                                    // Conditional rendering to display the asset group ID only if it exists.
-
-                                    <Chip
-                                      icon={<InfoOutlinedIcon />} // Icon for the Chip
-                                      size="small" // Set Chip size
-                                      label="Edit the selected asset" // Tooltip text
-                                    />
-                                  )}
-                                </div>
                                 {selectedNode.id && (
                                   <>
                                     <div
@@ -1925,34 +1907,133 @@ export default function AssetCreation({
                                         overflow: "auto",
                                       }}
                                     >
+                                     
+                                    
+                                    </div>
+
+                                    <div className="topHeader">
                                       <div
+                                        className="rounded-2xl shadow-lg p-2 mb-3 border border-slate-200"
                                         style={{
-                                          height: "80px", // Fixed height for QR code container
-                                          width: "80px", // Fixed width for QR code container
+                                          background: "#f5f5f7ed",
+                                          borderRadius: "0.5rem",
                                         }}
                                       >
-                                        <QRcodeGenerator
-                                          value={selectedNode.id} // Pass the selected node's ID to the QR code generator
-                                        />
-                                        <br />
-                                        <br />
+                                        <div className="flex items-start justify-between">
+                                          <div className="flex-1">
+                                            <div
+                                              style={{
+                                                marginLeft: "0.6rem",
+                                                marginTop: "1rem",
+                                              }}
+                                            >
+                                              <div className="flex items-center space-x-3 mb-2">
+                                                <div
+                                                  className="p-2 rounded-lg"
+                                                  style={{
+                                                    borderRadius: "0.5rem",
+                                                    display: "grid",
+                                                    alignItems: "center",
+                                                    justifyItems: "center",
+                                                    background: "#dbeafe",
+                                                  }}
+                                                >
+                                                  <i
+                                                    className="pi pi-box"
+                                                    style={{
+                                                      color: "#2563eb",
+                                                      fontSize: "1.8rem",
+                                                    }}
+                                                  ></i>
+                                                </div>
+                                                <div
+                                                  style={{
+                                                    marginLeft: "0.5rem",
+                                                  }}
+                                                >
+                                                  <Typography
+                                                    style={{
+                                                      fontWeight: "bold",
+                                                      marginBottom: "0px",
+                                                      textAlign: "left",
+                                                    }}
+                                                  >
+                                                    {selectedNode.id === "" ||
+                                                    selectedNode.id ===
+                                                      undefined ||
+                                                    selectedNode.id === null
+                                                      ? "NA"
+                                                      : selectedNode.id}
+                                                  </Typography>
+
+                                                  <Typography
+                                                    className="text-slate-500 text-sm"
+                                                    sx={{
+                                                      color: "#64748b",
+                                                    }}
+                                                  >
+                                                    Asset Details
+                                                  </Typography>
+                                                </div>
+                                              </div>
+                                              <div
+                                                style={{
+                                                  //padding: "0.5rem 0.7rem",
+                                                  //position: "absolute",
+                                                  //bottom: 0,
+                                                  //background:"red",
+                                                  display: "flex",
+                                                  //justifyContent: "flex-end",
+                                                }}
+                                              >
+                                                {!isAssetAssociated && (
+                                                  // Conditional rendering to display the asset group ID only if it exists.
+
+                                                  <Chip
+                                                    icon={<DriveFileRenameOutlineIcon sx={{}} />} // Icon for the Chip
+                                                    size="small" // Set Chip size
+                                                    label="Edit the selected asset" // Tooltip text
+                                                    style={{
+                                                      background: "none",
+
+                                                      color: "#64748b",
+                                                    }}
+                                                  />
+                                                )}
+                                              </div>
+                                            </div>
+                                          </div>
+
+                                          {/* QR Code */}
+                                          <div
+                                            className="bg-gradient-to-br from-slate-50 to-slate-100  rounded-xl"
+                                            style={{
+                                              border: "1px solid #e2e8f0",
+                                              //border: 1px solid rgb(230 238 249);
+                                              padding: "0.5rem 1rem",
+                                              borderRadius: "0.5rem",
+                                              background: "#f4f7fa",
+                                              boxShadow: "1px 1px 2px #efdfdf"
+                                            }}
+                                          >
+                                            <div className="rounded-lg shadow-sm">
+                                              <div
+                                                style={{
+                                                  height: "70px", // Fixed height for QR code container
+                                                  width: "70px", // Fixed width for QR code container
+                                                }}
+                                              >
+                                                <QRcodeGenerator
+                                                  value={selectedNode.id} // Pass the selected node's ID to the QR code generator
+                                                />
+                                              </div>
+                                            </div>
+                                            <Typography className="text-xs text-slate-600 text-center font-medium mt-1">
+                                              Scan Asset
+                                            </Typography>
+                                          </div>
+                                        </div>
                                       </div>
-                                      {/* <Typography
-                                      style={{
-                                        fontWeight: "bold",
-                                        marginBottom: "0px",
-                                        textAlign: "left",
-                                        marginTop: "0.7rem",
-                                      }}
-                                    >
-                                      
-                                      {selectedNode.id === "" ||
-                                      selectedNode.id === undefined ||
-                                      selectedNode.id === null
-                                        ? "NA" 
-                                        : selectedNode.id}
-                                      
-                                    </Typography> */}
                                     </div>
                                   </>
                                 )}
