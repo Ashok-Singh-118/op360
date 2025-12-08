@@ -86,6 +86,13 @@ import {
 // Importing TaskCreation component for creating tasks
 import TaskCreation from "./TaskCreation";
 import { ScrollTop } from "primereact/scrolltop";
+//MUI Icons
+import LayersIcon from '@mui/icons-material/Layers';
+import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import ScheduleIcon from '@mui/icons-material/Schedule';
+import ArticleIcon from '@mui/icons-material/Article';
+import CancelIcon from '@mui/icons-material/Cancel';
+import { BorderLeft, Layers } from "@mui/icons-material";
 
 // Exporting TaskMaster component as the default export
 export default function TaskMaster() {
@@ -193,17 +200,17 @@ export default function TaskMaster() {
   useEffect(() => {
     const fetchAllTasks = async () => {
       // Function to fetch all tasks by tenant ID
+      setDataLoading(true);
       const data = await getAllTaskByTenantId(); // Fetching tasks from the API
 
       setAllTasks(data); // Setting the fetched tasks to state
       setValues(data); // Setting the fetched tasks to values state
       setDataLoading(false); // Indicating that data loading is complete
     };
-    setDataLoading(true); // Indicating that data is currently being loaded
     fetchAllTasks(); // Calling the function to fetch all tasks
-    setDataLoading(false); // Indicating that data loading is complete
   }, []); // Empty dependency array to run once on mount
 
+  console.log('datatable_loader',dataLoading);
   // useEffect hook to update task states based on the fetched tasks
   useEffect(() => {
     // If allTasks is null or undefined, reset to an empty array
@@ -253,47 +260,53 @@ export default function TaskMaster() {
   useEffect(() => {
     // Setting styles for all task cards
     setAllCardStyle({
-      height: 100, // Height of the card
+      height: 93, // Height of the card
       width: isMobile ? "100%" : "33%", // Width based on mobile view
-      margin: 20, // Margin around the card
-      backgroundColor: "#00838f", // Background color of the card
-      color: "white", // Text color
+      color: "black", // Text color
+      borderLeft:'6px solid #00838f',
+      borderRadius:'0.5rem'
     });
 
     // Setting styles for published task cards
     setPublishCardStyle({
-      height: 100, // Height of the card
+      height: 93, // Height of the card
       width: isMobile ? "100%" : "33%", // Width based on mobile view
-      margin: 20, // Margin around the card
-      backgroundColor: "#eeeeee", // Background color of the card
+      margin: '0 0 0  20px',  // Margin around the card
       color: "black", // Text color
+      borderLeft:'6px solid white',
+      borderRadius:'0.5rem'
     });
 
     // Setting styles for pending task cards
     setPendingCardStyle({
-      height: 100, // Height of the card
+      height: 93, // Height of the card
       width: isMobile ? "100%" : "33%", // Width based on mobile view
-      margin: 20, // Margin around the card
-      backgroundColor: "#eeeeee", // Background color of the card
+      margin: '0 0 0  20px', // Margin around the card
       color: "black", // Text color
+       //borderLeft:'6px solid #00838f',
+      borderRadius:'0.5rem'
     });
 
     // Setting styles for draft task cards
     setDraftStyle({
-      height: 100, // Height of the card
+      height: 93, // Height of the card
       width: isMobile ? "100%" : "33%", // Width based on mobile view
-      margin: 20, // Margin around the card
-      backgroundColor: "#eeeeee", // Background color of the card
+        margin: '0 0 0  20px', // Margin around the card
+  
       color: "black", // Text color
+       //borderLeft:'6px solid #00838f',
+      borderRadius:'0.5rem'
     });
 
     // Setting styles for rejected task cards
     setRejectedCardStyle({
-      height: 100, // Height of the card
+      height: 93, // Height of the card
       width: isMobile ? "100%" : "33%", // Width based on mobile view
-      margin: 20, // Margin around the card
-      backgroundColor: "#eeeeee", // Background color of the card
+      margin: '0 0 0  20px', // Margin around the card
+  
       color: "black", // Text color
+       //borderLeft:'6px solid #00838f',
+      borderRadius:'0.5rem'
     });
   }, [allTasks]); // Dependency on allTasks to trigger when it changes
 
@@ -304,36 +317,41 @@ export default function TaskMaster() {
     // Updating styles for all tasks card
     setAllCardStyle({
       ...allCardStyle, // Retaining existing styles
-      backgroundColor: "#00838f", // Changing background color
-      color: "white", // Changing text color
+      backgroundColor: "white", // Changing background color
+      color: "black", // Changing text color
+      borderLeft:'6px solid #00838f',
     });
 
     // Updating styles for published tasks card
     setPublishCardStyle({
       ...publishCardStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+      backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
 
     // Updating styles for pending tasks card
     setPendingCardStyle({
       ...pendingCardStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+      backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
 
     // Updating styles for draft tasks card
     setDraftStyle({
       ...draftStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+      backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
 
     // Updating styles for rejected tasks card
     setRejectedCardStyle({
       ...rejectedCardStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+      backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
   };
 
@@ -344,36 +362,41 @@ export default function TaskMaster() {
     // Updating styles for all tasks card
     setAllCardStyle({
       ...allCardStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+      backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
 
     // Updating styles for published tasks card
     setPublishCardStyle({
       ...publishCardStyle, // Retaining existing styles
-      backgroundColor: "#26a03a", // Changing background color
-      color: "white", // Changing text color
+      backgroundColor: "white", // Changing background color
+      color: "black", // Changing text color
+      borderLeft:'6px solid #26a03a',
     });
 
     // Updating styles for pending tasks card
     setPendingCardStyle({
       ...pendingCardStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+      backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
 
     // Updating styles for draft tasks card
     setDraftStyle({
       ...draftStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+     backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
 
     // Updating styles for rejected tasks card
     setRejectedCardStyle({
       ...rejectedCardStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+      backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
   };
 
@@ -384,36 +407,41 @@ export default function TaskMaster() {
     // Updating styles for all tasks card
     setAllCardStyle({
       ...allCardStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+      backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
 
     // Updating styles for published tasks card
     setPublishCardStyle({
       ...publishCardStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+      backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
 
     // Updating styles for pending tasks card
     setPendingCardStyle({
       ...pendingCardStyle, // Retaining existing styles
-      backgroundColor: "#394e97", // Changing background color
-      color: "white", // Changing text color
+      backgroundColor: "white", // Changing background color
+      color: "black", // Changing text color
+      borderLeft:'6px solid #fa941c',
     });
 
     // Updating styles for draft tasks card
     setDraftStyle({
       ...draftStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+      backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
 
     // Updating styles for rejected tasks card
     setRejectedCardStyle({
       ...rejectedCardStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+     backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
   };
 
@@ -424,36 +452,41 @@ export default function TaskMaster() {
     // Updating styles for all tasks card
     setAllCardStyle({
       ...allCardStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+      backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
 
     // Updating styles for published tasks card
     setPublishCardStyle({
       ...publishCardStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+     backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
 
     // Updating styles for pending tasks card
     setPendingCardStyle({
       ...pendingCardStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+      backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
 
     // Updating styles for draft tasks card
     setDraftStyle({
       ...draftStyle, // Retaining existing styles
-      backgroundColor: "#97800c", // Changing background color
-      color: "white", // Changing text color
+      backgroundColor: "white", // Changing background color
+      color: "black", // Changing text color
+      borderLeft:'6px solid #7e8da2',
     });
 
     // Updating styles for rejected tasks card
     setRejectedCardStyle({
       ...rejectedCardStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+      backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
   };
 
@@ -464,36 +497,41 @@ export default function TaskMaster() {
     // Updating styles for all tasks card
     setAllCardStyle({
       ...allCardStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+      backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
 
     // Updating styles for published tasks card
     setPublishCardStyle({
       ...publishCardStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+      backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
 
     // Updating styles for pending tasks card
     setPendingCardStyle({
       ...pendingCardStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+     backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
 
     // Updating styles for draft tasks card
     setDraftStyle({
       ...draftStyle, // Retaining existing styles
-      backgroundColor: "#eeeeee", // Changing background color
+     backgroundColor: "white", // Changing background color
       color: "black", // Changing text color
+      borderLeft:'6px solid white',
     });
 
     // Updating styles for rejected tasks card
     setRejectedCardStyle({
       ...rejectedCardStyle, // Retaining existing styles
-      backgroundColor: "#EF4444", // Changing background color
-      color: "white", // Changing text color
+      backgroundColor: "white", // Changing background color
+      color: "black", // Changing text color
+      borderLeft:'6px solid #ec374c',
     });
   };
 
@@ -626,7 +664,7 @@ export default function TaskMaster() {
               badgeContent={
                 // Badge to show creation time as a tooltip
                 <Tooltip title={creationTime} placement="top">
-                  <InfoOutlinedIcon className="iconStyle" />{" "}
+                  <InfoOutlinedIcon className="iconStyle" sx={{fontSize:"0.5rem"}}/>{" "}
                   {/* Icon to indicate creation time */}
                 </Tooltip>
               }
@@ -636,11 +674,14 @@ export default function TaskMaster() {
                 {/* Tooltip for creator name */}
                 <Avatar
                   style={{
-                    backgroundColor: "#2196F3", // Avatar background color
-                    color: "#ffffff", // Avatar text color
-                    width: 35, // Avatar width
-                    height: 35, // Avatar height
-                    fontSize: "1rem", // Avatar font size
+                    backgroundColor: "#D1EFFF", // Avatar background color
+                       // background-color: #65d6ad1a;
+                    color: "#206BD8",
+                    // border: "1px solid rgb(101, 214, 173)",
+                    //color: "#ffffff", // Avatar text color
+                    width: 32, // Avatar width
+                    height: 32, // Avatar height
+                    fontSize: "0.9rem", // Avatar font size
                   }}
                   shape="circle" // Making avatar circular
                 >
@@ -685,12 +726,15 @@ export default function TaskMaster() {
               {/* Tooltip for reviewer name */}
               <Avatar
                 style={{
-                  backgroundColor: "#2196F3", // Avatar background color
-                  color: "#ffffff", // Avatar text color
-                  width: 35, // Avatar width
-                  height: 35, // Avatar height
-                  fontSize: "1rem", // Avatar font size
-                }}
+                    backgroundColor: "#FFF5F5", // Avatar background color
+                       // background-color: #65d6ad1a;
+                    color: "#CF1124",
+                    // border: "1px solid rgb(101, 214, 173)",
+                    //color: "#ffffff", // Avatar text color
+                    width: 32, // Avatar width
+                    height: 32, // Avatar height
+                    fontSize: "0.9rem", // Avatar font size
+                  }}
                 shape="circle" // Making avatar circular
               >
                 {getInitials(creatorName)}{" "}
@@ -765,6 +809,12 @@ export default function TaskMaster() {
         text
         raised={isMobile ? false : true}
         size="small"
+         style={{
+          width: "1.4rem",
+          height: "2.2rem",
+          boxShadow: "none",
+          border: "1px solid #e9bfb4ff",
+        }}
         label={isMobile ? "Delete" : ""}
         onClick={() => {
           // Handle click to set task for deletion
@@ -782,6 +832,12 @@ export default function TaskMaster() {
         raised={isMobile ? false : true}
         size="small"
         label={isMobile ? "View" : ""}
+        style={{
+          width: "1.4rem",
+          height: "2.2rem",
+          boxShadow: "none",
+          border: "1px solid #b4c5e9",
+        }}
         onClick={() => {
           // Handle click to view task details
           console.log("ActionButton eye");
@@ -879,39 +935,41 @@ export default function TaskMaster() {
   return (
     <>
       {!showCreation ? ( // Check if task creation form is not being shown
-        <Container
-          maxWidth="lg" // Set maximum width for the container
-          sx={{
-            padding: "0 !important", // Remove default padding
-            background: "white", // Set background color to white
-            boxShadow: 2, // Apply shadow for elevation
-            borderRadius: 2, // Round corners of the container
-          }}
-        >
-          <span
-            style={{
-              display: "flex", // Use flexbox for layout
-              justifyContent: "center", // Center content horizontally
-              textAlign: "center", // Center text
-              position: "static", // Static position for the container
-              flexWrap: isMobile || isTablet ? "wrap" : "", // Wrap content if on mobile
+        <>
+          <Container
+            maxWidth="lg" // Set maximum width for the container
+            sx={{
+              padding: "0 !important", // Remove default padding
+              //background: "white", // Set background color to white
+              // boxShadow: 2, // Apply shadow for elevation
+              borderRadius: 2, // Round corners of the container
             }}
           >
-            {/* Card for All Tasks */}
-            <Card
-              className="card1 p-ripple shadow-2" // Apply class for styles and ripple effect
-              style={allCardStyle} // Apply custom card styles
-              onClick={allTaskClickHandler} // Handle click to view all tasks
+            <span
+              style={{
+                display: "flex", // Use flexbox for layout
+                justifyContent: "center", // Center content horizontally
+                textAlign: "center", // Center text
+                position: "static", // Static position for the container
+                flexWrap: isMobile || isTablet ? "wrap" : "", // Wrap content if on mobile
+              }}
             >
-              <Grid container>
-                <Grid xs={12}>
-                  <Typography sx={{ padding: "0.2rem 0" }}>
-                    All Tasks
-                  </Typography>{" "}
-                  {/*  Display title */}
-                </Grid>
-                <Divider /> {/*  Add divider below the title */}
+              {/* Card for All Tasks */}
+              <Card
+                className="card1 p-ripple shadow-1" // Apply class for styles and ripple effect
+                style={allCardStyle} // Apply custom card styles
+                onClick={allTaskClickHandler} // Handle click to view all tasks
+              >
                 <Grid
+                  container
+                  direction="row"
+                  sx={{
+                    justifyContent: "center",
+                    alignItems: "center",
+                    height: "100%",
+                  }}
+                >
+                  {/* <Grid
                   sx={{ background: "white" }} // Set background to white
                   container
                   direction="row" // Set direction to row for layout
@@ -924,743 +982,872 @@ export default function TaskMaster() {
                     height={70}
                     sx={(theme) => ({
                       [`& .${gaugeClasses.valueArc}`]: {
-                        fill: "#9e9e9e", // Set color for the gauge arc
+                        fill: "#807c7cff", // Set color for the gauge arc
                       },
                     })}
                     value={allTasks ? allTasks.length : 0} // Set current value to number of all tasks
                     valueMax={allTasks ? allTasks.length : 0} // Set max value to number of all tasks
                   />
-                </Grid>
-              </Grid>
-              <Ripple
-                pt={{
-                  root: { style: { background: "rgba(75, 175, 80, 0.3)" } },
-                }}
-              />{" "}
-              {/*  Add ripple effect */}
-            </Card>
-
-            {/* Card for Published Tasks */}
-            <Card
-              className="card2 p-ripple shadow-2" // Apply class for styles and ripple effect
-              style={publishCardStyle} // Apply custom card styles
-              onClick={allPublishedClickHandler} // Handle click to view published tasks
-            >
-              <Grid container>
-                <Grid xs={12}>
-                  <Typography sx={{ padding: "0.2rem 0" }}>
-                    Published Tasks
-                  </Typography>{" "}
-                  {/*  Display title */}
-                </Grid>
-                <Divider /> {/*  Add divider below the title */}
-                <Grid
-                  sx={{ background: "white" }} // Set background to white
-                  container
-                  direction="row" // Set direction to row for layout
-                  justifyContent="center" // Center content horizontally
-                  alignItems="center" // Center content vertically
-                  xs={12}
-                >
-                  <Gauge // Display gauge for the number of published tasks
-                    width={70}
-                    height={70}
-                    sx={(theme) => ({
-                      [`& .${gaugeClasses.valueArc}`]: {
-                        fill: "#43a047", // Set color for the gauge arc
-                      },
-                    })}
-                    value={publishedTasks ? publishedTasks.length : 0} // Set current value to number of published tasks
-                    valueMax={allTasks ? allTasks.length : 0} // Set max value to number of all tasks
-                  />
-                </Grid>
-              </Grid>
-            </Card>
-
-            {/* Card for Pending Tasks */}
-            <Card
-              className="card3 p-ripple shadow-2" // Apply class for styles and ripple effect
-              style={pendingCardStyle} // Apply custom card styles
-              onClick={allPendingClickHandler} // Handle click to view pending tasks
-            >
-              <Grid container>
-                <Grid xs={12}>
-                  <Typography sx={{ padding: "0.2rem 0" }}>
-                    Pending Tasks
-                  </Typography>{" "}
-                  {/*  Display title */}
-                </Grid>
-                <Divider /> {/*  Add divider below the title */}
-                <Grid
-                  sx={{ background: "white" }} // Set background to white
-                  container
-                  direction="row" // Set direction to row for layout
-                  justifyContent="center" // Center content horizontally
-                  alignItems="center" // Center content vertically
-                  xs={12}
-                >
-                  <Gauge // Display gauge for the number of pending tasks
-                    width={70}
-                    height={70}
-                    sx={(theme) => ({
-                      [`& .${gaugeClasses.valueArc}`]: {
-                        fill: "#0288d1", // Set color for the gauge arc
-                      },
-                    })}
-                    value={pendingTasks ? pendingTasks.length : 0} // Set current value to number of pending tasks
-                    valueMax={allTasks ? allTasks.length : 0} // Set max value to number of all tasks
-                  />
-                </Grid>
-              </Grid>
-            </Card>
-
-            {/* Card for Draft Tasks */}
-            <Card
-              className="card4 p-ripple shadow-2" // Apply class for styles and ripple effect
-              style={draftStyle} // Apply custom card styles
-              onClick={allDraftClickHandler} // Handle click to view draft tasks
-            >
-              <Grid container>
-                <Grid xs={12}>
-                  <Typography sx={{ padding: "0.2rem 0" }}>
-                    Draft Tasks
-                  </Typography>{" "}
-                  {/*  Display title */}
-                </Grid>
-                <Divider /> {/*  Add divider below the title */}
-                <Grid
-                  sx={{ background: "white" }} // Set background to white
-                  container
-                  direction="row" // Set direction to row for layout
-                  justifyContent="center" // Center content horizontally
-                  alignItems="center" // Center content vertically
-                  xs={12}
-                >
-                  <Gauge // Display gauge for the number of draft tasks
-                    width={70}
-                    height={70}
-                    sx={(theme) => ({
-                      [`& .${gaugeClasses.valueArc}`]: {
-                        fill: "#ffd600", // Set color for the gauge arc
-                      },
-                    })}
-                    value={draftTasks ? draftTasks.length : 0} // Set current value to number of draft tasks
-                    valueMax={allTasks ? allTasks.length : 0} // Set max value to number of all tasks
-                  />
-                </Grid>
-              </Grid>
-            </Card>
-
-            {/* Card for Rejected Tasks */}
-            <Card
-              className="card5 p-ripple shadow-2" // Apply class for styles and ripple effect
-              style={rejectedCardStyle} // Apply custom card styles
-              onClick={allrejectedClickHandler} // Handle click to view rejected tasks
-            >
-              <Grid container>
-                <Grid xs={12}>
-                  <Typography sx={{ padding: "0.2rem 0" }}>
-                    Rejected Tasks
-                  </Typography>{" "}
-                  {/*  Display title */}
-                </Grid>
-                <Divider /> {/*  Add divider below the title */}
-                <Grid
-                  sx={{ background: "white" }} // Set background to white
-                  container
-                  direction="row" // Set direction to row for layout
-                  justifyContent="center" // Center content horizontally
-                  alignItems="center" // Center content vertically
-                  xs={12}
-                >
-                  <Gauge // Display gauge for the number of rejected tasks
-                    width={70}
-                    height={70}
-                    sx={(theme) => ({
-                      [`& .${gaugeClasses.valueArc}`]: {
-                        fill: "#f44336", // Set color for the gauge arc
-                      },
-                    })}
-                    value={rejectedTasks ? rejectedTasks.length : 0} // Set current value to number of rejected tasks
-                    valueMax={allTasks ? allTasks.length : 0} // Set max value to number of all tasks
-                  />
-                </Grid>
-              </Grid>
-            </Card>
-          </span>
-
-          {/* DataTable for displaying tasks */}
-          {isMobile || (
-            <DataTable
-              size="small" // Set size of the DataTable
-              className="UserInfoTableStyle HeaderColor" // Apply custom styles
-              value={values} // Set data source for the table
-              dataKey="taskId" // Unique key for the rows
-              stripedRows="true" // Enable striped row effect
-              header={header} // Set table header
-              globalFilter={globalFilter} // Set global filter for the table
-              selectionMode="single" // Enable single row selection
-              paginator // Enable pagination
-              rows={5} // Set number of rows per page
-              style={{ borderRadius: 2 }} // Apply border radius to the table
-              emptyMessage={
-                // Message displayed when no data is available
-                dataLoading ? (
-                  <ProgressBar
-                    mode="indeterminate" // Set progress bar mode
-                    style={{ height: "6px" }} // Set height for progress bar
-                  ></ProgressBar>
-                ) : (
-                  "No Data Available " // Message for no data
-                )
-              }
-              selection={selectedTask} // Set currently selected task
-              onSelectionChange={(e) => setSelectedTask(e.value)} // Handle task selection change
-              onRowClick={onRowClickHandler} // Handle row click event
-              removableSort // Enable sortable columns
-            >
-              <Column
-                field="taskName" // Field name for the column
-                bodyStyle={{
-                  minWidth: "6rem", // Set minimum width for the column
-                }}
-                sortable // Enable sorting for this column
-                header="Task Name" // Set column header
-                body={taskNameTemplate} // Set custom body for the column
-              ></Column>
-              <Column
-                body={cretetorInfo} // Set custom body for creator info
-                bodyStyle={{
-                  minWidth: "6.5rem", // Set minimum width for the column
-                }}
-                header="Creator Info" // Set column header
-              ></Column>
-              <Column
-                field="hourMinutes" // Field name for the column
-                sortable // Enable sorting for this column
-                // header="Total Duration(Min)" // Set column header
-                header="Benchmark Time"
-                body={formatDuration} // Set custom body for duration
-              ></Column>
-              <Column
-                field="noOfActivites"
-                header="Activities"
-                sortable
-              ></Column>
-              <Column
-                bodyStyle={{
-                  minWidth: "6rem", // Set minimum width for the column
-                }}
-                body={renderSatus} // Set custom body for status
-                header="Status" // Set column header
-              ></Column>
-              <Column
-                body={(rowData) => (
-                  <>
-                    {rowData.assetGroup && (
-                      <Chip size="small" label={rowData.assetGroup} />
-                    )}{" "}
-                  </> // Display asset group as a chip
-                )}
-                header="Asset Group" // Set column header
-              ></Column>
-              <Column
-                header="Reviewer" // Set column header
-                body={reviewerInfo} // Set custom body for reviewer info
-                bodyStyle={{
-                  minWidth: "6.5rem", // Set minimum width for the column
-                }}
-              ></Column>
-              <Column
-                field="Action" // Field name for the action column
-                header="Action" // Set column header
-                body={(rowData) => <ActionButton rowData={rowData} />} // Render action button
-              />
-            </DataTable>
-          )}
-          <br />
-          {isMobile && (
-            <>
-              <Grid container spacing={2} sx={{ marginBottom: "3.5rem" }}>
-                <Grid
-                  container
-                  xs={12}
-                  justifyContent="center"
-                  alignItems="center"
-                  alignContent="center"
-                >
-                  <Typography
-                    sx={{
-                      textAlign: "center",
-                      fontWeight: 600,
-                      color: "#455a64",
-                      marginTop: "0.7rem",
-                    }}
-                  >
-                    Manage Tasks
-                  </Typography>
-                </Grid>
-                {dataLoading ? (
+                </Grid> */}
                   <Grid
                     item
-                    xs={12}
-                    style={{ textAlign: "center", paddingTop: "1rem" }}
+                    xs={5}
+                    container
+                    direction="row"
+                    sx={{
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
                   >
-                    <CircularProgress />
+                    <Layers
+                      style={{
+                        padding: "0.5rem",
+                        background: " #00838f",
+                        color: "white",
+                        fontSize: " 2.8rem",
+                        borderRadius: "0.8rem",
+                      }}
+                    />
                   </Grid>
-                ) : values.length > 0 ? (
-                  values.map((rowData) => (
-                    <>
-                      <Grid
-                        item
-                        xs={12}
-                        sm={6}
-                        md={4}
-                        lg={3}
-                        key={rowData.taskId}
+                  <Grid item xs={7}>
+                    <Grid container xs={12}>
+                      <Typography
+                        sx={{
+                          fontSize: "1.5rem",
+                          color: "#0f172a",
+                          fontWeight: 700,
+                        }}
                       >
-                        <Card
-                          style={{
-                            borderRadius: "8px",
-                            height: "100%",
-                            background: "",
-                            boxShadow: 9,
-                          }}
+                        {allTasks ? allTasks.length : 0}
+                      </Typography>
+                    </Grid>
+                    <Grid container xs={12}>
+                      All Tasks{" "}
+                    </Grid>
+                  </Grid>
+                </Grid>
+                <Ripple
+                  pt={{
+                    root: { style: { background: "rgba(75, 175, 80, 0.3)" } },
+                  }}
+                />{" "}
+                {/*  Add ripple effect */}
+              </Card>
+
+              {/* Card for Published Tasks */}
+              <Card
+               className="card2 p-ripple shadow-1" // Apply class for styles and ripple effect
+                style={publishCardStyle} // Apply custom card styles
+                onClick={allPublishedClickHandler} // Handle click to view published tasks
+              >
+                <Grid
+                  container
+                  direction="row"
+                  sx={{
+                    justifyContent: "center",
+                    alignItems: "center",
+                    height: "100%",
+                  }}
+                >
+                
+                  <Grid
+                    item
+                    xs={5}
+                    container
+                    direction="row"
+                    sx={{
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <CheckCircleIcon
+                      style={{
+                        padding: "0.5rem",
+                        background: "linear-gradient(to bottom right, #10b981, #0d9488)",
+                        color: "white",
+                        fontSize: " 2.8rem",
+                        borderRadius: "0.8rem",
+                      }}
+                    />
+                  </Grid>
+                  <Grid item xs={7}>
+                    <Grid container xs={12}>
+                      <Typography
+                        sx={{
+                          fontSize: "1.5rem",
+                          color: "#0f172a",
+                          fontWeight: 700,
+                        }}
+                      >
+                       {publishedTasks ? publishedTasks.length : 0}
+                      </Typography>
+                    </Grid>
+                    <Grid container xs={12}>
+                     Published 
+                    </Grid>
+                  </Grid>
+                </Grid>
+                <Ripple
+                  pt={{
+                    root: { style: { background: "rgba(75, 175, 80, 0.3)" } },
+                  }}
+                />{" "}
+                {/*  Add ripple effect */}
+              </Card>
+              {/* Card for Pending Tasks */}
+              <Card
+                className="card3 p-ripple shadow-1" // Apply class for styles and ripple effect
+                style={pendingCardStyle} // Apply custom card styles
+                onClick={allPendingClickHandler} // Handle click to view pending tasks
+              >
+               <Grid
+                  container
+                  direction="row"
+                  sx={{
+                    justifyContent: "center",
+                    alignItems: "center",
+                    height: "100%",
+                  }}
+                >
+                
+                  <Grid
+                    item
+                    xs={5}
+                    container
+                    direction="row"
+                    sx={{
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <ScheduleIcon
+                      className="bg-gradient-to-br from-amber-400 to-orange-500"
+                      style={{
+                        padding: "0.5rem",
+                        background: "linear-gradient(to bottom right, #fbbf24, #f97316)",
+                        color: "white",
+                        fontSize: " 2.8rem",
+                        borderRadius: "0.8rem",
+                      }}
+                    />
+                  </Grid>
+                  <Grid item xs={7}>
+                    <Grid container xs={12}>
+                      <Typography
+                        sx={{
+                          fontSize: "1.5rem",
+                          color: "#0f172a",
+                          fontWeight: 700,
+                        }}
+                      >
+                       {pendingTasks ? pendingTasks.length : 0}
+                      </Typography>
+                    </Grid>
+                    <Grid container xs={12}>
+                     Pending 
+                    </Grid>
+                  </Grid>
+                </Grid>
+              </Card>
+
+              {/* Card for Draft Tasks */}
+              <Card
+                className="card4 p-ripple shadow-1" // Apply class for styles and ripple effect
+                style={draftStyle} // Apply custom card styles
+                onClick={allDraftClickHandler} // Handle click to view draft tasks
+              >
+               
+
+                <Grid
+                  container
+                  direction="row"
+                  sx={{
+                    justifyContent: "center",
+                    alignItems: "center",
+                    height: "100%",
+                  }}
+                >
+                
+                  <Grid
+                    item
+                    xs={5}
+                    container
+                    direction="row"
+                    sx={{
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <ArticleIcon
+                      style={{
+                        padding: "0.5rem",
+                        background: "linear-gradient(to bottom right, #94a3b8, #475569)",
+                        color: "white",
+                        fontSize: " 2.8rem",
+                        borderRadius: "0.8rem",
+                      }}
+                    />
+                  </Grid>
+                  <Grid item xs={7}>
+                    <Grid container xs={12}>
+                      <Typography
+                        sx={{
+                          fontSize: "1.5rem",
+                          color: "#0f172a",
+                          fontWeight: 700,
+                        }}
+                      >
+                       {draftTasks ? draftTasks.length : 0}
+                      </Typography>
+                    </Grid>
+                    <Grid container xs={12}>
+                     Draft 
+                    </Grid>
+                  </Grid>
+                </Grid>
+              </Card>
+
+              {/* Card for Rejected Tasks */}
+              <Card
+                className="card5 p-ripple shadow-1" // Apply class for styles and ripple effect
+                style={rejectedCardStyle} // Apply custom card styles
+                onClick={allrejectedClickHandler} // Handle click to view rejected tasks
+              >
+               
+                <Grid
+                  container
+                  direction="row"
+                  sx={{
+                    justifyContent: "center",
+                    alignItems: "center",
+                    height: "100%",
+                  }}
+                >
+                
+                  <Grid
+                    item
+                    xs={5}
+                    container
+                    direction="row"
+                    sx={{
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                  >
+                    <CancelIcon
+                      style={{
+                        padding: "0.5rem",
+                        background: "linear-gradient(to bottom right, #f43f5e, #dc2626)",
+                        color: "white",
+                        fontSize: " 2.8rem",
+                        borderRadius: "0.8rem",
+                      }}
+                    />
+                  </Grid>
+                  <Grid item xs={7}>
+                    <Grid container xs={12}>
+                      <Typography
+                        sx={{
+                          fontSize: "1.5rem",
+                          color: "#0f172a",
+                          fontWeight: 700,
+                        }}
+                      >
+                       {rejectedTasks ? rejectedTasks.length : 0}
+                      </Typography>
+                    </Grid>
+                    <Grid container xs={12}>
+                     Rejected 
+                    </Grid>
+                  </Grid>
+                </Grid>
+              </Card>
+            </span>
+           <br/>
+
+            {/* DataTable for displaying tasks */}
+            {isMobile || (
+              <div>
+                <Card
+                className="card4 p-ripple shadow-1"
+                >
+              <DataTable
+                size="small" // Set size of the DataTable
+                className="UserInfoTableStyle HeaderColor" // Apply custom styles
+                value={values} // Set data source for the table
+                dataKey="taskId" // Unique key for the rows
+                stripedRows="true" // Enable striped row effect
+                header={header} // Set table header
+                globalFilter={globalFilter} // Set global filter for the table
+                selectionMode="single" // Enable single row selection
+                paginator // Enable pagination
+                rows={5} // Set number of rows per page
+                style={{ borderRadius: 2 }} // Apply border radius to the table
+                emptyMessage={
+                  // Message displayed when no data is available
+                  dataLoading ? (
+                    <ProgressBar
+                      mode="indeterminate" // Set progress bar mode
+                      style={{ height: "6px" }} // Set height for progress bar
+                    ></ProgressBar>
+                  ) : (
+                    "No Data Available " // Message for no data
+                  )
+                }
+                selection={selectedTask} // Set currently selected task
+                onSelectionChange={(e) => setSelectedTask(e.value)} // Handle task selection change
+                onRowClick={onRowClickHandler} // Handle row click event
+                removableSort // Enable sortable columns
+              >
+                <Column
+                  field="taskName" // Field name for the column
+                  bodyStyle={{
+                    minWidth: "6rem", // Set minimum width for the column
+                  }}
+                  sortable // Enable sorting for this column
+                  header="Task Name" // Set column header
+                  body={taskNameTemplate} // Set custom body for the column
+                ></Column>
+                <Column
+                  body={cretetorInfo} // Set custom body for creator info
+                  bodyStyle={{
+                    minWidth: "6.5rem", // Set minimum width for the column
+                  }}
+                  header="Creator Info" // Set column header
+                ></Column>
+                <Column
+                  field="hourMinutes" // Field name for the column
+                  sortable // Enable sorting for this column
+                  // header="Total Duration(Min)" // Set column header
+                  header="Benchmark Time"
+                  body={formatDuration} // Set custom body for duration
+                ></Column>
+                <Column
+                  field="noOfActivites"
+                  header="Activities"
+                  sortable
+                ></Column>
+                <Column
+                  bodyStyle={{
+                    minWidth: "6rem", // Set minimum width for the column
+                  }}
+                  body={renderSatus} // Set custom body for status
+                  header="Status" // Set column header
+                ></Column>
+                <Column
+                  body={(rowData) => (
+                    <>
+                      {rowData.assetGroup && (
+                        <Chip size="small" label={rowData.assetGroup} />
+                      )}{" "}
+                    </> // Display asset group as a chip
+                  )}
+                  header="Asset Group" // Set column header
+                ></Column>
+                <Column
+                  header="Reviewer" // Set column header
+                  body={reviewerInfo} // Set custom body for reviewer info
+                  bodyStyle={{
+                    minWidth: "6.5rem", // Set minimum width for the column
+                  }}
+                ></Column>
+                <Column
+                  field="Action" // Field name for the action column
+                  header="Action" // Set column header
+                  body={(rowData) => <ActionButton rowData={rowData} />} // Render action button
+                />
+              </DataTable>
+              </Card>
+              </div>
+            )}
+            {/* <br /> */}
+            {isMobile && (
+              <>
+                <Grid container spacing={2} sx={{ marginBottom: "3.5rem" }}>
+                  <Grid
+                    container
+                    xs={12}
+                    justifyContent="center"
+                    alignItems="center"
+                    alignContent="center"
+                  >
+                    <Typography
+                      sx={{
+                        textAlign: "center",
+                        fontWeight: 600,
+                        color: "#455a64",
+                        marginTop: "0.7rem",
+                      }}
+                    >
+                      Manage Tasks
+                    </Typography>
+                  </Grid>
+                  {dataLoading ? (
+                    <Grid
+                      item
+                      xs={12}
+                      style={{ textAlign: "center", paddingTop: "1rem" }}
+                    >
+                      <CircularProgress />
+                    </Grid>
+                  ) : values.length > 0 ? (
+                    values.map((rowData) => (
+                      <>
+                        <Grid
+                          item
+                          xs={12}
+                          sm={6}
+                          md={4}
+                          lg={3}
+                          key={rowData.taskId}
                         >
-                          <CardContent sx={{ padding: "0 !important" }}>
-                            <Grid container>
-                              <Grid
-                                container
-                                xs={12}
-                                sx={{
-                                  padding: "0.5rem",
-                                  background: "#cfd8dc",
-                                }}
-                                onClick={() => {onRowClickHandler({data:rowData})
-                                  console.log("onRowClickHandler",rowData);
-                                }}
-                              >
-                                <Grid xs={8}>
-                                  <div style={{ display: "grid" }}>
-                                    <Typography
-                                      variant="boby1"
-                                      sx={{
-                                        fontWeight: 600,
-                                        fontSize: "0.85rem",
-                                        color: "#424242",
-                                      }}
-                                    >
-                                      {rowData.taskName}
-                                    </Typography>
-                                    <Typography
-                                      variant="boby1"
-                                      sx={{
-                                        fontSize: "0.65rem",
-                                        color: "#616161",
-                                      }}
-                                    >
-                                      {rowData.taskId}
-                                    </Typography>
-                                  </div>
-                                </Grid>
+                          <Card
+                            style={{
+                              borderRadius: "8px",
+                              height: "100%",
+                              background: "",
+                              boxShadow: 9,
+                            }}
+                          >
+                            <CardContent sx={{ padding: "0 !important" }}>
+                              <Grid container>
                                 <Grid
-                                  xs={4}
                                   container
+                                  xs={12}
                                   sx={{
-                                    justifyContent: "center",
-                                    alignItems: "center",
+                                    padding: "0.5rem",
+                                    background: "#cfd8dc",
+                                  }}
+                                  onClick={() => {
+                                    onRowClickHandler({ data: rowData });
+                                    console.log("onRowClickHandler", rowData);
                                   }}
                                 >
-                                  <Chip
-                                    color={
-                                      // Conditional severity based on the task status
-                                      rowData.status === "Published"
-                                        ? "success"
-                                        : rowData.status === "Pending"
-                                        ? "info"
-                                        : rowData.status === "Not Ready" ||
-                                          rowData.status === "Rejected"
-                                        ? "error"
-                                        : ""
-                                    }
-                                    size="small"
-                                    label={rowData.status}
-                                  />
-                                </Grid>
-                              </Grid>
-                              <Grid xs={12}>
-                                <Divider orientation="horizontal" />
-                              </Grid>
-                              <Grid container xs={8}>
-                                <Grid
-                                  container
-                                  xs={12}
-                                  sx={{ padding: "0.5rem 0.5rem 0 0.5rem" }}
-                                >
-                                  <Grid
-                                    xs={12}
-                                    container
-                                    sx={{
-                                      justifyContent: "flex-start",
-                                      alignItems: "center",
-                                    }}
-                                  >
-                                    <Typography
-                                      variant="boby1"
-                                      sx={{
-                                        textAlign: "center",
-                                        fontSize: "0.75rem",
-                                        padding: "0.1rem 0",
-                                        fontWeight: 600,
-                                        color: "#616161",
-                                      }}
-                                    >
-                                      Creator Info :
-                                    </Typography>
-                                  </Grid>
-                                  <Grid
-                                    container
-                                    justifyContent="center"
-                                    alignItems="center"
-                                    xs={2}
-                                  >
-                                    <Avatar
-                                      style={{
-                                        backgroundColor: "#2196F3", // Avatar background color
-                                        color: "#ffffff", // Avatar text color
-                                        width: 25, // Avatar width
-                                        height: 25, // Avatar height
-                                        fontSize: "0.7rem", // Avatar font size
-                                      }}
-                                      shape="circle" // Making avatar circular
-                                    >
-                                      {getInitials(rowData.creator)}{" "}
-                                      {/*Function to get initials from creatorName */}
-                                    </Avatar>
-                                  </Grid>
-                                  <Grid
-                                    xs={10}
-                                    container
-                                    sx={{
-                                      justifyContent: "flex-start",
-                                      alignItems: "center",
-                                    }}
-                                  >
-                                    <div
-                                      style={{
-                                        display: "grid",
-                                        justifyItems: "start",
-                                      }}
-                                    >
-                                      <Typography
-                                        variant="boby1"
-                                        sx={{
-                                          textAlign: "center",
-                                          fontSize: "0.75rem",
-                                          overflow: "hidden",
-                                          textOverflow: "ellipsis",
-                                          width: "-webkit-fill-available",
-                                        }}
-                                      >
-                                        {rowData.creator}
-                                      </Typography>
-                                      <Typography
-                                        variant="textSecondary"
-                                        sx={{
-                                          textAlign: "center",
-                                          fontSize: "0.65rem",
-                                          overflow: "hidden",
-                                          textOverflow: "ellipsis",
-                                        }}
-                                      >
-                                        {rowData.creationTime}
-                                      </Typography>
-                                    </div>
-                                  </Grid>
-                                </Grid>
-                                <Grid
-                                  container
-                                  xs={12}
-                                  sx={{ padding: "0 0.5rem 0.5rem 0.5rem" }}
-                                >
-                                  <Grid
-                                    xs={12}
-                                    container
-                                    sx={{
-                                      justifyContent: "flex-start",
-                                      alignItems: "center",
-                                    }}
-                                  >
-                                    <Typography
-                                      variant="boby1"
-                                      sx={{
-                                        textAlign: "center",
-                                        fontSize: "0.75rem",
-                                        padding: "0.1rem 0",
-                                        fontWeight: 600,
-                                        color: "#616161",
-                                      }}
-                                    >
-                                      Reviwer Info :
-                                    </Typography>
-                                  </Grid>
-                                  <Grid
-                                    container
-                                    justifyContent="center"
-                                    alignItems="center"
-                                    xs={2}
-                                  >
-                                    <Avatar
-                                      style={{
-                                        backgroundColor: "#009688", // Avatar background color
-                                        color: "#ffffff", // Avatar text color
-                                        width: 25, // Avatar width
-                                        height: 25, // Avatar height
-                                        fontSize: "0.7rem", // Avatar font size
-                                        paddingTop: "1px",
-                                      }}
-                                      shape="circle" // Making avatar circular
-                                    >
-                                      {getInitials(rowData.reviewer)}{" "}
-                                      {/*Function to get initials from creatorName */}
-                                    </Avatar>
-                                  </Grid>
-                                  <Grid
-                                    xs={10}
-                                    container
-                                    sx={{
-                                      justifyContent: "flex-start",
-                                      alignItems: "center",
-                                    }}
-                                  >
+                                  <Grid xs={8}>
                                     <div style={{ display: "grid" }}>
                                       <Typography
                                         variant="boby1"
                                         sx={{
-                                          textAlign: "center",
-                                          fontSize: "0.75rem",
-                                          overflow: "hidden",
-                                          textOverflow: "ellipsis",
+                                          fontWeight: 600,
+                                          fontSize: "0.85rem",
+                                          color: "#424242",
                                         }}
                                       >
-                                        {rowData.reviewer}
+                                        {rowData.taskName}
                                       </Typography>
                                       <Typography
-                                        variant="textSecondary"
+                                        variant="boby1"
                                         sx={{
-                                          textAlign: "center",
                                           fontSize: "0.65rem",
+                                          color: "#616161",
                                         }}
                                       >
-                                        {/* {rowData.creationTime} */}
+                                        {rowData.taskId}
                                       </Typography>
                                     </div>
                                   </Grid>
-                                </Grid>
-                              </Grid>
-
-                              <Grid
-                                xs={3}
-                                container
-                                justifyContent="center"
-                                alignItems="center"
-                                alignContent="center"
-                                sx={{ margin: "0.5rem", rowGap: "0.2rem" }}
-                              >
-                                <Grid
-                                  container
-                                  justifyContent="center"
-                                  alignItems="center"
-                                  alignContent="center"
-                                  sx={{ rowGap: "0.2rem" }}
-                                  xs={12}
-                                >
-                                  <Typography
-                                    variant="body2"
-                                    color="textSecondary"
+                                  <Grid
+                                    xs={4}
+                                    container
                                     sx={{
-                                      textAlign: "center",
-                                      fontSize: "0.75rem",
-                                    }}
-                                  >
-                                    Total Duration
-                                  </Typography>
-                                  <div
-                                    style={{
-                                      display: "grid",
-                                      justifyItems: "center",
+                                      justifyContent: "center",
+                                      alignItems: "center",
                                     }}
                                   >
                                     <Chip
+                                      color={
+                                        // Conditional severity based on the task status
+                                        rowData.status === "Published"
+                                          ? "success"
+                                          : rowData.status === "Pending"
+                                          ? "info"
+                                          : rowData.status === "Not Ready" ||
+                                            rowData.status === "Rejected"
+                                          ? "error"
+                                          : ""
+                                      }
                                       size="small"
-                                      label={rowData.hourMinutes}
+                                      label={rowData.status}
                                     />
-                                  </div>
+                                  </Grid>
                                 </Grid>
-                                <Grid
-                                  container
-                                  justifyContent="center"
-                                  alignItems="center"
-                                  alignContent="center"
-                                  sx={{ rowGap: "0.2rem" }}
-                                  xs={12}
-                                >
-                                  <Typography
-                                    variant="body2"
-                                    color="textSecondary"
-                                    sx={{
-                                      textAlign: "center",
-                                      fontSize: "0.75rem",
-                                    }}
-                                  >
-                                    No of Activites
-                                  </Typography>
-                                  <div
-                                    style={{
-                                      display: "grid",
-                                      justifyItems: "center",
-                                    }}
-                                  >
-                                    <Chip
-                                      size="small"
-                                      label={rowData.noOfActivites}
-                                    />
-                                  </div>
+                                <Grid xs={12}>
+                                  <Divider orientation="horizontal" />
                                 </Grid>
-                                <Grid
-                                  container
-                                  justifyContent="center"
-                                  alignItems="center"
-                                  alignContent="center"
-                                  sx={{ rowGap: "0.2rem", marginTop: "0.2rem" }}
-                                  xs={12}
-                                >
-                                  <Typography
-                                    variant="body2"
-                                    color="textSecondary"
-                                    sx={{
-                                      textAlign: "center",
-                                      fontSize: "0.75rem",
-                                    }}
+                                <Grid container xs={8}>
+                                  <Grid
+                                    container
+                                    xs={12}
+                                    sx={{ padding: "0.5rem 0.5rem 0 0.5rem" }}
                                   >
-                                    Asset Group
-                                  </Typography>
-                                  <div
-                                    style={{
-                                      display: "grid",
-                                      justifyItems: "center",
-                                    }}
-                                  >
-                                    {rowData.assetGroup === "" ||
-                                    rowData.assetGroup === null ||
-                                    rowData.assetGroup === undefined ? (
-                                      <Chip
-                                        label="NA"
-                                        size="small"
-                                        //style={{ marginTop: "8px" }}
-                                      />
-                                    ) : (
-                                      <Chip
+                                    <Grid
+                                      xs={12}
+                                      container
+                                      sx={{
+                                        justifyContent: "flex-start",
+                                        alignItems: "center",
+                                      }}
+                                    >
+                                      <Typography
+                                        variant="boby1"
                                         sx={{
-                                          overflow: "hidden",
-                                          textOverflow: "ellipsis",
+                                          textAlign: "center",
+                                          fontSize: "0.75rem",
+                                          padding: "0.1rem 0",
+                                          fontWeight: 600,
+                                          color: "#616161",
                                         }}
-                                        label={rowData.assetGroup}
+                                      >
+                                        Creator Info :
+                                      </Typography>
+                                    </Grid>
+                                    <Grid
+                                      container
+                                      justifyContent="center"
+                                      alignItems="center"
+                                      xs={2}
+                                    >
+                                      <Avatar
+                                        style={{
+                                          backgroundColor: "#2196F3", // Avatar background color
+                                          color: "#ffffff", // Avatar text color
+                                          width: 25, // Avatar width
+                                          height: 25, // Avatar height
+                                          fontSize: "0.7rem", // Avatar font size
+                                        }}
+                                        shape="circle" // Making avatar circular
+                                      >
+                                        {getInitials(rowData.creator)}{" "}
+                                        {/*Function to get initials from creatorName */}
+                                      </Avatar>
+                                    </Grid>
+                                    <Grid
+                                      xs={10}
+                                      container
+                                      sx={{
+                                        justifyContent: "flex-start",
+                                        alignItems: "center",
+                                      }}
+                                    >
+                                      <div
+                                        style={{
+                                          display: "grid",
+                                          justifyItems: "start",
+                                        }}
+                                      >
+                                        <Typography
+                                          variant="boby1"
+                                          sx={{
+                                            textAlign: "center",
+                                            fontSize: "0.75rem",
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                            width: "-webkit-fill-available",
+                                          }}
+                                        >
+                                          {rowData.creator}
+                                        </Typography>
+                                        <Typography
+                                          variant="textSecondary"
+                                          sx={{
+                                            textAlign: "center",
+                                            fontSize: "0.65rem",
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                          }}
+                                        >
+                                          {rowData.creationTime}
+                                        </Typography>
+                                      </div>
+                                    </Grid>
+                                  </Grid>
+                                  <Grid
+                                    container
+                                    xs={12}
+                                    sx={{ padding: "0 0.5rem 0.5rem 0.5rem" }}
+                                  >
+                                    <Grid
+                                      xs={12}
+                                      container
+                                      sx={{
+                                        justifyContent: "flex-start",
+                                        alignItems: "center",
+                                      }}
+                                    >
+                                      <Typography
+                                        variant="boby1"
+                                        sx={{
+                                          textAlign: "center",
+                                          fontSize: "0.75rem",
+                                          padding: "0.1rem 0",
+                                          fontWeight: 600,
+                                          color: "#616161",
+                                        }}
+                                      >
+                                        Reviwer Info :
+                                      </Typography>
+                                    </Grid>
+                                    <Grid
+                                      container
+                                      justifyContent="center"
+                                      alignItems="center"
+                                      xs={2}
+                                    >
+                                      <Avatar
+                                        style={{
+                                          backgroundColor: "#009688", // Avatar background color
+                                          color: "#ffffff", // Avatar text color
+                                          width: 25, // Avatar width
+                                          height: 25, // Avatar height
+                                          fontSize: "0.7rem", // Avatar font size
+                                          paddingTop: "1px",
+                                        }}
+                                        shape="circle" // Making avatar circular
+                                      >
+                                        {getInitials(rowData.reviewer)}{" "}
+                                        {/*Function to get initials from creatorName */}
+                                      </Avatar>
+                                    </Grid>
+                                    <Grid
+                                      xs={10}
+                                      container
+                                      sx={{
+                                        justifyContent: "flex-start",
+                                        alignItems: "center",
+                                      }}
+                                    >
+                                      <div style={{ display: "grid" }}>
+                                        <Typography
+                                          variant="boby1"
+                                          sx={{
+                                            textAlign: "center",
+                                            fontSize: "0.75rem",
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                          }}
+                                        >
+                                          {rowData.reviewer}
+                                        </Typography>
+                                        <Typography
+                                          variant="textSecondary"
+                                          sx={{
+                                            textAlign: "center",
+                                            fontSize: "0.65rem",
+                                          }}
+                                        >
+                                          {/* {rowData.creationTime} */}
+                                        </Typography>
+                                      </div>
+                                    </Grid>
+                                  </Grid>
+                                </Grid>
+
+                                <Grid
+                                  xs={3}
+                                  container
+                                  justifyContent="center"
+                                  alignItems="center"
+                                  alignContent="center"
+                                  sx={{ margin: "0.5rem", rowGap: "0.2rem" }}
+                                >
+                                  <Grid
+                                    container
+                                    justifyContent="center"
+                                    alignItems="center"
+                                    alignContent="center"
+                                    sx={{ rowGap: "0.2rem" }}
+                                    xs={12}
+                                  >
+                                    <Typography
+                                      variant="body2"
+                                      color="textSecondary"
+                                      sx={{
+                                        textAlign: "center",
+                                        fontSize: "0.75rem",
+                                      }}
+                                    >
+                                      Total Duration
+                                    </Typography>
+                                    <div
+                                      style={{
+                                        display: "grid",
+                                        justifyItems: "center",
+                                      }}
+                                    >
+                                      <Chip
                                         size="small"
-                                        icon={<GroupsIcon />}
-                                        // style={{ marginTop: "8px" }}
+                                        label={rowData.hourMinutes}
                                       />
-                                    )}
-                                  </div>
+                                    </div>
+                                  </Grid>
+                                  <Grid
+                                    container
+                                    justifyContent="center"
+                                    alignItems="center"
+                                    alignContent="center"
+                                    sx={{ rowGap: "0.2rem" }}
+                                    xs={12}
+                                  >
+                                    <Typography
+                                      variant="body2"
+                                      color="textSecondary"
+                                      sx={{
+                                        textAlign: "center",
+                                        fontSize: "0.75rem",
+                                      }}
+                                    >
+                                      No of Activites
+                                    </Typography>
+                                    <div
+                                      style={{
+                                        display: "grid",
+                                        justifyItems: "center",
+                                      }}
+                                    >
+                                      <Chip
+                                        size="small"
+                                        label={rowData.noOfActivites}
+                                      />
+                                    </div>
+                                  </Grid>
+                                  <Grid
+                                    container
+                                    justifyContent="center"
+                                    alignItems="center"
+                                    alignContent="center"
+                                    sx={{
+                                      rowGap: "0.2rem",
+                                      marginTop: "0.2rem",
+                                    }}
+                                    xs={12}
+                                  >
+                                    <Typography
+                                      variant="body2"
+                                      color="textSecondary"
+                                      sx={{
+                                        textAlign: "center",
+                                        fontSize: "0.75rem",
+                                      }}
+                                    >
+                                      Asset Group
+                                    </Typography>
+                                    <div
+                                      style={{
+                                        display: "grid",
+                                        justifyItems: "center",
+                                      }}
+                                    >
+                                      {rowData.assetGroup === "" ||
+                                      rowData.assetGroup === null ||
+                                      rowData.assetGroup === undefined ? (
+                                        <Chip
+                                          label="NA"
+                                          size="small"
+                                          //style={{ marginTop: "8px" }}
+                                        />
+                                      ) : (
+                                        <Chip
+                                          sx={{
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                          }}
+                                          label={rowData.assetGroup}
+                                          size="small"
+                                          icon={<GroupsIcon />}
+                                          // style={{ marginTop: "8px" }}
+                                        />
+                                      )}
+                                    </div>
+                                  </Grid>
+                                </Grid>
+
+                                <Grid xs={12}>
+                                  <Divider orientation="horizontal" />
+                                </Grid>
+                                <Grid
+                                  container
+                                  sx={{ padding: "0.15rem 1rem" }}
+                                  xs={12}
+                                  justifyContent="center"
+                                  alignItems="center"
+                                >
+                                  <ActionButton rowData={rowData} />
                                 </Grid>
                               </Grid>
+                            </CardContent>
+                          </Card>
+                        </Grid>
+                      </>
+                    ))
+                  ) : (
+                    <Grid
+                      item
+                      xs={12}
+                      style={{ textAlign: "center", padding: "1rem" }}
+                    >
+                      <Typography variant="body2">No Data Available</Typography>
+                    </Grid>
+                  )}
+                </Grid>
+                <ScrollTop style={{ marginBottom: "3rem" }} />
+              </>
+            )}
+            {isMobile && ( // Check if on mobile device
+              <AppBar
+                position="fixed" // Fix position at the bottom
+                color="primary" // Set color of the AppBar
+                sx={{ top: "auto", bottom: 0 }} // Position at the bottom
+              >
+                <BottomNavigation showLabels>
+                  <BottomNavigationAction
+                    label="Add New Task" // Label for the button
+                    icon={<NoteAddIcon size="small" color="primary" />} // Icon for the button
+                    onClick={() => {
+                      setShowCreation(true); // Set to show task creation form
+                    }}
+                  />
+                </BottomNavigation>
+              </AppBar>
+            )}
 
-                              <Grid xs={12}>
-                                <Divider orientation="horizontal" />
-                              </Grid>
-                              <Grid
-                                container
-                                sx={{ padding: "0.15rem 1rem" }}
-                                xs={12}
-                                justifyContent="center"
-                                alignItems="center"
-                              >
-                                <ActionButton rowData={rowData} />
-                              </Grid>
-                            </Grid>
-                          </CardContent>
-                        </Card>
-                      </Grid>
-                    </>
-                  ))
-                ) : (
-                  <Grid
-                    item
-                    xs={12}
-                    style={{ textAlign: "center", padding: "1rem" }}
-                  >
-                    <Typography variant="body2">No Data Available</Typography>
-                  </Grid>
-                )}
-              </Grid>
-              <ScrollTop style={{ marginBottom: "3rem" }} />
-            </>
-          )}
-          {isMobile && ( // Check if on mobile device
-            <AppBar
-              position="fixed" // Fix position at the bottom
-              color="primary" // Set color of the AppBar
-              sx={{ top: "auto", bottom: 0 }} // Position at the bottom
-            >
-              <BottomNavigation showLabels>
-                <BottomNavigationAction
-                  label="Add New Task" // Label for the button
-                  icon={<NoteAddIcon size="small" color="primary" />} // Icon for the button
+            {/* Floating action button for adding new task */}
+            {isMobile || (
+              <Tooltip title="Add New Task" placement="top">
+                <Fab
+                  color="primary" // Set color for the Fab
+                  aria-label="add" // Aria label for accessibility
+                  size="medium" // Set size of the Fab
+                  style={{
+                    position: "fixed", // Fix position
+                    bottom: 50, // Position from bottom
+                    right: 50, // Position from right
+                    animation: "fadeIn 0.5s ease-in-out", // Fade-in animation
+                  }}
                   onClick={() => {
                     setShowCreation(true); // Set to show task creation form
                   }}
-                />
-              </BottomNavigation>
-            </AppBar>
-          )}
-
-          {/* Floating action button for adding new task */}
-          {isMobile || (
-            <Tooltip title="Add New Task" placement="top">
-              <Fab
-                color="primary" // Set color for the Fab
-                aria-label="add" // Aria label for accessibility
-                size="medium" // Set size of the Fab
-                style={{
-                  position: "fixed", // Fix position
-                  bottom: 50, // Position from bottom
-                  right: 50, // Position from right
-                  animation: "fadeIn 0.5s ease-in-out", // Fade-in animation
-                }}
-                onClick={() => {
-                  setShowCreation(true); // Set to show task creation form
-                }}
-              >
-                <AddIcon /> {/*  Add icon for the Fab */}
-              </Fab>
-            </Tooltip>
-          )}
-          {/* Custom dialog for confirmation */}
-          <CustomDialog
-            open={delOpen} // Control dialog open state
-            setOpen={setDelOpen} // Function to set dialog open state
-            proceedButtonText={"YES"} // Text for proceed button
-            proceedButtonClick={deleteTask} // Function to call on proceed button click
-            cancelButtonText={"NO"} // Text for cancel button
-          ></CustomDialog>
-          {/* Snackbar for notifications */}
-          <SnackbarComponent
-            openPopup={snackbarOpen} // Control snackbar open state
-            setOpenPopup={setSnackbarOpen} // Function to set snackbar open state
-            dialogMessage={snackbarText} // Message to display in snackbar
-            snackbarSeverity={snackbarSeverity} // Severity level for snackbar
-          ></SnackbarComponent>
-        </Container>
+                >
+                  <AddIcon /> {/*  Add icon for the Fab */}
+                </Fab>
+              </Tooltip>
+            )}
+            {/* Custom dialog for confirmation */}
+            <CustomDialog
+              open={delOpen} // Control dialog open state
+              setOpen={setDelOpen} // Function to set dialog open state
+              proceedButtonText={"YES"} // Text for proceed button
+              proceedButtonClick={deleteTask} // Function to call on proceed button click
+              cancelButtonText={"NO"} // Text for cancel button
+            ></CustomDialog>
+            {/* Snackbar for notifications */}
+            <SnackbarComponent
+              openPopup={snackbarOpen} // Control snackbar open state
+              setOpenPopup={setSnackbarOpen} // Function to set snackbar open state
+              dialogMessage={snackbarText} // Message to display in snackbar
+              snackbarSeverity={snackbarSeverity} // Severity level for snackbar
+            ></SnackbarComponent>
+          </Container>
+        </>
       ) : (
         <>
           <div>

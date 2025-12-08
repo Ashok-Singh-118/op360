@@ -129,6 +129,15 @@ background-color: rgb(255, 0, 0) !important;
   padding: 0.35rem 0.35rem;
   text-align: center;
 }
+.UserInfoTableStyle.p-datatable.p-datatable-striped .p-datatable-tbody > tr.p-row-odd{
+  background: #fbfbfb;
+}
+.UserInfoTableStyle.p-datatable .p-datatable-header {
+    background: white;
+}
+.dataTableFooter.p-datatable .p-datatable-footer{
+    padding: 0.7rem 1rem;
+}
 .dataTableStyle{
   border: 1px solid #e5e7eb;
   font-size: 0.87rem;

@@ -13,6 +13,11 @@
 .textInput {
   width: 100%; /* Make sure TextField takes the full width of its container */
 }
+.taskInputStyle{
+      background: #f8fafc;
+    width: 500px !important;
+    border: 1px solid red;
+}
 
 
   
