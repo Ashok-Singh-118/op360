@@ -34,7 +34,12 @@ import {
   getpendingJobDetails, // Importing API function to fetch details of pending jobs
   getPendingJobInfoforLogbook, // Importing API function to fetch pending job info for a logbook
 } from "./SelfJobCreationAPI"; // Importing API functions from SelfJobCreationAPI file
-
+//MUI Icon
+import ApartmentIcon from '@mui/icons-material/Apartment';
+import ArchiveOutlinedIcon from '@mui/icons-material/ArchiveOutlined';
+import TaskAltOutlinedIcon from '@mui/icons-material/TaskAltOutlined';
+import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
+import QrCode2OutlinedIcon from '@mui/icons-material/QrCode2Outlined';
 import dayjs from "dayjs"; // Importing Day.js library for date manipulation
 import { useLocation, useNavigate } from "react-router-dom"; // Importing hooks for routing: useLocation to access location object, and useNavigate for programmatic navigation
 import UsersDropdown from "../components/shared/UsersDropdown/UsersDropdown.component"; // Importing a custom UsersDropdown component from shared components folder
@@ -740,37 +745,62 @@ export default function SelfJobCreation() {
               }}
               //elevation={2}
             >
-              <Typography
-                sx={{
-                  textAlign: "center",
-                  fontSize: "1rem",
-                  padding: "0.5rem 0",
-                }}
-              >
-                Scan Barcode
-              </Typography>
-              <Divider />
+              <div style={{ padding: "1rem 1rem 0.6rem 1rem" }}>
+                <div className="flex align-items-center gap-1">
+                  <QrCode2OutlinedIcon sx={{ color: "#4f46e5" }} />
+                  <Typography
+                    sx={{
+                      textAlign: "center",
+                      fontSize: "0.85rem",
+                      // padding: "0.5rem 0",
+                      fontWeight: 700,
+                      color: "#1e293b",
+                    }}
+                  >
+                   Scan Barcode
+
+                  </Typography>
+                </div>
+
+                <Typography
+                  sx={{
+                    fontSize: "0.75rem",
+                    color: "#475569",
+                  }}
+                >
+                 Select your preferred method to identify assets
+                </Typography>
+              </div>
+              
+             
               <Grid container spacing={2}>
                 <Grid item xs={12}>
                   <CardMedia
                     sx={{
-                      height: 265,
-                      width: 265,
+                      height: 280,
+                      width: 280,
                       objectFit: "contain",
                       marginLeft: "auto",
                       marginRight: "auto",
-                      marginTop: "0.8rem",
+                      marginTop: "1.2rem",
                     }}
                     image={"/scan.jpg"}
                     title="scanner"
                   />
                 </Grid>
                 <Grid item xs={12}>
-                  <CardContent sx={{ textAlign: "center", margin: "0 4rem" }}>
+                  <CardContent sx={{ textAlign: "left", margin: "0 1rem" }}>
                     <Stack direction="column" spacing={2}>
+                      <div
+                          className="mb-2"
+                          style={{ fontWeight: "500", fontSize: "0.85rem" }}
+                        >
+                         Enter Asset ID
+                        </div>
                       <TextField
+                      style={{marginTop:0}}
                         variant="outlined"
-                        label="Asset-ID"
+                        label="Scan or type asset ID..."
                         size="small"
                         value={assetIdScan}
                         InputProps={{
@@ -797,30 +827,36 @@ export default function SelfJobCreation() {
                           setCurrentLogbookInfo({});
                         }}
                       ></TextField>
-                      <Chip
-                        label="Or Select Workspace"
-                        variant="filled"
-                        // onClick={() => {
-                        //   console.log("Chip clicked");
-                        //   logbookSelectRef.current.click();
-                        // }}
-                        sx={{ boxShadow: 1 }}
-                      />
+                      <Divider align="center">
+                        <span className="p-tag">Or Select Workspace</span>
+                      </Divider>
 
+                        <div
+                          className="mb-2"
+                          style={{ fontWeight: "500", fontSize: "0.85rem" }}
+                        >
+                         Select Workspace
+                        </div>
                       <PrimeReactDropdown
                         value={mainLogbookSelection}
+                        style={{marginTop:0}}
                         onChange={(e) => handleMainLogbookChange(e)}
-                        placeholder={!allActiveFormsMap ?'Loading...' : 'Select Workspace'}
+                        placeholder={
+                          !allActiveFormsMap ? "Loading..." : "Choose workspace"
+                        }
                         filter
                         loading={!allActiveFormsMap}
                         optionLabel="formName"
-                        options={Array.from(allActiveFormsMap?.values()??[])}
+                        options={Array.from(allActiveFormsMap?.values() ?? [])}
                         clearIcon
                       />
+                      <Divider align="center">
+                        <span className="p-tag">Or Select An Asset</span>
+                      </Divider>
                       <Chip
-                        label="Select An Asset"
+                        label="Browse Assets"
                         variant="filled"
-                        sx={{ boxShadow: 3 }}
+                        sx={{ boxShadow: 0 }}
                         color="primary"
                         onClick={handleSelectAssetModal}
                         avatar={
@@ -855,24 +891,35 @@ export default function SelfJobCreation() {
           <Grid item xs={12} sm={12} md={12} lg={6} xl={6}>
             <Card
               sx={{
-                //width: { xs: "100%", sm: "90%", md: "27rem" },
-                // width:"100%",
-                // height: "34rem",
-                // marginLeft: "45px",
                 borderRadius: 2,
                 boxShadow: 1,
               }}
             >
-              <Typography
-                sx={{
-                  textAlign: "center",
-                  fontSize: "1rem",
-                  padding: "0.5rem 0",
-                }}
-              >
-                Selected Workspace Info
-              </Typography>
-              <Divider />
+              <div style={{ padding: "1rem 1rem 0.6rem 1rem" }}>
+                <div className="flex align-items-center gap-1">
+                  <ApartmentIcon sx={{ color: "#4f46e5" }} />
+                  <Typography
+                    sx={{
+                      textAlign: "center",
+                      fontSize: "0.85rem",
+                      // padding: "0.5rem 0",
+                      fontWeight: 700,
+                      color: "#1e293b",
+                    }}
+                  >
+                    Selected Workspace Info
+                  </Typography>
+                </div>
+
+                <Typography
+                  sx={{
+                    fontSize: "0.75rem",
+                    color: "#475569",
+                  }}
+                >
+                  Review and configure asset details
+                </Typography>
+              </div>
 
               <CardContent
                 sx={{
@@ -884,18 +931,46 @@ export default function SelfJobCreation() {
               >
                 <Grid container spacing={2}>
                   <Grid item xs={12}>
-                    <Fieldset
-                      className="fieldSetStyle"
-                      style={{ marginTop: "0.5rem" }}
-                      legend="Asset Info"
-                    >
+                    <div className="cardBody">
+                      <div
+                        className="flex align-items-center gap-2"
+                        style={{ marginBottom: "0.8rem" }}
+                      >
+                        <ArchiveOutlinedIcon
+                          sx={{
+                            color: "#4f46e5",
+                            background: "#dbeafe",
+                            padding: ".2rem",
+                            borderRadius: "0.3rem",
+                          }}
+                        />
+                        <Typography
+                          sx={{
+                            textAlign: "center",
+                            fontSize: "0.8rem",
+                            // padding: "0.5rem 0",
+                            fontWeight: 600,
+                            color: "#334155",
+                          }}
+                        >
+                          Asset Information
+                        </Typography>
+                      </div>
+
                       {logbookAssetPropsName.map((element, index) => (
                         <Fragment key={index}>
                           <Stack
                             direction="row"
-                            alignItems="center"
-                            spacing={4}
-                            sx={{ marginBottom: "0.7rem" }}
+                            divider={
+                              <Divider orientation="vertical" flexItem />
+                            }
+                            spacing={2}
+                            sx={{
+                              background: "white",
+                              marginBottom: "0.5rem",
+                              borderRadius: "0.5rem",
+                              padding: "0.5rem 0.5rem",
+                            }}
                           >
                             <Stack
                               direction="column"
@@ -906,6 +981,7 @@ export default function SelfJobCreation() {
                                 style={{
                                   fontWeight: "500",
                                   fontSize: "0.85rem",
+                                  // marginBottom: "0.5rem",
                                 }}
                               >
                                 {element}
@@ -923,21 +999,49 @@ export default function SelfJobCreation() {
                           </Stack>
                         </Fragment>
                       ))}
-                    </Fieldset>
+                    </div>
                   </Grid>
                   <Grid item xs={12}>
-                    <Fieldset
-                      className="fieldSetStyle"
-                      style={{ marginTop: "0rem" }}
-                      legend="Workspace Info"
-                    >
+                    <div className="cardBody">
+                      <div
+                        className="flex align-items-center gap-2"
+                        style={{ marginBottom: "0.8rem" }}
+                      >
+                        <LayersOutlinedIcon
+                          sx={{
+                            color: "#4f46e5",
+                            background: "#dbeafe",
+                            padding: ".2rem",
+                            borderRadius: "0.3rem",
+                          }}
+                        />
+                        <Typography
+                          sx={{
+                            textAlign: "center",
+                            fontSize: "0.8rem",
+                            // padding: "0.5rem 0",
+                            fontWeight: 600,
+                            color: "#334155",
+                          }}
+                        >
+                          Workspace Details
+                        </Typography>
+                      </div>
+
                       {logBookProps.map((element, index) => (
                         <Fragment key={index}>
                           <Stack
                             direction="row"
-                            spacing={4}
-                            sx={{ marginBottom: "0.7rem" }}
-                            alignItems="center"
+                            divider={
+                              <Divider orientation="vertical" flexItem />
+                            }
+                            spacing={2}
+                            sx={{
+                              background: "white",
+                              marginBottom: "0.5rem",
+                              borderRadius: "0.5rem",
+                              padding: "0.5rem 0.5rem",
+                            }}
                           >
                             <Stack
                               direction="column"
@@ -948,6 +1052,7 @@ export default function SelfJobCreation() {
                                 style={{
                                   fontWeight: "500",
                                   fontSize: "0.85rem",
+                                  //marginBottom: "0.5rem",
                                 }}
                               >
                                 {element}
@@ -967,109 +1072,124 @@ export default function SelfJobCreation() {
                                   undefined ? (
                                   ""
                                 ) : (
-                                  <Chip
-                                    // size="small"
-                                    label={
-                                      <span
-                                        style={{
-                                          whiteSpace: "normal",
-                                          wordWrap: "break-word",
-                                        }}
-                                      >
-                                        {
-                                          currentLogbookInfo[
-                                            logBookPropsValue[index]
-                                          ]
-                                        }
-                                      </span>
+                                  <div
+                                    style={{
+                                      fontSize: "0.85rem",
+                                      whiteSpace: "nowrap",
+                                      overflow: "hidden",
+                                      textOverflow: "ellipsis",
+                                      maxWidth: "121px",
+                                    }}
+                                  >
+                                    {
+                                      currentLogbookInfo[
+                                        logBookPropsValue[index]
+                                      ]
                                     }
-                                  />
+                                  </div>
                                 )}
                               </div>
                             </Stack>
                           </Stack>
                         </Fragment>
                       ))}
-                    </Fieldset>
+                    </div>
                   </Grid>
                   <Grid item xs={12}>
-                    <Fieldset
-                      className="fieldSetStyle"
-                      style={{ marginTop: "0rem", marginBottom: "0.5rem" }}
-                      legend="Approver Info"
-                    >
+                    <div className="cardBodyGreen">
                       <div
-                      // style={{
-                      //   display: "flex",
-                      //   justifyContent: "space-between",
-                      // }}
+                        className="flex align-items-center gap-2"
+                        style={{ marginBottom: "0.8rem" }}
+                      >
+                        <TaskAltOutlinedIcon
+                          sx={{
+                            color: "#07af3f",
+                            background: "#e1fedbff",
+                            padding: ".2rem",
+                            borderRadius: "0.3rem",
+                          }}
+                        />
+                        <Typography
+                          sx={{
+                            textAlign: "center",
+                            fontSize: "0.8rem",
+                            // padding: "0.5rem 0",
+                            fontWeight: 600,
+                            color: "#334155",
+                          }}
+                        >
+                          Approver Info
+                        </Typography>
+                      </div>
+                      <div>
+                        <div
+                          className="mb-2"
+                          style={{ fontWeight: "500", fontSize: "0.85rem" }}
+                        >
+                          Select Approver
+                        </div>
+                        <Dropdown
+                          value={currentLogbookApprover}
+                          options={approverList}
+                          optionValue="userID"
+                          onChange={(e) => {
+                            setCurrentLogbookApprover(e.value);
+                            // setCurrentAutoJobNAme(`Auto job created by ${e.target.value}`);
+                          }}
+                          className="selfJobDropdownStyle"
+                          placeholder="Select Approver"
+                          style={{
+                            // height: "30px",
+                            width: isMobile ? "6rem" : "100%",
+                          }}
+                          disabled={booleanSelfApproved}
+                          itemTemplate={(option) => (
+                            <div>
+                              <span style={{ fontWeight: "bold" }}>
+                                {option.userName}
+                              </span>
+                              {"( " + option.userID + " )"}
+                            </div>
+                          )}
+                          valueTemplate={(option) =>
+                            option ? (
+                              <div className="flex align-items-center">
+                                <span style={{ fontWeight: "bold" }}>
+                                  {option.userName}
+                                </span>
+                                {"( " + option.userID + " )"}
+                              </div>
+                            ) : (
+                              <span>Select Approver</span> // Display when no option is selected
+                            )
+                          }
+                          optionLabel="userName"
+                          filter
+                          // optionLabel={"userName"}
+                          clearIcon
+                        />
+                      </div>
+                      <div
+                        className="selfJob_CheckBox"
+                        style={{ margin: "0.5rem 0" }}
                       >
                         <Stack
                           direction="row"
-                          spacing={4}
-                          sx={{ marginBottom: "0.2rem" }}
-                          alignItems="center"
+                          divider={<Divider orientation="vertical" flexItem />}
+                          spacing={2}
+                          sx={{
+                            background: "white",
+                            //marginBottom: "0.5rem",
+                            borderRadius: "0.5rem",
+                            padding: "0.5rem 0.5rem",
+                          }}
                         >
-                          <Stack direction="column" spacing={4} width={"120px"}>
-                            <div
-                              style={{ fontWeight: "500", fontSize: "0.85rem" }}
-                            >
-                              Select Approver
-                            </div>
-                          </Stack>
-                          <Stack direction="column" spacing={4}>
-                            <div style={{ marginTop: "0px" }}>
-                              <Dropdown
-                                value={currentLogbookApprover}
-                                options={approverList}
-                                optionValue="userID"
-                                onChange={(e) => {
-                                  setCurrentLogbookApprover(e.value);
-                                  // setCurrentAutoJobNAme(`Auto job created by ${e.target.value}`);
-                                }}
-                                placeholder="Select Approver"
-                                style={{
-                                  // height: "30px",
-                                  width: isMobile ? "6rem" : "10rem",
-                                }}
-                                disabled={booleanSelfApproved}
-                                itemTemplate={(option) => (
-                                  <div>
-                                    <span style={{ fontWeight: "bold" }}>
-                                      {option.userName}
-                                    </span>
-                                    {"( " + option.userID + " )"}
-                                  </div>
-                                )}
-                                valueTemplate={(option) =>
-                                  option ? (
-                                    <div className="flex align-items-center">
-                                      <span style={{ fontWeight: "bold" }}>
-                                        {option.userName}
-                                      </span>
-                                      {"( " + option.userID + " )"}
-                                    </div>
-                                  ) : (
-                                    <span>Select Approver</span> // Display when no option is selected
-                                  )
-                                }
-                                optionLabel="userName"
-                                filter
-                                // optionLabel={"userName"}
-                                clearIcon
-                              />
-                            </div>
-                            {/* {currentLogbookApprover} */}
-                          </Stack>
-                        </Stack>
-
-                        <Stack
-                          direction="row"
-                          spacing={4}
-                          sx={{ marginBottom: "0.2rem" }}
-                          alignItems="center"
-                        >
-                          <Stack direction="column" spacing={4} width={"120px"}>
+                          <Stack
+                            direction="column"
+                            spacing={4}
+                            width={"120px"}
+                            sx={{ padding: 0, justifyContent: "center" }}
+                          >
                             <div
                               style={{ fontWeight: "500", fontSize: "0.85rem" }}
                             >
@@ -1079,6 +1199,7 @@ export default function SelfJobCreation() {
                           <Stack direction="column" spacing={4}>
                             <div style={{ marginTop: "0px" }}>
                               <Checkbox
+                                sx={{ padding: 0 }}
                                 checked={booleanSelfApproved}
                                 onChange={(event) =>
                                   handleSelfApproverChange(event)
@@ -1089,46 +1210,41 @@ export default function SelfJobCreation() {
                           </Stack>
                         </Stack>
                       </div>
-                      {
-                        <Stack
-                          direction="row"
-                          spacing={4}
-                          sx={{ marginBottom: "0.2rem" }}
-                          alignItems="center"
+
+                      <div className="jobNameContainer">
+                        <div
+                          style={{
+                            fontWeight: "500",
+                            fontSize: "0.85rem",
+                          }}
                         >
-                          <Stack direction="column" spacing={4} width={"120px"}>
-                            <div
-                              style={{
-                                fontWeight: "500",
-                                fontSize: "0.85rem",
-                              }}
-                            >
-                              Auto Job Name
-                            </div>
-                          </Stack>
-                          <Stack direction="column" spacing={4}>
-                            <div style={{ marginTop: "0px" }}>
-                              <TextField
-                                disabled={
-                                  !(
-                                    currentLogbookApprover.length > 0 &&
-                                    currentLogbookInfo.formID
-                                  )
-                                }
-                                size="small"
-                                style={{ width: isMobile ? "6rem" : "10rem" }}
-                                value={currentAutoJobName}
-                                label="Job Name"
-                                variant="outlined"
-                                onChange={(e) =>
-                                  setCurrentAutoJobName(e.target.value)
-                                }
-                              />
-                            </div>
-                          </Stack>
-                        </Stack>
-                      }
-                    </Fieldset>
+                          Auto Job Name
+                        </div>
+
+                        <div style={{ marginTop: "0px" }}>
+                          <TextField
+                            disabled={
+                              !(
+                                currentLogbookApprover.length > 0 &&
+                                currentLogbookInfo.formID
+                              )
+                            }
+                            size="small"
+                            style={{ width: isMobile ? "6rem" : "100%" }}
+                            value={currentAutoJobName}
+                            className="InputSection"
+                            //label="Job Name"
+                            variant="outlined"
+                            onChange={(e) =>
+                              setCurrentAutoJobName(e.target.value)
+                            }
+                            InputLabelProps={{
+                              shrink: false,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
                   </Grid>
                 </Grid>
               </CardContent>
