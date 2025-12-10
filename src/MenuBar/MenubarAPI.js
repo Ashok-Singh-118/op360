@@ -36,3 +36,23 @@ export async function getMenuDetails() {
     console.log("Error in menubar:", error);
   }
 }
+export async function fetchDashboardDetails(){
+  try{
+    
+    const tenant = localStorage.getItem(REACT_APP_TENANTID);
+    const tenantid = decryptTokenId(tenant);
+    const response=await axios.get(
+      `${REACT_APP_USERGROUPS}/menu/fetchDashboardDetails/${tenantid}`,
+      {
+        headers:{
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          "Content-Type": "application/json",
+        },
+      }
+    )
+    return response.data;
+  }
+  catch(e){
+    console.error("Error in fetchDashboardDetails:",e)
+  }
+}

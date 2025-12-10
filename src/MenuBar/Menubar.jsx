@@ -64,6 +64,7 @@ import {
 } from "../UserModuleUpdated/UsermoduleApi"; // User module API
 
 import {
+  fetchDashboardDetails,
   getMenuDetails, // Function to get menu details
 } from "./MenubarAPI"; // Menubar API functions
 
@@ -214,6 +215,7 @@ export default function MiniDrawer({ children }) {
     userProfile: "/workflow/userprofile",
     admin: "/workflow/admin",
     reportview: "/workflow/reportview?selectedReport=",
+    dashboardLogbook:`/workflow/logbookform?selectedLogbook=`
   };
   const [badgeDetails, setBadgeDetails] = React.useState(null);
 
@@ -221,7 +223,7 @@ export default function MiniDrawer({ children }) {
   const [snackbarText, setSnackbarText] = React.useState(""); // this state variable shows the text of snackbar
   const [snackbarSeverity, setsnackbarSeverity] = React.useState(""); // snackbarSeverity state variable holds the Severity of a snackbar (success, error, info etc.)
   const [subscriptionStatus, setSubscriptionStatus] = React.useState(0);
-
+  const [dashboardLogbooks,setDashboardLogbooks]=React.useState(null)
   const handleClick = () => {
     setSnackBarOpen(true);
   };
@@ -278,6 +280,13 @@ export default function MiniDrawer({ children }) {
   const filteredLogbookreports = logbookReports?.filter((row) =>
     row?.label?.toLowerCase().includes(filter?.toLowerCase())
   ); //filter the rows based on the input value
+
+
+  //Logbook dashboard filtered based on search keywords
+  const filteredlogbookdashboard = dashboardLogbooks?.filter((row) =>
+    row?.label?.toLowerCase().includes(filter?.toLowerCase())
+  ); //filter the rows based on the input value
+
 
   const formatDate = (date) =>
     date.toLocaleDateString("en-GB", {
@@ -490,10 +499,11 @@ export default function MiniDrawer({ children }) {
   };
   // Function to handle link click
   const handleLinkClick = async (path, label, item) => {
-    if (label !== "Reports") {
+    if (label !== "Reports"&& label!=='Logbook Dashboard') {
       //If the  label is not reports then it will navigate to the respective page
       console.log("path:", path);
       console.log("Item:", item);
+      console.log("Label:",label)
       if (item?.trim().toLowerCase() !== "report") userHasPageAccess(path); //check user has access to that page
       if (path === window.location.pathname)
         navigate(0); //Navigates to the respective page
@@ -502,12 +512,28 @@ export default function MiniDrawer({ children }) {
       setOpenMenu(false); //Closes the menu which opens on username click
       setOpen(false); //closes the sidebar
       extendTokenExpiration(); //extend token whenever user visits a new page
-    } else {
+    }
+    else if(label==='Logbook Dashboard') {
+      console.log("Logbook dashboard")
+      const allDashboardLogbooks=await fetchDashboardDetails();
+      if(!(allDashboardLogbooks?.length>0)) setDashboardLogbooks([])
+        
+      setDashboardLogbooks(
+        allDashboardLogbooks?.map((logbook) => ({
+          label: logbook?.formname,
+          path: menusWithModification.dashboardLogbook + logbook?.formname+"?version="+logbook?.version,
+          item: "Logbook Dashboard",
+        }))
+      );
+    }
+    else {
       //Else it will render the reports of the current user
       const allreports = await allLogbookReportsApi(userid); //Function to fetch all logbook reports
       if (!(allreports?.length > 0)) setLogbookReports([]);
+      
       const allreportsize = allreports;
       //setAllReportsLength(allreports.size());
+      
       setLogbookReports(
         allreports?.map((report) => ({
           label: report,
@@ -515,6 +541,7 @@ export default function MiniDrawer({ children }) {
           item: "Report",
         }))
       );
+      
     }
   };
   // Function to convert name to initials
@@ -1028,10 +1055,12 @@ export default function MiniDrawer({ children }) {
               <>
                 {/* Navigation menu list */}
                 <List>
-                  {menuJson && logbookReports === null && renderTree(menuJson)}
+                  {menuJson && logbookReports === null && dashboardLogbooks === null && renderTree(menuJson)}
                 </List>
 
                 {/* Logbook reports list */}
+                {
+                  logbookReports&&
                 <List>
                   <>
                     {/* Back button */}
@@ -1186,6 +1215,165 @@ export default function MiniDrawer({ children }) {
                       );
                     })}
                 </List>
+                }
+              {/*dashboard Logbook  list */}
+              {dashboardLogbooks&&
+                <List>
+                  <>
+                    {/* Back button */}
+                    {dashboardLogbooks && (
+                      <Tooltip placement="right" title="Back To Main Menu">
+                        <Button
+                          onClick={() => {
+                            setDashboardLogbooks(null);
+                          }}
+                          // variant="contained"
+                          // size="small"
+                          // sx={{background:"red"}}
+                        >
+                          <i
+                            class="fa fa-arrow-left"
+                            style={{ color: "#fffffff2" }}
+                            aria-hidden="true"
+                          ></i>
+                        </Button>
+                      </Tooltip>
+                    )}
+                    <br />
+                  </>
+                  {/* Logbook report items */}
+                  {dashboardLogbooks && open && dashboardLogbooks?.length > 0 && (
+                    <>
+                      <CssTextField
+                        size="small"
+                        sx={{ margin: "0.5rem" }}
+                        InputProps={{ style: { color: "white" } }}
+                        label="Search Logbook"
+                        onChange={(event) => setFilter(event.target.value)}
+                        id="custom-css-outlined-input"
+                      />
+                    </>
+                  )}
+                  {dashboardLogbooks && !dashboardLogbooks?.length > 0 && open && (
+                    <>
+                      <Chip
+                        label="No Dashboard Found"
+                        size="small"
+                        sx={{
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          backgroundColor: "white",
+                          // padding: "0px 10px",
+                          margin: "0.5rem",
+                        }}
+                        // fullWidth
+                      />
+                    </>
+                  )}
+                  {filteredlogbookdashboard &&
+                    filteredlogbookdashboard.map((itemLogbook, itemindex) => {
+                      const params = new URLSearchParams(location.search); // Parse the query string
+                      const selectedLogbook = params.get("selectedLogbook");
+                      const isSelected = selectedLogbook === itemLogbook.label;
+                      return (
+                        <>
+                          <ListItem
+                            sx={{
+                              borderLeft: isSelected
+                                ? " 5px solid #4097FF"
+                                : "none",
+                              background: isSelected ? "#4a5b64" : "inherit",
+                            }}
+                          >
+                            {/* Tooltip with report label */}
+                            <Tooltip
+                              placement="right"
+                              title={open ? "" : itemLogbook.label}
+                            >
+                              {/* Report item button */}
+                              <ListItemButton
+                                key={itemindex}
+                                sx={{
+                                  minHeight: 48,
+                                  justifyContent: open ? "initial" : "center",
+                                  color: isSelected ? "#4097FF" : "",
+                                  marginLeft: isSelected ? "-5px" : "",
+                                }}
+                                onClick={() =>
+                                  handleLinkClick(
+                                    itemLogbook.path,
+                                    itemLogbook.label,
+                                    itemLogbook.item
+                                  )
+                                }
+                              >
+                                {/* Logbook icon */}
+                                <Link
+                                  href={itemLogbook.path}
+                                  style={{
+                                    textDecoration: "none",
+                                    color: "black",
+                                  }}
+                                  onClick={(event) => {
+                                    event.preventDefault();
+                                  }}
+                                >
+                                  <ListItemIcon
+                                    sx={{
+                                      minWidth: 0,
+                                      mr: open ? 3 : "auto",
+                                      justifyContent: "center",
+                                      alignItems: "center",
+                                      color: isSelected ? "#4097FF" : "",
+                                    }}
+                                  >
+                                    <FontAwesomeIcon
+                                      color="white"
+                                      icon="fa-solid fa-file-lines"
+                                    />
+                                  </ListItemIcon>
+                                </Link>
+                                {/* Logbook label */}
+                                {open ? (
+                                  <Link
+                                    href={itemLogbook.path}
+                                    style={{
+                                      textDecoration: "none",
+                                      color: "black",
+                                    }}
+                                    onClick={(event) => {
+                                      event.preventDefault();
+                                    }}
+                                  >
+                                    <ListItemText
+                                      primary={itemLogbook.label}
+                                      sx={{
+                                        opacity: open ? 1 : 0,
+                                        whiteSpace: open ? "pre-wrap" : "none",
+                                        color: "#ffffffe8",
+                                      }}
+                                    />
+                                  </Link>
+                                ) : (
+                                  <ListItemText
+                                    primary={itemLogbook.label}
+                                    sx={{
+                                      opacity: open ? 1 : 0,
+                                      whiteSpace: open ? "pre-wrap" : "none",
+                                    }}
+                                  />
+                                )}
+                              </ListItemButton>
+                              {/* </a> */}
+                            </Tooltip>
+                          </ListItem>
+                        </>
+                      );
+                    })}
+                </List>
+              
+                  }
               </>
             ) : (
               <>
