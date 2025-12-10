@@ -521,7 +521,7 @@ export default function MiniDrawer({ children }) {
       setDashboardLogbooks(
         allDashboardLogbooks?.map((logbook) => ({
           label: logbook?.formname,
-          path: menusWithModification.dashboardLogbook + logbook?.formname+"?version="+logbook?.version,
+          path: menusWithModification.dashboardLogbook + logbook?.formname+"?version="+logbook?.versionNumber,
           item: "Logbook Dashboard",
         }))
       );
