@@ -57,7 +57,7 @@ import { fetchJobsToReview } from "../JobReviewer/JobReviewerAPI"; // API call f
 import { allLogbookReportsApi } from "../LogbookReports/LogbookReportsApi"; // API call for logbook reports
 import { getAllTaskByTenantId } from "../Task/TaskAPI"; // API call for tasks by tenant ID
 import { getCurrentUser } from "../UserModuleUpdated/helper"; // Helper to get current user details'
-import { fetchAllotedPagesByUserId } from "../CommonAPI";
+
 import {
   getTenantID, // Function to get Tenant ID
   getUserDetailsByUserID, // Function to get user details by user ID
@@ -77,6 +77,7 @@ import { Spin } from "antd";
 import { LoadingOutlined } from "@ant-design/icons";
 import AccountBoxIcon from "@mui/icons-material/AccountBox";
 import { checkTenantExpiration } from "../Tenant/TenantApi";
+import { userHasPageAccess } from "./MenubarHelper";
 
 // Environment variables to fetch tenant ID and user ID from session storage
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Tenant ID from environment variables
@@ -244,38 +245,7 @@ export default function MiniDrawer({ children }) {
     setOpenMenu(false); // Closes the menu
   };
 
-  //Function to check whether page access ids given
-  const userHasPageAccess = async (path) => {
-    console.log("userHasPageAccess() called ");
-    try {
-      // Fetch the user's allowed pages
-      const allotedPages = await fetchAllotedPagesByUserId();
-      console.log("Alloted Pages:", allotedPages);
-
-      if (!allotedPages || !Array.isArray(allotedPages)) {
-        console.warn("Invalid or empty allotedPages array.");
-        navigate("/restricted");
-        return;
-      }
-
-      // Get the current path
-      const currentPath = path;
-      console.log("Current Path:", currentPath);
-
-      // Check if the current path exists in the alloted pages
-      const hasAccess = allotedPages.some(
-        (page) => page.toLowerCase().trim() === currentPath.toLowerCase().trim()
-      );
-
-      if (!hasAccess) {
-        console.log("Access denied. Navigating to restricted.");
-        navigate("/restricted");
-      }
-    } catch (error) {
-      console.error("Error checking user access:", error);
-      navigate("/restricted");
-    }
-  };
+  
   //Logbook reports filtered based on search keywords
   const filteredLogbookreports = logbookReports?.filter((row) =>
     row?.label?.toLowerCase().includes(filter?.toLowerCase())
@@ -504,7 +474,7 @@ export default function MiniDrawer({ children }) {
       console.log("path:", path);
       console.log("Item:", item);
       console.log("Label:",label)
-      if (item?.trim().toLowerCase() !== "report") userHasPageAccess(path); //check user has access to that page
+      if (item?.trim().toLowerCase() !== "report" &&item?.trim().toLowerCase()!=='logbook dashboard') userHasPageAccess(path,navigate); //check user has access to that page
       if (path === window.location.pathname)
         navigate(0); //Navigates to the respective page
       else navigate(path); //Navigates to the respective pge
@@ -516,6 +486,7 @@ export default function MiniDrawer({ children }) {
     else if(label==='Logbook Dashboard') {
       console.log("Logbook dashboard")
       const allDashboardLogbooks=await fetchDashboardDetails();
+      console.log("All logbook dashboards:",allDashboardLogbooks)
       if(!(allDashboardLogbooks?.length>0)) setDashboardLogbooks([])
         
       setDashboardLogbooks(
@@ -523,6 +494,8 @@ export default function MiniDrawer({ children }) {
           label: logbook?.formname,
           path: menusWithModification.dashboardLogbook + logbook?.formname+"?version="+logbook?.versionNumber,
           item: "Logbook Dashboard",
+          version:logbook?.versionNumber
+          
         }))
       );
     }
@@ -539,9 +512,13 @@ export default function MiniDrawer({ children }) {
           label: report,
           path: menusWithModification.reportview + report,
           item: "Report",
+          
         }))
       );
       
+    }
+    if(item==='Logbook Dashboard'){
+      navigate(path, { state: {[process.env.REACT_APP_VERSIONNUMBER]:dashboardLogbooks?.find(obj => obj?.label === label)?.version,[process.env.REACT_APP_FORMNAME]:label}})
     }
   };
   // Function to convert name to initials
