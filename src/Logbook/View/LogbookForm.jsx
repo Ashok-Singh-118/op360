@@ -81,7 +81,7 @@ import SwitchMicButton from "../../Logbook Configure/SwitchMicButton";
 import FileUploadComponent from "../../Logbook Configure/FileUploadComponent";
 import SnackbarComponent from "../../components/shared/snackbar/customSnackbar";
 import ScrollToTop from "react-scroll-to-top";
-import NavigationGuard from "../../NavigationGuard";
+// import NavigationGuard from "../../NavigationGuard";
 import CustomScrollBottom from "../../Logbook Configure/CustomScrollBottom";
 import { Affix } from "antd";
 import { Dialog } from "primereact/dialog";
@@ -118,6 +118,7 @@ import HandwritingToggle from "../../Logbook Configure/HandwritingToggle";
  * entry system, where tracking changes and maintaining a history of transactions is essential.
  */
 function LogbookForm({ logData }) {
+  // const [logData, setLogData] = useState(cellData || null);
   console.log("LogbookForm History State : ", window.history.state);
   console.log("Hii i am Logbook Form");
   console.log("logdata : ", logData);
@@ -125,6 +126,35 @@ function LogbookForm({ logData }) {
   const [errors, setErrors] = useState({});
   // const { state } = useLocation();
 
+  // const { search } = useLocation();
+
+  // const params = new URLSearchParams(search);
+
+  // const queryObject = Object.fromEntries(params.entries());
+
+  const { search } = useLocation();
+
+  // Remove starting "?" and split by "?" to handle malformed URL
+  const queryParts = search.substring(1).split("?");
+
+  // First part is selectedLogbook
+  const selectedLogbookPart = queryParts[0]; // e.g., "selectedLogbook=RFP%20Dashboard"
+
+  // Second part is version (if exists)
+  const versionPart = queryParts[1]; // e.g., "version=1"
+
+  // Parse them using URLSearchParams
+  // const selectedLogbook = new URLSearchParams(selectedLogbookPart).get("selectedLogbook");
+  // const version = versionPart ? new URLSearchParams(versionPart).get("version") : null;
+  const querySelectedLogbook = new URLSearchParams(selectedLogbookPart).get(
+    "selectedLogbook"
+  );
+  const queryVersion = versionPart
+    ? new URLSearchParams(versionPart).get("version")
+    : null;
+
+  console.log("Selected Logbook:", querySelectedLogbook);
+  console.log("Version:", queryVersion);
   let { state } = useLocation();
 
   if (logData) state = {};
@@ -132,11 +162,15 @@ function LogbookForm({ logData }) {
   console.log("state", state);
   console.log("My logData : ", logData);
 
-  const jobId = state[process.env.REACT_APP_JOBID];
-  const activityId = state[process.env.REACT_APP_ACTIVITYID];
+  const jobId = state?.[process.env.REACT_APP_JOBID] ?? null;
+  const activityId = state?.[process.env.REACT_APP_ACTIVITYID] ?? null;
+  // const formName = state?.[process.env.REACT_APP_FORMNAME] ?? null;
+  // const versionNumber = state?.[process.env.REACT_APP_VERSIONNUMBER] ?? null;
+  const formName =
+    state?.[process.env.REACT_APP_FORMNAME] ?? querySelectedLogbook ?? null;
+  const versionNumber =
+    state?.[process.env.REACT_APP_VERSIONNUMBER] ?? queryVersion ?? null;
 
-  const formName = state[process.env.REACT_APP_FORMNAME];
-  const versionNumber = state[process.env.REACT_APP_VERSIONNUMBER];
   // const transactionData = state.transactionData;
 
   // console.log("User Id in Logbook : ", state.userId);
@@ -191,6 +225,26 @@ function LogbookForm({ logData }) {
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [openError, setOpenError] = useState(false);
+
+  // useEffect(() => {
+  //   const loadData = async () => {
+  //     if (selectedLogbook && version) {
+  //       const response = await fetchCellData(
+  //        selectedLogbook,
+  //         version
+  //       );
+  //       console.log(response);
+
+  //       setLogData(response); // ✅ update state, NOT props
+  //     }
+  //   };
+
+  //   loadData();
+  // }, []);
+
+  const fetchCellData = async (formName, versionNumber) => {
+    return await getAllCellInfoByFormNameAndVersion(formName, versionNumber);
+  };
 
   useEffect(() => {
     if (sqlErrorList.length > 0) {
@@ -7945,14 +7999,20 @@ function LogbookForm({ logData }) {
      */
     async function fetchData() {
       try {
+        setIsProcessing(true);
         setLoading(true);
         extendTokenExpiration();
+        // if (selectedLogbook && version) {
+        //   const response = await fetchCellData(selectedLogbook, version);
+        //   console.log(response);
 
+        //   setLogData(response); // ✅ update state, NOT props
+        // }
         // === Step 1: Load initial raw form structure ===
         let data = logData
           ? JSON.parse(JSON.stringify(logData))
           : await getAllCellInfoByFormNameAndVersion(formName, versionNumber);
-
+        console.log("My Data Ashok : ", data);
         if (!Array.isArray(data)) {
           console.warn("❌ Invalid form definition");
           return;
@@ -8000,12 +8060,13 @@ function LogbookForm({ logData }) {
         console.error("❌ Error in fetchData():", error);
       } finally {
         setLoading(false);
+        setIsProcessing(false);
       }
     }
     console.log("Transaction Data : ", transactionData);
 
     fetchData();
-  }, []);
+  }, [formName, versionNumber]);
   function applyTransactionData(data, transactionData, attachments = []) {
     if (!transactionData?.logbookData) return data;
 
@@ -8967,7 +9028,7 @@ function LogbookForm({ logData }) {
       {!Object.keys(logData ?? {}).length > 0 && (
         <ScrollToTop color="blue" smooth />
       )}
-      {!Object.keys(logData ?? {}).length > 0 && <NavigationGuard />}
+      {/* {!Object.keys(logData ?? {}).length > 0 && <NavigationGuard />} */}
 
       <div style={{ marginLeft: "3rem" }}>
         {/* Above the div section is used for improved visibility */}
@@ -8996,38 +9057,46 @@ function LogbookForm({ logData }) {
                 style={{ paddingRight: ".45rem", cursor: "pointer" }}
               />
             )}
-            <Affix>
-              <div
-                style={{ display: "flex", gap: "12px", alignItems: "center" }}
-              >
-                <SwitchMicButton
-                  isPublicAccess={isPublicAccess}
-                  setIsPublicAccess={setIsPublicAccess}
-                  offLabel="Mic OFF (Beta)"
-                  onLabel="Mic ON (Beta)"
-                  OffIcon={MicOffIcon}
-                  OnIcon={MicIcon}
-                  updatedGridDataTest={gridDataTest}
-                  setGridDataTest={setGridDataTest}
-                  onPassiveFieldChange={onPassiveFieldChange}
-                  pollObj={pollObj}
-                  setPollObj={setPollObj}
-                />
+            {!(versionPart && selectedLogbookPart) && (
+              <>
+                <Affix>
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "12px",
+                      alignItems: "center",
+                    }}
+                  >
+                    <SwitchMicButton
+                      isPublicAccess={isPublicAccess}
+                      setIsPublicAccess={setIsPublicAccess}
+                      offLabel="Mic OFF (Beta)"
+                      onLabel="Mic ON (Beta)"
+                      OffIcon={MicOffIcon}
+                      OnIcon={MicIcon}
+                      updatedGridDataTest={gridDataTest}
+                      setGridDataTest={setGridDataTest}
+                      onPassiveFieldChange={onPassiveFieldChange}
+                      pollObj={pollObj}
+                      setPollObj={setPollObj}
+                    />
 
-                {!isPublicAccess && (
-                  <HandwritingToggle
-                    isHandwritingMode={isHandwritingMode}
-                    isCanvasOpen={isCanvasOpen}
-                    currentEditingCell={currentEditingCell}
-                    onToggleChange={handleToggleChange}
-                    onCanvasOpen={() => setIsCanvasOpen(true)}
-                    onCanvasClose={() => setIsCanvasOpen(false)}
-                    onHandwritingComplete={handleHandwritingComplete}
-                    onCanvasCancel={handleCanvasCancel}
-                  />
-                )}
-              </div>
-            </Affix>
+                    {!isPublicAccess && (
+                      <HandwritingToggle
+                        isHandwritingMode={isHandwritingMode}
+                        isCanvasOpen={isCanvasOpen}
+                        currentEditingCell={currentEditingCell}
+                        onToggleChange={handleToggleChange}
+                        onCanvasOpen={() => setIsCanvasOpen(true)}
+                        onCanvasClose={() => setIsCanvasOpen(false)}
+                        onHandwritingComplete={handleHandwritingComplete}
+                        onCanvasCancel={handleCanvasCancel}
+                      />
+                    )}
+                  </div>
+                </Affix>
+              </>
+            )}
 
             {/* <HandwritingToggle
               isHandwritingMode={isHandwritingMode}
@@ -9722,35 +9791,36 @@ function LogbookForm({ logData }) {
                   return null; // Return null for occupied spaces
                 })
               )}
-              {logData === undefined && (
-                <div style={{ margin: "1rem 0" }}>
-                  <Button
-                    variant="contained"
-                    color="primary"
-                    startIcon={<CheckCircleIcon />}
-                    // disabled={cellChanges.length === 0}
-                    // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
-                    onClick={async (e) =>
-                      handleSave(
-                        e,
-                        gridDataTest,
-                        setRemarkDiag,
-                        transactionData,
-                        setCellChanges,
-                        setNewTransacData,
-                        setTransactionData,
-                        jobId,
-                        activityId,
-                        formName,
-                        versionNumber
-                        // gridDataCopy
-                      )
-                    }
-                  >
-                    Save
-                  </Button>
-                </div>
-              )}
+              {logData === undefined &&
+                !(versionPart && selectedLogbookPart) && (
+                  <div style={{ margin: "1rem 0" }}>
+                    <Button
+                      variant="contained"
+                      color="primary"
+                      startIcon={<CheckCircleIcon />}
+                      // disabled={cellChanges.length === 0}
+                      // endIcon={values.isPlay ? <PauseIcon /> : <PlayArrowIcon />}
+                      onClick={async (e) =>
+                        handleSave(
+                          e,
+                          gridDataTest,
+                          setRemarkDiag,
+                          transactionData,
+                          setCellChanges,
+                          setNewTransacData,
+                          setTransactionData,
+                          jobId,
+                          activityId,
+                          formName,
+                          versionNumber
+                          // gridDataCopy
+                        )
+                      }
+                    >
+                      Save
+                    </Button>
+                  </div>
+                )}
             </Grid>
           </div>
           <br />
