@@ -34,7 +34,6 @@ export default function ActivityFlowForUpcomingActivities({
   // Get the user ID from session storage
   
   const checkActivityPerformer = (activity) => {
-    
     if (
       activity.performer === performer ||
       groupDetails.includes(
@@ -63,7 +62,7 @@ export default function ActivityFlowForUpcomingActivities({
       data: {
         label: (
           <>
-          {checkActivityPerformer&&<PersonIcon style={{height:'0.5rem'}}/>}
+          {checkActivityPerformer(activity)&&<PersonIcon style={{height:'0.5rem'}}/>}
           <div
             style={{
               display: "flex",

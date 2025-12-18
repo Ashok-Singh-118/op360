@@ -8,7 +8,7 @@ import { sendMailForNextActivities } from "./JobPerformerAPI";
  * and stores them in localStorage with the corresponding keys
  * @param {Object} details - Object with job details
  */
-export  function addLocalVariablesForJob(details,activity,version,currentuser,loc) {
+export  function addLocalVariablesForJob(details,activity,version,currentuser,loc,selectedDate) {
   // Retrieve environment variables for keys
   const jobNameKey = process.env.REACT_APP_JOBNAME;
   const jobIdKey = process.env.REACT_APP_JOBID;
@@ -38,8 +38,9 @@ export  function addLocalVariablesForJob(details,activity,version,currentuser,lo
   const actualActivityEnd=process.env.REACT_APP_ACTUALACTIVITYENDTIME
   const currentPerformerKey = process.env.REACT_APP_CURRENTPERFORMER;
   const currentLoc=process.env.REACT_APP_LOCATION;
-
+  console.log("Selected date logbook:",selectedDate)
   console.log("Activity details:",activity)
+  console.log("Prop:",[process.env.REACT_APP_SELECTEDDATEINPERFORMER])
   return {
     [jobNameKey]: details.jobName || '',
     [jobIdKey]: details.jobID || '',
@@ -72,7 +73,8 @@ export  function addLocalVariablesForJob(details,activity,version,currentuser,lo
     [actualActivityStart]:formatDatetime(activity.activityActualstart) ,
     [actualActivityEnd]:formatDatetime(activity.activityActualend) ,
     [currentLoc]:loc,
-    [process.env.REACT_APP_USERID]:currentuser
+    [process.env.REACT_APP_USERID]:currentuser,
+    [process.env.REACT_APP_SELECTEDDATEINPERFORMER]:selectedDate
   };
 }
 export function formatDatetime(datetime){

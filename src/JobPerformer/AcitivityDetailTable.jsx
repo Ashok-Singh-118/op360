@@ -107,7 +107,10 @@ export default function ActivityDetailTable({
   allJobDetailsForTenant, //prop to Fetch all job details for tenanat,
   groupDetails,
   performer,
+  selectedDate,
+  tabValue
 }) {
+  console.log("Selected date:",selectedDate)
   const [fileContent, setFileContent] = useState(null); //State to store file content
   const [fileUrl, setFileUrl] = useState(null); //state to store file url
   const [fileType, setFileType] = useState(null); //state to store file type
@@ -201,6 +204,8 @@ export default function ActivityDetailTable({
 
     const lv_info = await fetch_lv_info(row);
     // console.log("Lv info:",lv_info)
+    selectedDate?.length>0&&sessionStorage.setItem([process.env.REACT_APP_SELECTEDDATEINPERFORMER],selectedDate)
+    tabValue>0&&sessionStorage.setItem([process.env.REACT_APP_TABVALUE],tabValue)
     navigate("/workflow/LogbookForm", { state: lv_info }); //navigate to the logbook page
   }
   const fetch_lv_info = async (job) => {
@@ -214,7 +219,7 @@ export default function ActivityDetailTable({
     const version = formDetails.version;
     
         
-    let lvInfo = addLocalVariablesForJob(jobdetails, job, version,currentuser,location.pathname); //Function to add all neccessary details into the local storage
+    let lvInfo = addLocalVariablesForJob(jobdetails, job, version,currentuser,location.pathname,selectedDate); //Function to add all neccessary details into the local storage
     
     lvInfo = {
       ...lvInfo,

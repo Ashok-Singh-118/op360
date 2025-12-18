@@ -74,6 +74,8 @@ const PaddedPaper = styled(Paper)(({ theme }) => ({
 }));
 
 const JobPerformer = () => {
+  
+    
   //Env variable to find the keys in session storage
   const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID;
   const REACT_APP_USERID = process.env.REACT_APP_USERID;
@@ -117,17 +119,19 @@ const JobPerformer = () => {
   const [groupDetails,setGroupDetails]=useState(null)
   // const tenantid=localStorage.getItem("tenantId")
   const [valueBottomNavigation, setBottomNavigation] = useState(0);
-  
+  const { state }=useLocation()
   const theme = useTheme();
   // Checking if the screen size is mobile based on theme breakpoints
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const isTab = useMediaQuery(theme.breakpoints.down("md"));
-  
+  const hasRestoredDateRef=useRef(null)
+  const intervalRef=useRef(null)
   /**
    *
    * Function called when a date is clicked or on interval call
    */
   const handleDateClick = (obj) => {
+    
     let match = calenderData.find((dateObj) => {
       // Compare the date strings to find a match
       return compareDates(
@@ -136,10 +140,11 @@ const JobPerformer = () => {
         "==="
       );
     }); //checks whether activities are present on a clicked  date or not
-
+    
     if (!match) {
       setDateBasedRows([]);
       // setshowCalendar(true);
+        
       setTabvalue(enforcedActivityDetails?.length>0?"1":currentActivityDetails?.length>0?"2":upcomingActivityDetails?.length>0?"3":reviewedActivityDetails?.length>0?"4":"2");
       setSelectedDate(null);
     } //If match is not found then everything is reset to default state and calendar view
@@ -211,12 +216,13 @@ function formatLocalDate(input) {
    */
   const handleSetDateBasedRows = (allActivityDetails) => {
     if (
-      selectedDate === null ||
+      (selectedDate === null ||
       selectedDate === undefined ||
-      selectedDate === ""
+      selectedDate === "" )
     ) {
       return;
     } //If a date is not selected then exit from the function
+    
     let matchingObjects = allActivityDetails.filter((activity) =>{
       return compareDates(
         new Date(activity.scheduledStartTime),
@@ -224,11 +230,12 @@ function formatLocalDate(input) {
         "==="
       )}
     );
+    console.log("Selected date:",selectedDate)
     if (matchingObjects) {
-      console.log("Matching objects:",matchingObjects)
-      console.log("Compare dates:",new Date(selectedDate))
       
       setDateBasedRows(matchingObjects);
+    //  selectedDateFromSessionStorage&& sessionStorage.removeItem(([process.env.REACT_APP_SELECTEDDATEINPERFORMER]));
+      
     } //If data is found then update the date based rows
   };
   const compareDates = (date1, date2, operator) => {
@@ -243,9 +250,14 @@ function formatLocalDate(input) {
         new Date(date2.setHours(0, 0, 0, 0)).getTime()
       : "Invalid input";
   }; 
+
+  
+  
+
   const fetchData = async () => {
     try {
       const allJobDetailsTenant = await geAllJobsByTenant(); //Function to fetch all jobs based on tenant
+      console.log("All job details:",allJobDetailsTenant)
       // console.log("aLL JOB DETAILS FOR TENANT:",JSON.parse(allJobDetailsTenant))
       const allJobs=structuredClone(allJobDetailsTenant)
       setAllJobsForTenant(allJobs); //Set all jobs for the given tenant
@@ -325,6 +337,10 @@ function formatLocalDate(input) {
       data.forEach((item) => {
         const jobname = item.jobName; //fetch the job name
         const jobid = item.jobID; //fetch the job id
+        const currentJob = allJobDetailsTenant.find(
+            (job) => job.jobID === jobid
+          ); //Fetch  all information of the current job
+
         item.task.activityList.forEach((activity) => {
           //iterate through the activity list
           const activityName = activity.activityName; //fetch the activity name
@@ -336,10 +352,7 @@ function formatLocalDate(input) {
           const activityId = activity.activityId; //fetch the activity id
           const activityStatus = activity.actvityStatus; //fetch the activity status
           const priority = item.priority; //fetch the priority of the job
-          const currentJob = allJobDetailsTenant.find(
-            (job) => job.jobID === jobid
-          ); //Fetch  all information of the current job
-
+          
           const previousActivityList =
             activity?.sequence > 1
               ? currentJob?.task?.activityList?.filter(
@@ -394,8 +407,8 @@ function formatLocalDate(input) {
             enableActivityPerformance:activity.enableActivityPerformance
           };
           //Add the current activity to allactivities
-          allActivities = [...allActivities, jobDetail];
-          setAllActivityDetails(allActivities);
+          allActivities.push(jobDetail);
+          
 
           const currentDate = new Date(); //get the current date
 
@@ -406,24 +419,23 @@ function formatLocalDate(input) {
             activityStatus === "Sent For Approval"
           ) {
             //If an activity is getting reviewed then keep it in a separate tab
-            reviewedActivities = [...reviewedActivities, jobDetail];
+            reviewedActivities.push(jobDetail);
           } else {
             
             if (activity.enableActivityPerformance===true) {
-              currentActivity = [...currentActivity, jobDetail]; //activities that are scheduled to start in the current date
+              currentActivity.push(jobDetail); //activities that are scheduled to start in the current date
             }
             if (activity.enforce === true)
               //add the enforced activities
-              enforcedActivity = [...enforcedActivity, jobDetail];
+              enforcedActivity.push(jobDetail);
             if (activity.enableActivityPerformance===false) {
               //activities that are scheduled to start in upcoming dates
               //add the upcoming activities
-              upcomingActivity = [...upcomingActivity, jobDetail];
+              upcomingActivity.push(jobDetail);
             }
           }
           //Update the calenderdetails array with current activity
-          calenderDetails = [
-            ...calenderDetails,
+          calenderDetails.push(
             {
               title: activityName, //Title of the event
 
@@ -453,26 +465,28 @@ function formatLocalDate(input) {
                   ? "orange"
                   : "red",
             },
-          ];
+          );
         });
       });
-      let expectedActs = [];
-    
-      if (calenderDetails.length === 0) {
-        //reset the date based rows if  there are no activities
+      
+      // if (calenderDetails.length === 0) {
+      //   //reset the date based rows if  there are no activities
 
-        setDateBasedRows([]);
-        // setshowCalendar(true);
-        setTabvalue(enforcedActivityDetails?.length>0?"1":currentActivityDetails?.length>0?"2":upcomingActivityDetails?.length>0?"3":reviewedActivityDetails?.length>0?"4":"2");
-        setSelectedDate(null);
-      }
+      //   setDateBasedRows([]);
+      //   // setshowCalendar(true);
+      //   setTabvalue(enforcedActivityDetails?.length>0?"1":currentActivityDetails?.length>0?"2":upcomingActivityDetails?.length>0?"3":reviewedActivityDetails?.length>0?"4":"2");
+      //   console.log("Prior to setting date to null-1")
+      //   setSelectedDate(null);
+      // }
       //Update the states
+      
+      setAllActivityDetails(allActivities);
       setUpcomingActivityDetails(upcomingActivity);
       setCurrentActivityDetails(currentActivity);
       setCalenderData(calenderDetails);
       setEnforcedActivityDetails(enforcedActivity);
       setReviewedActivityDetails(reviewedActivities);
-      handleSetDateBasedRows(allActivities);
+      // handleSetDateBasedRows(allActivities);
       //changed
     } catch (error) {
       console.error(error); //print the error
@@ -482,16 +496,12 @@ function formatLocalDate(input) {
   //Wrap all functions to be called in useEffect
   const handleUseeffectFunctions = async () => {
     // await extendTokenExpiration(); //function to extend  the token expiration time
-
+    console.log("Before fetching data")
     await fetchData(); //Function to fetch datea
+    console.log("After fetching data")
     setShowpipispinner(false);
   };
-  useEffect(() => {
-    fetchAllotedPages();
-
-    handleUseeffectFunctions();
-  }, []);
-  //Function to fetch the pages alloted to the user and navigate to restricted page if the current page is not alloted
+ //Function to fetch the pages alloted to the user and navigate to restricted page if the current page is not alloted
   const fetchAllotedPages = async () => {
     try {
       const allotedPages = await fetchAllotedPagesByUserId();
@@ -503,6 +513,7 @@ function formatLocalDate(input) {
   //useEffect called when an activity is updated,handled through renderTrigger
   useEffect(() => {
     handleCallUseEffectOnValueChange();
+    console.log("Render trigger is called")
   }, [renderTrigger]);
   //Function called in useEffect which is called when an activity is updated
   const handleCallUseEffectOnValueChange = async () => {
@@ -513,15 +524,54 @@ function formatLocalDate(input) {
     setUploadFileDisabled([]); //The array which contains the list of activities whose start , stop button is disabled is reset
 
   };
-  //Useffect called on interval
+  
   useEffect(() => {
-    const interval = setInterval(() => {
-      handleUseeffectFunctions();
-    }, 3000);
 
-    return () => clearInterval(interval);
-  }, [jobData]);
+    const key = process.env.REACT_APP_SELECTEDDATEINPERFORMER;
+  const date = sessionStorage.getItem(key);
 
+  console.log("RESTORE EFFECT:", key, date);
+
+  if (date) {
+    setSelectedDate(date);
+    setshowCalendar(false);
+    sessionStorage.removeItem(key)
+    return
+  }
+  const tabkey=process.env.REACT_APP_TABVALUE
+  const tabval=sessionStorage.getItem(tabkey)
+  if(tabval){
+    setTabvalue(tabval)
+    setshowCalendar(false)
+    sessionStorage.removeItem(tabkey)
+  }
+
+    fetchAllotedPages();
+
+    handleUseeffectFunctions();
+    if (intervalRef.current) return; // prevent duplicates
+
+  intervalRef.current = setInterval(() => {
+    handleUseeffectFunctions();
+  }, 3000);
+
+  return () => {
+    clearInterval(intervalRef.current);
+    intervalRef.current = null;
+  };
+
+  }, []);
+
+
+  useEffect(() => {
+  if (!selectedDate) return;
+  if (allActivityDetails.length === 0) return;
+
+  handleSetDateBasedRows(allActivityDetails);
+}, [selectedDate, allActivityDetails]);
+
+ 
+ 
   //Component to be dispayed on ui
   return (
     <div>
@@ -569,6 +619,7 @@ function formatLocalDate(input) {
                               const newValue = !showCalendar;
                               setshowCalendar(newValue);
                               if (newValue === true) {
+        
                                 setDateBasedRows([]);
                                 setSelectedDate(null);
                                }
@@ -1016,6 +1067,7 @@ function formatLocalDate(input) {
                                   allJobDetailsForTenant={allJobsForTenant}
                                   groupDetails={groupDetails}
                                   performer={performer}
+                                  tabValue={1}
                                 />
                               </TabPanel>
                               {/* tab panel of current activities */}
@@ -1039,6 +1091,7 @@ function formatLocalDate(input) {
                                   allJobDetailsForTenant={allJobsForTenant}
                                   groupDetails={groupDetails}
                                   performer={performer}
+                                  tabValue={2}
                                 />
                               </TabPanel>
                               
@@ -1064,6 +1117,7 @@ function formatLocalDate(input) {
                                   allJobDetailsForTenant={allJobsForTenant}
                                   groupDetails={groupDetails}
                                   performer={performer}
+                                  tabValue={3}
                                 />
                               </TabPanel>
                               {/* tab panel of activities getting reviewed */}
@@ -1091,6 +1145,7 @@ function formatLocalDate(input) {
                                     allJobDetailsForTenant={allJobsForTenant}
                                     groupDetails={groupDetails}
                                     performer={performer}
+                                    tabValue={4}
                                   />
                                 </TabPanel>
                               )}
@@ -1120,6 +1175,7 @@ function formatLocalDate(input) {
                               allJobDetailsForTenant={allJobsForTenant}
                               groupDetails={groupDetails}
                               performer={performer}
+                              selectedDate={selectedDate}
                             />
                           </Box>
                         )}
