@@ -70,7 +70,11 @@ export async function getPerformerStats(userlist) {
 }
 
 // Export an async function to fetch historical activities for a given user and the groups associated with the user
-export async function fetchHistoricalActivities(performergrouplist,fromDate,toDate) {
+export async function fetchHistoricalActivities(
+  performergrouplist,
+  fromDate,
+  toDate
+) {
   try {
     // Get the tenant ID from session storage
     const tenant = localStorage.getItem(REACT_APP_TENANTID);
@@ -148,8 +152,11 @@ export async function updateJobAndActivity(job) {
     const tenantid = decryptTokenId(tenant);
     const performer = decryptTokenId(user);
 
-    console.log('Job to be posted : ',job)
-    console.log('Job API URL : ',`${REACT_APP_JOBAPI}/jobs/addUpdateJobDetails/${tenantid}`)
+    console.log("Job to be posted : ", job);
+    console.log(
+      "Job API URL : ",
+      `${REACT_APP_JOBAPI}/jobs/addUpdateJobDetails/${tenantid}`
+    );
 
     // Make a PUT request to the job API to update the job and activity
     const response = await axios.put(
@@ -173,7 +180,7 @@ export async function updateJobAndActivity(job) {
 }
 
 // Export an async function to update the activity status
-export async function updateActivityStatus(activity,tenantId) {
+export async function updateActivityStatus(activity, tenantId) {
   try {
     // Make a PUT request to the job API to update the activity status
     const response = await axios.put(
@@ -249,17 +256,18 @@ export async function updateEnforcedActivitiesDetails() {
     throw error; // Optionally rethrow the error if you want to handle it further up the call stack
   }
 }
-export async function sendMailForNextActivities(jobid){
+export async function sendMailForNextActivities(jobid) {
   // Get the tenant ID from session storage
   const tenant = localStorage.getItem(REACT_APP_TENANTID);
 
   // Decrypt the tenant ID using the decryptTokenId function
   const tenantid = decryptTokenId(tenant);
-  const token= localStorage.getItem("token")
-  const requestbody={tenantid,token,jobid}
-  console.log("rEQUEST BODY:"+requestbody)
-  try{
-    const response=axios.post(`${REACT_APP_JOBAPI}/jobperform/sendMailForNextActivities`,
+  const token = localStorage.getItem("token");
+  const requestbody = { tenantid, token, jobid };
+  console.log("rEQUEST BODY:" + requestbody);
+  try {
+    const response = axios.post(
+      `${REACT_APP_JOBAPI}/jobperform/sendMailForNextActivities`,
       requestbody, // Request body is empty if there's no data to send
       {
         // Set the headers for the request
@@ -272,9 +280,62 @@ export async function sendMailForNextActivities(jobid){
 
     // Return the response
     return response;
+  } catch (e) {
+    console.error("Error in sendMailForNextActivities");
+    throw e;
+  }
+}
+export async function uploadFile(file, jobid, activityid) {
+  // Get the tenant ID from session storage
+  const tenant = localStorage.getItem(REACT_APP_TENANTID);
 
-  }catch(e){
-    console.error("Error in sendMailForNextActivities")
+  // Decrypt the tenant ID using the decryptTokenId function
+  const tenantid = decryptTokenId(tenant);
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("jobid", jobid);
+  formData.append("activityid", activityid);
+  formData.append("tenantid", tenantid);
+  try {
+    return axios.post(`${REACT_APP_JOBAPI}/jobperform/uploadFile`, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+        Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization token
+      },
+    });
+  } catch (e) {
+    console.error("Error in uploadFile");
+    throw e;
+  }
+}
+
+export async function downloadFileFromMinIO(key) {
+  // Get the tenant ID from session storage
+  const tenant = localStorage.getItem(REACT_APP_TENANTID);
+  
+  // Decrypt the tenant ID using the decryptTokenId function
+  const tenantid = decryptTokenId(tenant);
+ const token = localStorage.getItem("token");
+  try {
+    const response = await axios.get(
+      `${REACT_APP_JOBAPI}/jobperform/download`,
+      {
+        params: {
+          miniokey: key,
+          tenant: tenantid,
+        },
+        responseType: "blob", // ✅ REQUIRED for file download
+        headers: {
+          Authorization: `Bearer ${token}`, // ✅ proper auth
+        },
+      }
+    );
+
+    // Return the response
+    return response;
+  } catch (e) {
+    console.error("Error in downLoadFile");
     throw e;
   }
 }

@@ -58,6 +58,7 @@ import {
 
 // Importing API functions for job-related operations
 import {
+  downloadFileFromMinIO,
   getJobDetailsBasedOnJobId, // Function to fetch job details by job ID
   updateJobAndActivity, // Function to update job and activity information
 } from "../JobPerformer/JobPerformerAPI";
@@ -546,54 +547,34 @@ export default function ActivityReviewTable({
   };
 
   //Function called when a blob is downloaded
-  const handleDownloadBlob = (file, filename) => {
-    if (file === undefined) return;
-    // Decode the Base64 string
-    const byteCharacters = atob(file);
+  const handleDownloadBlob = async (key) => {
+  try {
+    const response = await downloadFileFromMinIO(key);
 
-    // Convert to byte array
-    const byteNumbers = new Array(byteCharacters.length);
-    for (let i = 0; i < byteCharacters.length; i++) {
-      byteNumbers[i] = byteCharacters.charCodeAt(i);
-    }
-    const byteArray = new Uint8Array(byteNumbers);
+    // ✅ get filename from backend
+    const disposition = response.headers["content-disposition"];
+    let filename =  key.substring(key.indexOf("_") + 1);;
 
-    // Check for PNG signature bytes
-    if (
-      checkSignature(
-        byteArray,
-        [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
-      )
-    ) {
-      downloadFile(byteArray, filename, "image/png");
+
+    if (disposition) {
+      const match = disposition.match(/filename="?(.+)"?/);
+      if (match?.[1]) filename = match[1];
     }
-    // Check for JPEG signature bytes
-    else if (checkSignature(byteArray, [0xff, 0xd8, 0xff])) {
-      downloadFile(byteArray, filename, "image/jpeg");
-    }
-    // Check for PDF signature bytes
-    else if (checkSignature(byteArray, [0x25, 0x50, 0x44, 0x46])) {
-      downloadFile(byteArray, filename, "application/pdf");
-    } else if (checkSignature(byteArray, [0x50, 0x4b, 0x03, 0x04])) {
-      downloadFile(
-        byteArray,
-        filename,
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      );
-    }
-    // Check for Word (DOC, DOCX) signature bytes
-    else if (checkSignature(byteArray, [0x50, 0x4b, 0x03, 0x04])) {
-      downloadFile(
-        byteArray,
-        filename,
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-      );
-    }
-    // Check for Excel (XLS, XLSX) signature bytes
-    else {
-      downloadFile(byteArray, filename, "application/octet-stream");
-    }
-  };
+
+    const url = window.URL.createObjectURL(response.data);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  } catch (err) {
+    console.error("File download error", err);
+  }
+};
 
   /**
    * Function to check if the given bytearray matches the given signature
@@ -1108,13 +1089,12 @@ export default function ActivityReviewTable({
                           >
                             {/* If activity status is review started then show cloud download icon to download the file */}
                             {activity.actvityStatus === "Review Started" &&
-                              activity.activityFileData !== null &&
-                              activity.activityFileData !== undefined && (
+                              activity.actFile !== null &&
+                              activity.actFile !== undefined && (
                                 <IconButton
                                   variant="contained"
                                   onClick={() =>
                                     handleDownloadBlob(
-                                      activity.activityFileData,
                                       activity.actFile
                                     )
                                   }
