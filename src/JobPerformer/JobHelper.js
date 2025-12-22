@@ -1,6 +1,6 @@
 import dayjs from "dayjs";
 import { decryptTokenId } from "../helper/AuthService";
-import { sendMailForNextActivities } from "./JobPerformerAPI";
+import { downloadFileFromMinIO, sendMailForNextActivities } from "./JobPerformerAPI";
 
 /**
  * Function to add job details in localStorage with hardcoded keys
@@ -108,56 +108,7 @@ export const fetchCurrentUser = () => {
   const current_User = decryptTokenId(user);
   return current_User;
 };
-export const handleDownloadFileClick = (file, filename) => {
-  
-    if (file === undefined) return;
-    // Decode the Base64 string
-    const byteCharacters = atob(file);
-
-    // Convert to byte array
-    const byteNumbers = new Array(byteCharacters.length);
-    for (let i = 0; i < byteCharacters.length; i++) {
-      byteNumbers[i] = byteCharacters.charCodeAt(i);
-    }
-    const byteArray = new Uint8Array(byteNumbers);
-
-    // Check for PNG signature bytes
-    if (
-      checkSignature(
-        byteArray,
-        [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
-      )
-    ) {
-      downloadFile(byteArray, filename, "image/png");
-    }
-    // Check for JPEG signature bytes
-    else if (checkSignature(byteArray, [0xff, 0xd8, 0xff])) {
-      downloadFile(byteArray, filename, "image/jpeg");
-    }
-    // Check for PDF signature bytes
-    else if (checkSignature(byteArray, [0x25, 0x50, 0x44, 0x46])) {
-      downloadFile(byteArray, filename, "application/pdf");
-    } else if (checkSignature(byteArray, [0x50, 0x4b, 0x03, 0x04])) {
-      downloadFile(
-        byteArray,
-        filename,
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      );
-    }
-    // Check for Word (DOC, DOCX) signature bytes
-    else if (checkSignature(byteArray, [0x50, 0x4b, 0x03, 0x04])) {
-      downloadFile(
-        byteArray,
-        filename,
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-      );
-    }
-    // Check for Excel (XLS, XLSX) signature bytes
-    else {
-      downloadFile(byteArray, filename, "application/octet-stream");
-    }
-  };
-  //Function to check  the signature of a file
+//Function to check  the signature of a file
   const checkSignature = (byteArray, signature) => {
     for (let i = 0; i < signature.length; i++) {
       //Itereate through the bytearray
@@ -211,3 +162,30 @@ export const handleDownloadFileClick = (file, filename) => {
         console.error("Error in sending mail")
       }
   }
+  export async function handleDownloadFileClick(key)  {
+    try {
+      const response = await downloadFileFromMinIO(key);
+
+      // ✅ get filename from backend
+      const disposition = response.headers["content-disposition"];
+      let filename = key.substring(key.indexOf("_") + 1);
+
+      if (disposition) {
+        const match = disposition.match(/filename="?(.+)"?/);
+        if (match?.[1]) filename = match[1];
+      }
+
+      const url = window.URL.createObjectURL(response.data);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("File download error", err);
+    }
+  };

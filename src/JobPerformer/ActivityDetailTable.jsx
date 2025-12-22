@@ -16,7 +16,7 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import SaveAsIcon from "@mui/icons-material/SaveAs";
 import { Button as PrimeReactButton } from "primereact/button"; // Button component from PrimeReact, renamed to PrimeReactButton
 import LinearProgress from "@mui/material/LinearProgress";
-import {
+import  {handleDownloadFileClick,
   deriveInitials,
   emailPerformerForNextActivities,
   fetchCurrentUser,
@@ -85,7 +85,7 @@ import {
 
 // Importing API functions related to job management
 import {
-  downloadFileFromMinIO,
+  
   getJobDetailsBasedOnJobId,
   sendMailForNextActivities, // Function to retrieve job details based on a specific job ID
   updateJobAndActivity,
@@ -667,33 +667,7 @@ export default function ActivityDetailTable({
   /*
   Mime type signature:
   */
-  const handleDownloadFileClick = async (key) => {
-    try {
-      const response = await downloadFileFromMinIO(key);
-
-      // ✅ get filename from backend
-      const disposition = response.headers["content-disposition"];
-      let filename = key.substring(key.indexOf("_") + 1);
-
-      if (disposition) {
-        const match = disposition.match(/filename="?(.+)"?/);
-        if (match?.[1]) filename = match[1];
-      }
-
-      const url = window.URL.createObjectURL(response.data);
-      const link = document.createElement("a");
-
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-
-      link.remove();
-      window.URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error("File download error", err);
-    }
-  };
+  
 
   //Function to check  the signature of a file
   const checkSignature = (byteArray, signature) => {

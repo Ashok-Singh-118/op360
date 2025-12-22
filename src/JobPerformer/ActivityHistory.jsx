@@ -474,7 +474,6 @@ const ActivityHistory = ({
                                 color="primary"
                                 onClick={() =>
                                   handleDownloadFileClick(
-                                    row.activityFileData,
                                     row.actFile
                                   )
                                 }
