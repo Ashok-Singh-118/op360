@@ -166,15 +166,9 @@ export const fetchCurrentUser = () => {
     try {
       const response = await downloadFileFromMinIO(key);
 
-      // ✅ get filename from backend
-      const disposition = response.headers["content-disposition"];
       let filename = key.substring(key.indexOf("_") + 1);
 
-      if (disposition) {
-        const match = disposition.match(/filename="?(.+)"?/);
-        if (match?.[1]) filename = match[1];
-      }
-
+     
       const url = window.URL.createObjectURL(response.data);
       const link = document.createElement("a");
 
