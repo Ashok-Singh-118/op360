@@ -17,6 +17,36 @@ const getTenantID = () => {
   return tenant;
 };
 
+
+//Added by Ashok
+export const getFileFromMinIO = async (minio_key) => {
+  // Get the tenant ID using the helper function
+  const tenantId = getTenantID();
+  try {
+    // Make an API request to the backend to get form information for the given tenant
+    const response = await axios.get(
+      `${process.env.REACT_APP_LOGBOOK}/logbook/file`, // API endpoint with tenant-specific path
+      {
+        params: {
+          minio_key:minio_key,
+          // Pass the required parameters in the request
+          tenantId: tenantId,
+        },
+        headers: {
+          // Send the authorization token in the request headers to ensure secure access
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      }
+    );
+    // Return the data from the API response
+    return response;
+  } catch (error) {
+    // If there's an error during the API call, log it for debugging purposes
+    console.error("Error fetching form info with versions:", error);
+    return null; // Return null to indicate the operation failed
+  }
+};
+
 // Function to fetch all form information (including versions) for the current tenant
 export const getAllFormInfo = async () => {
   // Get the tenant ID using the helper function
