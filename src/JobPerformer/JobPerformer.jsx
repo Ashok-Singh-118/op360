@@ -54,7 +54,7 @@ import { decryptTokenId } from "../helper/AuthService"; // Functions for token m
 import ActivityDetailTable from "./ActivityDetailTable"; // Component for displaying activity details in a table
 import {
   fetchJobs, // Function to fetch jobs
-  } from "./JobPerformerAPI"; // API functions for job performer related actions
+} from "./JobPerformerAPI"; // API functions for job performer related actions
 
 // import Stats from "./Stats"; // Component for displaying statistics
 import dayjs from "dayjs";
@@ -396,7 +396,6 @@ const JobPerformer = () => {
           //Add the current activity to allactivities
           allActivities.push(jobDetail);
 
-        
           if (
             activityStatus === "Review Started" ||
             activityStatus === "Sent For Approval"
@@ -505,14 +504,14 @@ const JobPerformer = () => {
       setSelectedDate(date);
       setshowCalendar(false);
       sessionStorage.removeItem(key);
-      return;
-    }
-    const tabkey = process.env.REACT_APP_TABVALUE;
-    const tabval = sessionStorage.getItem(tabkey);
-    if (tabval) {
-      setTabvalue(tabval);
-      setshowCalendar(false);
-      sessionStorage.removeItem(tabkey);
+    } else {
+      const tabkey = process.env.REACT_APP_TABVALUE;
+      const tabval = sessionStorage.getItem(tabkey);
+      if (tabval) {
+        setTabvalue(tabval);
+        setshowCalendar(false);
+        sessionStorage.removeItem(tabkey);
+      }
     }
 
     fetchAllotedPages();
