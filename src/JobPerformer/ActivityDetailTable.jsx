@@ -475,54 +475,61 @@ export default function ActivityDetailTable({
     job
   ) => {
     /**
-     * Block to execute the save query
-     */
-    let saveSql = currentLogbookDetails?.saveSQL;
-    const transactionData = logbooktransaction[0]?.logbookData;
-    if (saveSql?.length > 0) {
-      const lv_details = await fetch_lv_info(job);
-      const generatedquery = saveSql.replace(
-        /\{\{([^}]+)\}\}/g,
-        (match, key) => {
-          // console.log("Key:", key);
-          key = key?.trim(); // remove spaces if any
-          const keyTransaction = key.match(/^_(\d+)_(\d+)$/); //check whether there is any number in the key, example,{{_2_3}}
-          let transactionAttachmentFile =
-            keyTransaction &&
-            transactionData[key]?.value === "Blob_File" &&
-            transactionAttachment?.find(
-              (transactionObj) =>
-                transactionObj.cellId === key &&
-                transactionObj.fileContent?.length > 0
-            )?.fileContent; //fetch the transaction attachment
-          transactionAttachmentFile =
-            transactionAttachmentFile?.length > 0
-              ? toHexForSQLServer(transactionAttachmentFile)
-              : null;
-          return transactionData !== null &&
-            transactionData !== undefined &&
-            transactionData.hasOwnProperty(key) && //check whether the property is present or not
-            (transactionData[key].value === null ||
-              transactionData[key].value === undefined ||
-              transactionData[key].value === "")
-            ? null //check whether there is null value present or not
-            : keyTransaction && //check whether the key is in in {{_1_2}} format
-              transactionData[key].value !== "Blob_File" //check whether blob file is present or not
-            ? typeof transactionData[key].value === "string"
-              ? `'${transactionData[key].value.replace(/'/g, "''")}'` // escape single quotes
-              : transactionData[key].value
-            : keyTransaction && transactionData[key].value === "Blob_File"
-            ? transactionAttachmentFile // already in 0x format, no quotes needed
-            : key.startsWith("lv_")
-            ? typeof lv_details[key] === "string"
-              ? `'${lv_details[key].replace(/'/g, "''")}'`
-              : lv_details[key]
-            : match;
-        }
-      );
-      const sqlRes = await getQueryResultForGlobalCellUpdate(generatedquery);
+ * Block to execute the save query
+ */
+const saveSql = currentLogbookDetails?.saveSQL;
+const transactionData = logbooktransaction[0]?.logbookData;
+
+if (!saveSql || saveSql.length === 0) {
+  return;
+}
+
+const lvDetails = await fetch_lv_info(job);
+
+const generatedQuery = saveSql.replace(
+  /\{\{([^}]+)\}\}/g,
+  (match, rawKey) => {
+    const key = rawKey?.trim();
+    const isTransactionKey = /^_(\d+)_(\d+)$/.test(key);
+
+    // 1. If transactionData is missing or key does not exist → keep original
+    if (!transactionData || !Object.prototype.hasOwnProperty.call(transactionData, key)) {
+      return match;
     }
-  };
+
+    const value = transactionData[key]?.value;
+
+    // 2. If value is null / undefined / empty → return SQL null
+    if (value === null || value === undefined || value === "") {
+      return null;
+    }
+
+    // 3. If key is in {{_1_2}} format (transaction key)
+    if (isTransactionKey) {
+      if (typeof value === "string") {
+        return `'${value.replace(/'/g, "''")}'`; // escape single quotes
+      }
+      return value;
+    }
+
+    // 4. If key starts with "lv_" → use lvDetails
+    if (key.startsWith("lv_")) {
+      const lvValue = lvDetails[key];
+
+      if (typeof lvValue === "string") {
+        return `'${lvValue.replace(/'/g, "''")}'`;
+      }
+      return lvValue;
+    }
+
+    // 5. Fallback → keep original placeholder
+    return match;
+  }
+);
+  const sqlRes = await getQueryResultForGlobalCellUpdate(generatedQuery); 
+}
+
+
   /**
    * This function takes a byte array or a Base64 string and converts it to
    * a hexadecimal string that can be used in SQL Server.

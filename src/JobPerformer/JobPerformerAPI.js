@@ -3,6 +3,7 @@ import axios from "axios";
 
 // Import the decryptTokenId function from the AuthService helper module
 import { decryptTokenId } from "../helper/AuthService";
+import { getTenantID } from "../UserModuleUpdated/UsermoduleApi";
 
 // Define environment variables for tenant ID, user ID, task API, job API, and user module
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Tenant ID environment variable
@@ -105,9 +106,33 @@ export async function fetchHistoricalActivities(
     console.error("Error in fetchJobs:", fetchJobs);
   }
 }
+export const getAllJobsByTenant = async (config = {}) => {
+  //taskname will later be converted to jobname
+  try {
+    // console.log('getOnEventClickJob() called ')
+    const tenantId = getTenantID();
+    const response = await axios.get(`${REACT_APP_JOBAPI}/jobs/allJobs/${tenantId}`, {
+      signal:config?.signal,
+      headers: {
+        //Authorization: "Basic " + encoded,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+      // params: { start: start, stop: stop,jobname:jobname }
+    });
+    
+    if (response.data) {
+      // console.log("Current response for All Jobs  : ",response)
+      return response.data;
+    }
+  } catch (error) {
+    // console.error("Error fetching All JobDetails:", error);
+    
+    throw error
+  }
+};
 
 // Export an async function to fetch jobs for a given user list
-export async function fetchJobs(userlist) {
+export async function fetchJobs(userlist,config={}) {
   try {
     // Get the tenant ID from session storage
     const tenant = localStorage.getItem(REACT_APP_TENANTID);
@@ -123,6 +148,7 @@ export async function fetchJobs(userlist) {
     const response = await axios.get(
       `${REACT_APP_JOBAPI}/jobperform/${tenantid}/${userlist}`,
       {
+        signal:config?.signal,
         // Set the headers for the request
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization token

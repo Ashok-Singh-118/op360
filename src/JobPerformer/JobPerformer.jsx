@@ -53,7 +53,8 @@ import { decryptTokenId } from "../helper/AuthService"; // Functions for token m
 // Importing custom components for displaying activity details and stats
 import ActivityDetailTable from "./ActivityDetailTable"; // Component for displaying activity details in a table
 import {
-  fetchJobs, // Function to fetch jobs
+  fetchJobs,
+  getAllJobsByTenant, // Function to fetch jobs
 } from "./JobPerformerAPI"; // API functions for job performer related actions
 
 // import Stats from "./Stats"; // Component for displaying statistics
@@ -77,13 +78,13 @@ const JobPerformer = () => {
   //State to hold
   const [showCalendar, setshowCalendar] = useState(true); //State to toggle between calendar and tabular view
   const [tabvalue, setTabvalue] = useState("2"); //State  to hold tab value
-  const [currentActivityDetails, setCurrentActivityDetails] = useState([]); //state to hold activity details of current date
-  const [upcomingActivityDetails, setUpcomingActivityDetails] = useState([]); //state to hold  activity details of upcoming dates
-  const [enforcedActivityDetails, setEnforcedActivityDetails] = useState([]); //state to hold enforced  activities, that is the activities which should be completed within  a certain time frame
-  const [reviewedActivityDetails, setReviewedActivityDetails] = useState([]);
-  const [allActivityDetails, setAllActivityDetails] = useState([]); //state to hold all activity details
+  const [activityDetails, setActivityDetails] = useState({current: [],
+  upcoming: [],
+  enforced: [],
+  reviewed: [],
+  calendarData:[],
+  all: []}); //state to hold activity details of current date
   const [jobData, setJobData] = useState(null); //state to hold all job details
-  const [calenderData, setCalenderData] = useState([]); //state to hold all calendar data
   const [dateBasedRows, setDateBasedRows] = useState([]); //state to hold date based rows,i.e. the activity details of a selected date
   const [selectedDate, setSelectedDate] = useState(null); //state to hold the selected date
   const [filter, setFilter] = useState(""); //state to hold filter value
@@ -116,12 +117,14 @@ const JobPerformer = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const isTab = useMediaQuery(theme.breakpoints.down("md"));
   const intervalRef = useRef(null);
+  const abortControllerRef = useRef(null);
+  
   /**
    *
    * Function called when a date is clicked or on interval call
    */
   const handleDateClick = (obj) => {
-    let match = calenderData.find((dateObj) => {
+    let match =activityDetails?.calendarData?.find((dateObj) => {
       // Compare the date strings to find a match
       return compareDates(
         new Date(dateObj.date),
@@ -135,13 +138,13 @@ const JobPerformer = () => {
       // setshowCalendar(true);
 
       setTabvalue(
-        enforcedActivityDetails?.length > 0
+        activityDetails?.enforced?.length > 0
           ? "1"
-          : currentActivityDetails?.length > 0
+          : activityDetails?.current?.length > 0
           ? "2"
-          : upcomingActivityDetails?.length > 0
+          : activityDetails?.upcoming?.length > 0
           ? "3"
-          : reviewedActivityDetails?.length > 0
+          : activityDetails?.reviewed?.length > 0
           ? "4"
           : "2"
       );
@@ -152,7 +155,7 @@ const JobPerformer = () => {
      * If match is found then all activity of the selected date are filtered
      */
     if (match) {
-      let matchingObjects = allActivityDetails.filter((activity) =>
+      let matchingObjects = activityDetails?.all.filter((activity) =>
         compareDates(
           new Date(activity.scheduledStartTime),
           new Date(match.date),
@@ -168,6 +171,39 @@ const JobPerformer = () => {
     }
   };
   /**
+   * functions to set enforced,upcoming,reviewed and all activity details
+   */
+  const handleSetAllActivities=(activities)=>{
+    setActivityDetails(prev => ({
+    ...prev,
+    all: activities
+  }));
+  }
+  const handleSetReviewedActivities=(activities)=>{
+    setActivityDetails(prev => ({
+    ...prev,
+    reviewed: activities
+  }));
+}
+  const handleSetUpcomingActivities=(activities)=>{
+    setActivityDetails(prev => ({
+    ...prev,
+    upcoming: activities
+  }));
+}
+  const handleSetEnforcedActivities=(activities)=>{
+    setActivityDetails(prev => ({
+    ...prev,
+    enforced: activities
+  }));
+}
+const handleSetCurrentActivities=(activities)=>{
+    setActivityDetails(prev => ({
+    ...prev,
+    current: activities
+  }));
+} 
+/**
    * Converts a date-like input into a local YYYY-MM-DD string.
    * Handles invalid dates gracefully.
    *
@@ -242,10 +278,13 @@ const JobPerformer = () => {
         new Date(date2.setHours(0, 0, 0, 0)).getTime()
       : "Invalid input";
   };
-
+ 
   const fetchData = async () => {
+   console.time("Inside function")
     try {
-      const allJobDetailsTenant = await geAllJobsByTenant(); //Function to fetch all jobs based on tenant
+     
+      const allJobDetailsTenant = await getAllJobsByTenant(abortControllerRef.current)
+      console.log("All job details for tenant=>",allJobDetailsTenant)
       const allJobs = structuredClone(allJobDetailsTenant);
       setAllJobsForTenant(allJobs); //Set all jobs for the given tenant
       const loggedInUser = getCurrentUser(); //Find current user
@@ -262,7 +301,7 @@ const JobPerformer = () => {
 
         groups
       );
-      const response = await fetchJobs(userlist); //Function to fetch jobs whose activities are to be performed
+      const response = await fetchJobs(userlist,abortControllerRef.current); //Function to fetch jobs whose activities are to be performed
 
       let data = response.data;
       setJobData(data); //Set the job
@@ -446,7 +485,7 @@ const JobPerformer = () => {
           });
         });
       });
-
+      console.log("Calendar details:",calenderDetails)
       // if (calenderDetails.length === 0) {
       //   //reset the date based rows if  there are no activities
 
@@ -457,24 +496,32 @@ const JobPerformer = () => {
       // }
       //Update the states
 
-      setAllActivityDetails(allActivities);
-      setUpcomingActivityDetails(upcomingActivity);
-      setCurrentActivityDetails(currentActivity);
-      setCalenderData(calenderDetails);
-      setEnforcedActivityDetails(enforcedActivity);
-      setReviewedActivityDetails(reviewedActivities);
+      setActivityDetails({
+        current: currentActivity,
+        upcoming: upcomingActivity,
+        enforced: enforcedActivity,
+        reviewed: reviewedActivities,
+        all: allActivities,
+        calendarData:calenderDetails
+      });
+      console.log("After setting all activities")
       // handleSetDateBasedRows(allActivities);
       //changed
     } catch (error) {
       console.error(error); //print the error
     }
+    console.timeEnd("Inside function")
   };
 
   //Wrap all functions to be called in useEffect
   const handleUseeffectFunctions = async () => {
+    
+    
     // await extendTokenExpiration(); //function to extend  the token expiration time
     await fetchData(); //Function to fetch datea
     setShowpipispinner(false);
+    console.log("After setting loader to false")
+    
   };
   //Function to fetch the pages alloted to the user and navigate to restricted page if the current page is not alloted
   const fetchAllotedPages = async () => {
@@ -485,10 +532,7 @@ const JobPerformer = () => {
       console.error(e);
     }
   };
-  //useEffect called when an activity is updated,handled through renderTrigger
-  useEffect(() => {
-    handleCallUseEffectOnValueChange();
-  }, [renderTrigger]);
+  
   //Function called in useEffect which is called when an activity is updated
   const handleCallUseEffectOnValueChange = async () => {
     await handleUseeffectFunctions();
@@ -497,13 +541,17 @@ const JobPerformer = () => {
   };
 
   useEffect(() => {
+    abortControllerRef.current = new AbortController();
     const key = process.env.REACT_APP_SELECTEDDATEINPERFORMER;
     const date = sessionStorage.getItem(key);
-
+    let mounted = true;
+    if(!mounted)
+        return
     if (date) {
       setSelectedDate(date);
       setshowCalendar(false);
       sessionStorage.removeItem(key);
+      
     } else {
       const tabkey = process.env.REACT_APP_TABVALUE;
       const tabval = sessionStorage.getItem(tabkey);
@@ -518,24 +566,30 @@ const JobPerformer = () => {
 
     handleUseeffectFunctions();
     if (intervalRef.current) return; // prevent duplicates
-
+    
     intervalRef.current = setInterval(() => {
       handleUseeffectFunctions();
     }, 3000);
-
     return () => {
+      mounted=false
       clearInterval(intervalRef.current);
       intervalRef.current = null;
+      abortControllerRef.current.abort()
     };
+    
   }, []);
 
   useEffect(() => {
     if (!selectedDate) return;
-    if (allActivityDetails.length === 0) return;
+    if (activityDetails?.all?.length === 0) return;
 
-    handleSetDateBasedRows(allActivityDetails);
-  }, [selectedDate, allActivityDetails]);
-
+    handleSetDateBasedRows(activityDetails?.all);
+  }, [selectedDate, activityDetails]);
+  //useEffect called when an activity is updated,handled through renderTrigger
+  useEffect(() => {
+    handleCallUseEffectOnValueChange();
+  }, [renderTrigger]);
+  
   //Component to be dispayed on ui
   return (
     <div>
@@ -591,13 +645,13 @@ const JobPerformer = () => {
                                   }
                                   if (newValue === false) {
                                     setTabvalue(
-                                      enforcedActivityDetails?.length > 0
+                                      activityDetails?.enforced?.length > 0
                                         ? "1"
-                                        : currentActivityDetails?.length > 0
+                                        : activityDetails?.current?.length > 0
                                         ? "2"
-                                        : upcomingActivityDetails?.length > 0
+                                        : activityDetails?.upcoming?.length > 0
                                         ? "3"
-                                        : reviewedActivityDetails?.length > 0
+                                        : activityDetails?.reviewed?.length > 0
                                         ? "4"
                                         : "2"
                                     );
@@ -721,7 +775,7 @@ const JobPerformer = () => {
                               eventClick={(event) =>
                                 handleCalendarEventClick(event)
                               } //Function called on calendar event click
-                              events={calenderData} //show the events by using the state calendardata
+                              events={activityDetails?.calendarData} //show the events by using the state calendardata
                               dateClick={handleDateClick} //function called on dateclick
                             />
                           </Box>
@@ -749,7 +803,7 @@ const JobPerformer = () => {
                                       aria-label="scrollable auto tabs example"
                                     >
                                       {/* tab to show enforced activities */}
-                                      {enforcedActivityDetails.length > 0 && (
+                                      {activityDetails?.enforced.length > 0 && (
                                         <Tab
                                           label={
                                             <div
@@ -761,7 +815,7 @@ const JobPerformer = () => {
                                             >
                                               <Badge
                                                 badgeContent={
-                                                  enforcedActivityDetails.length //add length of enforced activities to badge
+                                                  activityDetails?.enforced.length //add length of enforced activities to badge
                                                 }
                                                 color="info"
                                               >
@@ -814,7 +868,7 @@ const JobPerformer = () => {
                                         label={
                                           <Badge
                                             badgeContent={
-                                              currentActivityDetails.length
+                                              activityDetails?.current?.length
                                             } //add length of current activities  in the badge
                                             color="info"
                                           >
@@ -868,7 +922,7 @@ const JobPerformer = () => {
                                         label={
                                           <Badge
                                             badgeContent={
-                                              upcomingActivityDetails.length
+                                              activityDetails?.upcoming?.length
                                             }
                                             color="info"
                                           >
@@ -916,12 +970,12 @@ const JobPerformer = () => {
                                         value="3"
                                       />
                                       {/* tab to show enforced activities */}
-                                      {reviewedActivityDetails.length > 0 && (
+                                      {activityDetails?.reviewed?.length > 0 && (
                                         <Tab
                                           label={
                                             <Badge
                                               badgeContent={
-                                                reviewedActivityDetails.length
+                                                activityDetails?.reviewed?.length
                                               }
                                               color="info"
                                             >
@@ -1023,9 +1077,9 @@ const JobPerformer = () => {
                                       renderTrigger={renderTrigger}
                                       filter={filter}
                                       setFilter={setFilter}
-                                      activityDetails={enforcedActivityDetails}
+                                      activityDetails={activityDetails?.enforced}
                                       setActivityDetails={
-                                        setEnforcedActivityDetails
+                                        handleSetEnforcedActivities
                                       }
                                       jobDetails={jobData}
                                       isDisabled={isDisabledButton}
@@ -1050,9 +1104,9 @@ const JobPerformer = () => {
                                       renderTrigger={renderTrigger}
                                       setRenderTrigger={setRenderTrigger}
                                       setFilter={setFilter}
-                                      activityDetails={currentActivityDetails}
+                                      activityDetails={activityDetails?.current}
                                       setActivityDetails={
-                                        setCurrentActivityDetails
+                                        handleSetCurrentActivities
                                       }
                                       jobDetails={jobData}
                                       isDisabled={isDisabledButton}
@@ -1078,9 +1132,9 @@ const JobPerformer = () => {
                                       renderTrigger={renderTrigger}
                                       filter={filter}
                                       setFilter={setFilter}
-                                      activityDetails={upcomingActivityDetails}
+                                      activityDetails={activityDetails?.upcoming}
                                       setActivityDetails={
-                                        setUpcomingActivityDetails
+                                        handleSetUpcomingActivities
                                       }
                                       jobDetails={jobData}
                                       isDisabled={isDisabledButton}
@@ -1096,7 +1150,7 @@ const JobPerformer = () => {
                                     />
                                   </TabPanel>
                                   {/* tab panel of activities getting reviewed */}
-                                  {reviewedActivityDetails.length > 0 && (
+                                  {activityDetails?.reviewed.length > 0 && (
                                     <TabPanel value="4" sx={{ padding: 0 }}>
                                       <ActivityDetailTable
                                         tableType={tableType}
@@ -1107,10 +1161,10 @@ const JobPerformer = () => {
                                         filter={filter}
                                         setFilter={setFilter}
                                         activityDetails={
-                                          reviewedActivityDetails
+                                          activityDetails?.reviewed
                                         }
                                         setActivityDetails={
-                                          setReviewedActivityDetails
+                                          handleSetReviewedActivities
                                         }
                                         jobDetails={jobData}
                                         isDisabled={isDisabledButton}
