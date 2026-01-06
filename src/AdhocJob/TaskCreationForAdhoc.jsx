@@ -2727,10 +2727,7 @@ for (const activity of activityList) {
       finalJob.task.activityList=activityList;
     }
     finalJob.adhoc=true;
-    console.group("Final Job and Task Details : ");
-    console.log('Final Job :',finalJob);
-    console.log('Final Task : ',finalTaskDetails);
-    console.groupEnd();
+   
 
     // Prepare the edges list with task and connection details
     let edgesList = [];
@@ -2747,23 +2744,51 @@ for (const activity of activityList) {
       edgesList = [...edgesList, newEdge]; // Add the new edge to the list
     });
 
-    console.log('EdgesList for Db: ', edgesList);
 
+
+
+    const {
+  finalTaskDetails: taskPayload,
+  edgesList: edgesPayload,
+  finalJob: jobPayload
+} = await asyncprepareFinalPayloadForDb({
+  finalTaskDetails,
+  edgesList,
+  finalJob
+});
+
+console.group("Final Job and Task Details : ");
+    console.log('EdgesList for Db: ', edgesPayload);
+ 
+    console.log('Final Job :',jobPayload);
+    console.log('Final Task : ',taskPayload);
+    console.groupEnd();
+
+
+// return
+
+   const updatedEdgesList= !dbTaskDetails?edgesPayload:edgesList
+
+   const updatedJob= !dbTaskDetails?jobPayload:finalJob
+
+   const updatedTask= !dbTaskDetails?taskPayload:finalTaskDetails
 
     //Call for API
 
+    const saveTask = await handleSaveTask(updatedTask);
+    console.log('Save Task Status : ',saveTask);
     //Saving Activity Connections 
-    const saveConnections = await handleSaveActivityConnections(edgesList);
+    const saveConnections = await handleSaveActivityConnections(updatedEdgesList);
 
     console.log('Save Connections Status : ',saveConnections);
 
 
-    const saveTask = await handleSaveTask(finalTaskDetails);
-    console.log('Save Task Status : ',saveTask);
+    
+    
 
     if(saveConnections && saveTask)
     {
-      const saveJob = await updateJobAndActivity(finalJob);
+      const saveJob = await updateJobAndActivity(updatedJob);
       if(saveJob)
       {
 
@@ -2818,6 +2843,89 @@ for (const activity of activityList) {
 
 
    }
+
+
+
+   const asyncprepareFinalPayloadForDb = async({
+  finalTaskDetails,
+  edgesList,
+  finalJob
+}) => {
+  // ===============================
+  // 🔑 SINGLE SOURCE OF TRUTH
+  // ===============================
+  const activityIdMap = {};
+
+  const getMappedActivityId = (oldId) => {
+    if (!activityIdMap[oldId]) {
+      activityIdMap[oldId] = generateActivityId();
+    }
+    return activityIdMap[oldId];
+  };
+
+  // ===============================
+  // 🔹 UPDATE TASK ACTIVITIES
+  // ===============================
+const updatedActivityList = [];
+
+for (const activity of finalTaskDetails?.activityList || []) {
+  await new Promise(resolve => setTimeout(resolve, 1));
+
+  updatedActivityList.push({
+    ...activity,
+    oldActivityId: activity.activityId,
+    activityId: getMappedActivityId(activity.activityId)
+  });
+}
+
+
+  const updatedFinalTaskDetails = {
+    ...finalTaskDetails,
+    activityList: updatedActivityList
+  };
+
+  // ===============================
+  // 🔹 UPDATE EDGES FOR DB
+  // ===============================
+  const updatedEdgesList =
+    edgesList?.map(edge => ({
+      ...edge,
+      sourceId: getMappedActivityId(edge.sourceId),
+      targetId: getMappedActivityId(edge.targetId)
+    })) || [];
+
+  // ===============================
+  // 🔹 UPDATE FINAL JOB (IF NEEDED)
+  // ===============================
+  const updatedFinalJob = finalJob
+    ? {
+        ...finalJob,
+        activityList: finalJob.activityList?.map(activity => ({
+          ...activity,
+          activityId: getMappedActivityId(activity.activityId)
+        }))
+      }
+    : finalJob;
+
+  // ===============================
+  // 🔹 DEBUG LOGS (OPTIONAL)
+  // ===============================
+  console.log("ActivityIdMap:", activityIdMap);
+  console.log("EdgesList for Db:", updatedEdgesList);
+  console.log("Final Task:", updatedFinalTaskDetails);
+  console.log("Final Job:", updatedFinalJob);
+
+  // ===============================
+  // 🔹 READY-TO-PUSH PAYLOAD
+  // ===============================
+  return {
+    activityIdMap,
+    finalTaskDetails: updatedFinalTaskDetails,
+    edgesList: updatedEdgesList,
+    finalJob: updatedFinalJob
+  };
+};
+
 
    const fetchAllData = async () => {
     try {
