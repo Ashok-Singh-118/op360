@@ -264,7 +264,8 @@ export const geAllJobsByTenant = async () => {
     }
   } catch (error) {
     // console.error("Error fetching All JobDetails:", error);
-    return null;
+    
+    throw error
   }
 };
 

@@ -77,7 +77,7 @@ const ActivityHistory = ({
   };
   const filteredRows = activities?.filter(
     (row) =>
-      row.jobname?.toLowerCase().includes(filter?.toLowerCase()) ||
+      row.jobName?.toLowerCase().includes(filter?.toLowerCase()) ||
       row.activityName?.toLowerCase().includes(filter?.toLowerCase())
   );
   
@@ -474,7 +474,6 @@ const ActivityHistory = ({
                                 color="primary"
                                 onClick={() =>
                                   handleDownloadFileClick(
-                                    row.activityFileData,
                                     row.actFile
                                   )
                                 }

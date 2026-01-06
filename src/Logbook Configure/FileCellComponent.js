@@ -16,6 +16,7 @@ import {
   Divider,
   Chip,
   Paper,
+  CircularProgress,
 } from "@mui/material";
 import {
   CloudUpload,
@@ -27,160 +28,250 @@ import {
   Subject,
   CalendarToday,
   AttachFile,
+  Close,
 } from "@mui/icons-material";
+import { downloadFileFromMinIO } from "../JobPerformer/JobPerformerAPI";
+import { getFileFromMinIO } from "../Logbook/LogbookApi";
 
 const getFileFromByteArray = async (byteArray, fileNamePath) => {
   let uint8Array;
 
-  if (typeof byteArray === "string") {
-    const binaryString = atob(byteArray);
-    uint8Array = new Uint8Array(binaryString.length);
-    for (let i = 0; i < binaryString.length; i++) {
-      uint8Array[i] = binaryString.charCodeAt(i);
-    }
-  } else if (Array.isArray(byteArray)) {
-    uint8Array = new Uint8Array(byteArray);
-  } else {
-    return { file: null, mimeType: "", fileExtension: "" };
-  }
+  try {
+    if (typeof byteArray === "string") {
+      // Check if it's a valid base64 string
+      // Remove any whitespace and check if it looks like base64
+      const cleanedString = byteArray.replace(/\s/g, "");
 
-  let mimeType = "application/octet-stream";
-  let fileExtension = "bin";
+      // Check if string is empty
+      if (!cleanedString) {
+        return { file: null, mimeType: "", fileExtension: "" };
+      }
 
-  // PDF
-  if (uint8Array[0] === 0x25 && uint8Array[1] === 0x50) {
-    mimeType = "application/pdf";
-    fileExtension = "pdf";
-  }
-  // DOC (OLE Compound Document)
-  else if (
-    uint8Array[0] === 0xd0 &&
-    uint8Array[1] === 0xcf &&
-    uint8Array[2] === 0x11 &&
-    uint8Array[3] === 0xe0
-  ) {
-    // Check if it's MSG file by looking for specific patterns
-    const headerString = new TextDecoder("utf-8", { fatal: false }).decode(
-      uint8Array.slice(0, 2000)
-    );
-    if (
-      headerString.includes("IPM.Note") ||
-      headerString.includes("Microsoft Outlook") ||
-      fileNamePath?.toLowerCase().endsWith(".msg")
-    ) {
-      mimeType = "application/vnd.ms-outlook";
-      fileExtension = "msg";
-    } else {
-      mimeType = "application/msword";
-      fileExtension = "doc";
-    }
-  }
-  // JPEG
-  else if (uint8Array[0] === 0xff && uint8Array[1] === 0xd8) {
-    mimeType = "image/jpeg";
-    fileExtension = "jpg";
-  }
-  // PNG
-  else if (uint8Array[0] === 0x89 && uint8Array[1] === 0x50) {
-    mimeType = "image/png";
-    fileExtension = "png";
-  }
-  // GIF
-  else if (uint8Array[0] === 0x47 && uint8Array[1] === 0x49) {
-    mimeType = "image/gif";
-    fileExtension = "gif";
-  }
-  // ZIP or Office OpenXML (docx/xlsx/pptx)
-  else if (uint8Array[0] === 0x50 && uint8Array[1] === 0x4b) {
-    try {
-      const zip = await JSZip.loadAsync(uint8Array);
-      const files = Object.keys(zip.files);
+      // Try to detect if it's base64 encoded
+      const base64Regex = /^[A-Za-z0-9+/]*={0,2}$/;
+      const isBase64 =
+        base64Regex.test(cleanedString) && cleanedString.length % 4 === 0;
 
-      if (files.some((f) => f.startsWith("word/"))) {
-        mimeType =
-          "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-        fileExtension = "docx";
-      } else if (files.some((f) => f.startsWith("xl/"))) {
-        mimeType =
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-        fileExtension = "xlsx";
-      } else if (files.some((f) => f.startsWith("ppt/"))) {
-        mimeType =
-          "application/vnd.openxmlformats-officedocument.presentationml.presentation";
-        fileExtension = "pptx";
+      if (isBase64) {
+        try {
+          // Handle URL-safe base64 (replace - with + and _ with /)
+          const standardBase64 = cleanedString
+            .replace(/-/g, "+")
+            .replace(/_/g, "/");
+
+          const binaryString = atob(standardBase64);
+          uint8Array = new Uint8Array(binaryString.length);
+          for (let i = 0; i < binaryString.length; i++) {
+            uint8Array[i] = binaryString.charCodeAt(i);
+          }
+        } catch (e) {
+          console.error("Base64 decode error:", e);
+          // If base64 decode fails, try treating it as raw string
+          const encoder = new TextEncoder();
+          uint8Array = encoder.encode(byteArray);
+        }
       } else {
+        // Not base64, treat as raw string or try other formats
+        // Check if it's a comma-separated byte string like "72,101,108,108,111"
+        if (byteArray.includes(",")) {
+          const byteValues = byteArray
+            .split(",")
+            .map((b) => parseInt(b.trim(), 10));
+          if (byteValues.every((b) => !isNaN(b) && b >= 0 && b <= 255)) {
+            uint8Array = new Uint8Array(byteValues);
+          } else {
+            return { file: null, mimeType: "", fileExtension: "" };
+          }
+        } else {
+          // Unknown string format
+          console.warn("Unknown string format for byteArray");
+          return { file: null, mimeType: "", fileExtension: "" };
+        }
+      }
+    } else if (Array.isArray(byteArray)) {
+      // Handle array of numbers
+      uint8Array = new Uint8Array(byteArray);
+    } else if (byteArray instanceof Uint8Array) {
+      // Already Uint8Array
+      uint8Array = byteArray;
+    } else if (byteArray instanceof ArrayBuffer) {
+      // ArrayBuffer
+      uint8Array = new Uint8Array(byteArray);
+    } else {
+      console.warn("Unsupported byteArray type:", typeof byteArray);
+      return { file: null, mimeType: "", fileExtension: "" };
+    }
+
+    // Validate uint8Array
+    if (!uint8Array || uint8Array.length === 0) {
+      return { file: null, mimeType: "", fileExtension: "" };
+    }
+
+    let mimeType = "application/octet-stream";
+    let fileExtension = "bin";
+
+    // PDF
+    if (uint8Array[0] === 0x25 && uint8Array[1] === 0x50) {
+      mimeType = "application/pdf";
+      fileExtension = "pdf";
+    }
+    // DOC (OLE Compound Document)
+    else if (
+      uint8Array[0] === 0xd0 &&
+      uint8Array[1] === 0xcf &&
+      uint8Array[2] === 0x11 &&
+      uint8Array[3] === 0xe0
+    ) {
+      const headerString = new TextDecoder("utf-8", { fatal: false }).decode(
+        uint8Array.slice(0, 2000)
+      );
+      if (
+        headerString.includes("IPM.Note") ||
+        headerString.includes("Microsoft Outlook") ||
+        fileNamePath?.toLowerCase().endsWith(".msg")
+      ) {
+        mimeType = "application/vnd.ms-outlook";
+        fileExtension = "msg";
+      } else {
+        mimeType = "application/msword";
+        fileExtension = "doc";
+      }
+    }
+    // JPEG
+    else if (uint8Array[0] === 0xff && uint8Array[1] === 0xd8) {
+      mimeType = "image/jpeg";
+      fileExtension = "jpg";
+    }
+    // PNG
+    else if (uint8Array[0] === 0x89 && uint8Array[1] === 0x50) {
+      mimeType = "image/png";
+      fileExtension = "png";
+    }
+    // GIF
+    else if (uint8Array[0] === 0x47 && uint8Array[1] === 0x49) {
+      mimeType = "image/gif";
+      fileExtension = "gif";
+    }
+    // ZIP or Office OpenXML
+    else if (uint8Array[0] === 0x50 && uint8Array[1] === 0x4b) {
+      try {
+        const zip = await JSZip.loadAsync(uint8Array);
+        const files = Object.keys(zip.files);
+
+        if (files.some((f) => f.startsWith("word/"))) {
+          mimeType =
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+          fileExtension = "docx";
+        } else if (files.some((f) => f.startsWith("xl/"))) {
+          mimeType =
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+          fileExtension = "xlsx";
+        } else if (files.some((f) => f.startsWith("ppt/"))) {
+          mimeType =
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+          fileExtension = "pptx";
+        } else {
+          mimeType = "application/zip";
+          fileExtension = "zip";
+        }
+      } catch (e) {
         mimeType = "application/zip";
         fileExtension = "zip";
       }
-    } catch (e) {
-      mimeType = "application/zip";
-      fileExtension = "zip";
     }
-  }
-  // EML file detection (starts with common email headers)
-  else if (
-    uint8Array[0] === 0x46 && uint8Array[1] === 0x72 && uint8Array[2] === 0x6f && uint8Array[3] === 0x6d // "From"
-  ) {
-    mimeType = "message/rfc822";
-    fileExtension = "eml";
-  }
-  // Additional EML detection patterns
-  else if (
-    uint8Array[0] === 0x52 && uint8Array[1] === 0x65 && uint8Array[2] === 0x63 && uint8Array[3] === 0x65 // "Rece" (Received)
-  ) {
-    mimeType = "message/rfc822";
-    fileExtension = "eml";
-  }
-  else if (
-    uint8Array[0] === 0x4d && uint8Array[1] === 0x49 && uint8Array[2] === 0x4d && uint8Array[3] === 0x45 // "MIME"
-  ) {
-    mimeType = "message/rfc822";
-    fileExtension = "eml";
-  }
-  // JSON
-  else if (uint8Array[0] === 0x7b || uint8Array[0] === 0x5b) {
-    mimeType = "application/json";
-    fileExtension = "json";
-  }
-  // Text
-  else if (uint8Array[0] === 0x74 || uint8Array[0] === 0x54) {
-    mimeType = "text/plain";
-    fileExtension = "txt";
-  }
-
-  // Check file extension from path as fallback
-  if (fileNamePath) {
-    const lowerPath = fileNamePath.toLowerCase();
-    if (lowerPath.endsWith(".eml")) {
+    // EML detection
+    else if (
+      uint8Array[0] === 0x46 &&
+      uint8Array[1] === 0x72 &&
+      uint8Array[2] === 0x6f &&
+      uint8Array[3] === 0x6d
+    ) {
       mimeType = "message/rfc822";
       fileExtension = "eml";
-    } else if (lowerPath.endsWith(".msg")) {
-      mimeType = "application/vnd.ms-outlook";
-      fileExtension = "msg";
+    } else if (
+      uint8Array[0] === 0x52 &&
+      uint8Array[1] === 0x65 &&
+      uint8Array[2] === 0x63 &&
+      uint8Array[3] === 0x65
+    ) {
+      mimeType = "message/rfc822";
+      fileExtension = "eml";
+    } else if (
+      uint8Array[0] === 0x4d &&
+      uint8Array[1] === 0x49 &&
+      uint8Array[2] === 0x4d &&
+      uint8Array[3] === 0x45
+    ) {
+      mimeType = "message/rfc822";
+      fileExtension = "eml";
     }
+    // JSON
+    else if (uint8Array[0] === 0x7b || uint8Array[0] === 0x5b) {
+      mimeType = "application/json";
+      fileExtension = "json";
+    }
+    // Text
+    else if (uint8Array[0] === 0x74 || uint8Array[0] === 0x54) {
+      mimeType = "text/plain";
+      fileExtension = "txt";
+    }
+
+    // Check file extension from path as fallback
+    if (fileNamePath) {
+      const lowerPath = fileNamePath.toLowerCase();
+      if (lowerPath.endsWith(".eml")) {
+        mimeType = "message/rfc822";
+        fileExtension = "eml";
+      } else if (lowerPath.endsWith(".msg")) {
+        mimeType = "application/vnd.ms-outlook";
+        fileExtension = "msg";
+      } else if (lowerPath.endsWith(".pdf")) {
+        mimeType = "application/pdf";
+        fileExtension = "pdf";
+      } else if (lowerPath.endsWith(".docx")) {
+        mimeType =
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        fileExtension = "docx";
+      } else if (lowerPath.endsWith(".xlsx")) {
+        mimeType =
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        fileExtension = "xlsx";
+      } else if (lowerPath.endsWith(".jpg") || lowerPath.endsWith(".jpeg")) {
+        mimeType = "image/jpeg";
+        fileExtension = "jpg";
+      } else if (lowerPath.endsWith(".png")) {
+        mimeType = "image/png";
+        fileExtension = "png";
+      }
+    }
+
+    let rawName = fileNamePath?.split("/").pop() || "Attachment";
+    rawName = rawName.replace(/\.[^/.]+$/, "");
+
+    const fileName = `${rawName}.${fileExtension}`;
+
+    const blob = new Blob([uint8Array], { type: mimeType });
+    const file = new File([blob], fileName, { type: mimeType });
+
+    return { file, mimeType, fileExtension };
+  } catch (error) {
+    console.error("Error in getFileFromByteArray:", error);
+    return { file: null, mimeType: "", fileExtension: "" };
   }
-
-  let rawName = fileNamePath?.split("/").pop() || "Attachment";
-  rawName = rawName.replace(/\.[^/.]+$/, "");
-
-  const fileName = `${rawName}.${fileExtension}`;
-
-  const blob = new Blob([uint8Array], { type: mimeType });
-  const file = new File([blob], fileName, { type: mimeType });
-
-  return { file, mimeType, fileExtension };
 };
 
 const FileCellComponent = ({
   elem,
   byteArray,
   onFileUpload,
+  onValueChange,
   fileNamePath,
   error,
   editable,
+  apiBaseUrl = "http://localhost:8094",
 }) => {
   const [file, setFile] = useState(null);
-  const [showUpload, setShowUpload] = useState(editable);
+  const [cellValue, setCellValue] = useState(elem?.value || null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [fileType, setFileType] = useState("");
@@ -188,6 +279,9 @@ const FileCellComponent = ({
   const [isExcelPreview, setIsExcelPreview] = useState(false);
   const [excelLoading, setExcelLoading] = useState(false);
   const [excelError, setExcelError] = useState("");
+
+  // Track if file is from local upload (not from API)
+  const [isLocalFile, setIsLocalFile] = useState(false);
 
   // Excel sheets state
   const [excelSheets, setExcelSheets] = useState([]);
@@ -200,24 +294,93 @@ const FileCellComponent = ({
   const [emailError, setEmailError] = useState("");
   const [activeEmailTab, setActiveEmailTab] = useState(0);
 
+  // API fetch state
+  const [isLoading, setIsLoading] = useState(false);
+
   const excelPreviewRef = useRef(null);
 
+  // Sync cellValue with elem.value when it changes
   useEffect(() => {
-    if (byteArray) {
-      (async () => {
-        const { file, mimeType } = await getFileFromByteArray(
+    setCellValue(elem?.value || null);
+  }, [elem?.value]);
+
+  // Determine the display label from cellValue
+  // const getDisplayLabel = () => {
+  //   if (!cellValue) return "";
+  //   const value = String(cellValue);
+  //   const underscoreIndex = value.indexOf("_");
+  //   return underscoreIndex !== -1
+  //     ? value.substring(underscoreIndex + 1)
+  //     : value;
+  // };
+const getDisplayLabel = () => {
+  if (!cellValue) return "";
+
+  const value = String(cellValue);
+  const lastDotIndex = value.lastIndexOf(".");
+
+  if (lastDotIndex === -1) return "attachment";
+
+  const extension = value.substring(lastDotIndex + 1);
+  return `attachment.${extension}`;
+};
+
+  // Check if cellValue has a value
+  const hasValue =
+    cellValue !== null && cellValue !== undefined && cellValue !== "";
+
+  // Determine if we should show upload (no file AND no value AND editable)
+  const showUpload = !file && !hasValue && editable;
+
+  // Initialize file from byteArray
+  // useEffect(() => {
+  //   if (byteArray && (Array.isArray(byteArray) ? byteArray.length > 0 : true)) {
+  //     (async () => {
+  //       try {
+  //         const { file: parsedFile, mimeType } = await getFileFromByteArray(
+  //           byteArray,
+  //           fileNamePath
+  //         );
+  //         if (parsedFile) {
+  //           setFile(parsedFile);
+  //           setFileType(mimeType);
+  //           setIsLocalFile(true);
+  //         }
+  //       } catch (error) {
+  //         console.error("Error parsing byteArray:", error);
+  //       }
+  //     })();
+  //   }
+  // }, [byteArray, fileNamePath]);
+  // Sync file state with byteArray and value
+useEffect(() => {
+  const hasValidByteArray = byteArray && (Array.isArray(byteArray) ? byteArray.length > 0 : true);
+  const hasValidValue = elem?.value !== null && elem?.value !== undefined && elem?.value !== "";
+  
+  if (hasValidByteArray) {
+    // Parse byteArray
+    (async () => {
+      try {
+        const { file: parsedFile, mimeType } = await getFileFromByteArray(
           byteArray,
           fileNamePath
         );
-        setFile(file);
-        setFileType(mimeType);
-        setShowUpload(false);
-      })();
-    } else {
-      setFile(null);
-      setShowUpload(editable);
-    }
-  }, [byteArray, fileNamePath, editable]);
+        if (parsedFile) {
+          setFile(parsedFile);
+          setFileType(mimeType);
+          setIsLocalFile(true);
+        }
+      } catch (error) {
+        console.error("Error parsing byteArray:", error);
+      }
+    })();
+  } else if (!hasValidValue) {
+    // Both byteArray and value are empty, reset file state
+    setFile(null);
+    setFileType("");
+    setIsLocalFile(false);
+  }
+}, [byteArray, fileNamePath, elem?.value]);
 
   useEffect(() => {
     if (
@@ -289,7 +452,7 @@ const FileCellComponent = ({
     }
   }, [showModal, isExcelPreview, file]);
 
-  // Email preview effect (EML and MSG)
+  // Email preview effect
   useEffect(() => {
     if (showModal && isEmailPreview && file) {
       setEmailLoading(true);
@@ -301,15 +464,12 @@ const FileCellComponent = ({
         try {
           const arrayBuffer = await file.arrayBuffer();
 
-          // Check if it's MSG or EML
           if (
             file.type === "application/vnd.ms-outlook" ||
             file.name.toLowerCase().endsWith(".msg")
           ) {
-            // Parse MSG file
             await parseMsgFile(arrayBuffer);
           } else {
-            // Parse EML file
             await parseEmlFile(arrayBuffer);
           }
         } catch (err) {
@@ -323,7 +483,7 @@ const FileCellComponent = ({
     }
   }, [showModal, isEmailPreview, file]);
 
-  // Parse EML file using postal-mime
+  // Parse EML file
   const parseEmlFile = async (arrayBuffer) => {
     try {
       const parser = new PostalMime();
@@ -354,7 +514,7 @@ const FileCellComponent = ({
     }
   };
 
-  // Parse MSG file using msgreader
+  // Parse MSG file
   const parseMsgFile = async (arrayBuffer) => {
     try {
       const msgReader = new MsgReader(arrayBuffer);
@@ -394,7 +554,6 @@ const FileCellComponent = ({
     }
   };
 
-  // Helper to format address list
   const formatAddressList = (addresses) => {
     if (!addresses) return "";
     if (Array.isArray(addresses)) {
@@ -416,15 +575,8 @@ const FileCellComponent = ({
     return String(addresses);
   };
 
-  // Helper to format MSG recipients
   const formatMsgRecipients = (recipients, type) => {
     if (!recipients || !Array.isArray(recipients)) return "";
-
-    const typeMap = {
-      to: "to",
-      cc: "cc",
-      bcc: "bcc",
-    };
 
     return recipients
       .filter((r) => {
@@ -443,7 +595,6 @@ const FileCellComponent = ({
       .join(", ");
   };
 
-  // Download email attachment
   const downloadEmailAttachment = (attachment) => {
     if (!attachment.content) {
       alert("Attachment content not available");
@@ -469,12 +620,115 @@ const FileCellComponent = ({
     URL.revokeObjectURL(url);
   };
 
+  // Fetch file from API using minio_key
+  const fetchFile = async (minioKey) => {
+    try {
+      setIsLoading(true);
+
+      // const response = await fetch(
+      //   `${apiBaseUrl}/api/files/file?minio_key=${encodeURIComponent(minioKey)}`
+      // );
+    //   const response = await axios.get(
+    //   `${process.env.REACT_APP_LOGBOOK}/logbook/file`, // API endpoint with tenant-specific path
+    //   {
+    //     params: {
+    //       minio_key:minioKey,
+    //       // Pass the required parameters in the request
+    //       tenantId: tenantId,
+    //     },
+    //     headers: {
+    //       // Send the authorization token in the request headers to ensure secure access
+    //       Authorization: `Bearer ${localStorage.getItem("token")}`,
+    //     },
+    //   }
+    // );
+     const response = await fetch(`${process.env.REACT_APP_LOGBOOK}/logbook/file?minio_key=${encodeURIComponent(minioKey)}&tenantId=greenwave`,
+    {
+       
+        headers: {
+          // Send the authorization token in the request headers to ensure secure access
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      }
+    );
+    // const response = await getFileFromMinIO(minioKey);
+      if (!response.ok) {
+        throw new Error("Failed to fetch file");
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+
+      let detectedType = blob.type;
+      const fileName = getDisplayLabel();
+
+      const fetchedFile = new File([blob], fileName, { type: detectedType });
+      setFile(fetchedFile);
+      setFileType(detectedType);
+      setIsLocalFile(true);
+
+      handlePreviewFromBlob(fetchedFile, detectedType, url);
+    } catch (err) {
+      console.error("Error fetching file:", err);
+      alert("Error fetching file: " + err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Handle preview from fetched blob
+  const handlePreviewFromBlob = (fetchedFile, mimeType, blobUrl) => {
+    const fileName = fetchedFile.name.toLowerCase();
+
+    if (
+      mimeType === "message/rfc822" ||
+      mimeType === "application/vnd.ms-outlook" ||
+      fileName.endsWith(".eml") ||
+      fileName.endsWith(".msg")
+    ) {
+      setIsEmailPreview(true);
+      setIsExcelPreview(false);
+      setShowModal(true);
+      return;
+    }
+
+    if (
+      mimeType ===
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
+      mimeType === "application/vnd.ms-excel" ||
+      fileName.endsWith(".xlsx") ||
+      fileName.endsWith(".xls")
+    ) {
+      setIsExcelPreview(true);
+      setIsEmailPreview(false);
+      setShowModal(true);
+      return;
+    }
+
+    if (
+      mimeType.startsWith("image/") ||
+      mimeType === "application/pdf" ||
+      mimeType === "text/plain" ||
+      mimeType === "application/json"
+    ) {
+      setPreviewUrl(blobUrl);
+      setIsExcelPreview(false);
+      setIsEmailPreview(false);
+      setShowModal(true);
+    } else {
+      window.open(blobUrl, "_blank");
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    }
+  };
+
+  // Handle file selection from upload
   const handleFileChange = (event) => {
     const selectedFile = event.target.files[0];
     if (!selectedFile) return;
 
     setFile(selectedFile);
-    setShowUpload(false);
+    setFileType(selectedFile.type);
+    setIsLocalFile(true);
 
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -520,10 +774,24 @@ const FileCellComponent = ({
     URL.revokeObjectURL(url);
   };
 
-  const handleRemoveFile = () => {
+  // Handle delete - sets cell.value to null and clears file
+  const handleDeleteFile = () => {
+    setCellValue(null);
     setFile(null);
-    setShowUpload(true);
-    if (onFileUpload) onFileUpload(null, "");
+    setIsLocalFile(false);
+    setFileType("");
+
+    if (elem) {
+      elem.value = null;
+    }
+
+    if (onValueChange) {
+      onValueChange(null);
+    }
+
+    if (onFileUpload) {
+      onFileUpload(null, null);
+    }
   };
 
   const handleCloseModal = () => {
@@ -552,7 +820,6 @@ const FileCellComponent = ({
   const handleView = () => {
     if (!file) return;
 
-    // Email preview (EML or MSG)
     if (
       file.type === "message/rfc822" ||
       file.type === "application/vnd.ms-outlook" ||
@@ -566,7 +833,6 @@ const FileCellComponent = ({
       return;
     }
 
-    // Excel preview
     if (
       file.type ===
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
@@ -601,7 +867,6 @@ const FileCellComponent = ({
     }
   };
 
-  // Format file size
   const formatFileSize = (bytes) => {
     if (!bytes || bytes === 0) return "0 B";
     const k = 1024;
@@ -610,7 +875,6 @@ const FileCellComponent = ({
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   };
 
-  // Excel table styles
   const excelTableStyles = `
     .excel-table-container table {
       border-collapse: collapse;
@@ -645,9 +909,109 @@ const FileCellComponent = ({
     }
   `;
 
+  // Render API file button (for when cellValue has value but no local file)
+  const renderApiFileButton = () => {
+    const label = getDisplayLabel();
+    const minioKey = cellValue;
+
+    return (
+      <Box display="flex" alignItems="center" gap={1}>
+        <Button
+          variant="outlined"
+          color="primary"
+          onClick={() => fetchFile(minioKey)}
+          disabled={isLoading}
+          startIcon={
+            isLoading ? <CircularProgress size={16} /> : <Visibility />
+          }
+          sx={{
+            textTransform: "none",
+            maxWidth: "200px",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {isLoading ? "Loading..." : label}
+        </Button>
+
+        {editable && (
+          <IconButton
+            onClick={handleDeleteFile}
+            color="error"
+            size="small"
+            title="Delete file and upload new"
+          >
+            <Close />
+          </IconButton>
+        )}
+      </Box>
+    );
+  };
+
+  // Render local file info (for uploaded or fetched files)
+  const renderLocalFileInfo = () => {
+    const isOctetStream = file.type === "application/octet-stream";
+
+    return (
+      <Box textAlign="center">
+        <Typography variant="body1" fontWeight="bold" sx={{ mb: 1 }}>
+          {file.name}
+        </Typography>
+
+        <Box
+          display="flex"
+          justifyContent="center"
+          alignItems="center"
+          gap={1}
+        >
+          <Button
+            size="small"
+            onClick={handleDownload}
+            variant="contained"
+            color="success"
+            startIcon={<Download />}
+            disabled={isOctetStream}
+          >
+            Download
+          </Button>
+
+          <Button
+            size="small"
+            onClick={handleView}
+            variant="contained"
+            color="info"
+            startIcon={<Visibility />}
+            disabled={isOctetStream}
+          >
+            View
+          </Button>
+
+          {editable && (
+            <IconButton
+              onClick={handleDeleteFile}
+              color="error"
+              size="small"
+              title="Delete file"
+            >
+              <Delete />
+            </IconButton>
+          )}
+        </Box>
+      </Box>
+    );
+  };
+
   return (
     <Box display="flex" flexDirection="column" alignItems="center" p={2}>
-      {showUpload ? (
+      {/* Case 1: Has local file (uploaded or fetched) - show file info */}
+      {file && renderLocalFileInfo()}
+
+      {/* Case 2: No local file but cellValue has value - show API fetch button */}
+      {!file && hasValue && renderApiFileButton()}
+
+      {/* Case 3: No file, no value, editable - show upload button */}
+      {showUpload && (
         <>
           {elem?.requiredfield && (
             <Typography component="span" color="error">
@@ -659,13 +1023,13 @@ const FileCellComponent = ({
             variant="contained"
             color="primary"
             startIcon={<CloudUpload />}
-            disabled={elem.disabled}
+            disabled={elem?.disabled}
             sx={{
               border:
                 error &&
-                (elem.value === null ||
-                  elem.value === undefined ||
-                  elem.value === "")
+                (cellValue === null ||
+                  cellValue === undefined ||
+                  cellValue === "")
                   ? "2px solid red"
                   : "none",
             }}
@@ -675,92 +1039,23 @@ const FileCellComponent = ({
               type="file"
               onChange={handleFileChange}
               sx={{ display: "none" }}
-              disabled={elem.disabled}
+              disabled={elem?.disabled}
             />
           </Button>
         </>
-      ) : file ? (
-        file.type === "application/octet-stream" ? (
-          editable ? (
-            <Box textAlign="center" mt={2}>
-              <Typography variant="body1" fontWeight="bold">
-                {file.name}
-              </Typography>
+      )}
 
-              <Box display="flex" justifyContent="center" mt={1}>
-                <Button
-                  size="small"
-                  variant="contained"
-                  color="success"
-                  startIcon={<Download />}
-                  disabled
-                  sx={{ mx: 1 }}
-                >
-                  Download
-                </Button>
-
-                <Button
-                  size="small"
-                  variant="contained"
-                  color="info"
-                  startIcon={<Visibility />}
-                  disabled
-                  sx={{ mx: 1 }}
-                >
-                  View
-                </Button>
-
-                <IconButton onClick={handleRemoveFile} color="error">
-                  <Delete />
-                </IconButton>
-              </Box>
-            </Box>
-          ) : (
-            <></>
-          )
-        ) : (
-          <Box textAlign="center" mt={2}>
-            <Typography variant="body1" fontWeight="bold">
-              {file.name}
-            </Typography>
-
-            <Box display="flex" justifyContent="center" mt={1}>
-              <Button
-                size="small"
-                onClick={handleDownload}
-                variant="contained"
-                color="success"
-                startIcon={<Download />}
-                sx={{ mx: 1 }}
-              >
-                Download
-              </Button>
-
-              <Button
-                size="small"
-                onClick={handleView}
-                variant="contained"
-                color="info"
-                startIcon={<Visibility />}
-                sx={{ mx: 1 }}
-              >
-                View
-              </Button>
-
-              {editable && (
-                <IconButton onClick={handleRemoveFile} color="error">
-                  <Delete />
-                </IconButton>
-              )}
-            </Box>
-          </Box>
-        )
-      ) : null}
+      {/* Case 4: Not editable and no value and no file - show placeholder */}
+      {!file && !hasValue && !editable && (
+        <Typography variant="body2" color="textSecondary">
+          No file
+        </Typography>
+      )}
 
       {/* Preview Modal */}
       {showModal && (
         <Dialog
-          header={`File Preview - ${file?.name || ""}`}
+          header={`File Preview - ${file?.name || getDisplayLabel()}`}
           visible={showModal}
           onHide={handleCloseModal}
           modal
@@ -825,7 +1120,7 @@ const FileCellComponent = ({
                 </pre>
               )}
 
-            {/* Excel Preview with Sheet Tabs */}
+            {/* Excel Preview */}
             {isExcelPreview && (
               <Box
                 sx={{
@@ -846,20 +1141,7 @@ const FileCellComponent = ({
                       color: "#666",
                     }}
                   >
-                    <Box
-                      sx={{
-                        width: 40,
-                        height: 40,
-                        border: "4px solid #f3f3f3",
-                        borderTop: "4px solid #217346",
-                        borderRadius: "50%",
-                        animation: "spin 1s linear infinite",
-                        "@keyframes spin": {
-                          "0%": { transform: "rotate(0deg)" },
-                          "100%": { transform: "rotate(360deg)" },
-                        },
-                      }}
-                    />
+                    <CircularProgress sx={{ color: "#217346" }} />
                     <Typography sx={{ mt: 2 }}>
                       Loading Excel preview...
                     </Typography>
@@ -1035,7 +1317,7 @@ const FileCellComponent = ({
               </Box>
             )}
 
-            {/* Email Preview (EML/MSG) */}
+            {/* Email Preview */}
             {isEmailPreview && (
               <Box
                 sx={{
@@ -1045,7 +1327,6 @@ const FileCellComponent = ({
                   backgroundColor: "#f5f5f5",
                 }}
               >
-                {/* Loading State */}
                 {emailLoading && (
                   <Box
                     sx={{
@@ -1057,27 +1338,13 @@ const FileCellComponent = ({
                       color: "#666",
                     }}
                   >
-                    <Box
-                      sx={{
-                        width: 40,
-                        height: 40,
-                        border: "4px solid #f3f3f3",
-                        borderTop: "4px solid #1976d2",
-                        borderRadius: "50%",
-                        animation: "spin 1s linear infinite",
-                        "@keyframes spin": {
-                          "0%": { transform: "rotate(0deg)" },
-                          "100%": { transform: "rotate(360deg)" },
-                        },
-                      }}
-                    />
+                    <CircularProgress />
                     <Typography sx={{ mt: 2 }}>
                       Loading email preview...
                     </Typography>
                   </Box>
                 )}
 
-                {/* Error State */}
                 {emailError && (
                   <Box
                     sx={{
@@ -1102,10 +1369,8 @@ const FileCellComponent = ({
                   </Box>
                 )}
 
-                {/* Email Content */}
                 {!emailLoading && !emailError && emailData && (
                   <>
-                    {/* Email Header Bar */}
                     <Box
                       sx={{
                         backgroundColor: "#1976d2",
@@ -1120,7 +1385,7 @@ const FileCellComponent = ({
                       <Typography variant="h6" sx={{ fontWeight: 500 }}>
                         Email Preview
                       </Typography>
-                      {file.name.toLowerCase().endsWith(".msg") && (
+                      {file?.name?.toLowerCase().endsWith(".msg") && (
                         <Chip
                           label="MSG"
                           size="small"
@@ -1131,7 +1396,7 @@ const FileCellComponent = ({
                           }}
                         />
                       )}
-                      {file.name.toLowerCase().endsWith(".eml") && (
+                      {file?.name?.toLowerCase().endsWith(".eml") && (
                         <Chip
                           label="EML"
                           size="small"
@@ -1144,7 +1409,6 @@ const FileCellComponent = ({
                       )}
                     </Box>
 
-                    {/* Email Metadata */}
                     <Paper
                       elevation={0}
                       sx={{
@@ -1156,7 +1420,6 @@ const FileCellComponent = ({
                         border: "1px solid #e0e0e0",
                       }}
                     >
-                      {/* Subject */}
                       <Box
                         sx={{
                           display: "flex",
@@ -1183,7 +1446,6 @@ const FileCellComponent = ({
 
                       <Divider sx={{ my: 2 }} />
 
-                      {/* From */}
                       <Box
                         sx={{
                           display: "flex",
@@ -1208,7 +1470,6 @@ const FileCellComponent = ({
                         </Box>
                       </Box>
 
-                      {/* To */}
                       {emailData.to && (
                         <Box
                           sx={{
@@ -1236,7 +1497,6 @@ const FileCellComponent = ({
                         </Box>
                       )}
 
-                      {/* CC */}
                       {emailData.cc && (
                         <Box
                           sx={{
@@ -1264,7 +1524,6 @@ const FileCellComponent = ({
                         </Box>
                       )}
 
-                      {/* Date */}
                       <Box
                         sx={{
                           display: "flex",
@@ -1290,7 +1549,6 @@ const FileCellComponent = ({
                       </Box>
                     </Paper>
 
-                    {/* Tabs for Body and Attachments */}
                     <Box sx={{ px: 2 }}>
                       <Tabs
                         value={activeEmailTab}
@@ -1311,7 +1569,6 @@ const FileCellComponent = ({
                       </Tabs>
                     </Box>
 
-                    {/* Tab Content */}
                     <Box
                       sx={{
                         flex: 1,
@@ -1323,7 +1580,6 @@ const FileCellComponent = ({
                         borderTop: "none",
                       }}
                     >
-                      {/* Body Tab */}
                       {activeEmailTab === 0 && (
                         <Box sx={{ p: 2 }}>
                           {emailData.bodyHtml ? (
@@ -1361,7 +1617,6 @@ const FileCellComponent = ({
                         </Box>
                       )}
 
-                      {/* Attachments Tab */}
                       {activeEmailTab === 1 && (
                         <Box sx={{ p: 2 }}>
                           {emailData.attachments &&
@@ -1373,60 +1628,62 @@ const FileCellComponent = ({
                                 gap: 1,
                               }}
                             >
-                              {emailData.attachments.map((attachment, index) => (
-                                <Paper
-                                  key={index}
-                                  elevation={0}
-                                  sx={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "space-between",
-                                    padding: "12px 16px",
-                                    backgroundColor: "#f9f9f9",
-                                    border: "1px solid #e0e0e0",
-                                    borderRadius: "8px",
-                                    "&:hover": {
-                                      backgroundColor: "#f0f0f0",
-                                    },
-                                  }}
-                                >
-                                  <Box
+                              {emailData.attachments.map(
+                                (attachment, index) => (
+                                  <Paper
+                                    key={index}
+                                    elevation={0}
                                     sx={{
                                       display: "flex",
                                       alignItems: "center",
-                                      gap: 2,
+                                      justifyContent: "space-between",
+                                      padding: "12px 16px",
+                                      backgroundColor: "#f9f9f9",
+                                      border: "1px solid #e0e0e0",
+                                      borderRadius: "8px",
+                                      "&:hover": {
+                                        backgroundColor: "#f0f0f0",
+                                      },
                                     }}
                                   >
-                                    <AttachFile sx={{ color: "#666" }} />
-                                    <Box>
-                                      <Typography
-                                        variant="body2"
-                                        sx={{ fontWeight: 500 }}
-                                      >
-                                        {attachment.filename}
-                                      </Typography>
-                                      <Typography
-                                        variant="caption"
-                                        color="textSecondary"
-                                      >
-                                        {attachment.contentType} •{" "}
-                                        {formatFileSize(attachment.size)}
-                                      </Typography>
+                                    <Box
+                                      sx={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: 2,
+                                      }}
+                                    >
+                                      <AttachFile sx={{ color: "#666" }} />
+                                      <Box>
+                                        <Typography
+                                          variant="body2"
+                                          sx={{ fontWeight: 500 }}
+                                        >
+                                          {attachment.filename}
+                                        </Typography>
+                                        <Typography
+                                          variant="caption"
+                                          color="textSecondary"
+                                        >
+                                          {attachment.contentType} •{" "}
+                                          {formatFileSize(attachment.size)}
+                                        </Typography>
+                                      </Box>
                                     </Box>
-                                  </Box>
-                                  <Button
-                                    size="small"
-                                    variant="outlined"
-                                    startIcon={<Download />}
-                                    onClick={() =>
-                                      downloadEmailAttachment(attachment)
-                                    }
-                                    disabled={!attachment.content}
-                                  >
-                                    Download
-                                  </Button>
-                                </Paper>
-                              ))}
+                                    <Button
+                                      size="small"
+                                      variant="outlined"
+                                      startIcon={<Download />}
+                                      onClick={() =>
+                                        downloadEmailAttachment(attachment)
+                                      }
+                                      disabled={!attachment.content}
+                                    >
+                                      Download
+                                    </Button>
+                                  </Paper>
+                                )
+                              )}
                             </Box>
                           ) : (
                             <Box
@@ -1462,19 +1719,25 @@ FileCellComponent.propTypes = {
   byteArray: PropTypes.oneOfType([
     PropTypes.arrayOf(PropTypes.number),
     PropTypes.string,
+    PropTypes.instanceOf(Uint8Array),
+    PropTypes.instanceOf(ArrayBuffer),
   ]),
   onFileUpload: PropTypes.func,
+  onValueChange: PropTypes.func,
   fileNamePath: PropTypes.string,
   error: PropTypes.bool,
   editable: PropTypes.bool,
+  apiBaseUrl: PropTypes.string,
 };
 
 FileCellComponent.defaultProps = {
   byteArray: null,
   onFileUpload: null,
+  onValueChange: null,
   fileNamePath: "",
   error: false,
   editable: false,
+  apiBaseUrl: "http://localhost:8094",
 };
 
 export default FileCellComponent;

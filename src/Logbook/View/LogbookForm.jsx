@@ -92,6 +92,7 @@ import { Paginator } from "primereact/paginator";
 import FileCellComponent from "../../Logbook Configure/FileCellComponent";
 import { emailPerformerForNextActivities } from "../../JobPerformer/JobHelper";
 import HandwritingToggle from "../../Logbook Configure/HandwritingToggle";
+import axios from "axios";
 
 // import { deepClone } from "@mui/x-data-grid/internals";
 
@@ -381,7 +382,7 @@ function LogbookForm({ logData }) {
                   changedCells.push({ ...cell }); // Clone to avoid reference issues
 
                   return isFile
-                    ? { ...cell, fileContent: newVal }
+                    ? { ...cell, fileContent: newVal, value: newVal }
                     : { ...cell, value: newVal };
                 }
               }
@@ -791,7 +792,7 @@ function LogbookForm({ logData }) {
                   changedCells.push({ ...cell }); // Clone to avoid reference issues
 
                   return isFile
-                    ? { ...cell, fileContent: newVal }
+                    ? { ...cell, fileContent: newVal, value: newVal }
                     : { ...cell, value: newVal };
                 }
               }
@@ -1339,7 +1340,7 @@ function LogbookForm({ logData }) {
                   changedCells.push({ ...cell }); // Clone to avoid reference issues
 
                   return isFile
-                    ? { ...cell, fileContent: newVal }
+                    ? { ...cell, fileContent: newVal, value: newVal }
                     : { ...cell, value: newVal };
                 }
               }
@@ -2117,7 +2118,7 @@ function LogbookForm({ logData }) {
                   changedCells.push({ ...cell }); // Clone to avoid reference issues
 
                   return isFile
-                    ? { ...cell, fileContent: newVal }
+                    ? { ...cell, fileContent: newVal, value: newVal }
                     : { ...cell, value: newVal };
                 }
               }
@@ -2803,7 +2804,9 @@ function LogbookForm({ logData }) {
                 changedCells.push({ ...cell }); // Clone to avoid reference issues
                 return {
                   ...cell,
-                  ...(isFile ? { fileContent: newVal } : { value: newVal }),
+                  ...(isFile
+                    ? { fileContent: newVal, value: newVal }
+                    : { value: newVal }),
                 };
               }
             }
@@ -3704,7 +3707,7 @@ function LogbookForm({ logData }) {
                   changedCells.push({ ...cell });
 
                   return isFile
-                    ? { ...cell, fileContent: newVal }
+                    ? { ...cell, fileContent: newVal, value: newVal }
                     : { ...cell, value: newVal };
                 }
               }
@@ -4652,7 +4655,11 @@ function LogbookForm({ logData }) {
           // Handle File/Image
           if (fieldType === "File" || fieldType === "Image") {
             const fileContent = cell.fileContent;
+            //|| cell.value;
 
+            if (cell.value) {
+              return `'${cell.value}'` || "null";
+            }
             if (
               !fileContent ||
               fileContent === "" ||
@@ -4762,7 +4769,7 @@ function LogbookForm({ logData }) {
           newCellObj[cell.cellId] = {
             ...(newCellObj[cell.cellId] || {}),
             remarks: cell.remarks || "NA",
-            value: "Blob_File",
+            value: cell.fileContent || cell.value,
             disabled: cell.disabled,
             requiredfield: cell.requiredfield,
           };
@@ -5157,32 +5164,33 @@ function LogbookForm({ logData }) {
     });
     // console.log(newTransacData);
     //here userRemarsks is a single line remarks
-    const userRemarks = cellChanges.reduce(
-      (acc, { cellId, oldValue, newValue }) => {
-        if (!oldValue && newValue !== null)
-          return acc + `You have entered ${newValue} in cell id ${cellId} `;
-        else if (oldValue !== newValue)
-          return (
-            acc +
-            `data updated from ${oldValue} to ${newValue} in cell id ${cellId} `
-          );
-        else {
-          const errorObj = {
-            id: cellId, // Auto-increment ID
-            value: `${cellId} : @error in expression or logic`, // Example value
-          };
+    // const userRemarks = cellChanges.reduce(
+    //   (acc, { cellId, oldValue, newValue }) => {
+    //     if (!oldValue && newValue !== null || )
+    //       return acc + `You have entered ${newValue} in cell id ${cellId} `;
+    //     else if (oldValue !== newValue)
+    //       return (
+    //         acc +
+    //         `data updated from ${oldValue} to ${newValue} in cell id ${cellId} `
+    //       );
+    //     else {
+    //       const errorObj = {
+    //         id: cellId, // Auto-increment ID
+    //         value: `${cellId} : @error in expression or logic`, // Example value
+    //       };
 
-          // Update the state with the new object appended
-          // setObjArr(prevArr => [...prevArr, newObj]);
-          setsqlErrorList((prevArr) =>
-            Array.isArray(prevArr) ? [...prevArr, errorObj] : [errorObj]
-          );
-          return "@error";
-        }
-      },
-      ""
-    );
-    console.log(userRemarks);
+    //       // Update the state with the new object appended
+    //       // setObjArr(prevArr => [...prevArr, newObj]);
+    //       setsqlErrorList((prevArr) =>
+    //         Array.isArray(prevArr) ? [...prevArr, errorObj] : [errorObj]
+    //       );
+    //       return "@error";
+    //     }
+    //   },
+    //   ""
+    // );
+    const userRemarks = "";
+    // console.log(userRemarks);
     console.log("My newTransacData data in saveDraft : ", newTransacData);
 
     const blobFileList = [];
@@ -5245,8 +5253,9 @@ function LogbookForm({ logData }) {
       // cellAliasId: "string",
       userRemarks: userRemarks,
     };
+    console.log("My Transaction OBJ : ", obj);
     const status = await SaveTransaction(obj); //save the transaction to DB as draft
-    const status1 = await handleSaveTransactionAttachment(blobFileList);
+    const status1 = 200; //await handleSaveTransactionAttachment(blobFileList);
     if (status === 200 && status1 === 200) {
       setsnackbarSeverity("success"); // Clear any previous snackbar severity (might need a value)
       setSnackbarText("Transaction Saved"); // Set success message for snackbar
@@ -5568,6 +5577,9 @@ function LogbookForm({ logData }) {
           // Check for file upload fields
           if (
             cell.fieldType === "File" &&
+            (cell.value === "" ||
+              cell.value === null ||
+              cell.value === undefined) &&
             (!cell.fileContent || cell.fileContent.length === 0)
           ) {
             newErrors[cell.cellId] = "A file must be uploaded"; // Set error message for file
@@ -5700,7 +5712,7 @@ function LogbookForm({ logData }) {
       const status = await SaveTransaction(obj); //api calling to save the transaction history
       const mongoApiStatus = 200;
       // await SaveTransactionToMongo(obj);
-      const status1 = await handleSaveTransactionAttachment(blobFileList);
+      const status1 = 200; //await handleSaveTransactionAttachment(blobFileList);
       console.log(status);
       if (status === 200 && status1 === 200 && mongoApiStatus === 200) {
         const formInfo = await getFormInfoByFormName(formName);
@@ -5718,7 +5730,10 @@ function LogbookForm({ logData }) {
         const saveSQLResult = await getQueryResultForGlobalCellUpdate(
           executableSQL
         );
-        console.log("saveSQLResult", saveSQLResult);
+
+        // const response = await sendSql(executableSQL);
+
+        // console.log("saveSQLResult", saveSQLResult);
         console.log("first job : ", jobId.substring(0, 2) === "AJ");
         if (jobId.substring(0, 2) === "AJ") {
           //if block, for the Auto JOB
@@ -5787,6 +5802,19 @@ function LogbookForm({ logData }) {
       setLoading(false);
     }
   };
+  const sendSql = async (sql) => {
+    try {
+      const res = await axios.post(
+        `http://localhost:8094/api/sql/execute`,
+        sql,
+        { headers: { "Content-Type": "text/plain" } }
+      );
+      console.log("Process Sql data : ", res.data);
+    } catch (err) {
+      console.log("❌ Error: " + err.message);
+    }
+  };
+
   /**
    * Handles dependent cell updates for a specific cell in the grid data test.
    * If the cell is of type API, it evaluates the start expression and if true, fetches the API data.
@@ -6247,8 +6275,13 @@ function LogbookForm({ logData }) {
               updatedGridDataTest
             );
             const sqlRes = await getQueryResultForGlobalCellUpdate(sql);
-            element.fileContent = sqlRes ? Object.values(sqlRes)[0] : null;
-            element.imagePath = sqlRes ? Object.keys(sqlRes)[0] : "";
+            element.value = sqlRes ? Object.values(sqlRes)[0] : element.value;
+            element.fileContent = sqlRes
+              ? Object.values(sqlRes)[0]
+              : element.fileContent;
+            element.imagePath = sqlRes
+              ? Object.keys(sqlRes)[0]
+              : element.imagePath;
             console.log(
               "✅ [STACK DEPTH:",
               path.length,
@@ -7112,8 +7145,10 @@ function LogbookForm({ logData }) {
                 : c.value !== newVal;
 
               if (hasChanged) {
-                if (isFile) c.fileContent = newVal;
-                else c.value = newVal;
+                if (isFile) {
+                  c.fileContent = newVal;
+                  c.value = newVal;
+                } else c.value = newVal;
 
                 changedCells.push(c);
               }
@@ -7467,7 +7502,7 @@ function LogbookForm({ logData }) {
                   return {
                     ...cell,
                     value: newValue,
-                    ...(isFile && { fileContent: newValue }),
+                    ...(isFile && { fileContent: newValue, value: newValue }),
                   };
                 }
                 return cell;
@@ -7595,7 +7630,7 @@ function LogbookForm({ logData }) {
                   return {
                     ...cell,
                     value: newValue,
-                    ...(isFile && { fileContent: newValue }),
+                    ...(isFile && { fileContent: newValue, value: newValue }),
                   };
                 }
                 return cell;
@@ -8033,9 +8068,10 @@ function LogbookForm({ logData }) {
           Array.isArray(transactions) && transactions.length > 0
             ? transactions.at(-1)
             : null;
-        const attachments = latestTransaction?.transactionId
-          ? await getAttachmentsByTransactionId(latestTransaction.transactionId)
-          : [];
+        const attachments = [];
+        // latestTransaction?.transactionId
+        //   ? await getAttachmentsByTransactionId(latestTransaction.transactionId)
+        //   : [];
 
         setTransactionData(latestTransaction || {});
 
@@ -8543,15 +8579,15 @@ function LogbookForm({ logData }) {
             const result = await getQueryResult(sql);
             cell.dropDownFields = Array.isArray(result) ? result : [];
             console.log(`✅ [${cell.cellId}] Dropdown updated:`, result);
-          } else if (cell.fieldType === "Image" || cell.fieldType === "File") {
-            // 🖼️ Image / File: Load base64 or blob content
-            const result = await getQueryResultForGlobalCellUpdate(sql);
-            const fileContent = Object.values(result)[0] ?? null;
+            // } else if (cell.fieldType === "Image" || cell.fieldType === "File") {
+            //   // 🖼️ Image / File: Load base64 or blob content
+            //   const result = await getQueryResultForGlobalCellUpdate(sql);
+            //   const fileContent = Object.values(result)[0] ?? null;
 
-            cell.fileContent = fileContent;
-            cell.imagePath = fileContent ? Object.keys(result)[0] : ""; // Optional: replace with custom logic
+            //   cell.fileContent = fileContent;
+            //   cell.imagePath = fileContent ? Object.keys(result)[0] : ""; // Optional: replace with custom logic
 
-            console.log(`✅ [${cell.cellId}] File/Image content set`);
+            //   console.log(`✅ [${cell.cellId}] File/Image content set`);
           } else if (cell.fieldType === "Number") {
             // 🔢 Number Field
             if (cell.depExpressionType === "Expression") {
@@ -9022,6 +9058,25 @@ function LogbookForm({ logData }) {
   //     </>
   //   );
   // }
+  // Handler to update elem.value when delete (cross) is clicked
+  const handleValueChange = (newValue, elem, gridDataTest, setGridDataTest) => {
+    // Update the gridDataTest state
+    const updatedGridData = gridDataTest.map((row) =>
+      row.map((cell) => {
+        if (cell.cellId === elem.cellId) {
+          return {
+            ...cell,
+            value: newValue, // Set to null when deleted
+            fileContent: null, // Clear file content
+            imagePath: null, // Clear image path
+          };
+        }
+        return cell;
+      })
+    );
+
+    setGridDataTest(updatedGridData);
+  };
   return gridDataTest?.length > 0 ? (
     <>
       {console.log("Grid Data in Return : ", gridDataTest)}
@@ -9326,7 +9381,15 @@ function LogbookForm({ logData }) {
                           handleFileUpload(
                             byteArray,
                             file,
-                            elem, // This should refer to the clicked elem
+                            elem,
+                            gridDataTest,
+                            setGridDataTest
+                          )
+                        }
+                        onValueChange={(newValue) =>
+                          handleValueChange(
+                            newValue,
+                            elem,
                             gridDataTest,
                             setGridDataTest
                           )
