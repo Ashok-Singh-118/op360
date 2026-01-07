@@ -2765,8 +2765,12 @@ for (const activity of activityList) {
    const updatedEdgesList= !dbTaskDetails?edgesPayload:edgesList
 
    const updatedJob= !dbTaskDetails?jobPayload:finalJob
+   
 
    const updatedTask= !dbTaskDetails?taskPayload:finalTaskDetails
+
+   updatedJob.adhoc=true;
+   updatedTask.adhocTask=true;
 
 
    console.group("Final Job and Task Details : ");
