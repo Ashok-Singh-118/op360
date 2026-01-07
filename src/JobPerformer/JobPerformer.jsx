@@ -803,7 +803,6 @@ const handleSetCurrentActivities=(activities)=>{
                                       aria-label="scrollable auto tabs example"
                                     >
                                       {/* tab to show enforced activities */}
-                                      {activityDetails?.enforced.length > 0 && (
                                         <Tab
                                           label={
                                             <div
@@ -862,7 +861,7 @@ const handleSetCurrentActivities=(activities)=>{
                                           }
                                           value="1"
                                         />
-                                      )}
+                                      
                                       {/* tab to show current activities */}
                                       <Tab
                                         label={
@@ -970,7 +969,7 @@ const handleSetCurrentActivities=(activities)=>{
                                         value="3"
                                       />
                                       {/* tab to show enforced activities */}
-                                      {activityDetails?.reviewed?.length > 0 && (
+                                      
                                         <Tab
                                           label={
                                             <Badge
@@ -1023,7 +1022,7 @@ const handleSetCurrentActivities=(activities)=>{
                                           }
                                           value="4"
                                         />
-                                      )}
+                                      
                                       <Tab
                                         label={
                                           <Typography className="tab-label">
@@ -1150,7 +1149,6 @@ const handleSetCurrentActivities=(activities)=>{
                                     />
                                   </TabPanel>
                                   {/* tab panel of activities getting reviewed */}
-                                  {activityDetails?.reviewed.length > 0 && (
                                     <TabPanel value="4" sx={{ padding: 0 }}>
                                       <ActivityDetailTable
                                         tableType={tableType}
@@ -1181,7 +1179,7 @@ const handleSetCurrentActivities=(activities)=>{
                                         tabValue={4}
                                       />
                                     </TabPanel>
-                                  )}
+                                
                                   <TabPanel value="5" sx={{ padding: 0 }}>
                                     <ActivityHistory />
                                   </TabPanel>
