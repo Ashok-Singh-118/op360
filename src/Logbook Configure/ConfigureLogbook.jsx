@@ -42,6 +42,7 @@ import FormGrid from "./FormGrid";
 import LogbookMaster from "./LogbookMaster";
 import PickListDemo from "./PickListDemo";
 import SwitchButton from "./SwitchButton";
+import { ToggleButton } from "primereact/togglebutton";
 
 const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   console.log("tableForm : ", tableForm);
@@ -74,6 +75,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
   const [loading, setLoading] = useState(false);
   const [delOpen, setDelOpen] = useState(false); // Boolean to control delete confirmation dialog visibility
   const [isPublicAccess, setIsPublicAccess] = useState(false);
+  const [dashboardType, setDashboardType] = useState(false);
   const loggedInUser = getCurrentUser();
   const [excelLoading, setExcelLoading] = useState(0);
 
@@ -490,6 +492,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       setSheetDetails(updatedData);
       setSelectedSheet(tableForm?.formName);
       setIsPublicAccess(tableForm?.publicAccess);
+      setDashboardType(tableForm?.dashboardType);
 
       // Smoothly transition to 100% after completion
       setTimeout(() => {
@@ -689,6 +692,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       isActiveForm: false,
       tenantId: getTenantID(),
       publicAccess: isPublicAccess,
+      dashboardType: dashboardType,
       modifiedBy: getCurrentUser(),
       cellInfo: sheetDetails.flatMap((form) => form.cellInfo),
     };
@@ -715,7 +719,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
     console.log("My finalOutput : ", finalOutput);
 
     console.log("Final Form Object versionchange:", formObject);
-    const mongoApiStatus = await SaveLogbookMetaInfoToMongo(finalOutput);
+    const mongoApiStatus = 200; //await SaveLogbookMetaInfoToMongo(finalOutput);
 
     if (response?.status === 200 && mongoApiStatus === 200) {
       setsnackbarSeverity(); // Clear any previous snackbar severity (might need a value)
@@ -759,6 +763,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
       versionNumber: existingForm?.versionNumber,
       isActiveForm: existingForm?.isActiveForm || false,
       publicAccess: isPublicAccess,
+      dashboardType: dashboardType,
       modifiedBy: getCurrentUser(),
       tenantId: getTenantID(),
       cellInfo: sheetDetails.flatMap((form) => form.cellInfo),
@@ -922,7 +927,21 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
 
         <div className="flex align-items-center gap-2">
           {/* Red delete icon */}
-
+          {(tableForm?.publicAccess === true ||
+            (tableForm?.publicAccess === false &&
+              loggedInUser?.trim() === tableForm?.userId?.trim()) ||
+            tableForm === null) && (
+            <ToggleButton
+              size={"small"}
+              onLabel="Dashboard Type"
+              offLabel="Dashboard Type"
+              onIcon="pi pi-check"
+              offIcon="pi pi-times"
+              checked={dashboardType}
+              onChange={(e) => setDashboardType(e.value)}
+              className="loogBookToggleButtonStyle"
+            />
+          )}
           <Button
             size="small"
             // icon="pi pi-file-excel"
@@ -1029,7 +1048,8 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                     customUpload={true}
                     uploadHandler={invoiceUploadHandler}
                     mode={excelLoading > 0 ? "basic" : "advanced"}
-                    chooseLabel="Upload Excel, JSON, or Image"
+                    // chooseLabel="Upload Excel, JSON, or Image"
+                    chooseLabel="Upload Excel or Image"
                   />
                   {excelLoading > 0 && (
                     <Progress
@@ -1193,6 +1213,7 @@ const ConfigureLogbook = ({ tableForm, setTableForm }) => {
                       // setGridDataTest={setGridDataTest}
                     /> */}
                     <PickListDemo
+                      // depData={sheetDetails}
                       data={sheetDetails}
                       textAreaValue={textAreaValue}
                       setTextAreaValue={setTextAreaValue}

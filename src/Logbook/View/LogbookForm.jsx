@@ -5730,6 +5730,17 @@ function LogbookForm({ logData }) {
         const saveSQLResult = await getQueryResultForGlobalCellUpdate(
           executableSQL
         );
+        console.log("saveSQLResult : ", saveSQLResult);
+        if (saveSQLResult === null) {
+          console.log("saveSQLResult is null");
+          // alert("saveSQLResult is null");
+          setIsProcessing(false);
+          setLoading(false);
+          setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
+          setSnackbarText("Error in Save SQL"); // Set success message for snackbar
+          setSnackbarOpen(true);
+          return;
+        }
 
         // const response = await sendSql(executableSQL);
 
@@ -8579,15 +8590,15 @@ function LogbookForm({ logData }) {
             const result = await getQueryResult(sql);
             cell.dropDownFields = Array.isArray(result) ? result : [];
             console.log(`✅ [${cell.cellId}] Dropdown updated:`, result);
-            // } else if (cell.fieldType === "Image" || cell.fieldType === "File") {
-            //   // 🖼️ Image / File: Load base64 or blob content
-            //   const result = await getQueryResultForGlobalCellUpdate(sql);
-            //   const fileContent = Object.values(result)[0] ?? null;
+          } else if (cell.fieldType === "Image" || cell.fieldType === "File") {
+            // 🖼️ Image / File: Load base64 or blob content
+            const result = await getQueryResultForGlobalCellUpdate(sql);
+            const fileContent = Object.values(result)[0] ?? null;
 
-            //   cell.fileContent = fileContent;
-            //   cell.imagePath = fileContent ? Object.keys(result)[0] : ""; // Optional: replace with custom logic
+            cell.fileContent = fileContent;
+            cell.imagePath = fileContent ? Object.keys(result)[0] : ""; // Optional: replace with custom logic
 
-            //   console.log(`✅ [${cell.cellId}] File/Image content set`);
+            console.log(`✅ [${cell.cellId}] File/Image content set`);
           } else if (cell.fieldType === "Number") {
             // 🔢 Number Field
             if (cell.depExpressionType === "Expression") {

@@ -322,7 +322,7 @@ const getDisplayLabel = () => {
   if (lastDotIndex === -1) return "attachment";
 
   const extension = value.substring(lastDotIndex + 1);
-  return `attachment.${extension}`;
+  return elem.imagePath ? `${elem.imagePath}.${extension}` : `attachment.${extension}`;
 };
 
   // Check if cellValue has a value
