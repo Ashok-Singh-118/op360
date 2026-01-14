@@ -5726,20 +5726,24 @@ function LogbookForm({ logData }) {
           null,
           gridDataTest
         );
+
         console.log("executableSQL", executableSQL);
-        const saveSQLResult = await getQueryResultForGlobalCellUpdate(
-          executableSQL
-        );
-        console.log("saveSQLResult : ", saveSQLResult);
-        if (saveSQLResult === null) {
-          console.log("saveSQLResult is null");
-          // alert("saveSQLResult is null");
-          setIsProcessing(false);
-          setLoading(false);
-          setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
-          setSnackbarText("Error in Save SQL"); // Set success message for snackbar
-          setSnackbarOpen(true);
-          return;
+        if (executableSQL) {
+          const saveSQLResult = await getQueryResultForGlobalCellUpdate(
+            executableSQL
+          );
+          console.log("saveSQLResult : ", saveSQLResult);
+
+          if (saveSQLResult === null) {
+            console.log("saveSQLResult is null");
+            // alert("saveSQLResult is null");
+            setIsProcessing(false);
+            setLoading(false);
+            setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
+            setSnackbarText("Error in Save SQL"); // Set success message for snackbar
+            setSnackbarOpen(true);
+            return;
+          }
         }
 
         // const response = await sendSql(executableSQL);

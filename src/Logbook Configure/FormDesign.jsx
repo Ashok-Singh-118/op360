@@ -28,7 +28,25 @@ import ApiRequestForm from "./ApiRequestForm";
 import { getCurrentUser } from "../UserModuleUpdated/helper";
 import CellCssBuilder from "./CellCssBuilder";
 import { Dialog } from "primereact/dialog";
+import PickListDemoWithoutInternet from "./PickListDemoWithoutInternet";
+function useNetworkStatus() {
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
 
+  useEffect(() => {
+    const online = () => setIsOnline(true);
+    const offline = () => setIsOnline(false);
+
+    window.addEventListener("online", online);
+    window.addEventListener("offline", offline);
+
+    return () => {
+      window.removeEventListener("online", online);
+      window.removeEventListener("offline", offline);
+    };
+  }, []);
+
+  return isOnline;
+}
 const FormDesign = ({
   tableForm,
   cell,
@@ -45,6 +63,7 @@ const FormDesign = ({
   setResultArray,
   setWithToggle,
 }) => {
+  const isOnline = useNetworkStatus();
   console.log("result array : ", depDataList);
   console.log("My Slected Cells : ", selectedCells);
   const fileUploadRef = useRef(null);
@@ -1104,12 +1123,22 @@ const FormDesign = ({
                             {/* {
                               //cell?.dependent === true &&
                               depDataList?.length !== 0 && ( */}
-                            <PickListDemo
-                              depData={depDataList}
-                              textAreaValue={buttonLogic}
-                              setTextAreaValue={setButtonLogic}
-                              expressionType={buttonType}
-                            ></PickListDemo>
+                            {isOnline ? (
+                              <PickListDemo
+                                depData={depDataList}
+                                textAreaValue={buttonLogic}
+                                setTextAreaValue={setButtonLogic}
+                                expressionType={buttonType}
+                              ></PickListDemo>
+                            ) : (
+                              <PickListDemoWithoutInternet
+                                depData={depDataList}
+                                textAreaValue={buttonLogic}
+                                setTextAreaValue={setButtonLogic}
+                                expressionType={buttonType}
+                              ></PickListDemoWithoutInternet>
+                            )}
+
                             {/* )
                             } */}
                             {/* {depDataList?.length === 0 && (
@@ -1221,12 +1250,22 @@ const FormDesign = ({
                           {/* {
                             //cell?.dependent === true &&
                             depDataList?.length !== 0 && ( */}
-                          <PickListDemo
-                            depData={depDataList}
-                            textAreaValue={valueExpression}
-                            setTextAreaValue={setValueExpression}
-                            expressionType={depExpressionType}
-                          ></PickListDemo>
+                          {isOnline ? (
+                            <PickListDemo
+                              depData={depDataList}
+                              textAreaValue={valueExpression}
+                              setTextAreaValue={setValueExpression}
+                              expressionType={depExpressionType}
+                            ></PickListDemo>
+                          ) : (
+                            <PickListDemoWithoutInternet
+                              depData={depDataList}
+                              textAreaValue={valueExpression}
+                              setTextAreaValue={setValueExpression}
+                              expressionType={depExpressionType}
+                            ></PickListDemoWithoutInternet>
+                          )}
+
                           {/* )
                           } */}
                         </div>
@@ -1298,12 +1337,22 @@ const FormDesign = ({
                             {/* {
                               //cell?.dependent === true &&
                               depDataList?.length !== 0 && ( */}
-                            <PickListDemo
-                              depData={depDataList}
-                              textAreaValue={cellUpdateSQL}
-                              setTextAreaValue={setCellUpdateSQL}
-                              expressionType={globalCellExpType}
-                            ></PickListDemo>
+                            {isOnline ? (
+                              <PickListDemo
+                                depData={depDataList}
+                                textAreaValue={cellUpdateSQL}
+                                setTextAreaValue={setCellUpdateSQL}
+                                expressionType={globalCellExpType}
+                              ></PickListDemo>
+                            ) : (
+                              <PickListDemoWithoutInternet
+                                depData={depDataList}
+                                textAreaValue={cellUpdateSQL}
+                                setTextAreaValue={setCellUpdateSQL}
+                                expressionType={globalCellExpType}
+                              ></PickListDemoWithoutInternet>
+                            )}
+
                             {/* )
                             } */}
                           </div>
@@ -1388,13 +1437,24 @@ const FormDesign = ({
                       {/* {
                         //cell?.dependent === true &&
                         depDataList?.length !== 0 && ( */}
-                      <PickListDemo
-                        depData={depDataList}
-                        textAreaValue={desableExp}
-                        setTextAreaValue={setDesableExp}
-                        disabledArea={true}
-                        expressionType={disabledExpType}
-                      ></PickListDemo>
+                      {isOnline ? (
+                        <PickListDemo
+                          depData={depDataList}
+                          textAreaValue={desableExp}
+                          setTextAreaValue={setDesableExp}
+                          disabledArea={true}
+                          expressionType={disabledExpType}
+                        ></PickListDemo>
+                      ) : (
+                        <PickListDemoWithoutInternet
+                          depData={depDataList}
+                          textAreaValue={desableExp}
+                          setTextAreaValue={setDesableExp}
+                          disabledArea={true}
+                          expressionType={disabledExpType}
+                        ></PickListDemoWithoutInternet>
+                      )}
+
                       {/* )
                       } */}
                     </div>
@@ -1542,12 +1602,23 @@ const FormDesign = ({
                         {
                           //cell?.dependent === true &&
                           depDataList?.length !== 0 && ( */}
-                        <PickListDemo
-                          depData={depDataList}
-                          textAreaValue={pollStartExpressionLogic}
-                          setTextAreaValue={setPollStartExpressionLogic}
-                          expressionType={pollStartExpType}
-                        ></PickListDemo>
+
+                        {isOnline ? (
+                          <PickListDemo
+                            depData={depDataList}
+                            textAreaValue={pollStartExpressionLogic}
+                            setTextAreaValue={setPollStartExpressionLogic}
+                            expressionType={pollStartExpType}
+                          ></PickListDemo>
+                        ) : (
+                          <PickListDemoWithoutInternet
+                            depData={depDataList}
+                            textAreaValue={pollStartExpressionLogic}
+                            setTextAreaValue={setPollStartExpressionLogic}
+                            expressionType={pollStartExpType}
+                          ></PickListDemoWithoutInternet>
+                        )}
+
                         {/* )
                         } */}
                       </div>
@@ -1632,12 +1703,22 @@ const FormDesign = ({
                         {
                           //cell?.dependent === true &&
                           depDataList?.length !== 0 && ( */}
-                        <PickListDemo
-                          depData={depDataList}
-                          textAreaValue={pollStopExpressionLogic}
-                          setTextAreaValue={setPollStopExpressionLogic}
-                          expressionType={pollStopExpType}
-                        ></PickListDemo>
+                        {isOnline ? (
+                          <PickListDemo
+                            depData={depDataList}
+                            textAreaValue={pollStopExpressionLogic}
+                            setTextAreaValue={setPollStopExpressionLogic}
+                            expressionType={pollStopExpType}
+                          ></PickListDemo>
+                        ) : (
+                          <PickListDemoWithoutInternet
+                            depData={depDataList}
+                            textAreaValue={pollStopExpressionLogic}
+                            setTextAreaValue={setPollStopExpressionLogic}
+                            expressionType={pollStopExpType}
+                          ></PickListDemoWithoutInternet>
+                        )}
+
                         {/* )
                         } */}
                       </div>
