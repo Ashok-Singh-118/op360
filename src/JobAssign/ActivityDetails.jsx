@@ -646,6 +646,10 @@ const handleFilterChange=(row,index,radioValue)=>
   
   }
 
+ const isAssetAvailable = () => currentActivityDetailsObject.some(data => data.assetStatusList?.length > 0);
+console.log('Asset Available : ', isAssetAvailable())
+ 
+
 
   return (
     <>
@@ -741,7 +745,7 @@ const handleFilterChange=(row,index,radioValue)=>
                   </div>
                 </StyledTableCell>
 
-                <StyledTableCell align="center">Select Asset</StyledTableCell>
+                {isAssetAvailable() && <StyledTableCell align="center">Select Asset</StyledTableCell>}
               </TableRow>
             </TableHead>
             <TableBody>
@@ -1134,7 +1138,7 @@ const handleFilterChange=(row,index,radioValue)=>
                     </div>
                   </StyledTableCell>
 
-                  <StyledTableCell align="center">
+                    {isAssetAvailable()  &&  <StyledTableCell align="center">
                     {/* Asset selection */}
                     <PrimeReactDropdown
                       className="w-full"
@@ -1313,7 +1317,7 @@ const handleFilterChange=(row,index,radioValue)=>
                       disabled={row.assetIDList.length === 0 || row.assetIDList.length===1} 
                       // if there is one asset it will be auto selected and disabled
                     />
-                  </StyledTableCell>
+                  </StyledTableCell>}
                 </StyledTableRow>
               ))}
             </TableBody>
