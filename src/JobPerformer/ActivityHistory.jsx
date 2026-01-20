@@ -40,7 +40,7 @@ import { useTheme } from "@mui/material";
 import DateSelection from "./DateSelection";
 
 const ActivityHistory = ({
-  performergroupList,
+  performergroupList,fromDate,setFromDate,toDate,setToDate
 }) => {
   const BoldTableCell = styled(TableCell)(({ theme }) => ({
     // Set the background color to black
@@ -54,8 +54,6 @@ const ActivityHistory = ({
   const [showLogbook, setShowLogbook] = useState(false); //state to show logbook
   const [logbookdata, setLogbookdata] = useState({}); //set the logbook data to empty object
   const [filter, setFilter] = useState("");
-  const [fromDate, setFromDate] = useState(null);
-  const [toDate, setToDate] = useState(null);
   const op = useRef(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));

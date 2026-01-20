@@ -1,5 +1,6 @@
 import axios from "axios";
 import { decryptTokenId } from "../helper/AuthService";
+import { EventSourcePolyfill } from "event-source-polyfill";
 
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; //key of session storage stored in env
 const REACT_APP_USERID = process.env.REACT_APP_USERID; //key of session storage stored in env
@@ -10,27 +11,53 @@ const REACT_APP_JOBAPI = process.env.REACT_APP_JOBAPI; //key of local storage st
  *
  * @returns jobs to review
  */
-export async function fetchJobsToReview() {
-  try {
+export  function fetchJobsToReviewSSE(startDate,endDate,onMessage,{ onError, onOpen } = {}) {
+  // try {
     //fetch tenant and user from session storage and then decrypt it
     const tenant = localStorage.getItem(REACT_APP_TENANTID);
     const user = localStorage.getItem(REACT_APP_USERID);
     const tenantId = decryptTokenId(tenant);
     const reviewer = decryptTokenId(user);
-    const response = await axios.get(
-      `${REACT_APP_JOBAPI}/jobs/jobreview/${reviewer}/${tenantId}`,
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-          "Content-Type": "application/json",
-        },
-      }
-    );
+     const token=localStorage.getItem("token")
+    // const response = await axios.get(
+    const url=`${REACT_APP_JOBAPI}/jobs/jobreview/${reviewer}/${tenantId}/${startDate}/${endDate}`
+  //     {
+  //       headers: {
+  //         Authorization: `Bearer ${localStorage.getItem("token")}`,
+  //         "Content-Type": "application/json",
+  //       },
+  //     }
+  //   );
 
-    return response;
-  } catch (error) {
-    console.log("Error in fetchJobsToReview:", error);
-  }
+  //   return response;
+  // } catch (error) {
+  //   console.log("Error in fetchJobsToReview:", error);
+  // }
+
+   const eventSource = new EventSourcePolyfill(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "text/event-stream", // 🔥 REQUIRED
+        },
+        heartbeatTimeout: 120000,
+      });
+    
+      eventSource.onopen = () => {
+        onOpen?.();
+      };
+    
+      eventSource.addEventListener("jobsToReview", (event) => {
+        const data = JSON.parse(event.data);
+        onMessage?.(data);
+      });
+    
+      eventSource.onerror = (err) => {
+        onError?.(err);
+        console.log("Error in sse event:",err)
+        eventSource.close();
+      };
+    
+      return eventSource
 }
 /**
  * Fetch jobs which are approved based on approver

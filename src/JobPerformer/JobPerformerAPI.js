@@ -2,15 +2,13 @@
 import axios from "axios";
 
 // Import the decryptTokenId function from the AuthService helper module
+import { EventSourcePolyfill } from "event-source-polyfill";
 import { decryptTokenId } from "../helper/AuthService";
-import { getTenantID } from "../UserModuleUpdated/UsermoduleApi";
 
 // Define environment variables for tenant ID, user ID, task API, job API, and user module
 const REACT_APP_TENANTID = process.env.REACT_APP_TENANTID; // Tenant ID environment variable
 const REACT_APP_USERID = process.env.REACT_APP_USERID; // User ID environment variable
-const REACT_APP_TASKAPI = process.env.REACT_APP_TASKAPI; // Task API environment variable
 const REACT_APP_JOBAPI = process.env.REACT_APP_JOBAPI; // Job API environment variable
-const REACT_APP_USERMODULE = process.env.REACT_APP_USERMODULE; // User module environment variable
 
 // Export an async function to get the last 10 job details for a given user list
 export async function getLast10JobDetails(userlist) {
@@ -41,34 +39,34 @@ export async function getLast10JobDetails(userlist) {
   }
 }
 
-// Export an async function to get the performer stats for a given user list
-export async function getPerformerStats(userlist) {
-  try {
-    // Get the tenant ID from session storage
-    const tenant = localStorage.getItem(REACT_APP_TENANTID);
+// // Export an async function to get the performer stats for a given user list
+// export async function getPerformerStats(userlist) {
+//   try {
+//     // Get the tenant ID from session storage
+//     const tenant = localStorage.getItem(REACT_APP_TENANTID);
 
-    // Decrypt the tenant ID using the decryptTokenId function
-    const tenantid = decryptTokenId(tenant);
+//     // Decrypt the tenant ID using the decryptTokenId function
+//     const tenantid = decryptTokenId(tenant);
 
-    // Make a GET request to the job API to retrieve the performer stats
-    const response = await axios.get(
-      `${REACT_APP_JOBAPI}/jobperform/performerstats/${tenantid}/${userlist}`,
-      {
-        // Set the headers for the request
-        headers: {
-          "Content-Type": "application/json", // Set the content type to JSON
-          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization token
-        },
-      }
-    );
+//     // Make a GET request to the job API to retrieve the performer stats
+//     const response = await axios.get(
+//       `${REACT_APP_JOBAPI}/jobperform/performerstats/${tenantid}/${userlist}`,
+//       {
+//         // Set the headers for the request
+//         headers: {
+//           "Content-Type": "application/json", // Set the content type to JSON
+//           Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization token
+//         },
+//       }
+//     );
 
-    // Return the response data
-    return response.data;
-  } catch (error) {
-    // Log any errors that occur during the request
-    console.error("Error in getPerformerStats", error);
-  }
-}
+//     // Return the response data
+//     return response.data;
+//   } catch (error) {
+//     // Log any errors that occur during the request
+//     console.error("Error in getPerformerStats", error);
+//   }
+// }
 
 // Export an async function to fetch historical activities for a given user and the groups associated with the user
 export async function fetchHistoricalActivities(
@@ -103,67 +101,84 @@ export async function fetchHistoricalActivities(
     return response.data;
   } catch (error) {
     // Log any errors that occur during the request
-    console.error("Error in fetchJobs:", fetchJobs);
+    console.error("Error in fetchJobs:", error);
   }
 }
-export const getAllJobsByTenant = async (config = {}) => {
-  //taskname will later be converted to jobname
-  try {
-    // console.log('getOnEventClickJob() called ')
-    const tenantId = getTenantID();
-    const response = await axios.get(`${REACT_APP_JOBAPI}/jobs/allJobs/${tenantId}`, {
-      signal:config?.signal,
-      headers: {
-        //Authorization: "Basic " + encoded,
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
-      },
-      // params: { start: start, stop: stop,jobname:jobname }
-    });
-    
-    if (response.data) {
-      // console.log("Current response for All Jobs  : ",response)
-      return response.data;
-    }
-  } catch (error) {
-    // console.error("Error fetching All JobDetails:", error);
-    
-    throw error
-  }
+export const getAllJobsDataBasedOnPerformerAndTimeRangeSSE = (
+  tenantid,
+  userlist,
+  startdate,
+  enddate,
+  onMessage,
+  { onError, onOpen } = {}
+) => {
+  const token = localStorage.getItem("token");
+
+  const url = `${REACT_APP_JOBAPI}/jobperform/${tenantid}/${userlist}/${startdate}/${enddate}/allJobs`;
+
+  const eventSource = new EventSourcePolyfill(url, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "text/event-stream", // 🔥 REQUIRED
+    },
+    heartbeatTimeout: 120000,
+  });
+
+  eventSource.onopen = () => {
+    onOpen?.();
+  };
+
+  eventSource.addEventListener("allJobs", (event) => {
+    const data = JSON.parse(event.data);
+    onMessage?.(data);
+  });
+
+  eventSource.onerror = (err) => {
+    onError?.(err);
+    eventSource.close();
+  };
+
+  return eventSource
 };
+export const fetchJobsSSE = (
+  tenantid,
+  userlist,
+  tabValue,
+  startdate,
+  enddate,
+  onMessage,
+  { onError, onOpen } = {}
+) => {
+  const token = localStorage.getItem("token");
 
-// Export an async function to fetch jobs for a given user list
-export async function fetchJobs(userlist,config={}) {
-  try {
-    // Get the tenant ID from session storage
-    const tenant = localStorage.getItem(REACT_APP_TENANTID);
+  const url =
+    `${REACT_APP_JOBAPI}/jobperform/` +
+    `${tenantid}/${userlist}/${tabValue}/${startdate}/${enddate}`;
 
-    // Get the user ID from session storage
-    const user = localStorage.getItem(REACT_APP_USERID);
+  const eventSource = new EventSourcePolyfill(url, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "text/event-stream", // 🔥 REQUIRED
+    },
+    heartbeatTimeout: 120000,
+  });
 
-    // Decrypt the tenant ID and user ID using the decryptTokenId function
-    const tenantid = decryptTokenId(tenant);
-    const performer = decryptTokenId(user);
+  eventSource.onopen = () => {
+    onOpen?.();
+  };
 
-    // Make a GET request to the job API to retrieve the jobs
-    const response = await axios.get(
-      `${REACT_APP_JOBAPI}/jobperform/${tenantid}/${userlist}`,
-      {
-        signal:config?.signal,
-        // Set the headers for the request
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`, // Set the authorization token
-          "Content-Type": "application/json", // Set the content type to JSON
-        },
-      }
-    );
+  eventSource.addEventListener("jobs", (event) => {
+    const data = JSON.parse(event.data);
+    onMessage?.(data);
+  });
 
-    // Return the response
-    return response;
-  } catch (error) {
-    // Log any errors that occur during the request
-    console.error("Error in fetchJobs:", fetchJobs);
-  }
-}
+  eventSource.onerror = (err) => {
+    onError?.(err);
+    eventSource.close();
+  };
+
+  return eventSource
+};
 
 // Export an async function to update a job and activity
 export async function updateJobAndActivity(job) {
@@ -339,10 +354,10 @@ export async function uploadFile(file, jobid, activityid) {
 export async function downloadFileFromMinIO(key) {
   // Get the tenant ID from session storage
   const tenant = localStorage.getItem(REACT_APP_TENANTID);
-  
+
   // Decrypt the tenant ID using the decryptTokenId function
   const tenantid = decryptTokenId(tenant);
- const token = localStorage.getItem("token");
+  const token = localStorage.getItem("token");
   try {
     const response = await axios.get(
       `${REACT_APP_JOBAPI}/jobperform/download`,

@@ -57,6 +57,7 @@ import ActivityFlow from "./ActivityFlow";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import { ProgressBar } from "primereact/progressbar";
 import ActivityFlowToRevertActivities from "./ActivityFlowToRevertActivities";
+import DateSelection from "../JobPerformer/DateSelection";
 
 // Defining styles for various components using a styles object
 const styles = {
@@ -91,6 +92,10 @@ export default function ApproveTable({
   renderTrigger, //prop to call useEffect on change
   setRenderTrigger, //prop to change render trigger
   showloader, //prop to show loader
+  fromDate,
+  toDate,
+  setFromDate,
+  setToDate
 }) {
   const [openrow, setOpenrow] = useState(null); //State to  track which rows are open
   const [openrowdialog, setOpenrowdialog] = useState(false); //State to  track which rows are open
@@ -235,6 +240,12 @@ export default function ApproveTable({
           marginBottom: "0.5rem", // Margin below this box
         }}
       >
+        <DateSelection
+                        fromDate={fromDate}
+                        setFromDate={setFromDate}
+                        toDate={toDate}
+                        setToDate={setToDate}
+                      />
         <TextField
           id="search1"
           size="small"

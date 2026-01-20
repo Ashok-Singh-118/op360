@@ -27,7 +27,7 @@ export default function DateSelection({fromDate,toDate,setFromDate,setToDate}) {
             }}
             variant="outlined"
           />
-          <label htmlFor="to_date">From Date</label>
+          {!fromDate&&<label htmlFor="to_date">From Date</label>}
             </FloatLabel>
         </div>
         <div>
@@ -44,7 +44,7 @@ export default function DateSelection({fromDate,toDate,setFromDate,setToDate}) {
             }}
             showIcon
           />
-          <label htmlFor="to_date">To Date</label>
+          {!toDate&&<label htmlFor="to_date">To Date</label>}
             </FloatLabel>
         </div>
       </div>

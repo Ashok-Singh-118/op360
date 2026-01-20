@@ -1,5 +1,5 @@
 // Importing necessary React hooks and libraries
-import React, { useEffect, useRef, useState } from "react"; // useEffect for lifecycle methods, useState for state management
+import { useEffect, useRef, useState } from "react"; // useEffect for lifecycle methods, useState for state management
 import ReactDOMServer from "react-dom/server"; // For server-side rendering of React components
 
 // Importing custom components and API functions
@@ -9,28 +9,24 @@ import { sendEmail } from "../JobAssign/JobAssignAPI"; // Function to send email
 // Importing icons from Material-UI for UI elements
 import CloudDownloadIcon from "@mui/icons-material/CloudDownload"; // Icon for download functionality
 import CloudUploadIcon from "@mui/icons-material/CloudUpload"; // Icon for upload functionality
-import GroupIcon from "@mui/icons-material/Group"; // Icon representing a group of users
-import PersonIcon from "@mui/icons-material/Person"; // Icon representing an individual user
+import SaveAsIcon from "@mui/icons-material/SaveAs";
 import SearchIcon from "@mui/icons-material/Search"; // Icon for search functionality
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import SaveAsIcon from "@mui/icons-material/SaveAs";
-import { Button as PrimeReactButton } from "primereact/button"; // Button component from PrimeReact, renamed to PrimeReactButton
 import LinearProgress from "@mui/material/LinearProgress";
-import  {handleDownloadFileClick,
+import { Button as PrimeReactButton } from "primereact/button"; // Button component from PrimeReact, renamed to PrimeReactButton
+import {
   deriveInitials,
   emailPerformerForNextActivities,
   fetchCurrentUser,
-  getCurrentUser,
+  handleDownloadFileClick
 } from "./JobHelper"; // Function to derive initials from a name
 // Importing Material-UI components for building the user interface
 import {
   Avatar,
   Badge, // Component for displaying notifications
   Box, // A wrapper component that provides spacing
-  Button, // Standard button component
-  ButtonGroup, // Group of buttons
-  Chip,
-  Fab, // Component for displaying small blocks of information
+  Button, // Group of buttons
+  Chip, // Component for displaying small blocks of information
   IconButton, // Button with an icon
   InputAdornment, // Component for adding adornments to input fields
   Modal, // Component for modal dialogs
@@ -45,9 +41,8 @@ import {
   Tooltip, // Component for displaying tooltips
   Typography,
   useMediaQuery, // Component for text styling
-  useTheme,
+  useTheme
 } from "@mui/material"; // Importing Material-UI components
-import AddCircleIcon from "@mui/icons-material/AddCircle"; //Mui's circle icon
 import { formatDatetime } from "../JobAssign/helper"; // Helper function to format datetime
 
 // Importing styled-components for custom styling
@@ -72,29 +67,25 @@ import {
 // Importing custom components and helper functions
 // import CountDownTimer from "../components/CountdownTimer/CountDownTimer"; // Component for displaying a countdown timer
 import ConfirmationDialog from "../components/shared/dialog/dialog.component"; // Component for rendering custom dialog modals
-import CustomDialog from "../components/CustomDialog/CustomDialog"; // Component for rendering custom dialog modals
 
 // Importing authentication helper functions
 import { decryptTokenId } from "../helper/AuthService"; // Function to decrypt a token ID for authentication purposes
 
 // Importing job-related helper functions
 import {
-  addJobDetailsInLocalStorage,
-  addLocalVariablesForJob,
+  addLocalVariablesForJob
 } from "./JobHelper"; // Function to add job details to local storage for persistence
 
 // Importing API functions related to job management
-import {
-  
-  getJobDetailsBasedOnJobId,
-  sendMailForNextActivities, // Function to retrieve job details based on a specific job ID
-  updateJobAndActivity,
-  uploadFile, // Function to update job and activity information in the backend
-} from "./JobPerformerAPI"; // API for job performer-related functions
 import { OverlayPanel } from "primereact/overlaypanel";
 import SnackbarComponent from "../components/shared/snackbar/customSnackbar";
 import ActivityFlowForUpcomingActivities from "./ActivityFlowForUpcomingActivities";
 import DateSelection from "./DateSelection";
+import {
+  getJobDetailsBasedOnJobId, // Function to retrieve job details based on a specific job ID
+  updateJobAndActivity,
+  uploadFile
+} from "./JobPerformerAPI"; // API for job performer-related functions
 export default function ActivityDetailTable({
   activityDetails, //prop to hold activity details
   filter, //prop to filter activity details
@@ -112,6 +103,10 @@ export default function ActivityDetailTable({
   performer,
   selectedDate,
   tabValue,
+  fromDate,
+  setFromDate,
+  toDate,
+  setToDate
 }) {
   console.log("Selected date:", selectedDate);
   const [fileContent, setFileContent] = useState(null); //State to store file content
@@ -136,8 +131,6 @@ export default function ActivityDetailTable({
   const [jobToShowUpcomingActivities, setJobToShowUpcomingActivities] =
     useState(null);
   const [currentSequence, setCurrentSequence] = useState(null);
-  const [fromDate, setFromDate] = useState(null);
-  const [toDate, setToDate] = useState(null);
   const currentuser = fetchCurrentUser();
   const op = useRef(null);
   const theme = useTheme();
@@ -161,7 +154,7 @@ export default function ActivityDetailTable({
       const to = toDate
         ? new Date(new Date(toDate).setHours(23, 59, 59, 999))
         : null;
-
+      console.log("From date insid activity detail table=>",fromDate)
       return (!from || activityTime >= from) && (!to || activityTime <= to);
     })
     .sort(
@@ -194,15 +187,7 @@ export default function ActivityDetailTable({
     const formDetails = await fetchFormIDAndVersion(
       row.logbook.trim().toLowerCase()
     );
-    const formId = formDetails.formId;
-    const version = formDetails.version;
-    // const logbooktransaction = await getAllTransactions(
-    //   row.jobid,
-    //   row.activityId,
-    //   row.logbook,
-    //   version
-    // );
-
+    
     const lv_info = await fetch_lv_info(row);
     // console.log("Lv info:",lv_info)
     selectedDate?.length > 0 &&
@@ -282,9 +267,6 @@ export default function ActivityDetailTable({
     // }
   };
 
-  const iconColor = () => {
-    return tableType === "Individual" ? "primary" : "default";
-  }; //returns the color based on table type
 
   //function called when start/stop button is clicked
   const handleStartButtonClick = async (data) => {
@@ -395,25 +377,10 @@ export default function ActivityDetailTable({
               obj?.value === null ||
               obj?.value === undefined ||
               obj?.value?.length === 0;
-            // console.log("Object details",obj)
-            // console.log("Is empty:",isEmpty)
-            // console.log("Is value empty:",!(obj?.value?.length > 0 ))
+            
             return obj?.requiredfield === true && isEmpty;
           }));
-      //If the transaction value is Blob_File then check whether the attachment is present or not
-      // Object?.keys(logbooktransaction[0]?.logbookData).some((key) => {
-      //   const obj = logbooktransaction[0]?.logbookData[key];
-      //   return (
-      //     obj?.requiredfield === true &&
-      //     (!obj?.value || obj?.value === "Blob_File") &&
-      //     transactionAttachment?.some(
-      //       (transactionObj) =>
-      //         transactionObj.cellId === key &&
-      //         !transactionObj.fileContent?.length > 0
-      //     )
-      //   );
-      // }
-      // console.log("logbook transaction==>", logbooktransaction[0]);
+      
       if (requiredUnfilled) {
         setOpenSnackbar(true);
         setSnackContent({
@@ -426,7 +393,6 @@ export default function ActivityDetailTable({
       //Call function to execute save query
       executeSaveQuery(
         currentLogbookDetails,
-        transactionAttachment,
         logbooktransaction,
         data
       );
@@ -460,8 +426,6 @@ export default function ActivityDetailTable({
   };
 
   const handleShowUpcomingActivitiesDialog = (jobid, sequence) => {
-    // console.log("All jobs==>", allJobDetailsForTenant);
-    // console.log("Sequence:", sequence);
     const job = allJobDetailsForTenant?.find((job) => job.jobID === jobid);
     // console.log("Job sent for activity flow:",job)
     setJobToShowUpcomingActivities(job);
@@ -470,7 +434,6 @@ export default function ActivityDetailTable({
   };
   const executeSaveQuery = async (
     currentLogbookDetails,
-    transactionAttachment,
     logbooktransaction,
     job
   ) => {
@@ -529,59 +492,6 @@ const generatedQuery = saveSql.replace(
   const sqlRes = await getQueryResultForGlobalCellUpdate(generatedQuery); 
 }
 
-
-  /**
-   * This function takes a byte array or a Base64 string and converts it to
-   * a hexadecimal string that can be used in SQL Server.
-   *
-   * @param {Array|String} input The byte array or Base64 string to convert.
-   * @returns {String} The hexadecimal string.
-   */
-  function toHexForSQLServer(input) {
-    // If input is an array (byte array)
-    if (Array.isArray(input)) {
-      return (
-        "0x" +
-        input
-          .map((byte) => {
-            let hex = byte.toString(16);
-            return hex.length === 1 ? "0" + hex : hex;
-          })
-          .join("")
-          .toUpperCase()
-      );
-    }
-
-    // If input is a string, assume it's Base64
-    if (typeof input === "string") {
-      // Convert URL-safe Base64 to standard
-      let base64 = input.replace(/-/g, "+").replace(/_/g, "/");
-      // Add padding if necessary
-      while (base64.length % 4 !== 0) {
-        /*******  47f9701c-e914-4e16-b080-a69964ac28b0  *******/
-        base64 += "=";
-      }
-
-      try {
-        const raw = atob(base64); // base64 → binary string
-        let result = "0x";
-
-        for (let i = 0; i < raw.length; i++) {
-          let hex = raw.charCodeAt(i).toString(16);
-          if (hex.length === 1) hex = "0" + hex;
-          result += hex;
-        }
-
-        return result.toUpperCase();
-      } catch (e) {
-        console.error("Invalid Base64 string:", e);
-        return null;
-      }
-    }
-
-    console.error("Unsupported input type:", typeof input, input);
-    return null;
-  }
 
   /**
    * Function to send email notifications to activity reviewers
@@ -762,13 +672,15 @@ const generatedQuery = saveSql.replace(
           paddingTop: "2rem",
         }}
       >
+        {
+          !selectedDate &&
         <DateSelection
           fromDate={fromDate}
           setFromDate={setFromDate}
           toDate={toDate}
           setToDate={setToDate}
         />
-
+        }
         <TextField
           id="search1"
           size="small"
