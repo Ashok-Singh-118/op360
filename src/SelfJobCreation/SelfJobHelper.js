@@ -62,7 +62,7 @@ export function getLocalVariablesForSelfJob(
   const env_userID= process.env.REACT_APP_USERID;
 
   // Return the object
-  return {
+  const finalObject = {
       [env_jobId_key]: jobId ?? '',
       [env_activityId_key]: activityId ?? '',
       [env_jobname_key]: jobName ?? '',
@@ -71,7 +71,7 @@ export function getLocalVariablesForSelfJob(
       [env_remarks_key]: remarks ?? '',
       [env_formName_key]: formName ?? '',
       [env_formVersion_key]: formVersion ?? '',
-      [env_performer_key]: performer ?? '',
+      
       [env_jobstart_time]: jobstarttime ?? '',
       [env_jobstop_time]: jobendtime ?? '',
       [env_reviewer_starttime]: reviewerstarttime ?? '',
@@ -83,8 +83,12 @@ export function getLocalVariablesForSelfJob(
       [env_currentUserName]: userName ?? '',
       [env_userPhone]: userPhone ?? '',
       [env_userDept]: userDept ?? '',
-      [env_userID]: getCurrentUser() ?? ''
+      [env_userID]: getCurrentUser() ?? '',
+      [env_performer_key]: performer ?? '',
   };
+
+  console.log('Final Object : ',finalObject);
+  return finalObject;
 }
 
 //Not used

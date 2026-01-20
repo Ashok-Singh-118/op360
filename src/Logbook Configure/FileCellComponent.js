@@ -32,6 +32,7 @@ import {
 } from "@mui/icons-material";
 import { downloadFileFromMinIO } from "../JobPerformer/JobPerformerAPI";
 import { getFileFromMinIO } from "../Logbook/LogbookApi";
+import { getTenantID } from "../UserModuleUpdated/UsermoduleApi";
 
 const getFileFromByteArray = async (byteArray, fileNamePath) => {
   let uint8Array;
@@ -624,7 +625,7 @@ useEffect(() => {
   const fetchFile = async (minioKey) => {
     try {
       setIsLoading(true);
-
+  const tenantId = getTenantID();
       // const response = await fetch(
       //   `${apiBaseUrl}/api/files/file?minio_key=${encodeURIComponent(minioKey)}`
       // );
@@ -642,7 +643,8 @@ useEffect(() => {
     //     },
     //   }
     // );
-     const response = await fetch(`${process.env.REACT_APP_LOGBOOK}/logbook/file?minio_key=${encodeURIComponent(minioKey)}&tenantId=greenwave`,
+
+     const response = await fetch(`${process.env.REACT_APP_LOGBOOK}/logbook/file?minio_key=${encodeURIComponent(minioKey)}&tenantId=${tenantId}`,
     {
        
         headers: {

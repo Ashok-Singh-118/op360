@@ -333,9 +333,17 @@ export default function LogbookReportViewComponent({
       return cellValue ?? "";
     }
 
+    // // ---- Non-editable Text ----
+    // if (elem.fieldType === "Text") {
+    //   if (elem.dependent) return "";
+    //   return cellValue ?? elem.aliasId;
+    // }
+
     // ---- Non-editable Text ----
     if (elem.fieldType === "Text") {
-      if (elem.dependent) return "";
+      if (elem.dependent && (cellValue == null || cellValue === "")) {
+        return "";
+      }
       return cellValue ?? elem.aliasId;
     }
 

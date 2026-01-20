@@ -23,6 +23,7 @@ import {
   styled,
   tableCellClasses,
 } from "@mui/material";
+import { Button as PrimeButton } from "primereact/button";
 import EditIcon from "@mui/icons-material/Edit";
 import KeyboardIcon from "@mui/icons-material/Keyboard";
 import { Button as PrimeReactButton } from "primereact/button";
@@ -4757,7 +4758,11 @@ function LogbookForm({ logData }) {
     const newCellObj = {};
     gridDataTest.forEach((item) => {
       item.cellData.forEach((cell) => {
-        if (cell.cellId !== null && cell.fieldType !== "File") {
+        if (
+          cell.cellId !== null &&
+          cell.fieldType !== "File" &&
+          cell.fieldType !== "Dropdown"
+        ) {
           newCellObj[cell.cellId] = {
             ...(newCellObj[cell.cellId] || {}),
             remarks: cell.remarks || "NA",
@@ -4773,11 +4778,20 @@ function LogbookForm({ logData }) {
             disabled: cell.disabled,
             requiredfield: cell.requiredfield,
           };
+        } else if (cell.fieldType === "Dropdown") {
+          newCellObj[cell.cellId] = {
+            ...(newCellObj[cell.cellId] || {}),
+            remarks: cell.remarks || "NA",
+            value: cell.value,
+            disabled: cell.disabled,
+            requiredfield: cell.requiredfield,
+            dropDownFields: cell.dropDownFields,
+          };
         }
       });
     });
 
-    // console.log("newCellObj =>", newCellObj);
+    console.log("newCellObj =>", newCellObj);
 
     let data = await getAllTransactions(
       jobId,
@@ -4787,7 +4801,7 @@ function LogbookForm({ logData }) {
     );
 
     console.log("data Transaction => ", data);
-    const dataCheck = data.length > 0 ? data[data.length - 1] : {};
+    const dataCheck = data?.length > 0 ? data[data.length - 1] : {};
     setTransactionData(dataCheck);
 
     const newCellObjKeys = Object.keys(newCellObj);
@@ -5254,6 +5268,7 @@ function LogbookForm({ logData }) {
       userRemarks: userRemarks,
     };
     console.log("My Transaction OBJ : ", obj);
+    // return;
     const status = await SaveTransaction(obj); //save the transaction to DB as draft
     const status1 = 200; //await handleSaveTransactionAttachment(blobFileList);
     if (status === 200 && status1 === 200) {
@@ -5721,27 +5736,32 @@ function LogbookForm({ logData }) {
           (form) => form.isActiveForm === true
         )[0];
         console.log("activeForm : ", activeForm);
-        const executableSQL = await findSQL(
-          activeForm.saveSQL,
-          null,
-          gridDataTest
-        );
-        console.log("executableSQL", executableSQL);
-        const saveSQLResult = await getQueryResultForGlobalCellUpdate(
-          executableSQL
-        );
-        console.log("saveSQLResult : ", saveSQLResult);
-        if (saveSQLResult === null) {
-          console.log("saveSQLResult is null");
-          // alert("saveSQLResult is null");
-          setIsProcessing(false);
-          setLoading(false);
-          setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
-          setSnackbarText("Error in Save SQL"); // Set success message for snackbar
-          setSnackbarOpen(true);
-          return;
-        }
+        if (activeForm?.saveSQL) {
+          const executableSQL = await findSQL(
+            activeForm.saveSQL,
+            null,
+            gridDataTest
+          );
 
+          console.log("executableSQL", executableSQL);
+          if (executableSQL) {
+            const saveSQLResult = await getQueryResultForGlobalCellUpdate(
+              executableSQL
+            );
+            console.log("saveSQLResult : ", saveSQLResult);
+
+            if (saveSQLResult === null) {
+              console.log("saveSQLResult is null");
+              // alert("saveSQLResult is null");
+              setIsProcessing(false);
+              setLoading(false);
+              setsnackbarSeverity("error"); // Clear any previous snackbar severity (might need a value)
+              setSnackbarText("Error in Save SQL"); // Set success message for snackbar
+              setSnackbarOpen(true);
+              return;
+            }
+          }
+        }
         // const response = await sendSql(executableSQL);
 
         // console.log("saveSQLResult", saveSQLResult);
@@ -8124,20 +8144,21 @@ function LogbookForm({ logData }) {
         if (!logVal) return cell;
 
         // If it's a file/blob field
-        if (logVal.value === "Blob_File") {
-          const attachment = attachments.find((a) => a.cellId === cell.cellId);
-          return {
-            ...cell,
-            fileContent: attachment?.fileContent ?? "",
-            imagePath: attachment?.fileName ?? "",
-            disabled: logVal.disabled ?? cell.disabled,
-          };
-        }
+        // if (logVal.value === "Blob_File") {
+        //   const attachment = attachments.find((a) => a.cellId === cell.cellId);
+        //   return {
+        //     ...cell,
+        //     fileContent: attachment?.fileContent ?? "",
+        //     imagePath: attachment?.fileName ?? "",
+        //     disabled: logVal.disabled ?? cell.disabled,
+        //   };
+        // }
 
         return {
           ...cell,
           value: logVal.value ?? cell.value,
           disabled: logVal.disabled ?? cell.disabled,
+          dropDownFields: logVal.dropDownFields ?? cell.dropDownFields,
         };
       }),
     }));
@@ -9669,6 +9690,27 @@ function LogbookForm({ logData }) {
                         helperText={errors[elem.cellId]}
                       />
                     )} */}
+                    {elem.fieldType === "URL" && (
+                      <>
+                        {console.log(
+                          "Elem url :",
+                          elem.url,
+                          "Elem Type :",
+                          elem.fieldType,
+                          "Elem CellId :",
+                          elem.cellId
+                        )}
+                        <PrimeButton
+                          iconPos="right"
+                          icon={"pi pi-external-link"}
+                          label={elem.url}
+                          link
+                          onClick={() =>
+                            window.open(`http://${elem.url}`, "_blank")
+                          }
+                        />
+                      </>
+                    )}
                     {elem.editable && elem.fieldType === "Number" && (
                       <>
                         <div
